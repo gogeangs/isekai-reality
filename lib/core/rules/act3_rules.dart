@@ -280,11 +280,16 @@ class Act3Rules {
   static const List<double> midTune = [2.58, 2.45, 2.26, 2.02, 1.73];
   static const List<double> hiddenTune = [2.06, 1.81, 1.54, 1.63, 1.39];
 
+  /// 묶음 88 #440: 3막 적 레벨은 내 레벨을 따라오되 지역 레벨 + 5까지만
+  static const int foeLevelCap = 5;
+  static int foeLevel(int level, int regionLevel) =>
+      math.min(math.max(level, regionLevel), regionLevel + foeLevelCap);
+
   static const double fieldHp = 1.8;
   static const double fieldAttack = 1.3;
 
   static Foe fieldFoe(MonsterId m, int level) {
-    final b = BattleRules.fieldFoe(level: math.max(level, openLevel), monster: m);
+    final b = BattleRules.fieldFoe(level: foeLevel(level, openLevel), monster: m);
     return Foe(
       monster: m,
       maxHp: math.max(1, (b.maxHp * fieldHp).round()),

@@ -498,7 +498,7 @@ extension Act3Ops on AppController {
     final pet = companionPet;
     return LampTurn(
       boss: boss,
-      level: math.max(lv, Act3Rules.regions[region].level),
+      level: Act3Rules.foeLevel(lv, Act3Rules.regions[region].level),
       region: region,
       heroMaxHp: b.playerMaxHp,
       heroHp: b.playerHp,
@@ -608,7 +608,7 @@ extension Act3Ops on AppController {
     };
     // 묶음 57: 지역 2~5는 그 지역 레벨 · 지역마다 조금 더 · 심층은 층마다 더
     final regionLv = reg == null ? Act3Rules.openLevel : Act3Rules.region(reg.region).level;
-    final b = BattleRules.fieldFoe(level: math.max(lv, regionLv), monster: m);
+    final b = BattleRules.fieldFoe(level: Act3Rules.foeLevel(lv, regionLv), monster: m);
     var scale = reg == null ? 1.0 : RegionRules.hpScale(reg.region);
     final deep = reg != null && regionFloorNow(reg) > reg.floors.length && (k == A3Kind.floor || k == A3Kind.mid);
     if (deep) scale *= RegionRules.deepScale(regionFloorNow(reg));

@@ -635,7 +635,7 @@ class LampTurn {
             teoSpoke = true;
             final i = allies.indexWhere((a) => a.story == StoryAlly.teo.name);
             if (!allies[i].down) allies[i].wait = 0;
-            out.add(const LampEvent(LampEventKind.story, text: '테오: 「문을 지킨 건 나였어. 이번엔 빛을 지킬 차례야.」'));
+            out.add(const LampEvent(LampEventKind.story, text: '테오: 「문은 제가 지켰습니다. 이번엔 빛을 지킬 차례입니다.」'));
           }
         }
       }
@@ -697,7 +697,7 @@ class LampTurn {
     out.add(LampEvent(LampEventKind.allySkill, who: i, big: true, text: '${a.name}: 「${s.name}」!'));
     if (sera && !seraSpoke) {
       seraSpoke = true;
-      out.add(const LampEvent(LampEventKind.story, text: '세라: 「대장님, 그 창은 제가 받겠습니다. 근위대의 맹세는 끝나지 않았어요.」'));
+      out.add(const LampEvent(LampEventKind.story, text: '세라: 「대장님, 그 창은 제가 받겠습니다. 근위대의 맹세는 끝나지 않았습니다.」'));
     }
     if (a.skillCleanses && (bound || poison > 0)) _cleanse(out, '${a.name}이(가) 묶임과 독을 풀어 줬어요.');
     final light = a.light || s.kind == AllySkillKind.lamp;

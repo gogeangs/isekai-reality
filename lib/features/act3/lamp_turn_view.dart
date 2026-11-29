@@ -41,8 +41,19 @@ class _LampTurnViewState extends State<LampTurnView> {
   LampTurn get t => widget.turn;
   AppController get c => widget.controller;
 
+  /// 동료 그림 (이야기 동료는 그 그림, 아니면 파티의 같은 자리 동료)
   late final List<({String? art, String? face, int color})> _looks = [
-    for (final a in c.partyAllies.take(2)) c.allyLook(a),
+    for (var i = 0; i < t.allies.length; i++)
+      if (t.allies[i].story case final s?)
+        (
+          art: Act3Rules.story(StoryAlly.values.byName(s)).image,
+          face: Act3Rules.story(StoryAlly.values.byName(s)).face,
+          color: 0xFFE8C77A
+        )
+      else if (i < c.partyAllies.length)
+        c.allyLook(c.partyAllies[i])
+      else
+        (art: null, face: null, color: 0xFF9AA6D8),
   ];
 
   bool _busy = false;
@@ -399,7 +410,7 @@ class _LampTurnViewState extends State<LampTurnView> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     boxShadow: final3
-                        ? const [BoxShadow(color: Color(0x99FF3A1F), blurRadius: 40, spreadRadius: 6)]
+                        ? const [BoxShadow(color: Color(0x55FF3A1F), blurRadius: 60, spreadRadius: -10)]
                         : null,
                   ),
                   child: ColorFiltered(
@@ -430,8 +441,8 @@ class _LampTurnViewState extends State<LampTurnView> {
             // 바퀴 조각 · 맹세단 사제 (보스 왼쪽 아래)
             if (t.liveAdds.isNotEmpty)
               Positioned(
-                right: w * 0.03 + foeSize * 0.55,
-                top: h * 0.05 + foeSize * 0.62,
+                right: w * 0.04,
+                top: h * 0.05 + foeSize * 0.9,
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   for (var i = 0; i < adds.length; i++)
                     if (!adds[i].down)
@@ -643,7 +654,7 @@ class _LampTurnViewState extends State<LampTurnView> {
               child: AnimatedContainer(
                 key: hint ? Key('lampHint_${cmd.name}') : null,
                 duration: const Duration(milliseconds: 300),
-                height: gold ? 52 : 64,
+                height: gold ? 54 : 68,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,

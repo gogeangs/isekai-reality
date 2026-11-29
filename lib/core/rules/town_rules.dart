@@ -599,13 +599,14 @@ class TownRules {
     int level = 99,
     bool bagRoom = true,
     int extraLimit = 0,
+    int? price,
   }) {
     final i = info(item);
     if (level < i.minLevel) return PurchaseCheck.levelTooLow;
     if (boughtInLimit(history, item) >= i.perLimit + extraLimit) {
       return PurchaseCheck.limitReached;
     }
-    if (gold(history) < i.price) return PurchaseCheck.notEnoughCrystals;
+    if (gold(history) < (price ?? i.price)) return PurchaseCheck.notEnoughCrystals;
     if (item == ShopItem.magicLens && !hasLocation) {
       return PurchaseCheck.needsLocation;
     }

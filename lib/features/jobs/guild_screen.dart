@@ -819,8 +819,8 @@ class _BookList extends StatelessWidget {
               border: Border.all(color: has ? AppColors.gold : const Color(0xFF3A3468), width: 1.4),
             ),
             child: Row(children: [
-              SkillArt.jobIcon(s, size: 40),
-              const SizedBox(width: 10),
+              SkillBookArt(s, size: 46),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [

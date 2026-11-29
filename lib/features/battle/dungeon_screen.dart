@@ -99,73 +99,69 @@ class _DungeonScreenState extends State<DungeonScreen> {
               : null,
       body: NightBackground(
         child: _page([
-            OrnateTopBar(
-              title: switch (_stage) {
-                _Stage.entry => _c.atGate ? '미궁 입구' : '잿빛 던전',
-                _Stage.battle => '잿빛 던전',
-                _Stage.result => '던전 결과',
-              },
-              // 전투 중에는 나가지 않게 한다 (중간에 나가면 열쇠를 쓰지 않음)
-              onBack: _stage == _Stage.battle
-                  ? null
-                  : () => Navigator.of(context).maybePop(),
-            ),
-            const SizedBox(height: 10),
-            ...switch (_stage) {
-              _Stage.entry => _entry(),
-              _Stage.battle => [
-                  // 묶음 19 #7: 층마다 정령의 이야기 단서 한 마디 (이별 전까지)
-                  if (DungeonClues.lineFor(
-                          level: _c.player.level.level,
-                          floor: _clueFloor,
-                          floors: _battle!.floors.length,
-                          farewellDone: _c.farewellDone)
-                      case final clue?) ...[
-                    BulssiLine(key: const Key('dungeonClue'), line: clue),
-                    const SizedBox(height: 6),
-                  ],
-                  BattleView(
-                    battle: _battle!,
-                    fit: true,
-                    // 묶음 31 #198: 전투 칸 2개
-                    jobSkills: _c.battleBarJobSlots,
-                    bar: _c.battleBar,
-                    emptySlots: _c.skillPageOpen,
-                    jobMp: () => _c.jobMp,
-                    onJobSkill: _c.payBattleSkill,
-                    onMasterySkill: _c.payMasterySkill,
-                    onFloor: (f) {
-                      if (mounted && f != _clueFloor) {
-                        setState(() => _clueFloor = f);
-                      }
-                    },
-                    backgroundOf: dungeonBackground,
-                    onFinished: _finish,
-                    tickInterval: widget.tickInterval,
-                    playerName: _c.profile.name,
-                    look: _c.profile.look,
-                    heroJob: _c.heroJobArt, // 묶음 76 #307
-                    vibrate: _c.vibrate,
-                    sound: _c.sound,
-                    hour: _c.now.hour,
-                season: SeasonRules.of(_c.now),
-                weapon: weaponKindOf(
-                    _c.armory.wornIn(EquipSlot.weapon)?.base),
-                    fast: _c.fastBattle,
-                    onFastChanged: _c.setFastBattle,
-                    onAutoChanged: (hp, cure) =>
-                        _c.setAutoUse(hpPercent: hp, cure: cure),
-                    poisonTip: !_c.poisonTipSeen,
-                    onPoisonTipShown: _c.markPoisonTipSeen,
-                    aura: switch (_c.gear.sets.look) {
-                      final set? => Color(BossGearRules.info(set).aura),
-                      null => null,
-                    },
-                  ),
-                ],
-              _Stage.result => _result(),
+          OrnateTopBar(
+            title: switch (_stage) {
+              _Stage.entry => _c.atGate ? '미궁 입구' : '잿빛 던전',
+              _Stage.battle => '잿빛 던전',
+              _Stage.result => '던전 결과',
             },
-          ]),
+            // 전투 중에는 나가지 않게 한다 (중간에 나가면 열쇠를 쓰지 않음)
+            onBack: _stage == _Stage.battle ? null : () => Navigator.of(context).maybePop(),
+          ),
+          const SizedBox(height: 10),
+          ...switch (_stage) {
+            _Stage.entry => _entry(),
+            _Stage.battle => [
+                // 묶음 19 #7: 층마다 정령의 이야기 단서 한 마디 (이별 전까지)
+                if (DungeonClues.lineFor(
+                        level: _c.player.level.level,
+                        floor: _clueFloor,
+                        floors: _battle!.floors.length,
+                        farewellDone: _c.farewellDone)
+                    case final clue?) ...[
+                  BulssiLine(key: const Key('dungeonClue'), line: clue),
+                  const SizedBox(height: 6),
+                ],
+                BattleView(
+                  battle: _battle!,
+                  fit: true,
+                  // 묶음 31 #198: 전투 칸 2개
+                  jobSkills: _c.battleBarJobSlots,
+                  bar: _c.battleBar,
+                  emptySlots: _c.skillPageOpen,
+                  jobMp: () => _c.jobMp,
+                  onJobSkill: _c.payBattleSkill,
+                  onMasterySkill: _c.payMasterySkill,
+                  onFloor: (f) {
+                    if (mounted && f != _clueFloor) {
+                      setState(() => _clueFloor = f);
+                    }
+                  },
+                  backgroundOf: dungeonBackground,
+                  onFinished: _finish,
+                  tickInterval: widget.tickInterval,
+                  playerName: _c.profile.name,
+                  look: _c.profile.look,
+                  heroJob: _c.heroJobArt, // 묶음 76 #307
+                  vibrate: _c.vibrate,
+                  sound: _c.sound,
+                  hour: _c.now.hour,
+                  season: SeasonRules.of(_c.now),
+                  weapon: weaponKindOf(_c.armory.wornIn(EquipSlot.weapon)?.base),
+                  fast: _c.fastBattle,
+                  onFastChanged: _c.setFastBattle,
+                  onAutoChanged: (hp, cure) => _c.setAutoUse(hpPercent: hp, cure: cure),
+                  poisonTip: !_c.poisonTipSeen,
+                  onPoisonTipShown: _c.markPoisonTipSeen,
+                  aura: switch (_c.gear.sets.look) {
+                    final set? => Color(BossGearRules.info(set).aura),
+                    null => null,
+                  },
+                ),
+              ],
+            _Stage.result => _result(),
+          },
+        ]),
       ),
     );
   }
@@ -197,8 +193,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
     final gauge = player.gauge;
     final keys = gauge.keysAvailable;
     final canFight = _c.canFightNow;
-    final power =
-        StatRules.combatPower(level: player.level.level, stats: _c.combatStats);
+    final power = StatRules.combatPower(level: player.level.level, stats: _c.combatStats);
     // 묶음 81 #380: 미궁 입구 1.5배 없음
     const reward = RuleConstants.dungeonClearExp;
 
@@ -218,16 +213,15 @@ class _DungeonScreenState extends State<DungeonScreen> {
     }
 
     return [
-      // 11-10 A3: 정령 한 줄은 제목 바로 아래 고정 자리
-      BulssiLine(
-          line: line,
-          mood: hp < maxHp * 0.3 ? SpiritMood.worried : SpiritMood.normal),
-      const SizedBox(height: 10),
       // 묶음 34: 분신 다섯을 모두 쓰러뜨리면 던전 끝 「문 앞」이 다시 열린다 (열쇠 없이)
+      // 묶음 87 #436: 맨 위 · 더 크게 · 금테 · 천천히 깜빡
       if (_c.kingOpen) ...[
         _KingGate(controller: _c),
         const SizedBox(height: 10),
       ],
+      // 11-10 A3: 정령 한 줄은 제목 바로 아래 고정 자리
+      BulssiLine(line: line, mood: hp < maxHp * 0.3 ? SpiritMood.worried : SpiritMood.normal),
+      const SizedBox(height: 10),
       // HP 0: 지쳐 주저앉은 각성자
       if (hp <= 0) ...[
         SizedBox(
@@ -249,9 +243,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
             fit: StackFit.expand,
             children: [
               Image.asset('assets/images/bg_gate.webp',
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                      const ColoredBox(color: Color(0xFF1B1840))),
+                  fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1B1840))),
             ],
           ),
         ),
@@ -267,11 +259,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
               const SizedBox(width: 6),
               Text('열쇠 $keys개', style: AppText.title(19, color: AppColors.text)),
               const Spacer(),
-              for (var i = 0;
-                  i <
-                      RuleConstants.maxKeysEarnedPerDay +
-                          RuleConstants.goalBonusKeys;
-                  i++)
+              for (var i = 0; i < RuleConstants.maxKeysEarnedPerDay + RuleConstants.goalBonusKeys; i++)
                 Padding(
                   padding: const EdgeInsets.only(left: 3),
                   child: GameIcon(i < keys ? 'key' : 'key_empty', size: 26),
@@ -291,9 +279,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
                   style: const TextStyle(color: AppColors.text, fontSize: 14),
                 ),
               ),
-              Text('전투력 ${comma(power)}',
-                  style: const TextStyle(
-                      color: AppColors.textMuted, fontSize: 12)),
+              Text('전투력 ${comma(power)}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
             ]),
             const SizedBox(height: 6),
             GlowBar(ratio: gauge.ratio, colors: BarColors.exp, height: 8),
@@ -301,23 +287,17 @@ class _DungeonScreenState extends State<DungeonScreen> {
             Row(children: [
               const GameIcon('vitality', size: 18),
               const SizedBox(width: 6),
-              Text('HP ${comma(hp)} / ${comma(maxHp)}',
-                  style: const TextStyle(color: AppColors.text, fontSize: 14)),
+              Text('HP ${comma(hp)} / ${comma(maxHp)}', style: const TextStyle(color: AppColors.text, fontSize: 14)),
               const SizedBox(width: 8),
               Expanded(
-                child: GlowBar(
-                    ratio: maxHp == 0 ? 0 : hp / maxHp,
-                    colors: BarColors.hp,
-                    height: 8),
+                child: GlowBar(ratio: maxHp == 0 ? 0 : hp / maxHp, colors: BarColors.hp, height: 8),
               ),
               const SizedBox(width: 6),
               TextButton.icon(
                 key: const Key('dungeonBag'),
-                onPressed: () =>
-                    openBag(context, _c, filter: BagFilter.consumable),
+                onPressed: () => openBag(context, _c, filter: BagFilter.consumable),
                 icon: const GameIcon('bag', size: 22),
-                label: const Text('가방',
-                    style: TextStyle(color: AppColors.goldBright)),
+                label: const Text('가방', style: TextStyle(color: AppColors.goldBright)),
               ),
             ]),
             if (gauge.goalBonusKey || gauge.stepsToGoal != null) ...[
@@ -333,9 +313,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
                             '채우면 보너스 열쇠 +1',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        color: gauge.goalBonusKey
-                            ? AppColors.goldBright
-                            : AppColors.textMuted,
+                        color: gauge.goalBonusKey ? AppColors.goldBright : AppColors.textMuted,
                         fontSize: 12,
                         fontWeight: FontWeight.w600),
                   ),
@@ -356,8 +334,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
             SizedBox(
               height: 110,
               child: ColorFiltered(
-                colorFilter: const ColorFilter.mode(
-                    Color(0xFF55557A), BlendMode.modulate),
+                colorFilter: const ColorFilter.mode(Color(0xFF55557A), BlendMode.modulate),
                 child: Opacity(
                   opacity: 0.85,
                   child: MonsterPicture(
@@ -422,16 +399,12 @@ class _DungeonScreenState extends State<DungeonScreen> {
     final purified = battle.purified.toSet().map(Monsters.info).toList();
     final player = _c.player;
     final line = cleared
-        ? (purified.any((m) => m.isBoss)
-            ? purified.firstWhere((m) => m.isBoss).huntLine
-            : '던전을 돌파했어!')
+        ? (purified.any((m) => m.isBoss) ? purified.firstWhere((m) => m.isBoss).huntLine : '던전을 돌파했어!')
         : AppController.tiredLine;
 
     return [
       // 11-10 A3: 정령 한 줄은 제목 바로 아래 고정 자리
-      BulssiLine(
-          line: line,
-          mood: cleared ? SpiritMood.cheer : SpiritMood.worried),
+      BulssiLine(line: line, mood: cleared ? SpiritMood.cheer : SpiritMood.worried),
       const SizedBox(height: 8),
       // 묶음 33 #203·#204: 낮은 축하 그림 — 배경 위에 각성자(성별)와 지금 동행(정령·펫)을 겹쳐 그림
       SizedBox(
@@ -487,9 +460,8 @@ class _DungeonScreenState extends State<DungeonScreen> {
                       height: 230,
                       fit: BoxFit.contain,
                       alignment: Alignment.topCenter,
-                      errorBuilder: (_, __, ___) => HeroSprite(
-                          look: _c.profile.look,
-                          pose: cleared ? HeroPose.victory : HeroPose.idle)),
+                      errorBuilder: (_, __, ___) =>
+                          HeroSprite(look: _c.profile.look, pose: cleared ? HeroPose.victory : HeroPose.idle)),
                 ),
               ),
             ),
@@ -541,18 +513,14 @@ class _DungeonScreenState extends State<DungeonScreen> {
             ),
             const SizedBox(height: 8),
             Row(children: [
-              Text('Lv.${player.level.level}',
-                  style: AppText.level(15, color: AppColors.text)),
+              Text('Lv.${player.level.level}', style: AppText.level(15, color: AppColors.text)),
               const SizedBox(width: 8),
-              Expanded(
-                  child: GlowBar(
-                      ratio: player.level.ratio, colors: BarColors.exp)),
+              Expanded(child: GlowBar(ratio: player.level.ratio, colors: BarColors.exp)),
               const SizedBox(width: 8),
               Text(
                   '${comma(player.level.expIntoLevel)} / '
                   '${comma(player.level.expToNext)}',
-                  style:
-                      const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
             ]),
             const SizedBox(height: 8),
             Row(children: [
@@ -572,10 +540,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
           key: const Key('codexChips'),
           scrollDirection: Axis.horizontal,
           child: Row(children: [
-            Text(
-                purified.any((m) => !_knownBefore.contains(m.id))
-                    ? '도감에 새로 등록'
-                    : '사냥한 몬스터',
+            Text(purified.any((m) => !_knownBefore.contains(m.id)) ? '도감에 새로 등록' : '사냥한 몬스터',
                 style: AppText.title(13, color: AppColors.goldBright)),
             const SizedBox(width: 8),
             for (final m in purified) ...[
@@ -607,8 +572,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             const GameIcon('key', size: 22),
             const SizedBox(width: 6),
-            Text('남은 열쇠 $keys개',
-                style: AppText.title(15, color: AppColors.text)),
+            Text('남은 열쇠 $keys개', style: AppText.title(15, color: AppColors.text)),
           ]),
           const SizedBox(height: 8),
           Row(children: [
@@ -645,10 +609,8 @@ class _DungeonScreenState extends State<DungeonScreen> {
     }
     if (_c.farewellDone) return const SizedBox.shrink();
     final kind = _c.profile.spiritKind;
-    return Image.asset(
-        cleared ? 'assets/images/spirit_${kind.name}_cheer.webp' : spiritAsset(kind),
-        width: 70,
-        errorBuilder: (_, __, ___) => Image.asset(spiritAsset(kind), width: 70));
+    return Image.asset(cleared ? 'assets/images/spirit_${kind.name}_cheer.webp' : spiritAsset(kind),
+        width: 70, errorBuilder: (_, __, ___) => Image.asset(spiritAsset(kind), width: 70));
   }
 }
 
@@ -672,19 +634,14 @@ class _MonsterChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.slotBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-              color: isNew
-                  ? AppColors.goldBright
-                  : AppColors.gold.withValues(alpha: 0.5)),
+          border: Border.all(color: isNew ? AppColors.goldBright : AppColors.gold.withValues(alpha: 0.5)),
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           MonsterPicture(monster: info.id, size: 26),
           const SizedBox(width: 4),
           Text(isNew ? '${info.name} · 새로' : info.name,
               style: TextStyle(
-                  color: isNew ? AppColors.goldBright : AppColors.text,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700)),
+                  color: isNew ? AppColors.goldBright : AppColors.text, fontSize: 12, fontWeight: FontWeight.w700)),
         ]),
       );
 }
@@ -700,9 +657,7 @@ class _FloorTrack extends StatelessWidget {
             Image.asset('assets/images/$asset.webp',
                 width: 62,
                 height: 62,
-                errorBuilder: (_, __, ___) => const Icon(
-                    Icons.door_back_door_rounded,
-                    color: AppColors.goldBright)),
+                errorBuilder: (_, __, ___) => const Icon(Icons.door_back_door_rounded, color: AppColors.goldBright)),
             const SizedBox(height: 2),
             Text(label, style: AppText.title(14, color: AppColors.text)),
           ],
@@ -764,68 +719,100 @@ String dungeonBackground(int floor, Foe foe) {
   return 'assets/images/bg_dungeon_${(floor % 3) + 1}.webp';
 }
 
-
 /// 던전 끝 「문 앞」 (묶음 34): 잿빛 군주에게 가는 길
-class _KingGate extends StatelessWidget {
+class _KingGate extends StatefulWidget {
   const _KingGate({required this.controller});
 
   final AppController controller;
 
   @override
+  State<_KingGate> createState() => _KingGateState();
+}
+
+class _KingGateState extends State<_KingGate> with SingleTickerProviderStateMixin {
+  late final AnimationController _blink =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _blink.stop();
+      _blink.value = 1;
+    } else if (!_blink.isAnimating) {
+      _blink.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _blink.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
     final phase = controller.act2.kingPhase;
     return GestureDetector(
       key: const Key('kingGate'),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-          builder: (_) =>
-              AshBattleScreen(controller: controller, king: true))),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          height: 120,
+      onTap: () => Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => AshBattleScreen(controller: controller, king: true))),
+      child: AnimatedBuilder(
+        animation: _blink,
+        builder: (context, child) => DecoratedBox(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFB9B2C9), width: 1.5),
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [
+              BoxShadow(
+                  color: AppColors.gold.withValues(alpha: 0.15 + 0.45 * _blink.value),
+                  blurRadius: 8 + 10 * _blink.value),
+            ],
           ),
-          child: Stack(fit: StackFit.expand, children: [
-            Image.asset('assets/images/bg_boss_gate.webp',
-                fit: BoxFit.cover,
-                alignment: const Alignment(0, -0.2),
-                errorBuilder: (_, __, ___) =>
-                    const ColoredBox(color: Color(0xFF1B1840))),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [Color(0xCC0B0D26), Color(0x000B0D26)],
-                ),
-              ),
+          child: child,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            height: 156,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.gold, width: 2.5),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-              child: Row(children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text('문 앞', style: AppText.title(21, color: AppColors.text)),
-                      const SizedBox(height: 4),
-                      KText(
-                          phase > 0
-                              ? '잿빛 군주 · 걷어 낸 곳부터 이어서'
-                              : '잿빛 군주가 기다리고 있어요',
-                          style: const TextStyle(
-                              color: Color(0xFFD9D3E2), fontSize: 13)),
-                    ],
+            child: Stack(fit: StackFit.expand, children: [
+              Image.asset('assets/images/bg_boss_gate.webp',
+                  fit: BoxFit.cover,
+                  alignment: const Alignment(0, -0.2),
+                  errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF1B1840))),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [Color(0xCC0B0D26), Color(0x000B0D26)],
                   ),
                 ),
-                MonsterPicture(
-                    monster: MonsterId.ashKing, size: 92, reveal: phase / 4),
-              ]),
-            ),
-          ]),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                child: Row(children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('문 앞', style: AppText.title(25, color: AppColors.goldBright)),
+                        const SizedBox(height: 4),
+                        KText(phase > 0 ? '잿빛 군주 · 걷어 낸 곳부터 이어서' : '잿빛 군주가 기다리고 있어요',
+                            style: const TextStyle(color: Color(0xFFD9D3E2), fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                  MonsterPicture(monster: MonsterId.ashKing, size: 124, reveal: phase / 4),
+                ]),
+              ),
+            ]),
+          ),
         ),
       ),
     );

@@ -94,21 +94,10 @@ class SkillArt {
     JobSkill.cheer, JobSkill.snackPouch, JobSkill.eggWarm,
   };
 
-  /// 묶음 86 #425: 스킬북 공용 스킬 — 그림이 오기 전엔 비슷한 스킬 그림으로 임시
-  static const bookArt = {
-    JobSkill.bookFirstAid: 'skill_firstAid',
-    JobSkill.bookDoubleSlash: 'skill_cleave',
-    JobSkill.bookPurify: 'skill_purify',
-    JobSkill.bookAimCrit: 'skill_vitalStrike',
-    JobSkill.bookQuickStep: 'skill_runTogether',
-    JobSkill.bookGatherKnack: 'skill_bountyTouch',
-    JobSkill.bookHaggle: 'skill_bargain',
-    JobSkill.bookSturdy: 'skill_ironWall',
-  };
-
   static (SkillFrame, String) job(JobSkill s) {
     final info = JobRules.skill(s);
-    if (bookArt[s] case final a?) return (info.isBattle ? SkillFrame.attack : SkillFrame.life, a);
+    // 묶음 87 #437: 스킬북 공용 스킬 그림 8장 (skill_book*.webp)
+    if (JobRules.isCommon(s)) return (info.isBattle ? SkillFrame.attack : SkillFrame.life, 'skill_${s.name}');
     if (s == JobSkill.windBlade) return (SkillFrame.attack, 'skill_windArrow');
     if (info.attack || _ownArt.contains(s)) return (SkillFrame.attack, 'skill_${s.name}');
     // 묶음 77 #342: 그림이 있는 생활 스킬은 그 그림 + 생활 테
@@ -137,4 +126,32 @@ class SkillArt {
     return FramedArt(
         frame: f, art: a, size: size, dim: dim, fallback: Icons.auto_awesome);
   }
+}
+
+/// 묶음 87 #437: 스킬북 한 권 — 책 그림 + 오른쪽 아래 작은 스킬 아이콘
+class SkillBookArt extends StatelessWidget {
+  const SkillBookArt(this.skill, {super.key, this.size = 46});
+
+  final JobSkill skill;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        key: Key('bookArt_${skill.name}'),
+        width: size,
+        height: size,
+        child: Stack(clipBehavior: Clip.none, children: [
+          Positioned.fill(
+            child: Image.asset('assets/images/item_skillBook.webp',
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) =>
+                    const Icon(Icons.menu_book_rounded, color: Color(0xFFE3B95A))),
+          ),
+          Positioned(
+            right: -4,
+            bottom: -4,
+            child: SkillArt.jobIcon(skill, size: size * 0.5),
+          ),
+        ]),
+      );
 }

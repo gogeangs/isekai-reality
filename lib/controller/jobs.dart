@@ -1469,9 +1469,7 @@ extension JobOps on AppController {
   Future<int> _jobBuyRefund(int price, {bool potion = false}) async {
     if (!_jobs.awakened || price <= 0) return 0;
     var cut = 0.0;
-    // 묶음 86 #425: 공용 스킬 「흥정」 → 잡화상 값 조금 싸게 (산 값 일부를 돌려받음)
-    final hg = commonLevel(JobSkill.bookHaggle);
-    if (hg > 0) cut += JobRules.haggleCut(hg);
+    // 묶음 87 #435: 공용 「흥정」은 값 자체를 깎아 보여 줌 (shopPrice) — 여기서는 안 셈
     if (potion) {
       cut += JobRules.potionWholesale * jobTrait(JobId.potionMerchant);
     }

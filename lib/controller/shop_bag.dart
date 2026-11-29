@@ -14,8 +14,11 @@ extension ShopBagOps on AppController {
     final check = canBuy(item, hasLocation: fix != null);
     if (check != PurchaseCheck.ok) return check;
 
+    // 묶음 87 #435: 공용 「흥정」 → 깎인 값만 냄 (원래 값으로 적고 깎인 몫은 바로 돌려줌)
+    final cut = TownRules.info(item).price - shopPrice(item);
     await _save(today.copyWith(
       goldPurchases: [...today.goldPurchases, item.name],
+      gains: cut > 0 ? DailyRecord.addCounts(today.gains, {Wallet.gold: cut}) : today.gains,
     ));
     // 묶음 31: 단골 손님 → 하루 개수를 넘겨 산 거면 이번에 쓴다
     final i = TownRules.info(item);
@@ -78,7 +81,19 @@ extension ShopBagOps on AppController {
         hasLocation: hasLocation ?? _lastFix != null,
         level: player.level.level,
         bagRoom: have < 0 || _roomFor(have),
-        extraLimit: _shopExtra(item));
+        extraLimit: _shopExtra(item),
+        price: shopPrice(item));
+  }
+
+  /// 묶음 87 #435: 공용 「흥정」 단계 (각성 · 책이 없으면 0)
+  int get haggleLevel => _jobs.awakened ? commonLevel(JobSkill.bookHaggle) : 0;
+
+  /// 잡화상에서 실제로 내는 값 (흥정을 배웠으면 깎인 값 · 1 금화 아래는 버림 · 최소 1)
+  int shopPrice(ShopItem item) {
+    final p = TownRules.info(item).price;
+    final hg = haggleLevel;
+    if (hg <= 0 || p <= 0) return p;
+    return math.max(1, (p * (1 - JobRules.haggleCut(hg))).floor());
   }
 
   /// 묶음 41 #227: 이번 기간(오늘·이번 주)에 더 살 수 있는 개수 (단골 손님 몫 포함)
@@ -94,7 +109,7 @@ extension ShopBagOps on AppController {
   int shopMaxBuy(ShopItem item, {bool? hasLocation}) {
     if (canBuy(item, hasLocation: hasLocation) != PurchaseCheck.ok) return 0;
     final i = TownRules.info(item);
-    var n = math.min(shopLeft(item), player.gold ~/ math.max(1, i.price));
+    var n = math.min(shopLeft(item), player.gold ~/ math.max(1, shopPrice(item)));
     // 가방에 들어가는 물건은 칸을 본다 (같은 칸에 [BagRules.stackMax] 개까지)
     final mat = i.material;
     if (mat != null || TownRules.bagItems.contains(item)) {

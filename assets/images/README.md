@@ -441,7 +441,6 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-11-18 | title_pair_{pathfinder,paladin,nightThief,ranger} | 직업 개편 특별 짝 칭호 4 (#249, 지금 칭호와 같은 크기, 512) |
 | 2026-11-18 | weapon_bow | 직업 개편 활 (내 무기·기본 활 겸용, #249, 지금 weapon_sword·weapon_staff와 같은 512×1024 칸·같은 높이로 세움) |
 | 2026-11-18 | fx_arrow | 직업 개편 쏘는 화살 (전투 연출, 오른쪽을 향함, 꼬리 잔상 포함, #249, 256×64) |
-| 2026-11-18 | item_jobToken | 직업 개편 전직의 증표 (두 갈래 길·별 문양 금패 + 붉은 끈, #249, 512) |
 | 2026-11-18 | village_guildhall_1 | 4막 길드 회관 ★1 (등불 회관, 남색·금 깃발, 둘레 꾸미기 자리 4곳, #246, 다른 건물과 같은 크기·바닥 위치, 512) |
 | 2026-11-18 | village_guildhall_2 | 4막 길드 회관 ★2 (★1 편집, 2층·발코니·창고, #246, ★1과 같은 바닥 너비·위치, 512) |
 | 2026-11-18 | village_guildhall_3 | 4막 길드 회관 ★3 (★2 편집, 훈련소 마당·허수아비·무기 걸이, 검은 바탕 제거, #246, ★2와 같은 바닥 너비·위치, 512) |
@@ -618,3 +617,7 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-11-23 | sky_stair | 하늘 계단 줄임 — 구름 덩어리 높이(약 290px) 안에 들어가게, 512×512 아래 가운데 (덮어씀) |
 | 2026-11-26 | garden_plot_ready_herb, garden_plot_ready_mushroom, garden_plot_grow_mushroom, garden_plot_ready_glow | 약초밭 씨앗별 밭 그림(#411) 512×512 투명 — 약초·버섯 다 자람, 버섯 자라는 중, 빛 씨앗 다 자람. 나무 틀 크기·바닥선을 garden_plot_ready에 맞춤 |
 | 2026-11-26 | garden_plot_ready_herb, garden_plot_ready_mushroom, garden_plot_ready_glow | 약초밭 다 자람 3장 다시 그림(#411) — 빛 번짐 없이 또렷한 반짝임, 틀 크기·바닥선은 garden_plot_ready에 맞춤 |
+| 2026-11-29 | skill_bookFirstAid, skill_bookDoubleSlash, skill_bookPurify, skill_bookAimCrit, skill_bookQuickStep, skill_bookGatherKnack, skill_bookHaggle, skill_bookSturdy, item_skillBook (.webp) | 공용 스킬 아이콘 8 · 스킬북 아이템 1 (묶음 86) 512×512 투명 webp |
+| 2026-11-29 | monster_cartWheel, monster_orbenFinal (.webp) | 3막 보스 턴제(#439) 바퀴 조각 · 오르벤 3단계 512×512 투명 webp, 다른 몬스터처럼 470px 안 가운데 |
+| 2026-11-29 | fx_armorHarden, fx_armorCrack, fx_lightSteal (.webp) | 3막 보스 턴제(#439) 효과 — 굳은 갑옷 · 갑옷 금 감 · 빛을 빼앗아요 512×512 투명 webp, 빨간 테두리 지움 |
+| 2026-11-29 | fx_rootBind.webp | 3막 보스 턴제(#439) 뿌리 묶기 효과 512×384 투명 webp, 그린 구도 그대로 바닥 380 |

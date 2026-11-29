@@ -325,7 +325,7 @@ class TownScreen extends StatelessWidget {
                     style: gameButtonStyle(gold: check == PurchaseCheck.ok),
                     onPressed: () async {
                       if (check != PurchaseCheck.ok) {
-                        showTopNotice(context, ShopScreen.reason(check, info, c.player.gold));
+                        showTopNotice(context, ShopScreen.reason(check, info, c.player.gold, price: c.shopPrice(item)));
                         return;
                       }
                       final r = await c.buy(item);
@@ -334,9 +334,9 @@ class TownScreen extends StatelessWidget {
                           context,
                           r == PurchaseCheck.ok
                               ? '${info.name}을(를) 샀어요'
-                              : ShopScreen.reason(r, info, c.player.gold));
+                              : ShopScreen.reason(r, info, c.player.gold, price: c.shopPrice(item)));
                     },
-                    child: Text('금화 ${info.price}'),
+                    child: Text('금화 ${c.shopPrice(item)}'),
                   ),
                 ]),
               );

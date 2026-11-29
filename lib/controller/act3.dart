@@ -472,8 +472,93 @@ extension Act3Ops on AppController {
       unawaited(_saveAct3());
     }
     _a3Enc = e;
-    final p0 = player;
     _stopResting();
+    return _a3Battle(floors);
+  }
+
+  /// 묶음 87 #439: 등불 보스는 턴제 (말풍선 예고 · 동료 스킬 · 보스마다 특별 규칙)
+  bool isLampTurn(A3Enc e) => e.kind == A3Kind.lamp && e.foes.isNotEmpty && LampTurnRules.of(e.foes.first) != null;
+
+  LampTurn? startLampTurn(A3Enc e) {
+    final boss = e.foes.isEmpty ? null : LampTurnRules.of(e.foes.first);
+    if (boss == null || !act3Open || hp <= 0 || _act3.energy < e.energy) return null;
+    final reg = RegionRules.byPlace(e.place ?? '');
+    final region = reg?.region.index ?? 0;
+    if (e.energy > 0) {
+      _act3 = _act3.copyWith(energy: _act3.energy - e.energy);
+    }
+    final key = 'lampTurn:${boss.name}';
+    final first = !_act3.has(key);
+    if (first) _act3 = _act3.flag(key);
+    unawaited(_saveAct3());
+    _a3Enc = e;
+    _stopResting();
+    final lv = player.level.level;
+    final b = _a3Battle([_a3Foe(e.foes.first, e.kind, lv, reg)]);
+    final pet = companionPet;
+    return LampTurn(
+      boss: boss,
+      level: math.max(lv, Act3Rules.regions[region].level),
+      region: region,
+      heroMaxHp: b.playerMaxHp,
+      heroHp: b.playerHp,
+      heroAttack: b.playerAttack,
+      crit: b.playerCrit,
+      evade: b.playerEvade,
+      damageTaken: b.damageTaken,
+      dealMult: b.dealMult,
+      mp: _jobs.awakened ? jobMp : 0,
+      mpMax: _jobs.awakened ? jobMpMax : 0,
+      skills: [
+        if (_jobs.awakened)
+          for (final (sk, cost, power) in battleJobSlots.take(2))
+            AshTurnSkill(
+                key: sk.name, name: JobRules.skill(sk).name, mp: cost, attack: JobRules.skill(sk).attack, power: power),
+      ],
+      allies: [
+        for (final a in partyAllies.take(2))
+          if (battleAlly(a) case final x)
+            LampAlly(
+              name: x.name,
+              story: a.story,
+              maxHp: x.maxHp,
+              attack: x.attack,
+              skill: x.skill,
+              crit: x.crit,
+              every: math.max(2, (x.chargeTicks / 2.3).round()),
+              light: x.element == Element.light || a.story == StoryAlly.teo.name,
+              priest: !a.isStory && a.job == AllyJob.priest.name,
+            ),
+      ],
+      hasPet: pet != null,
+      petAdult: pet?.adult ?? false,
+      potions: [for (final p in battlePotions) if (p.hpRatio > 0) p],
+      hints: first,
+      rng: _random,
+    );
+  }
+
+  /// 묶음 87 #439: 등불 보스 턴제가 끝났을 때 (이기면 보통 싸움과 같은 보상 · 지면 그 지역 마을로)
+  Future<Act3FightResult> finishLampTurn(LampTurn t) => _serial(() async {
+        final e = _a3Enc ?? A3Enc(kind: A3Kind.lamp, foes: [LampTurnRules.monster(t.boss)]);
+        _a3Enc = null;
+        if (!t.isOver) return const Act3FightResult(won: false);
+        await _consumePotionKeys(t.potionsUsed);
+        _vitals = _vitals.copyWith(hp: t.hp, lastMaxHp: maxHp);
+        await store.saveVitals(_vitals);
+        if (_jobs.awakened) await _setJobMp(t.mp);
+        await _spendBattleBuffs();
+        if (!t.won) {
+          await _defeated();
+          _notify();
+          return const Act3FightResult(won: false);
+        }
+        return _a3Win(e, count: 1, extraLoot: t.extraLoot, first: e.foes.first);
+      });
+
+  /// 3막 전투 하나 (내 능력 · 장비 · 펫 · 동료 · 이름 있는 장비)
+  Battle _a3Battle(List<Foe> floors) {
+    final p0 = player;
     return _withUnicorn(_withJob(Battle.forPlayer(
       level: p0.level.level,
       stats: combatStats,
@@ -525,14 +610,22 @@ extension Act3Ops on AppController {
     final regionLv = reg == null ? Act3Rules.openLevel : Act3Rules.region(reg.region).level;
     final b = BattleRules.fieldFoe(level: math.max(lv, regionLv), monster: m);
     var scale = reg == null ? 1.0 : RegionRules.hpScale(reg.region);
-    if (reg != null && regionFloorNow(reg) > reg.floors.length &&
-        (k == A3Kind.floor || k == A3Kind.mid)) {
-      scale *= RegionRules.deepScale(regionFloorNow(reg));
-    }
+    final deep = reg != null && regionFloorNow(reg) > reg.floors.length && (k == A3Kind.floor || k == A3Kind.mid);
+    if (deep) scale *= RegionRules.deepScale(regionFloorNow(reg));
+    // 묶음 87 #438: 요새 층 · 중간 보스 · 숨은 보스 (심층은 그대로)
+    final ri = reg?.region.index ?? 0;
+    final tune = deep
+        ? 1.0
+        : switch (k) {
+            A3Kind.floor => Act3Rules.floorTune[ri],
+            A3Kind.mid => Act3Rules.midTune[ri],
+            A3Kind.den => Act3Rules.hiddenTune[ri],
+            _ => 1.0,
+          };
     return Foe(
       monster: m,
-      maxHp: math.max(1, (b.maxHp * hpX * scale).round()),
-      attack: math.max(1, (b.attack * atkX * (1 + (scale - 1) / 2)).round()),
+      maxHp: math.max(1, (b.maxHp * hpX * scale * tune).round()),
+      attack: math.max(1, (b.attack * atkX * (1 + (scale - 1) / 2) * tune).round()),
       defense: b.defense,
       speed: b.speed,
     );
@@ -585,13 +678,18 @@ extension Act3Ops on AppController {
           _notify();
           return const Act3FightResult(won: false);
         }
+        return _a3Win(e, count: battle.floors.length, extraLoot: battle.extraLoot, first: battle.floors.first.monster);
+      });
+
+  /// 이긴 뒤: 경험치 · 금화 · 장비 · 동료 경험치 · 퀘스트 진행 (실시간 · 턴제 같이)
+  Future<Act3FightResult> _a3Win(A3Enc e, {required int count, required bool extraLoot, required MonsterId first}) async {
         final reg = RegionRules.byPlace(e.place ?? '');
         final boss = e.kind == A3Kind.mid || e.kind == A3Kind.lamp || e.kind == A3Kind.den;
         final exp0 = switch (e.kind) {
           A3Kind.mid => RuleConstants.fieldMonsterExp * BaldrinRules.midExp,
           A3Kind.lamp => RuleConstants.fieldMonsterExp * BaldrinRules.lampExp,
           A3Kind.den => RuleConstants.fieldMonsterExp * BaldrinRules.denExp,
-          _ => Act3Rules.fieldExp * battle.floors.length,
+          _ => Act3Rules.fieldExp * count,
         };
         // 묶음 66 #265: 잡는 순간의 레벨만큼 (숨김)
         final exp = (exp0 * WalkRewardRules.huntMult(player.level.level)).round();
@@ -619,7 +717,7 @@ extension Act3Ops on AppController {
           A3Kind.lamp || A3Kind.den => 1.0,
           _ => Act3Rules.gearDrop,
         };
-        for (var k = 0; k < (battle.extraLoot ? 2 : 1); k++) {
+        for (var k = 0; k < (extraLoot ? 2 : 1); k++) {
           if (_random.nextDouble() < gearChance) items.add(await _a3Normal(reg));
         }
         // 이름 있는 장비 (아주 드물게, 숨은 보스는 처음 한 번 꼭)
@@ -669,10 +767,8 @@ extension Act3Ops on AppController {
           if (a.story == StoryAlly.popo.name) await _npcUse(Npc.popo);
           if (a.story == StoryAlly.sera.name) await _npcUse(Npc.sera);
         }
-        final first = !s.firstFight &&
-            battle.floors.first.monster == MonsterId.goblinRaider &&
-            e.kind == A3Kind.field;
-        _act3 = s.copyWith(firstFight: s.firstFight || first, wins: s.wins + 1);
+        final firstFight = !s.firstFight && first == MonsterId.goblinRaider && e.kind == A3Kind.field;
+        _act3 = s.copyWith(firstFight: s.firstFight || firstFight, wins: s.wins + 1);
         // 묶음 57: 지역 2~5
         var lampNow = false;
         if (reg != null) {
@@ -742,12 +838,12 @@ extension Act3Ops on AppController {
           gold: gold,
           items: items,
           allyLevels: ups,
-          firstFight: first,
+          firstFight: firstFight,
           lines: lines,
           tickets: tickets,
           lamp: lampNow || (reg == null && e.kind == A3Kind.lamp && tickets >= BaldrinRules.lampTickets),
         );
-      });
+  }
 
   /// 동료 다음 레벨까지 경험치
   int allyExpToNext(AllyData a) => Act3Rules.allyExpToNext(a.level);

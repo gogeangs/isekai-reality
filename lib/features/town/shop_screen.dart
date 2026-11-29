@@ -63,13 +63,13 @@ class ShopScreen extends StatefulWidget {
   /// 묶음 80 #365: 주면 「팔기」 탭의 이 묶음이 열린 채로
   final SellGroup? sellGroup;
 
-  static String reason(PurchaseCheck check, ShopItemInfo info, int gold) =>
+  static String reason(PurchaseCheck check, ShopItemInfo info, int gold, {int? price}) =>
       switch (check) {
         PurchaseCheck.ok => '',
         // 11-11 #67: 다시 살 수 있는 때
         PurchaseCheck.limitReached =>
           info.limit == ShopLimit.perDay ? '내일 다시' : '월요일에 다시',
-        PurchaseCheck.notEnoughCrystals => '금화 ${info.price - gold} 부족',
+        PurchaseCheck.notEnoughCrystals => '금화 ${(price ?? info.price) - gold} 부족',
         PurchaseCheck.needsLocation => '위치를 켜 주세요',
         PurchaseCheck.levelTooLow => 'Lv.${info.minLevel}부터',
         PurchaseCheck.bagFull => '가방이 가득 찼어요',
@@ -321,7 +321,7 @@ class _ShopScreenState extends State<ShopScreen> {
         PurchaseCheck.limitReached => info.limit == ShopLimit.perDay
             ? '내일 다시 살 수 있어요'
             : '월요일에 다시 살 수 있어요',
-        _ => ShopScreen.reason(check, info, c.player.gold),
+        _ => ShopScreen.reason(check, info, c.player.gold, price: c.shopPrice(info.item)),
       });
       return;
     }
@@ -333,7 +333,7 @@ class _ShopScreenState extends State<ShopScreen> {
         context,
         bought > 0
             ? '${ShopScreen.boughtLine(info.item)}${bought > 1 ? ' ×$bought' : ''}'
-            : ShopScreen.reason(last, info, c.player.gold));
+            : ShopScreen.reason(last, info, c.player.gold, price: c.shopPrice(info.item)));
   }
 }
 
@@ -351,7 +351,7 @@ Future<int?> showBuySheet(
     builder: (sheet) => SafeArea(
       child: StatefulBuilder(builder: (sheet, set) {
         final gold = c.player.gold;
-        final total = n * info.price;
+        final total = n * c.shopPrice(info.item);
         final left = c.shopLeft(info.item);
         final period = info.limit == ShopLimit.perDay ? '오늘' : '이번 주';
         Widget round(IconData icon, Key key, VoidCallback? on) => SizedBox(
@@ -436,6 +436,10 @@ Future<int?> showBuySheet(
                 Text('합계 금화 ${comma(total)}',
                     key: const Key('buyTotal'),
                     style: AppText.title(16, color: AppColors.goldBright)),
+                if (c.haggleLevel > 0) ...[
+                  const SizedBox(width: 6),
+                  const HaggleTag(),
+                ],
                 const SizedBox(width: 6),
                 Text('(남는 금화 ${comma(gold - total)})',
                     style: const TextStyle(
@@ -520,7 +524,7 @@ class _ItemCard extends StatelessWidget {
     final left = c.shopLeft(info.item);
     final note = switch (check) {
       PurchaseCheck.ok => null,
-      _ => ShopScreen.reason(check, info, c.player.gold),
+      _ => ShopScreen.reason(check, info, c.player.gold, price: c.shopPrice(info.item)),
     };
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -569,9 +573,28 @@ class _ItemCard extends StatelessWidget {
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
+        if (c.shopPrice(info.item) < info.price)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: Row(
+              key: Key('haggle_${info.item.name}'),
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(comma(info.price),
+                    key: Key('was_${info.item.name}'),
+                    style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 12,
+                        decoration: TextDecoration.lineThrough,
+                        decorationColor: AppColors.textMuted)),
+                const SizedBox(width: 6),
+                const HaggleTag(),
+              ],
+            ),
+          ),
         GoldButton(
           key: Key('price_${info.item.name}'),
-          label: comma(info.price),
+          label: comma(c.shopPrice(info.item)),
           leading: const GameIcon('gold',
               size: 18, fallback: Icons.monetization_on_rounded),
           height: 38,
@@ -591,6 +614,24 @@ class _ItemCard extends StatelessWidget {
   }
 }
 
+
+/// 묶음 87 #435: 공용 「흥정」으로 깎인 값 옆 작은 표시
+class HaggleTag extends StatelessWidget {
+  const HaggleTag({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+        decoration: BoxDecoration(
+          color: const Color(0x3348B36B),
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: const Color(0xFF6FCF8E), width: 0.8),
+        ),
+        child: const Text('흥정',
+            style: TextStyle(
+                color: Color(0xFF8BE0A4), fontSize: 10.5, fontWeight: FontWeight.w800)),
+      );
+}
 
 /// 탭 바로 위 오른쪽 작은 한 줄 (마석 · 금화)
 class ShopWalletLine extends StatelessWidget {

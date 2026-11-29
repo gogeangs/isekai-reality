@@ -569,13 +569,13 @@ class AllyDetailScreen extends StatelessWidget {
                     children: [
                       Row(children: [
                         Expanded(child: Text('스킬', style: AppText.title(16))),
-                        Text('포인트 $points',
+                        Text('동료 포인트 $points',
                             key: const Key('allyPoints'),
                             style: const TextStyle(color: AppColors.goldBright, fontSize: 13)),
                       ]),
                       const SizedBox(height: 2),
                       const KText(
-                          '동료 레벨 ${Act3Rules.levelsPerPoint}마다 포인트 1. 1번 → 2·3번 → 4번 순서로 열어요. 싸움 버튼에는 하나를 끼워요.',
+                          '동료 레벨 ${Act3Rules.levelsPerPoint}마다 동료 포인트 1. 1번 → 2·3번 → 4번 순서로 열어요. 싸움 버튼에는 하나를 끼워요.',
                           style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
                       for (final (i, s) in skills.indexed)
                         _SkillRow(

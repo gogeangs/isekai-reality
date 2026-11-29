@@ -1,7 +1,7 @@
 part of '../app_controller.dart';
 
 /// 직업 바꾸기 결과
-enum JobChange { ok, noToken, noGold, same, cannot }
+enum JobChange { ok, noGold, same, cannot }
 
 /// 묶음 86 #432: 바꾸기 미리 셈
 class JobChangePlan {
@@ -33,7 +33,7 @@ class JobPreview {
   final bool free;
 }
 
-/// 묶음 57 #249: 직업 개편 — 주 1 + 보조 1, 짝 이름 · 보조 각인 · 숨은 특별 짝, 전직의 증표
+/// 묶음 57 #249: 직업 개편 — 주 1 + 보조 1, 짝 이름 · 보조 각인 · 숨은 특별 짝 (묶음 87 #434: 전직의 증표는 없앰)
 extension Job57Ops on AppController {
   /// 지금 짝이 숨은 특별 짝이면
   SpecialPair? get activePair =>
@@ -71,46 +71,6 @@ extension Job57Ops on AppController {
         for (final id in _jobs.pairs)
           if (JobPairRules.specialById(id) case final p?) p,
       ];
-
-  // ───────────── 전직의 증표
-
-  static int _dayNum(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
-
-  /// 걸음으로 받은 증표 (개편 뒤 주마다 5만 보마다 1장)
-  int get _tokensEarned {
-    final from = _jobs.marks['tokenFrom'];
-    if (from == null) return 0;
-    final weeks = <DateTime, int>{};
-    for (final d in _history) {
-      if (_dayNum(d.date) < from) continue;
-      final w = TownRules.weekStart(d.date);
-      weeks[w] = (weeks[w] ?? 0) + d.steps;
-    }
-    return weeks.values.fold(0, (t, s) => t + s ~/ JobPairRules.tokenSteps);
-  }
-
-  int get jobTokens => math.max(
-      0, _tokensEarned + (_jobs.marks['tokensBought'] ?? 0) - (_jobs.marks['tokensUsed'] ?? 0));
-
-  int get _weekNum => _dayNum(TownRules.weekStart(_clock()));
-
-  /// 조합 상점: 이번 주에 샀는지
-  bool get jobTokenBoughtThisWeek => _jobs.marks['tokenShopWeek'] == _weekNum;
-
-  /// 조합 상점에서 증표 한 장 (주에 1장, 금화)
-  Future<bool> buyJobToken() => _serial(() async {
-        if (!_jobs.awakened || jobTokenBoughtThisWeek) return false;
-        if (player.gold < JobPairRules.tokenShopGold) return false;
-        final today = await _todayRecord();
-        await _save(today.copyWith(
-            spends: DailyRecord.addCounts(today.spends, {Wallet.gold: JobPairRules.tokenShopGold})));
-        await _saveJobs(_jobs.copyWith(marks: {
-          ..._jobs.marks,
-          'tokensBought': (_jobs.marks['tokensBought'] ?? 0) + 1,
-          'tokenShopWeek': _weekNum,
-        }));
-        return true;
-      });
 
   // ───────────── 바꾸기
 
@@ -241,6 +201,8 @@ extension Job57Ops on AppController {
         counters: DailyRecord.addCounts(today.counters, {TitleRules.skyCounter(t): 1})));
   }
 
+  static int _dayNum(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
+
   /// 세라의 특별 짝 힌트 (조합 ★2, 하루 한 줄). 다 찾았으면 null
   String? get seraPairHint {
     // 묶음 77 #357 · #347: Lv.20(보조 직업)부터 · 장소 관련 이명은 빼고
@@ -255,9 +217,8 @@ extension Job57Ops on AppController {
   /// 쓴 스킬 포인트는 모두 돌려줌. 히든은 옛 숨은 · 탐험형 직업으로 열었던 것만 열린 채로
   Future<void> _migrateJobs57() async {
     if (_jobs.v57) return;
-    final from = _dayNum(_clock());
     if (!_jobs.awakened) {
-      _jobs = _jobs.copyWith(v57: true, marks: {..._jobs.marks, 'tokenFrom': from});
+      _jobs = _jobs.copyWith(v57: true);
       await _saveJson(AppController._jobsKey, _jobs.toJson());
       return;
     }
@@ -279,7 +240,6 @@ extension Job57Ops on AppController {
       stepsDay: _jobs.stepsDay,
       stepsCounted: _jobs.stepsCounted,
       timed: _jobs.timed,
-      marks: {..._jobs.marks, 'tokenFrom': from},
       pageOpen: _jobs.pageOpen,
       pageIntro: _jobs.pageIntro,
       masteryShown: _jobs.masteryShown,

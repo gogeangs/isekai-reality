@@ -303,6 +303,43 @@ class DungeonStrip extends StatelessWidget {
   }
 }
 
+/// 묶음 87 #436: 던전 띠 위 「문 앞 · 잿빛 군주」 금색 한 줄 + 빨간 점 (본체를 쓰러뜨리면 사라짐)
+class KingGateLine extends StatelessWidget {
+  const KingGateLine({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        key: const Key('mapKingGate'),
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: const Color(0xEE1C1530),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.gold, width: 1.2),
+          ),
+          child: Row(children: [
+            Container(
+              key: const Key('mapKingDot'),
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(color: Color(0xFFE5483F), shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text('문 앞 · 잿빛 군주',
+                  maxLines: 1,
+                  style: AppText.title(14, color: AppColors.goldBright)),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.goldBright, size: 20),
+          ]),
+        ),
+      );
+}
+
 /// 장소 종류별 지도 표시 그림
 String placeIconAsset(PlaceKind kind) => switch (kind) {
       PlaceKind.labyrinthGate => 'assets/images/map_gate.webp',

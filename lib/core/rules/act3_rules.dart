@@ -273,6 +273,13 @@ class Act3Rules {
   // ───────────── 필드 몬스터 (지역 1, 정통 판타지)
 
   /// 그 레벨 필드 몬스터 대비 (동료 둘이 함께 싸우니 조금 세게)
+  /// 묶음 87 #438: 요새 층 · 중간 보스 · 숨은 보스 세기 (지역 0~4마다, HP · 공격 모두 ×).
+  /// (나) 새 기준 + 이야기 동료 둘이 그 지역 레벨에서 층 90% · 중간 보스 80% · 숨은 보스 40% 이기게.
+  /// 필드는 그대로(거의 안 짐), 심층은 그대로(이 배수 없음).
+  static const List<double> floorTune = [2.58, 2.6, 2.56, 2.43, 2.22];
+  static const List<double> midTune = [2.58, 2.45, 2.26, 2.02, 1.73];
+  static const List<double> hiddenTune = [2.06, 1.81, 1.54, 1.63, 1.39];
+
   static const double fieldHp = 1.8;
   static const double fieldAttack = 1.3;
 

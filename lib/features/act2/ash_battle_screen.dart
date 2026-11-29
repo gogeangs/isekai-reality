@@ -31,6 +31,7 @@ class AshBattleScreen extends StatefulWidget {
     super.key,
     required this.controller,
     this.king = false,
+    this.autoStart = false,
     this.tickInterval = const Duration(milliseconds: 900),
   });
 
@@ -38,6 +39,9 @@ class AshBattleScreen extends StatefulWidget {
 
   /// true 면 본체 (잿빛 군주)
   final bool king;
+
+  /// 묶음 87 #436: 지도 띠 「문 앞」에서 누르면 입장 화면 없이 바로 싸움
+  final bool autoStart;
   final Duration tickInterval;
 
   @override
@@ -66,6 +70,11 @@ class _AshBattleScreenState extends State<AshBattleScreen> {
   void initState() {
     super.initState();
     _c.holdNoticesWhile(true);
+    if (widget.autoStart) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _start();
+      });
+    }
   }
 
   @override

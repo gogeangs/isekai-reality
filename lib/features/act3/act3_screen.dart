@@ -15,6 +15,7 @@ import '../bulssi/spirit_art.dart' show SpiritMood;
 import '../smithy/equipment_view.dart';
 import '../village/tavern_screen.dart';
 import 'act3_town.dart';
+import 'lamp_turn_view.dart';
 import 'region_screens.dart';
 
 /// 3막에 들어간다 (마을의 다리 · 지도 「여정」): 처음이면 다리 장면부터
@@ -1122,6 +1123,9 @@ class Act3BattleScreen extends StatefulWidget {
 class _Act3BattleScreenState extends State<Act3BattleScreen> {
   AppController get c => widget.controller;
   Battle? _battle;
+
+  /// 묶음 87 #439: 등불 보스는 턴제
+  LampTurn? _lamp;
   Act3FightResult? _result;
   late final A3Enc? _enc = widget.encounter;
   late final PlaceInfo? _place = Act3Rules.place(_enc?.place ?? widget.placeId ?? '');
@@ -1162,6 +1166,16 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
       }
     }
     final e = _enc;
+    if (e != null && c.isLampTurn(e)) {
+      final t = c.startLampTurn(e);
+      if (!mounted) return;
+      if (t == null) {
+        Navigator.of(context).pop();
+        return;
+      }
+      setState(() => _lamp = t);
+      return;
+    }
     final b = e != null ? c.startEncounter(e) : c.startAct3Fight(widget.placeId ?? '');
     if (!mounted) return;
     if (b == null) {
@@ -1172,7 +1186,8 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
   }
 
   Future<void> _finish() async {
-    final r = await c.finishAct3Fight(_battle!);
+    final l = _lamp;
+    final r = l != null ? await c.finishLampTurn(l) : await c.finishAct3Fight(_battle!);
     if (mounted) setState(() => _result = r);
   }
 
@@ -1211,10 +1226,19 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
               OrnateTopBar(title: _title, onBack: null),
               const SizedBox(height: 10),
               Expanded(
-                child: b == null
-                    ? const SizedBox()
-                    : _result != null
-                        ? _resultView(_result!)
+                child: _result != null
+                    ? _resultView(_result!)
+                    : _lamp != null
+                        ? LampTurnView(
+                            key: const Key('lampTurn'),
+                            controller: c,
+                            turn: _lamp!,
+                            background: _enc?.background,
+                            fast: c.fastBattle,
+                            onFinished: _finish,
+                          )
+                    : b == null
+                        ? const SizedBox()
                         : BattleView(
                             battle: b,
                             fit: true,
@@ -1266,7 +1290,7 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
   }
 
   Widget _resultView(Act3FightResult r) {
-    final foe = _battle!.floors.first.monster;
+    final foe = _battle?.floors.first.monster ?? _enc!.foes.first;
     return ListView(children: [
       BulssiLine(
           line: r.won

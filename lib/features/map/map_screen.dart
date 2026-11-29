@@ -30,7 +30,7 @@ import '../../theme/top_notice.dart';
 import '../tutorial/targets.dart';
 import '../lens/lens_screen.dart' show openLens;
 import '../jobs/job_skill_bar.dart';
-import '../act2/ash_battle_screen.dart' show openRift;
+import '../act2/ash_battle_screen.dart' show openRift, AshBattleScreen;
 import '../highland/highland_screen.dart' show openSkyIsland;
 import '../act3/act3_screen.dart' show openJourney;
 
@@ -64,6 +64,9 @@ class MapScreen extends StatefulWidget {
   /// 아래 던전 띠 높이
   static const double stripH = 58;
 
+  /// 묶음 87 #436: 「문 앞 · 잿빛 군주」 한 줄 높이
+  static const double kingH = 34;
+
   /// 원정 한 줄 띠 높이 (던전 띠보다 낮게)
   static const double expStripH = 44;
 
@@ -78,6 +81,21 @@ class _MapScreenState extends State<MapScreen> {
   bool _expOpen = false;
 
   AppController get controller => widget.controller;
+
+  /// 묶음 87 #436: 「문 앞」 한 줄 → 본체 전투 바로 (HP가 없거나 움직이는 중이면 던전과 같은 안내)
+  void _openKing() {
+    final c = controller;
+    if (c.hp <= 0) {
+      showTopNotice(context, '많이 지쳤어. 여관에서 쉬거나 물약을 마시고 오자.');
+      return;
+    }
+    if (!c.canFightNow) {
+      showTopNotice(context, '움직이는 중엔 위험해! 멈춰 서서 던전을 열자.');
+      return;
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => AshBattleScreen(controller: c, king: true, autoStart: true)));
+  }
 
   // 묶음 66 #267: 몬스터 칸이 바뀌는 때 (30초마다 확인, 바뀌면 짧게 사라졌다 나타남)
   Timer? _slotTimer;
@@ -144,14 +162,16 @@ class _MapScreenState extends State<MapScreen> {
             : MapScreen.expStripH;
     // 묶음 78 #360: 원정 목록을 펼친 동안 (뒤 지도 어둡게 · 돋보기 · 칩은 숨김)
     final expOpen = _expOpen && actives.isNotEmpty && returned.isEmpty;
-    const expBottom = MapScreen.stripH + 2;
+    // 묶음 87 #436: 본체 「문 앞」이 열려 있으면 던전 띠 위에 금색 한 줄
+    final tut = controller.inTutorial;
+    final kingH = controller.kingOpen && !tut ? MapScreen.kingH : 0.0;
+    final expBottom = MapScreen.stripH + 2 + kingH;
     final cardBottom = expBottom + (away ? expH + 6 : 0);
     final card = spawn != null;
     final coverBottom = cardBottom + (card ? 150 : 0) + 4;
     // 위쪽: 프로필·설정 버튼 줄 (+ 걸린 물약이 있으면 작은 줄)
     // 묶음 20 #158: 프로필·정령 배지·우편·설정 아래까지 (그 뒤에 몬스터·채집이 숨지 않게)
     final coverTop = top + 112 + (buffs.isEmpty ? 0 : 34);
-    final tut = controller.inTutorial;
     return Stack(
       children: [
         Positioned.fill(
@@ -262,7 +282,7 @@ class _MapScreenState extends State<MapScreen> {
         if (!tut && !expOpen)
           Positioned(
             left: 12,
-            bottom: (away ? cardBottom - 6 : MapScreen.stripH) + (card ? 150 : 0) + 2,
+            bottom: (away ? cardBottom - 6 : MapScreen.stripH + kingH) + (card ? 150 : 0) + 2,
             child: IgnorePointer(
               child: Container(
                 key: const Key('spawnSlotLine'),
@@ -293,6 +313,14 @@ class _MapScreenState extends State<MapScreen> {
             onOpen: widget.onOpenDungeon,
           ),
         ),
+        if (kingH > 0)
+          Positioned(
+            left: 10,
+            right: 10,
+            bottom: MapScreen.stripH - 2,
+            height: kingH - 2,
+            child: KingGateLine(onTap: _openKing),
+          ),
       ],
     );
   }

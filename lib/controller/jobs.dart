@@ -580,6 +580,11 @@ extension JobOps on AppController {
 
   /// 묶음 86 #431: 예전 계정(직업마다 따로 받던 포인트)이 주머니보다 많이 썼으면 모두 돌려받은 상태로
   Future<void> _fitSkillPool() async {
+    // 묶음 87 #434: 전직의 증표는 없앰 — 남은 기록도 지움 (돌려주는 것 없음)
+    const tokenKeys = ['tokenFrom', 'tokensBought', 'tokensUsed', 'tokenShopWeek'];
+    if (tokenKeys.any(_jobs.marks.containsKey)) {
+      await _saveJobs(_jobs.copyWith(marks: {..._jobs.marks}..removeWhere((k, _) => tokenKeys.contains(k))));
+    }
     if (!_jobs.awakened || skillPointsSpentAll <= skillPointsTotal) return;
     await resetSkills();
   }
@@ -1464,9 +1469,7 @@ extension JobOps on AppController {
   Future<int> _jobBuyRefund(int price, {bool potion = false}) async {
     if (!_jobs.awakened || price <= 0) return 0;
     var cut = 0.0;
-    // 묶음 86 #425: 공용 스킬 「흥정」 → 잡화상 값 조금 싸게 (산 값 일부를 돌려받음)
-    final hg = commonLevel(JobSkill.bookHaggle);
-    if (hg > 0) cut += JobRules.haggleCut(hg);
+    // 묶음 87 #435: 공용 「흥정」은 값 자체를 깎아 보여 줌 (shopPrice) — 여기서는 안 셈
     if (potion) {
       cut += JobRules.potionWholesale * jobTrait(JobId.potionMerchant);
     }

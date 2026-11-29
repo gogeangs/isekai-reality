@@ -580,6 +580,11 @@ extension JobOps on AppController {
 
   /// 묶음 86 #431: 예전 계정(직업마다 따로 받던 포인트)이 주머니보다 많이 썼으면 모두 돌려받은 상태로
   Future<void> _fitSkillPool() async {
+    // 묶음 87 #434: 전직의 증표는 없앰 — 남은 기록도 지움 (돌려주는 것 없음)
+    const tokenKeys = ['tokenFrom', 'tokensBought', 'tokensUsed', 'tokenShopWeek'];
+    if (tokenKeys.any(_jobs.marks.containsKey)) {
+      await _saveJobs(_jobs.copyWith(marks: {..._jobs.marks}..removeWhere((k, _) => tokenKeys.contains(k))));
+    }
     if (!_jobs.awakened || skillPointsSpentAll <= skillPointsTotal) return;
     await resetSkills();
   }

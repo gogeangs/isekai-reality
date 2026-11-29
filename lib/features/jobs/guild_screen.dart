@@ -139,7 +139,6 @@ class _GuildScreenState extends State<GuildScreen> {
         showTopNotice(context, '이제 ${c.pairName ?? JobRules.info(main).name}예요');
       case JobChange.noGold:
         showTopNotice(context, '금화가 ${comma(plan.gold - c.player.gold)} 더 필요해요', icon: Icons.info_outline_rounded);
-      case JobChange.noToken:
       case JobChange.same:
       case JobChange.cannot:
         break;
@@ -188,7 +187,7 @@ class _GuildScreenState extends State<GuildScreen> {
                   key: const Key('guildScroll'),
                   padding: EdgeInsets.fromLTRB(14, pad.top + 6, 14, 12),
                   children: [
-                    // 위: 뒤로 · 조합 + 증표 칩
+                    // 위: 뒤로 · 조합
                     Row(children: [
                       Expanded(child: OrnateTopBar(title: '조합', onBack: () => Navigator.of(context).maybePop())),
                     ]),

@@ -1,5 +1,5 @@
 // 묶음 57 #249: 직업 개편 — 전투 6 · 생산 6 · 히든 8, 주 1 + 보조 1, 보조 각인 · 짝 이름 · 숨은 특별 짝 10,
-// 전직의 증표, 직업마다 따로 쌓이는 스킬 포인트. 수치는 모두 숨은 규칙 (화면엔 문장만).
+// 직업마다 따로 쌓이는 스킬 포인트(묶음 86부터 한 주머니). 수치는 모두 숨은 규칙 (화면엔 문장만).
 
 import 'job_rules.dart';
 import 'lens_rules.dart';
@@ -202,10 +202,6 @@ abstract final class JobPairRules {
   static const int imprintDeepLevel = 30;
   static const int subJobLevel = 20;
 
-  /// 전직의 증표: 일주일에 5만 보마다 1장 · 조합 상점에서 주에 1장 (금화)
-  static const int tokenSteps = 50000;
-  static const int tokenShopGold = 300;
-  static const int changeGold = 100;
 
   /// 묶음 86 #432: 주 직업 바꾸기 레벨 × 500 · 보조 바꾸기 · 빼기 레벨 × 250
   static const int mainChangePerLevel = 500;

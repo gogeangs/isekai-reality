@@ -618,3 +618,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-11-23 | sky_stair | 하늘 계단 줄임 — 구름 덩어리 높이(약 290px) 안에 들어가게, 512×512 아래 가운데 (덮어씀) |
 | 2026-11-26 | garden_plot_ready_herb, garden_plot_ready_mushroom, garden_plot_grow_mushroom, garden_plot_ready_glow | 약초밭 씨앗별 밭 그림(#411) 512×512 투명 — 약초·버섯 다 자람, 버섯 자라는 중, 빛 씨앗 다 자람. 나무 틀 크기·바닥선을 garden_plot_ready에 맞춤 |
 | 2026-11-26 | garden_plot_ready_herb, garden_plot_ready_mushroom, garden_plot_ready_glow | 약초밭 다 자람 3장 다시 그림(#411) — 빛 번짐 없이 또렷한 반짝임, 틀 크기·바닥선은 garden_plot_ready에 맞춤 |
+| 2026-11-29 | skill_bookFirstAid, skill_bookDoubleSlash, skill_bookPurify, skill_bookAimCrit, skill_bookQuickStep, skill_bookGatherKnack, skill_bookHaggle, skill_bookSturdy, item_skillBook (.webp) | 공용 스킬 아이콘 8 · 스킬북 아이템 1 (묶음 86) 512×512 투명 webp |

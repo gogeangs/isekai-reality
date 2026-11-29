@@ -35,7 +35,7 @@ LampTurn make(int region, int lv, int seed, {bool allies = true, List<StoryAlly>
   final regLv = Act3Rules.regions[region].level;
   return LampTurn(
     boss: LampBoss.values[region],
-    level: math.max(lv, regLv),
+    level: Act3Rules.foeLevel(lv, regLv),
     region: region,
     heroMaxHp: hero.playerMaxHp,
     heroHp: hero.playerMaxHp,
@@ -90,7 +90,7 @@ void main() {
       print(smart ? '== 예고를 보고' : '== 예고 무시');
       print('지역 | Lv | 이김% | 평균 턴(이긴 판) | 남은 HP% | 동료 둘 다 쉼% ');
       for (var r = 0; r < 5; r++) {
-        for (final lv in [Act3Rules.regions[r].level, 31]) {
+        for (final lv in {Act3Rules.regions[r].level, Act3Rules.regions[r].level + 5, 31}) {
           var w = 0, turns = 0, rest = 0;
           var hpLeft = 0.0;
           const n = 400;

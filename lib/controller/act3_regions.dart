@@ -271,25 +271,61 @@ extension Act3RegionsOps on AppController {
         if (_rh(r, 'lamp')) ...r.shopMore,
       ];
 
-  int regionPrice(RegionContent r, ShopItem item) {
+  /// 마을 가게 원래 값 (흑등 상회는 웃돈)
+  int regionListPrice(RegionContent r, ShopItem item) {
     final p = TownRules.info(item).price;
     return regionShopDark(r) ? (p * RegionRules.darkPrice).round() : p;
   }
 
-  /// 마을 가게에서 산다 (흑등 상회는 웃돈을 더 냄)
+  /// 마을 가게에서 실제로 내는 값 — 묶음 88 #441: 공용 「흥정」이면 깎임 (1 금화 아래 버림 · 최소 1)
+  int regionPrice(RegionContent r, ShopItem item) {
+    final p = regionListPrice(r, item);
+    final hg = haggleLevel;
+    if (hg <= 0 || p <= 0) return p;
+    return math.max(1, (p * (1 - JobRules.haggleCut(hg))).floor());
+  }
+
+  /// 마을 가게에서 지금 살 수 있는지 (금화는 이 가게 값으로)
+  PurchaseCheck regionCanBuy(RegionContent r, ShopItem item) {
+    final c = canBuy(item);
+    if (c == PurchaseCheck.ok && player.gold < regionPrice(r, item)) return PurchaseCheck.notEnoughCrystals;
+    return c;
+  }
+
+  /// 마을 가게에서 한 번에 살 수 있는 수 (금화 · 하루 개수 · 가방)
+  int regionMaxBuy(RegionContent r, ShopItem item) {
+    if (regionCanBuy(r, item) != PurchaseCheck.ok) return 0;
+    return math.max(0, math.min(shopMaxBuy(item), player.gold ~/ math.max(1, regionPrice(r, item))));
+  }
+
+  /// 마을 가게에서 산다 (흑등 상회는 웃돈을 더 냄 · 흥정이면 깎인 값만)
   Future<PurchaseCheck> regionBuy(RegionContent r, ShopItem item) async {
-    final extra = regionPrice(r, item) - TownRules.info(item).price;
-    if (extra > 0 && player.gold < regionPrice(r, item)) return PurchaseCheck.notEnoughCrystals;
+    final pay = regionPrice(r, item);
+    if (player.gold < pay) return PurchaseCheck.notEnoughCrystals;
     final res = await buy(item);
-    if (res == PurchaseCheck.ok && extra > 0) {
+    // buy 는 잡화상 값(흥정 반영)만 냄 → 이 가게 값과의 차이를 더 냄
+    final extra = pay - shopPrice(item);
+    if (res == PurchaseCheck.ok && extra != 0) {
       await _serial(() async {
         final today = await _todayRecord();
-        await _save(today.copyWith(
-            spends: DailyRecord.addCounts(today.spends, {Wallet.gold: extra})));
+        await _save(extra > 0
+            ? today.copyWith(spends: DailyRecord.addCounts(today.spends, {Wallet.gold: extra}))
+            : today.copyWith(gains: DailyRecord.addCounts(today.gains, {Wallet.gold: -extra})));
         _notify();
       });
     }
     return res;
+  }
+
+  Future<(int, PurchaseCheck)> regionBuyMany(RegionContent r, ShopItem item, int n) async {
+    var bought = 0;
+    var last = PurchaseCheck.ok;
+    for (var k = 0; k < n; k++) {
+      last = await regionBuy(r, item);
+      if (last != PurchaseCheck.ok) break;
+      bought++;
+    }
+    return (bought, last);
   }
 
   int get _dayNo {

@@ -34,7 +34,7 @@ Foe foe(MonsterId m, A3Kind k, int lv, int region) {
     _ => (Act3Rules.fieldHp, Act3Rules.fieldAttack),
   };
   final regLv = Act3Rules.regions[region].level;
-  final b = BattleRules.fieldFoe(level: math.max(lv, regLv), monster: m);
+  final b = BattleRules.fieldFoe(level: Act3Rules.foeLevel(lv, regLv), monster: m);
   final scale = region == 0 ? 1.0 : RegionRules.hpScale(Region.values[region]);
   final tune = over.containsKey(k) || const bool.fromEnvironment('BEFORE')
       ? 1.0
@@ -106,7 +106,7 @@ void main() {
       final floors = [for (final f in fl) if (!f.boss) f.foes];
       final mid = [for (final f in fl) if (f.boss && !f.lamp) f.foes];
       final den = [reg?.hidden.boss ?? MonsterId.ashWolfAlpha];
-      for (final lv in [Act3Rules.regions[r].level, 31]) {
+      for (final lv in {Act3Rules.regions[r].level, Act3Rules.regions[r].level + 5, 31}) {
         String pc(double x) => '${(100 * x).round()}%';
         print('${r + 1} | $lv | ${pc(rate(r, lv, A3Kind.field, fields))} | ${pc(rate(r, lv, A3Kind.floor, floors))} | '
             '${pc(rate(r, lv, A3Kind.mid, mid))} | ${pc(lampRate(r, lv))} (실시간 ${pc(rate(r, lv, A3Kind.lamp, [reg?.floors[4].foes ?? BaldrinRules.floors[4].foes]))}) | ${pc(rate(r, lv, A3Kind.den, [den]))}');

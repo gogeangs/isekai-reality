@@ -338,9 +338,12 @@ class _ShopScreenState extends State<ShopScreen> {
 }
 
 /// 몇 개 살지 고르기 (#227 시안 ②). 최대가 1이면 − + 없이 바로 확인
+/// 묶음 88 #441: [price] · [max] 를 주면 그 가게 값으로 (3막 지역 마을 가게)
 Future<int?> showBuySheet(
-    BuildContext context, AppController c, ShopItemInfo info) {
-  final max = c.shopMaxBuy(info.item);
+    BuildContext context, AppController c, ShopItemInfo info, {int? price, int? listPrice, int? max}) {
+  final max0 = max ?? c.shopMaxBuy(info.item);
+  final each = price ?? c.shopPrice(info.item);
+  final haggled = each < (listPrice ?? info.price);
   var n = 1;
   return showModalBottomSheet<int>(
     context: context,
@@ -351,7 +354,7 @@ Future<int?> showBuySheet(
     builder: (sheet) => SafeArea(
       child: StatefulBuilder(builder: (sheet, set) {
         final gold = c.player.gold;
-        final total = n * c.shopPrice(info.item);
+        final total = n * each;
         final left = c.shopLeft(info.item);
         final period = info.limit == ShopLimit.perDay ? '오늘' : '이번 주';
         Widget round(IconData icon, Key key, VoidCallback? on) => SizedBox(
@@ -403,7 +406,7 @@ Future<int?> showBuySheet(
                   key: const Key('buyOwned'),
                   style: const TextStyle(
                       color: AppColors.textMuted, fontSize: 13)),
-              if (max > 1) ...[
+              if (max0 > 1) ...[
                 const SizedBox(height: 12),
                 Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   round(Icons.remove_rounded, const Key('buyMinus'),
@@ -416,12 +419,12 @@ Future<int?> showBuySheet(
                         style: AppText.title(26, color: AppColors.text)),
                   ),
                   round(Icons.add_rounded, const Key('buyPlus'),
-                      n < max ? () => set(() => n++) : null),
+                      n < max0 ? () => set(() => n++) : null),
                   const SizedBox(width: 10),
                   TextButton(
                     key: const Key('buyMax'),
-                    onPressed: n < max ? () => set(() => n = max) : null,
-                    child: Text('최대 $max',
+                    onPressed: n < max0 ? () => set(() => n = max0) : null,
+                    child: Text('최대 $max0',
                         style: const TextStyle(
                             color: AppColors.goldBright,
                             fontWeight: FontWeight.w800)),
@@ -436,7 +439,7 @@ Future<int?> showBuySheet(
                 Text('합계 금화 ${comma(total)}',
                     key: const Key('buyTotal'),
                     style: AppText.title(16, color: AppColors.goldBright)),
-                if (c.haggleLevel > 0) ...[
+                if (haggled) ...[
                   const SizedBox(width: 6),
                   const HaggleTag(),
                 ],
@@ -469,7 +472,7 @@ Future<int?> showBuySheet(
                     label: '$n개 사기',
                     height: 46,
                     fontSize: 16,
-                    onPressed: max > 0 ? () => Navigator.of(sheet).pop(n) : null,
+                    onPressed: max0 > 0 ? () => Navigator.of(sheet).pop(n) : null,
                   ),
                 ),
               ]),

@@ -621,3 +621,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-11-29 | monster_cartWheel, monster_orbenFinal (.webp) | 3막 보스 턴제(#439) 바퀴 조각 · 오르벤 3단계 512×512 투명 webp, 다른 몬스터처럼 470px 안 가운데 |
 | 2026-11-29 | fx_armorHarden, fx_armorCrack, fx_lightSteal (.webp) | 3막 보스 턴제(#439) 효과 — 굳은 갑옷 · 갑옷 금 감 · 빛을 빼앗아요 512×512 투명 webp, 빨간 테두리 지움 |
 | 2026-11-29 | fx_rootBind.webp | 3막 보스 턴제(#439) 뿌리 묶기 효과 512×384 투명 webp, 그린 구도 그대로 바닥 380 |
+| 2026-11-30 | mat_hollowPlate, mat_cartWheel, mat_elderBark, mat_captainCrest, mat_undyingEmber (.webp) | 3막 등불 보스 재료 5종(#444) 512×512 투명 webp (기존 mat_boss…는 192×192) |

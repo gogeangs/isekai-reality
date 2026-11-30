@@ -6,7 +6,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../../theme/top_notice.dart';
 import '../smithy/equipment_view.dart';
-import '../town/shop_screen.dart' show ShopItemIcon, ShopScreen;
+import '../town/shop_screen.dart' show HaggleTag, ShopItemIcon, ShopScreen, showBuySheet;
 import 'act3_screen.dart';
 import 'region_screens.dart';
 
@@ -320,6 +320,19 @@ class TownScreen extends StatelessWidget {
                       ],
                     ),
                   ),
+                  // 묶음 89 #443: 흥정이면 원래 값 줄 그음 + 「흥정」 · 몇 개 살지 고르는 창
+                  if (c.shopPrice(item) < info.price) ...[
+                    Text('${info.price}',
+                        key: Key('stallWas_${item.name}'),
+                        style: const TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor: AppColors.textMuted)),
+                    const SizedBox(width: 4),
+                    const HaggleTag(),
+                    const SizedBox(width: 4),
+                  ],
                   TextButton(
                     key: Key('stall_${item.name}'),
                     style: gameButtonStyle(gold: check == PurchaseCheck.ok),
@@ -328,12 +341,14 @@ class TownScreen extends StatelessWidget {
                         showTopNotice(context, ShopScreen.reason(check, info, c.player.gold, price: c.shopPrice(item)));
                         return;
                       }
-                      final r = await c.buy(item);
+                      final n = await showBuySheet(context, c, info);
+                      if (n == null || n <= 0 || !context.mounted) return;
+                      final (bought, r) = await c.buyMany(item, n);
                       if (!context.mounted) return;
                       showTopNotice(
                           context,
-                          r == PurchaseCheck.ok
-                              ? '${info.name}을(를) 샀어요'
+                          bought > 0
+                              ? '${info.name}을(를) 샀어요${bought > 1 ? ' ×$bought' : ''}'
                               : ShopScreen.reason(r, info, c.player.gold, price: c.shopPrice(item)));
                     },
                     child: Text('금화 ${c.shopPrice(item)}'),

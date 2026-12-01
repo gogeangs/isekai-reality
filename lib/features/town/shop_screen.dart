@@ -246,8 +246,7 @@ class _ShopScreenState extends State<ShopScreen> {
   // ───────────────────────── 사기 탭
 
   /// 살 수 없는 카드(다 산 것·레벨 전)는 흐리게 맨 아래로
-  bool _dim(PurchaseCheck check) =>
-      check == PurchaseCheck.limitReached || check == PurchaseCheck.levelTooLow;
+  bool _dim(PurchaseCheck check) => shopDim(check);
 
   List<Widget> _buyTab() {
     final hasLocation = c.lastFix != null;
@@ -297,7 +296,7 @@ class _ShopScreenState extends State<ShopScreen> {
           for (var k = 0; k < sorted.length; k += 2) ...[
             EqualHeightRow(gap: 10, children: [
               for (final i in sorted.skip(k).take(2))
-                _ItemCard(
+                ShopItemCard(
                   key: Key('shopItem_${i.item.name}'),
                   controller: c,
                   info: i,
@@ -315,26 +314,30 @@ class _ShopScreenState extends State<ShopScreen> {
     ];
   }
 
-  Future<void> _tapItem(ShopItemInfo info, PurchaseCheck check) async {
-    if (check != PurchaseCheck.ok) {
-      showTopNotice(context, switch (check) {
-        PurchaseCheck.limitReached => info.limit == ShopLimit.perDay
-            ? '내일 다시 살 수 있어요'
-            : '월요일에 다시 살 수 있어요',
-        _ => ShopScreen.reason(check, info, c.player.gold, price: c.shopPrice(info.item)),
-      });
-      return;
-    }
-    final n = await showBuySheet(context, c, info);
-    if (n == null || n <= 0 || !mounted) return;
-    final (bought, last) = await c.buyMany(info.item, n);
-    if (!mounted) return;
-    showTopNotice(
-        context,
-        bought > 0
-            ? '${ShopScreen.boughtLine(info.item)}${bought > 1 ? ' ×$bought' : ''}'
-            : ShopScreen.reason(last, info, c.player.gold, price: c.shopPrice(info.item)));
+  Future<void> _tapItem(ShopItemInfo info, PurchaseCheck check) => shopTapItem(context, c, info, check);
+}
+
+/// 하루 · 주 개수를 다 샀거나 레벨이 모자라면 흐리게 (잡화상 · 노점)
+bool shopDim(PurchaseCheck check) => check == PurchaseCheck.limitReached || check == PurchaseCheck.levelTooLow;
+
+/// 물건 칸을 누름: 못 사면 이유 알림, 살 수 있으면 개수 고르는 창 → 사기 (잡화상 · 노점)
+Future<void> shopTapItem(BuildContext context, AppController c, ShopItemInfo info, PurchaseCheck check) async {
+  if (check != PurchaseCheck.ok) {
+    showTopNotice(context, switch (check) {
+      PurchaseCheck.limitReached => info.limit == ShopLimit.perDay ? '내일 다시 살 수 있어요' : '월요일에 다시 살 수 있어요',
+      _ => ShopScreen.reason(check, info, c.player.gold, price: c.shopPrice(info.item)),
+    });
+    return;
   }
+  final n = await showBuySheet(context, c, info);
+  if (n == null || n <= 0 || !context.mounted) return;
+  final (bought, last) = await c.buyMany(info.item, n);
+  if (!context.mounted) return;
+  showTopNotice(
+      context,
+      bought > 0
+          ? '${ShopScreen.boughtLine(info.item)}${bought > 1 ? ' ×$bought' : ''}'
+          : ShopScreen.reason(last, info, c.player.gold, price: c.shopPrice(info.item)));
 }
 
 /// 몇 개 살지 고르기 (#227 시안 ②). 최대가 1이면 − + 없이 바로 확인
@@ -503,8 +506,9 @@ class ShopItemIcon extends StatelessWidget {
   }
 }
 
-class _ItemCard extends StatelessWidget {
-  const _ItemCard({
+/// 잡화상 · 피피의 노점(묶음 94 #470) 같이 쓰는 물건 칸
+class ShopItemCard extends StatelessWidget {
+  const ShopItemCard({
     super.key,
     required this.controller,
     required this.info,

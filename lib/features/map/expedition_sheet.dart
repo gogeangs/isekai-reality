@@ -520,10 +520,13 @@ class _InfoRow extends StatelessWidget {
 /// 원정 중인 정령 안내 (지도 아래)
 class ExpeditionCard extends StatelessWidget {
   const ExpeditionCard(
-      {super.key, required this.controller, required this.ex, this.others = 0});
+      {super.key, required this.controller, required this.ex, this.others = 0, this.onRush});
 
   final AppController controller;
   final Expedition ex;
+
+  /// 「바로」 버튼: 서두르기 창 (없으면 여기서 바로 연다)
+  final VoidCallback? onRush;
 
   /// 함께 나가 있는 다른 원정 수
   final int others;
@@ -537,6 +540,9 @@ class ExpeditionCard extends StatelessWidget {
     final left = ex.returnAt.difference(now);
     final pet = ex.petUid == null ? null : controller.pets.byUid(ex.petUid!);
     // 묶음 78 #360: 한 줄짜리 낮은 카드 (얼굴 · 이름 · 가는 중/돌아오는 중 · 막대 · 남은 시간 · 묶음 90 #445: 「시간 절반」 광고 없앰)
+    // 묶음 94 #473: SE처럼 좁으면 HP · MP 줄은 아래 줄로 (「바로」 버튼에 가리지 않게)
+    final narrow = MediaQuery.sizeOf(context).width < 390;
+    final loss = ex.decided && (ex.hpLost > 0 || ex.mpLost > 0) ? expeditionLossLine(ex) : null;
     return Container(
       key: Key('expCard_${ex.spawnId}'),
       height: MapScreenSizes.expCardH,
@@ -566,7 +572,7 @@ class ExpeditionCard extends StatelessWidget {
                 child: Text(
                     '${ex.petName ?? controller.firstSpiritName} · ${going ? '가는 중' : '돌아오는 중'}'
                     '${others > 0 ? ' (외 $others마리)' : ''}'
-                    '${ex.decided && (ex.hpLost > 0 || ex.mpLost > 0) ? ' · ${expeditionLossLine(ex)}' : ''}',
+                    '${loss != null && !narrow ? ' · $loss' : ''}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(color: AppColors.text, fontSize: 13.5, fontWeight: FontWeight.w700)),
@@ -575,11 +581,75 @@ class ExpeditionCard extends StatelessWidget {
               Text(_minutes(left.isNegative ? Duration.zero : left),
                   style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
             ]),
-            const SizedBox(height: 5),
+            if (loss != null && narrow)
+              Text(loss,
+                  key: Key('expCardLoss_${ex.spawnId}'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+            SizedBox(height: loss != null && narrow ? 3 : 5),
             GlowBar(ratio: total <= 0 ? 1 : (done / total).clamp(0.0, 1.0), colors: BarColors.mana, height: 6),
           ]),
         ),
+        RushChip(
+          controller: controller,
+          ex: ex,
+          onTap: onRush ?? () => showRushSheet(context, controller, ex),
+        ),
       ]),
+    );
+  }
+}
+
+/// 묶음 94 #473: 원정 카드 오른쪽 작은 금색 「바로」 + 아래 마석 · 광고 표시. 누르면 「서두를까?」 창.
+/// 1분 미만 남았으면 숨김, 마석이 모자라고 오늘 광고도 다 썼으면 흐리게(누르면 창에서 이유).
+class RushChip extends StatelessWidget {
+  const RushChip({super.key, required this.controller, required this.ex, required this.onTap});
+
+  final AppController controller;
+  final Expedition ex;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final left = ex.returnAt.difference(c.now);
+    if (!c.canRush(ex) || left < const Duration(minutes: 1)) return const SizedBox.shrink();
+    final byAd = c.canRushByAd(ex);
+    final dim = c.player.manaStones < c.rushCost(ex) && !byAd;
+    final chip = Column(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+        height: 24,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(
+          gradient: kGoldGradient,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.bolt_rounded, size: 15, color: AppColors.goldInk),
+          SizedBox(width: 1),
+          Text('바로', style: TextStyle(color: AppColors.goldInk, fontSize: 12.5, fontWeight: FontWeight.w900)),
+        ]),
+      ),
+      const SizedBox(height: 2),
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        const GameIcon('mana_stone', size: 12),
+        if (byAd) ...[
+          const SizedBox(width: 3),
+          const Icon(Icons.play_circle_fill_rounded, size: 12, color: AppColors.textMuted),
+        ],
+      ]),
+    ]);
+    return GestureDetector(
+      key: Key('expRush_${ex.spawnId}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 52, minHeight: 44),
+        padding: const EdgeInsets.only(left: 8),
+        alignment: Alignment.center,
+        child: dim ? Opacity(key: Key('expRushDim_${ex.spawnId}'), opacity: 0.4, child: chip) : chip,
+      ),
     );
   }
 }
@@ -709,7 +779,16 @@ class ExpeditionStrip extends StatelessWidget {
                             onToggle(); // ⑥ 서두르기 창을 열면 목록은 접힘
                             onRush!(ex);
                           },
-                    child: ExpeditionCard(controller: c, ex: ex),
+                    child: ExpeditionCard(
+                      controller: c,
+                      ex: ex,
+                      onRush: onRush == null
+                          ? null
+                          : () {
+                              onToggle();
+                              onRush!(ex);
+                            },
+                    ),
                   ),
                   const SizedBox(height: 4),
                 ],
@@ -770,6 +849,13 @@ class ExpeditionStrip extends StatelessWidget {
                 : '빠른 도착 ${_minutes(left.isNegative ? Duration.zero : left)}',
             style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
           ),
+          // 묶음 94 #473: 한 마리면 띠에도 「바로」
+          if (actives.length == 1)
+            RushChip(
+              controller: c,
+              ex: first,
+              onTap: onRush != null ? () => onRush!(first) : () => showRushSheet(context, c, first),
+            ),
           // 묶음 78 #360: 여럿이면 펼칠 수 있다는 ⌃
           if (actives.length > 1)
             const Icon(Icons.keyboard_arrow_up_rounded, key: Key('expeditionUp'), color: AppColors.goldBright),

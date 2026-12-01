@@ -6,7 +6,8 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../../theme/top_notice.dart';
 import '../smithy/equipment_view.dart';
-import '../town/shop_screen.dart' show HaggleTag, ShopItemIcon, ShopScreen, showBuySheet;
+import '../town/shop_screen.dart' show ShopItemCard, shopDim, shopTapItem;
+import '../village/board_parchment.dart' show EqualHeightRow;
 import 'act3_screen.dart';
 import 'region_screens.dart';
 
@@ -297,65 +298,41 @@ class TownScreen extends StatelessWidget {
           const SizedBox(height: 2),
           const KText('아르카 잡화상과 같은 값 · 하루 개수도 함께 세요.',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-          for (final item in c.stallItems)
-            Builder(builder: (context) {
-              final info = TownRules.info(item);
-              final check = c.canBuy(item);
-              return Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Row(children: [
-                  SizedBox(width: 44, height: 44, child: ShopItemIcon(c: c, info: info)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(info.name,
-                            style: const TextStyle(
-                                color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w700)),
-                        KText(info.description,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
-                      ],
+          const SizedBox(height: 8),
+          // 묶음 94 #470: 잡화상과 같은 2열 격자 (못 사는 것은 흐리게 · 뒤로)
+          ...() {
+            final infos = [for (final item in c.stallItems) TownRules.info(item)];
+            final checks = {for (final i in infos) i.item: c.canBuy(i.item)};
+            final sorted = [
+              for (final i in infos)
+                if (!shopDim(checks[i.item]!)) i,
+              for (final i in infos)
+                if (shopDim(checks[i.item]!)) i,
+            ];
+            if (sorted.isEmpty) {
+              return const <Widget>[
+                KText('오늘은 펼쳐 둔 물건이 없어요.',
+                    key: Key('stallEmpty'), style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+              ];
+            }
+            return <Widget>[
+              for (var k = 0; k < sorted.length; k += 2) ...[
+                if (k > 0) const SizedBox(height: 10),
+                EqualHeightRow(gap: 10, children: [
+                  for (final i in sorted.skip(k).take(2))
+                    ShopItemCard(
+                      key: Key('stall_${i.item.name}'),
+                      controller: c,
+                      info: i,
+                      check: checks[i.item]!,
+                      dim: shopDim(checks[i.item]!),
+                      onTap: () => shopTapItem(context, c, i, checks[i.item]!),
                     ),
-                  ),
-                  // 묶음 89 #443: 흥정이면 원래 값 줄 그음 + 「흥정」 · 몇 개 살지 고르는 창
-                  if (c.shopPrice(item) < info.price) ...[
-                    Text('${info.price}',
-                        key: Key('stallWas_${item.name}'),
-                        style: const TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 12,
-                            decoration: TextDecoration.lineThrough,
-                            decorationColor: AppColors.textMuted)),
-                    const SizedBox(width: 4),
-                    const HaggleTag(),
-                    const SizedBox(width: 4),
-                  ],
-                  TextButton(
-                    key: Key('stall_${item.name}'),
-                    style: gameButtonStyle(gold: check == PurchaseCheck.ok),
-                    onPressed: () async {
-                      if (check != PurchaseCheck.ok) {
-                        showTopNotice(context, ShopScreen.reason(check, info, c.player.gold, price: c.shopPrice(item)));
-                        return;
-                      }
-                      final n = await showBuySheet(context, c, info);
-                      if (n == null || n <= 0 || !context.mounted) return;
-                      final (bought, r) = await c.buyMany(item, n);
-                      if (!context.mounted) return;
-                      showTopNotice(
-                          context,
-                          bought > 0
-                              ? '${info.name}을(를) 샀어요${bought > 1 ? ' ×$bought' : ''}'
-                              : ShopScreen.reason(r, info, c.player.gold, price: c.shopPrice(item)));
-                    },
-                    child: Text('금화 ${c.shopPrice(item)}'),
-                  ),
+                  if (sorted.length - k == 1) const SizedBox.shrink(),
                 ]),
-              );
-            }),
+              ],
+            ];
+          }(),
         ],
       ),
     );

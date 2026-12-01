@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'element_rules.dart';
+import 'highland_rules.dart';
 import 'materials.dart';
 import 'modifier_rules.dart';
 
@@ -1406,7 +1407,7 @@ class PetEvoRules {
   static const int lampGemFirst = 3;
   static const int lampGemMin = 1, lampGemMax = 2;
 
-  /// 하이랜드 수호자: 속성 무작위 보석 개수 · 던전 보스(2막 이후) 보석 확률
+  /// 하이랜드 수호자: 그 섬 속성 보석 개수(묶음 94 #474) · 던전 보스(2막 이후) 보석 확률
   static const int guardianGems = 2;
   static const double dungeonGemChance = 0.25;
 
@@ -1414,20 +1415,33 @@ class PetEvoRules {
   /// 아우렐 불), 발드린은 테오의 창(빛)
   static Element lampGemElement(Element? regionWeapon) => regionWeapon ?? Element.light;
 
+  /// 묶음 94 #474: 3막 숨은 보스 독 보석 (처음 · 다시 최소~최대)
+  static const int denGemFirst = 3;
+  static const int denGemMin = 1, denGemMax = 2;
+  static const Element denGemElement = Element.poison;
+
+  /// 하이랜드 수호자가 주는 보석 속성 = 그 섬 속성
+  static Element guardianGemElement(Isle isle) => HighlandRules.info(isle).element;
+
   /// 진화 창: 보석이 모자랄 때 그 속성을 얻는 곳 (null = 아무 속성)
   static String gemSources(Element? e) {
+    if (e == null) return '3막 등불 보스 · 3막 숨은 보스 · 하이랜드 수호자 · 보석 광맥';
     final region = switch (e) {
       Element.light => '발드린',
       Element.metal => '셀레니아',
       Element.earth => '엘로윈',
       Element.dark => '모르발',
       Element.fire => '아우렐',
-      null => '',
       _ => null,
     };
+    IsleInfo? isle;
+    for (final i in HighlandRules.isles) {
+      if (i.element == e) isle = i;
+    }
     return [
-      if (region != null) '3막 ${region.isEmpty ? '' : '$region '}등불 보스',
-      '하이랜드 수호자',
+      if (region != null) '3막 $region 등불 보스',
+      if (e == denGemElement) '3막 숨은 보스',
+      if (isle != null) '하이랜드 ${isle.place} 수호자',
       '보석 광맥',
     ].join(' · ');
   }

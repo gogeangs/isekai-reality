@@ -83,11 +83,11 @@ class _ShopSellTabState extends State<ShopSellTab> {
                 if (e.incubatedAt == null) _Row('g:${e.id}', EggEntry(e), 1),
           ],
         SellGroup.equip => [
+            for (final e in c.armory.items)
+              if (!c.armory.isWorn(e)) _Row('e:${e.uid}', EquipEntry(e), 1),
             for (final s in EquipSlot.values)
               if (c.armory.wornIn(s) case final w?)
                 _Row('e:${w.uid}', EquipEntry(w), 1, worn: true),
-            for (final e in c.armory.items)
-              if (!c.armory.isWorn(e)) _Row('e:${e.uid}', EquipEntry(e), 1),
           ],
       };
 
@@ -363,32 +363,63 @@ class _ShopSellTabState extends State<ShopSellTab> {
                           textAlign: TextAlign.center,
                           style: TextStyle(color: AppColors.textMuted)),
                     ),
-                  // 묶음 75 #319: 4칸 격자 (SE도 4칸)
-                  GridView.count(
-                    key: const Key('sellGrid'),
-                    crossAxisCount: 4,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: EdgeInsets.zero,
-                    mainAxisSpacing: 6,
-                    crossAxisSpacing: 6,
-                    childAspectRatio: 0.66,
-                    children: [
-                      for (final r in rows)
-                        _SellLine(
-                          key: Key('sellRow_${r.key}'),
-                          row: r,
-                          controller: c,
-                          picked: _picked[r.key],
-                          onTap: r.worn
-                              ? () => showTopNotice(context, '입는 중이라 못 팔아요')
-                              : () => setState(() => _picked.containsKey(r.key)
-                                  ? _picked.remove(r.key)
-                                  : _picked[r.key] = r.count),
-                          onLong: r.worn || r.count <= 1 ? null : () => _pickCount(r),
+                  // 묶음 94 #472: 팔 수 있는 것 먼저, 입는 중(못 파는 것)은 맨 뒤 줄 제목 아래
+                  ...() {
+                    final can = [for (final r in rows) if (!r.worn) r];
+                    final worn = [for (final r in rows) if (r.worn) r];
+                    Widget grid(Key key, List<_Row> list) => GridView.count(
+                          // 묶음 75 #319: 4칸 격자 (SE도 4칸)
+                          key: key,
+                          crossAxisCount: 4,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          padding: EdgeInsets.zero,
+                          mainAxisSpacing: 6,
+                          crossAxisSpacing: 6,
+                          childAspectRatio: 0.66,
+                          children: [
+                            for (final r in list)
+                              _SellLine(
+                                key: Key('sellRow_${r.key}'),
+                                row: r,
+                                controller: c,
+                                picked: _picked[r.key],
+                                onTap: r.worn
+                                    ? () => showTopNotice(context, '입는 중이라 못 팔아요')
+                                    : () => setState(() => _picked.containsKey(r.key)
+                                        ? _picked.remove(r.key)
+                                        : _picked[r.key] = r.count),
+                                onLong: r.worn || r.count <= 1 ? null : () => _pickCount(r),
+                              ),
+                          ],
+                        );
+                    return <Widget>[
+                      if (can.isEmpty && worn.isNotEmpty)
+                        Padding(
+                          key: const Key('sellNoneSellable'),
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: KText(_group == SellGroup.equip ? '팔 수 있는 장비가 없어요' : '팔 수 있는 것이 없어요',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: AppColors.textMuted, fontSize: 13.5)),
                         ),
-                    ],
-                  ),
+                      if (can.isNotEmpty) grid(const Key('sellGrid'), can),
+                      if (worn.isNotEmpty) ...[
+                        Padding(
+                          key: const Key('sellWornHeader'),
+                          padding: EdgeInsets.fromLTRB(2, can.isEmpty ? 0 : 14, 0, 6),
+                          child: Row(children: [
+                            const Icon(Icons.lock_rounded, size: 13, color: AppColors.textMuted),
+                            const SizedBox(width: 4),
+                            const Text('입는 중 · 팔 수 없어요',
+                                style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w700)),
+                            const SizedBox(width: 8),
+                            Expanded(child: Container(height: 1, color: AppColors.textMuted.withValues(alpha: 0.25))),
+                          ]),
+                        ),
+                        grid(const Key('sellGridWorn'), worn),
+                      ],
+                    ];
+                  }(),
                   const SizedBox(height: 12),
                 ],
               ),

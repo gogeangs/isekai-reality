@@ -108,7 +108,8 @@ enum ShelfGroup {
 
 /// 묶음 75 #318: 지금 넣은 재료로 만들어질 물약 (아는 레시피로만 맞춤)
 class BrewForecast {
-  const BrewForecast({this.id, this.quality, this.minutes, this.more = 0, this.next, this.partial = false, this.uses = const {}});
+  const BrewForecast(
+      {this.id, this.quality, this.minutes, this.more = 0, this.next, this.partial = false, this.uses = const {}});
 
   /// 맞는 레시피 (없으면 null)
   final PotionId? id;
@@ -127,7 +128,10 @@ class BrewForecast {
   bool get unknown => id == null && !partial;
 
   static BrewForecast of(AppController c, List<MaterialId> put) {
-    final base = AlchemyRules.asRecipe([for (final x in put) if (!AlchemyRules.isAdditive(x)) x]);
+    final base = AlchemyRules.asRecipe([
+      for (final x in put)
+        if (!AlchemyRules.isAdditive(x)) x
+    ]);
     final known = c.knownRecipes;
     Set<MaterialId> usesOf(Iterable<PotionId> ids) => {
           for (final id in ids)
@@ -263,9 +267,7 @@ class _AlchemyWorkbenchState extends State<AlchemyWorkbench> {
       if (b == null) return '가마솥 ${i + 1} · 비어 있어요';
       if (c.brewReady(i)) return '가마솥 ${i + 1} · 다 끓었어요!';
       final left = b.readyAt.difference(c.now);
-      final t = left.inMinutes >= 60
-          ? '${left.inHours}시간 ${left.inMinutes % 60}분'
-          : '${left.inMinutes + 1}분';
+      final t = left.inMinutes >= 60 ? '${left.inHours}시간 ${left.inMinutes % 60}분' : '${left.inMinutes + 1}분';
       return '가마솥 ${i + 1} · 끓는 중 $t 남음';
     }
     if (i == n) return '증류기 · 가공';
@@ -338,7 +340,9 @@ class _PageHead extends StatelessWidget {
         _Arrow(key: const Key('benchPrev'), left: true, onTap: page > 0 ? () => bus.go(page - 1) : null),
         Expanded(
           child: Text(label,
-              key: const Key('benchLabel'), textAlign: TextAlign.center, style: AppText.title(16, color: AppColors.goldBright)),
+              key: const Key('benchLabel'),
+              textAlign: TextAlign.center,
+              style: AppText.title(16, color: AppColors.goldBright)),
         ),
         _Arrow(key: const Key('benchNext'), left: false, onTap: page < pages - 1 ? () => bus.go(page + 1) : null),
       ]);
@@ -372,8 +376,7 @@ Widget _art(String name, String fallback, double size) => Image.asset(
       errorBuilder: (_, __, ___) => Image.asset('assets/images/$fallback.webp',
           width: size,
           height: size,
-          errorBuilder: (_, __, ___) =>
-              Icon(Icons.science_rounded, size: size * 0.6, color: AppColors.goldBright)),
+          errorBuilder: (_, __, ___) => Icon(Icons.science_rounded, size: size * 0.6, color: AppColors.goldBright)),
     );
 
 class _StationPage extends StatelessWidget {
@@ -405,8 +408,7 @@ class _StationPage extends StatelessWidget {
             _PageHead(bus: bus, page: page, pages: pages, label: label),
             const SizedBox(height: 4),
             Center(
-                child: Opacity(
-                    opacity: dim ? 0.45 : 1, child: _art(art, fallback, math.min(box.maxWidth * 0.5, 170)))),
+                child: Opacity(opacity: dim ? 0.45 : 1, child: _art(art, fallback, math.min(box.maxWidth * 0.5, 170)))),
             const SizedBox(height: 8),
             child,
           ],
@@ -467,8 +469,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
   List<MaterialId> get _put => widget.bus.drafts[widget.slot] ??= [];
 
   /// 거품 · 불 · 반짝임 · 떠 있는 재료 흔들림
-  late final AnimationController _loop =
-      AnimationController(vsync: this, duration: const Duration(seconds: 3));
+  late final AnimationController _loop = AnimationController(vsync: this, duration: const Duration(seconds: 3));
 
   /// 시험(pumpAndSettle)에서는 늘 도는 움직임을 멈춘다
   static bool disabledForTests = const bool.fromEnvironment('FLUTTER_TEST') ||
@@ -493,9 +494,8 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
 
   /// 첨벙 (재료 색, 시작 시각)
   final List<(Color, double)> _splashes = [];
-  late final AnimationController _fx =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))
-        ..addListener(_tick);
+  late final AnimationController _fx = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))
+    ..addListener(_tick);
   double _fxLast = 0;
 
   /// 물 색 (바뀔 때 부드럽게)
@@ -638,11 +638,14 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
         builder: (d) => AlertDialog(
           backgroundColor: AppColors.night,
           title: Text('모르는 조합이에요', style: AppText.title(18)),
-          content: const KText('어떤 물약이 나올지 몰라요. 그래도 끓일까요?',
-              style: TextStyle(color: AppColors.text, fontSize: 14)),
+          content: const KText('어떤 물약이 나올지 몰라요. 그래도 끓일까요?', style: TextStyle(color: AppColors.text, fontSize: 14)),
           actions: [
-            TextButton(key: const Key('unknownBrewNo'), onPressed: () => Navigator.pop(d, false), child: const Text('그만두기')),
-            TextButton(key: const Key('unknownBrewYes'), onPressed: () => Navigator.pop(d, true), child: const Text('그래도 끓이기')),
+            TextButton(
+                key: const Key('unknownBrewNo'), onPressed: () => Navigator.pop(d, false), child: const Text('그만두기')),
+            TextButton(
+                key: const Key('unknownBrewYes'),
+                onPressed: () => Navigator.pop(d, true),
+                child: const Text('그래도 끓이기')),
           ],
         ),
       );
@@ -693,7 +696,10 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
     _syncLoop(brew != null || _put.isNotEmpty || (forecast?.exact ?? false));
     final brewPut = brew == null
         ? const <MaterialId>[]
-        : [for (final n in brew.put) if (Materials.byName(n) case final m?) m];
+        : [
+            for (final n in brew.put)
+              if (Materials.byName(n) case final m?) m
+          ];
     return LayoutBuilder(builder: (context, box) {
       final pot = math.max(150.0, box.maxWidth * 0.72);
       final liquid = brew == null
@@ -812,8 +818,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
                   return Positioned(
                     left: x * pot - s / 2,
                     top: y * pot - s / 2,
-                    child: IgnorePointer(
-                        child: Transform.rotate(angle: t * 2.4, child: MaterialIcon(d.m, size: s))),
+                    child: IgnorePointer(child: Transform.rotate(angle: t * 2.4, child: MaterialIcon(d.m, size: s))),
                   );
                 }(),
               if (ready)
@@ -851,8 +856,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
                       Text(() {
                         final left = brew.readyAt.difference(c.now);
                         return left.inMinutes >= 60 ? '${left.inHours}h' : '${left.inMinutes + 1}분';
-                      }(),
-                          style: const TextStyle(color: AppColors.text, fontSize: 11, fontWeight: FontWeight.w800)),
+                      }(), style: const TextStyle(color: AppColors.text, fontSize: 11, fontWeight: FontWeight.w800)),
                     ]),
                   ),
                 ),
@@ -876,10 +880,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
           const SizedBox(height: 4),
           // ‹ 가마솥 ›
           Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            _Arrow(
-                key: const Key('benchPrev'),
-                left: true,
-                onTap: page > 0 ? () => widget.bus.go(page - 1) : null),
+            _Arrow(key: const Key('benchPrev'), left: true, onTap: page > 0 ? () => widget.bus.go(page - 1) : null),
             Expanded(child: Center(child: potArea)),
             _Arrow(
                 key: const Key('benchNext'),
@@ -918,16 +919,26 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
               ]),
             ]),
           ),
+          // ①~⑤ + ✦ (누르면 빠짐) · 묶음 94 #469: 좌우 여백 16
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: _Slots(
+                put: idle ? _put : brewPut,
+                glow: idle && (forecast?.exact ?? false),
+                onRemove: idle ? _removeAt : null),
+          ),
+          // 묶음 94 #469: 큰 버튼은 넣을 때 · 끓는 중 · 다 끓음 모두 칸 아래 같은 자리 (칸과 12)
           if (ready)
-            GoldButton(
-              key: Key('brewCollect_${widget.slot}'),
-              label: '눌러서 받기',
-              height: 42,
-              fontSize: 15,
-              onPressed: _busy ? null : _collect,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: GoldButton(
+                key: Key('brewCollect_${widget.slot}'),
+                label: '눌러서 받기',
+                height: 44,
+                fontSize: 16,
+                onPressed: _busy ? null : _collect,
+              ),
             ),
-          // ①~⑤ + ✦ (누르면 빠짐)
-          _Slots(put: idle ? _put : brewPut, glow: idle && (forecast?.exact ?? false), onRemove: idle ? _removeAt : null),
           if (idle) ...[
             const Padding(
               padding: EdgeInsets.only(top: 4),
@@ -937,34 +948,37 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
                   style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
             ),
             const SizedBox(height: 6),
-            Row(children: [
-              SizedBox(
-                width: 92,
-                child: FrameButton(
-                  key: Key('brewUndo_${widget.slot}'),
-                  label: '빼기',
-                  height: 44,
-                  onPressed: _put.isEmpty || _filling ? null : _removeLast,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(children: [
+                SizedBox(
+                  width: 92,
+                  child: FrameButton(
+                    key: Key('brewUndo_${widget.slot}'),
+                    label: '빼기',
+                    height: 44,
+                    onPressed: _put.isEmpty || _filling ? null : _removeLast,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: forecast!.unknown && _put.isNotEmpty
-                    ? FrameButton(
-                        key: Key('brewBoil_${widget.slot}'),
-                        label: '모르는 조합이에요 · 그래도 끓이기',
-                        height: 44,
-                        onPressed: _busy || _filling ? null : () => _boil(unknown: true),
-                      )
-                    : GoldButton(
-                        key: Key('brewBoil_${widget.slot}'),
-                        label: forecast.exact ? '끓이기 · ${_min(forecast.minutes!)}' : '끓이기',
-                        height: 44,
-                        fontSize: 16,
-                        onPressed: forecast.exact && !_busy && !_filling ? () => _boil() : null,
-                      ),
-              ),
-            ]),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: forecast!.unknown && _put.isNotEmpty
+                      ? FrameButton(
+                          key: Key('brewBoil_${widget.slot}'),
+                          label: '모르는 조합이에요 · 그래도 끓이기',
+                          height: 44,
+                          onPressed: _busy || _filling ? null : () => _boil(unknown: true),
+                        )
+                      : GoldButton(
+                          key: Key('brewBoil_${widget.slot}'),
+                          label: forecast.exact ? '끓이기 · ${_min(forecast.minutes!)}' : '끓이기',
+                          height: 44,
+                          fontSize: 16,
+                          onPressed: forecast.exact && !_busy && !_filling ? () => _boil() : null,
+                        ),
+                ),
+              ]),
+            ),
             const SizedBox(height: 8),
             _Shelf(
               controller: c,
@@ -975,7 +989,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
             ),
           ] else if (!ready && next != null)
             Padding(
-              padding: const EdgeInsets.only(top: 10),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: FrameButton(
                 key: const Key('brewNextEmpty'),
                 label: '빈 가마솥으로 (${next + 1} / $n) ›',
@@ -983,7 +997,8 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
                 onPressed: () => widget.bus.go(next),
               ),
             ),
-          const SizedBox(height: 8),
+          // 버튼 아래 화면 끝(홈 막대 위)까지 16 이상
+          SizedBox(height: 16 + MediaQuery.paddingOf(context).bottom),
         ],
       );
     });
@@ -1051,9 +1066,7 @@ class _ForecastBand extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                     color: f.exact ? AppColors.goldBright : AppColors.text, fontSize: 15, fontWeight: FontWeight.w800)),
-            KText(sub,
-                maxLines: 2,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+            KText(sub, maxLines: 2, style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
           ]),
         ),
       ]),
@@ -1075,8 +1088,14 @@ class _Slots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = [for (final (i, m) in put.indexed) if (!AlchemyRules.isAdditive(m)) (i, m)];
-    final add = [for (final (i, m) in put.indexed) if (AlchemyRules.isAdditive(m)) (i, m)].firstOrNull;
+    final base = [
+      for (final (i, m) in put.indexed)
+        if (!AlchemyRules.isAdditive(m)) (i, m)
+    ];
+    final add = [
+      for (final (i, m) in put.indexed)
+        if (AlchemyRules.isAdditive(m)) (i, m)
+    ].firstOrNull;
     Widget cell((int, MaterialId)? at, String mark, int k, {bool special = false}) => Expanded(
           child: GestureDetector(
             key: Key(special ? 'brewSlotAdd' : 'brewSlot_$k'),
@@ -1215,7 +1234,11 @@ class _ShelfState extends State<_Shelf> {
                     key: Key('shelf_${m.name}'),
                     onTap: ok ? () => widget.onTap(m) : null,
                     child: Opacity(
-                      opacity: left <= 0 ? 0.35 : ok ? 1 : 0.6,
+                      opacity: left <= 0
+                          ? 0.35
+                          : ok
+                              ? 1
+                              : 0.6,
                       child: Container(
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
@@ -1234,10 +1257,12 @@ class _ShelfState extends State<_Shelf> {
                           Text(Materials.info(m).name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: AppColors.text, fontSize: 10.5, fontWeight: FontWeight.w700)),
+                              style:
+                                  const TextStyle(color: AppColors.text, fontSize: 10.5, fontWeight: FontWeight.w700)),
                           Text('×$left',
                               key: Key('shelfCount_${m.name}'),
-                              style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, fontWeight: FontWeight.w800)),
+                              style: const TextStyle(
+                                  color: AppColors.textMuted, fontSize: 10.5, fontWeight: FontWeight.w800)),
                         ]),
                       ),
                     ),
@@ -1334,7 +1359,11 @@ class _BrewFx extends CustomPainter {
       }
     }
     // 거품 (끓는 중이면 많이 · 높이, 빈 가마솥은 없음)
-    final bubbles = empty ? 0 : boiling ? 9 : 3;
+    final bubbles = empty
+        ? 0
+        : boiling
+            ? 9
+            : 3;
     for (var i = 0; i < bubbles; i++) {
       final ph = (t * (boiling ? 2 : 1) + i / bubbles) % 1;
       final x = mouth.dx + w * 0.18 * math.sin(i * 2.7);
@@ -1342,14 +1371,9 @@ class _BrewFx extends CustomPainter {
       final r = w * (boiling ? 0.022 : 0.014) * (1 - ph * 0.4);
       final a = (1 - ph);
       canvas.drawCircle(
-          Offset(x, y),
-          r,
-          Paint()
-            ..color = Color.lerp(liquid, Colors.white, 0.45)!.withValues(alpha: a * 0.85));
+          Offset(x, y), r, Paint()..color = Color.lerp(liquid, Colors.white, 0.45)!.withValues(alpha: a * 0.85));
       canvas.drawCircle(
-          Offset(x - r * 0.3, y - r * 0.3),
-          r * 0.3,
-          Paint()..color = Colors.white.withValues(alpha: a * 0.7));
+          Offset(x - r * 0.3, y - r * 0.3), r * 0.3, Paint()..color = Colors.white.withValues(alpha: a * 0.7));
     }
     // 첨벙: 재료 색 방울이 위로 튀었다 떨어짐
     for (final (color, p) in splashes) {
@@ -1358,8 +1382,7 @@ class _BrewFx extends CustomPainter {
         final sp = w * (0.13 + (i % 3) * 0.04);
         final x = mouth.dx + math.cos(ang) * sp * p;
         final y = mouth.dy + math.sin(ang) * sp * p * 1.4 + p * p * w * 0.18;
-        canvas.drawCircle(Offset(x, y), w * 0.016 * (1 - p * 0.6),
-            Paint()..color = color.withValues(alpha: 1 - p));
+        canvas.drawCircle(Offset(x, y), w * 0.016 * (1 - p * 0.6), Paint()..color = color.withValues(alpha: 1 - p));
       }
       canvas.drawOval(
           Rect.fromCenter(center: mouth, width: w * 0.3 * (0.6 + p), height: w * 0.06 * (0.6 + p)),

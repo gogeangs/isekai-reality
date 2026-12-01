@@ -26,7 +26,6 @@ import 'features/mail/mail_screen.dart';
 import 'features/profile/profile_screen.dart';
 import 'features/village/village_screen.dart';
 import 'features/village/tavern_screen.dart' show TavernScreen;
-import 'features/town/bag_hold_sheet.dart';
 import 'features/town/bag_tab.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/settings/account_section.dart' show LoginButton, loadRecordFlow, signInFlow;
@@ -37,6 +36,7 @@ import 'features/map/map_screen.dart';
 import 'features/tutorial/targets.dart';
 import 'features/tutorial/tutorial_layer.dart';
 import 'features/pets/farewell_screen.dart';
+import 'features/pets/mare_find.dart';
 import 'features/act2/ash_battle_screen.dart' show EndingScreen, openRift;
 import 'features/highland/highland_screen.dart' show HighlandSceneScreen, openSkyIsland;
 import 'features/jobs/guild_screen.dart';
@@ -203,7 +203,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       _farewellShowing ||
       _jobShowing ||
       _endingShowing ||
-      _bagHoldShowing;
+      _mareShowing;
 
   /// 창 하나를 닫은 뒤 다음 차례 창을 볼 수 있게 다시 그린다
   void _kick() {
@@ -317,7 +317,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   DateTime? _shownMerchant;
 
   bool _titleShowing = false;
-  bool _bagHoldShowing = false; // 묶음 47 #240
+  bool _mareShowing = false; // 묶음 91 #455
   bool _petCodexNoticed = false;
   bool _codexNoticing = false;
 
@@ -394,6 +394,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
         }
         if (!controller.needsAwakening) _maybeShowTitle();
         _maybeShowBagFull();
+        if (!controller.needsAwakening) _maybeShowMare();
         // 묶음 57: 기존 각성자 · 바뀐 문서 동의 (처음 각성은 각성 화면 안에서)
         if (!controller.needsAwakening && !controller.ageBlocked && controller.consentNeeded.isNotEmpty) {
           return ConsentScreen(controller: controller);

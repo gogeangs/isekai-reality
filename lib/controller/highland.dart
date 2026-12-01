@@ -141,6 +141,7 @@ extension HighlandOps on AppController {
       cleared: false,
       amDay: evening ? null : day,
       amIsle: evening ? null : isle.index,
+      contAds: 0,
     );
     unawaited(_saveHighland());
   }
@@ -384,6 +385,54 @@ extension HighlandOps on AppController {
     if (c.wind >= SkyWalkRules.windPerCell) return false;
     if (c.floor < SkyWalkRules.floorCount) return !skyGoalFound;
     return !canWakeGuardian;
+  }
+
+  // ───────────── 묶음 91 #458: 바람이 다했을 때 이어하기 (깃털 · 광고)
+
+  /// 섬이 한 번 뜰 때(아침 · 저녁 각각) 광고로 이어할 수 있는 횟수
+  static const int skyContinueAds = 3;
+
+  /// 이어하기 창을 띄울지 (바람이 다했고 갈 곳이 없으며 섬이 아직 떠 있음)
+  bool get canContinueSky => skyStuck && skyClimb != null && skyIsland != null && skyMinutesLeft > 0;
+
+  /// 광고로 이어할 수 있는 남은 횟수
+  int get skyContinueAdsLeft => math.max(0, skyContinueAds - _highland.contAds);
+
+  /// 깃털 하나로 이어한다: 같은 판 · 같은 층 · 걷은 칸 그대로, 바람 = 그 층 바람
+  Future<bool> continueSkyWithFeather() => _serial(() async {
+        if (!canContinueSky || skyFeathers < 1) return false;
+        final today = await _todayRecord();
+        await _save(today.copyWith(
+            spends: DailyRecord.addCounts(today.spends, {MaterialId.skyFeather.name: 1})));
+        await _refillSkyWind();
+        return true;
+      });
+
+  /// 광고를 끝까지 보면 이어한다 (못 보면 횟수 그대로 · 바람 안 참)
+  Future<bool> continueSkyWithAd() async {
+    if (!canContinueSky || skyContinueAdsLeft <= 0) return false;
+    if (!await _watchAd('sky_continue')) return false;
+    return _serial(() async {
+      if (!canContinueSky || skyContinueAdsLeft <= 0) return false;
+      _highland = _highland.copyWith(contAds: _highland.contAds + 1);
+      await _refillSkyWind();
+      return true;
+    });
+  }
+
+  /// 시험용: 지금 오르기의 바람을 정한다
+  @visibleForTesting
+  void debugSetSkyWind(int w) {
+    final c = skyClimb;
+    if (c != null) _highland = _highland.copyWith(climb: () => c.copyWith(wind: w));
+  }
+
+  Future<void> _refillSkyWind() async {
+    final c = skyClimb!;
+    _highland = _highland.copyWith(
+        climb: () => c.copyWith(wind: SkyWalkRules.floor(c.floor).wind));
+    await _saveHighland();
+    _notify();
   }
 
   /// 위층으로 (남은 바람은 그대로 + 그 층 바람)

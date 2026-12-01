@@ -651,7 +651,7 @@ extension Act4Ops on AppController {
         gifts[Wallet.manaStone] = 6;
         got.add('동빛 상자를 열었어요');
     }
-    if (gifts.isNotEmpty) got.addAll(await _applyGifts(gifts, over: BagOver.mail));
+    if (gifts.isNotEmpty) got.addAll(await _applyGifts(gifts));
     _notify();
     return got;
   }
@@ -786,7 +786,7 @@ extension Act4Ops on AppController {
             MaterialId.hardWood.name: 2,
             MaterialId.ironShard.name: 2,
             MaterialId.herb.name: 2,
-          }, over: BagOver.mail);
+          });
         case GuildShopItem.recruit:
           _act3 = _act3.copyWith(tickets: _act3.tickets + 1);
           await _saveAct3();

@@ -159,7 +159,7 @@ extension EstateDevOps on AppController {
     final got = <String, int>{
       for (final e in ((j['got'] as Map?) ?? const {}).entries) '${e.key}': (e.value as num).toInt(),
     };
-    final out = await _serial(() => _applyGifts(got, over: BagOver.mail, title: '길드 창고'));
+    final out = await _serial(() => _applyGifts(got, title: '길드 창고'));
     _notify();
     return out;
   }

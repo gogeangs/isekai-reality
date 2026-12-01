@@ -82,14 +82,16 @@ void main() {
       return c;
     }
 
-    test('늘리기는 금화를 쓰고, 칸보다 많아도 그대로 남긴다', () async {
+    test('늘리기는 금화를 쓰고, 칸보다 많은 예전 기록은 켤 때 넘친 만큼 우편함으로 (묶음 91)', () async {
       // 재료 25종 × 1개 = 25칸 (예전 저장본: 20칸보다 많다)
       final many = {for (final m in MaterialId.values.take(25)) m.name: 1};
       final c = await start(gains: many);
       expect(c.bagCapacity, 20);
-      expect(c.bagUsed, 25);
+      expect(c.bagUsed, 20);
       expect(c.bagFree, 0);
-      expect(c.player.materials.length, 25);
+      expect(c.player.materials.length, 20);
+      expect(c.mail.mails.where((m) => m.id.startsWith('bag_')).single.gifts.length, 5);
+      expect(c.takeBagShrunk(), 5);
       expect(c.canBuy(ShopItem.healSmall), PurchaseCheck.bagFull);
 
       for (var i = 0; i < 5; i++) {

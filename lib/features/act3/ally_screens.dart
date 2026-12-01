@@ -34,6 +34,21 @@ class _AllyTabState extends State<AllyTab> {
   int? _pick;
   _AllyFilter _filter = _AllyFilter.all;
 
+  /// 묶음 91 #453: 이번에 탭을 열었을 때 새로 온 동료 (「NEW」 리본, 열면 모두 본 것으로)
+  final Set<String> _fresh = {};
+  bool _seeing = false;
+
+  void _noteFresh() {
+    final now = [for (final a in c.act3.allies) if (c.allyIsNew(a.id)) a.id];
+    if (now.isEmpty || _seeing) return;
+    _fresh.addAll(now);
+    _seeing = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await c.seeNewAllies();
+      _seeing = false;
+    });
+  }
+
   Future<void> _recruit(BuildContext context) async {
     if (c.rosterFull) {
       showTopNotice(context, '동료 자리가 꽉 찼어요 · 리안과 친해지면 늘어요',
@@ -119,6 +134,7 @@ class _AllyTabState extends State<AllyTab> {
 
   @override
   Widget build(BuildContext context) {
+    _noteFresh();
     final party = c.act3.party;
     final mates = c.partyAllies;
     final story = [for (final a in c.allies) if (a.isStory) a];
@@ -245,11 +261,11 @@ class _AllyTabState extends State<AllyTab> {
           ),
         for (var k = 0; k < list.length; k += 2) ...[
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _AllyCard(c: c, ally: list[k], inParty: party.contains(list[k].id), onTap: _tapCard, onDetail: _detail)),
+            Expanded(child: _AllyCard(c: c, ally: list[k], inParty: party.contains(list[k].id), fresh: _fresh.contains(list[k].id), onTap: _tapCard, onDetail: _detail)),
             const SizedBox(width: 8),
             Expanded(
                 child: k + 1 < list.length
-                    ? _AllyCard(c: c, ally: list[k + 1], inParty: party.contains(list[k + 1].id), onTap: _tapCard, onDetail: _detail)
+                    ? _AllyCard(c: c, ally: list[k + 1], inParty: party.contains(list[k + 1].id), fresh: _fresh.contains(list[k + 1].id), onTap: _tapCard, onDetail: _detail)
                     : const SizedBox.shrink()),
           ]),
           const SizedBox(height: 8),
@@ -328,11 +344,20 @@ class _AllyTabState extends State<AllyTab> {
 
 /// 동료 카드 (얼굴 · 이름 · Lv · 역할 · 특성). 누르면 끼우기 · 빼기, 길게 누르거나 「상세」로 자세히
 class _AllyCard extends StatelessWidget {
-  const _AllyCard({required this.c, required this.ally, required this.inParty, required this.onTap, required this.onDetail});
+  const _AllyCard(
+      {required this.c,
+      required this.ally,
+      required this.inParty,
+      required this.onTap,
+      required this.onDetail,
+      this.fresh = false});
 
   final AppController c;
   final AllyData ally;
   final bool inParty;
+
+  /// 묶음 91 #453: 새로 온 동료 「NEW」 리본
+  final bool fresh;
   final void Function(AllyData) onTap;
   final void Function(AllyData) onDetail;
 
@@ -346,7 +371,8 @@ class _AllyCard extends StatelessWidget {
         key: Key('partyToggle_${ally.id}'),
         onTap: () => onTap(ally),
         borderRadius: BorderRadius.circular(12),
-        child: Container(
+        child: Stack(clipBehavior: Clip.none, children: [
+          Container(
           padding: const EdgeInsets.fromLTRB(8, 8, 6, 6),
           decoration: BoxDecoration(
             color: const Color(0xE6231C33),
@@ -393,6 +419,25 @@ class _AllyCard extends StatelessWidget {
             ),
           ]),
         ),
+          if (fresh)
+            Positioned(
+              left: -4,
+              top: -6,
+              child: IgnorePointer(
+                child: Container(
+                  key: Key('allyNew_${ally.id}'),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE0574F),
+                    borderRadius: BorderRadius.circular(6),
+                    boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 3, offset: Offset(0, 1))],
+                  ),
+                  child: const Text('NEW',
+                      style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+                ),
+              ),
+            ),
+        ]),
       ),
     );
   }

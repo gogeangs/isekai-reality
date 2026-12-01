@@ -9,7 +9,7 @@ import 'lamp_sim.dart' as lamp;
 import 'level_sim.dart' show profile;
 
 /// [perSec] 초당 누르기 (틱 0.9초)
-(double ticks, double win) run(int r, A3Kind k, List<List<MonsterId>> groups, double perSec, {int n = 120}) {
+(double ticks, double win) run(int r, A3Kind k, List<List<MonsterId>> groups, double perSec, {int n = 200}) {
   final lv = Act3Rules.regions[r].level;
   final p = profile('B', lv);
   var t = 0, w = 0;

@@ -16,7 +16,6 @@ import '../battle/auto_use_window.dart';
 import '../lens/lens_screen.dart' show openLens;
 import '../pets/farewell_screen.dart';
 import '../pets/pet_art.dart';
-import 'bag_hold_sheet.dart';
 import 'bag_sheet.dart';
 import 'sell_sheet.dart' show SellGroup;
 import 'shop_screen.dart' show ShopScreen;
@@ -381,11 +380,6 @@ class _BagTabState extends State<BagTab> {
                           textAlign: TextAlign.center,
                           style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
                     ),
-                  // 묶음 47 #240: 가방이 가득해 받지 못하고 기다리는 것
-                  if (c.hasBagHold) ...[
-                    const SizedBox(height: 8),
-                    BagHoldBanner(controller: c),
-                  ],
                   const SizedBox(height: 8),
                   OrnatePanel(
                     child: Column(
@@ -405,10 +399,8 @@ class _BagTabState extends State<BagTab> {
                                 const SizedBox(width: 6),
                                 Text('$used / $cap칸',
                                     key: const Key('bagCap'),
-                                    style: TextStyle(
-                                        color: used >= cap ? AppColors.danger : AppColors.text,
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w800)),
+                                    style: const TextStyle(
+                                        color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
                               ]),
                             ),
                           ),
@@ -434,17 +426,6 @@ class _BagTabState extends State<BagTab> {
                             }),
                           ),
                         ]),
-                        if (used > cap)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            // 묶음 72 #305: 칸이 줄어 넘친 까닭에 맞게
-                            child: KText(
-                                c.bigPackEnded
-                                    ? '늘어났던 칸이 끝나서 칸보다 많아요. 정리하면 새로 얻는 것을 받을 수 있어요.'
-                                    : '칸보다 많이 들어 있어요. 정리하면 새로 얻는 것을 받을 수 있어요.',
-                                key: const Key('bagOverLine'),
-                                style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-                          ),
                         const SizedBox(height: 8),
                         // ⑥ 탭 한 줄 + 개수 · 정렬
                         // 묶음 82 #388: 처음엔 「전체」부터 · 양끝 여백 · 고른 탭이 밖이면 보이게 밀기
@@ -1789,13 +1770,11 @@ class _DiscardButton extends StatelessWidget {
       {super.key,
       required this.label,
       required this.onPressed,
-      this.danger = false,
-      this.icon = Icons.delete_outline_rounded});
+      this.danger = false});
 
   final String label;
   final VoidCallback onPressed;
   final bool danger;
-  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -1812,7 +1791,7 @@ class _DiscardButton extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon,
+            Icon(Icons.delete_outline_rounded,
                 size: 18, color: danger ? const Color(0xFFE07A6E) : AppColors.goldBright),
             const SizedBox(width: 4),
             Flexible(
@@ -1918,58 +1897,6 @@ class PreciousPanel extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// 묶음 47 #240: 가방 탭 위 「받지 못한 것」 띠 — 「보기」(창) · 「다시 받기」
-class BagHoldBanner extends StatelessWidget {
-  const BagHoldBanner({super.key, required this.controller});
-
-  final AppController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = controller;
-    final n = c.bagHoldList.length;
-    return OrnatePanel(
-      key: const Key('bagHoldBanner'),
-      child: Row(children: [
-        const Icon(Icons.inventory_2_rounded, color: AppColors.goldBright, size: 22),
-        const SizedBox(width: 8),
-        Expanded(
-          child: KText('받지 못한 것 $n가지',
-              style: const TextStyle(
-                  color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w700)),
-        ),
-        TextButton(
-          key: const Key('bagHoldView'),
-          onPressed: () => showBagHoldSheet(context, c),
-          child: const Text('보기',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
-        ),
-        const SizedBox(width: 2),
-        SizedBox(
-          width: 112,
-          child: _DiscardButton(
-          key: const Key('bagHoldRetry'),
-          label: '다시 받기',
-          icon: Icons.download_rounded,
-          onPressed: () async {
-            final before = c.bagHoldList.length;
-            final left = await c.retryHold();
-            if (!context.mounted) return;
-            showTopNotice(
-                context,
-                left == 0
-                    ? '모두 가방에 넣었어요!'
-                    : left < before
-                        ? '들어가는 만큼 넣었어요. 아직 $left가지가 남았어요.'
-                        : '가방에 빈칸이 없어요. 안 쓰는 것을 팔거나 정리해 주세요.');
-          },
-        ),
-        ),
-      ]),
     );
   }
 }

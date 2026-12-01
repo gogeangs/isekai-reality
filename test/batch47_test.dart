@@ -55,75 +55,48 @@ void main() {
   });
 
   group('#240 가방이 가득 찼을 때', () {
-    test('들어가지 않는 재료는 금화로 바뀌지 않고 「가방이 가득 찼어요」 창으로', () async {
+    test('들어가지 않는 재료는 금화로 바뀌지 않고 우편함으로 (묶음 91: 창 없음)', () async {
       final c = await startNpc(level: 8, mats: _full99);
       expect(c.bagFree, 0);
       final gold = c.player.gold;
       final fit = await c.admitBagForTest(const {'herb': 3, 'item:healSmall': 2});
       expect(fit, isEmpty);
       expect(c.player.gold, gold); // 금화로 바꾸지 않음
-      expect(c.hasBagHold, isTrue);
-      expect(c.bagHoldNew, isTrue);
-      expect({for (final e in c.bagHoldList) e.key: e.count},
-          {'herb': 3, 'item:healSmall': 2});
-      // 이미 칸을 넘긴 가방은 그대로, 새로 넘치지 않음
-      expect(c.player.materialExact(MaterialId.herb), 99);
+      final h0 = c.player.materialExact(MaterialId.herb);
+      final m = c.giftMails.firstWhere((m) => m.gifts.containsKey('item:healSmall'));
+      expect(m.gifts, {'herb': 3, 'item:healSmall': 2});
+      expect(c.player.materialExact(MaterialId.herb), h0);
       expect(c.bagCount(ShopItem.healSmall), 0);
+      expect(c.bagUsed, c.bagCapacity);
     });
 
     test('같은 재료 칸에 쌓을 자리가 있으면 그만큼은 들어감', () async {
       final c = await startNpc(level: 8, mats: _full1);
-      final fit = await c.admitBagForTest(const {'herb': 5, 'item:healSmall': 1});
-      expect(fit, {'herb': 5});
-      expect(c.player.materialExact(MaterialId.herb), 6);
-      expect({for (final e in c.bagHoldList) e.key: e.count}, {'item:healSmall': 1});
+      // 묶음 91: 켤 때 칸을 넘는 것은 우편함으로 — 남은 재료 하나에 쌓는다
+      final mat = MaterialId.values.firstWhere((m) => c.player.materialExact(m) == 1);
+      final fit = await c.admitBagForTest({mat.name: 5, 'item:healSmall': 1});
+      expect(fit, {mat.name: 5});
+      expect(c.player.materialExact(mat), 6);
+      expect(c.giftMails.firstWhere((m) => m.gifts.containsKey('item:healSmall')).gifts, {'item:healSmall': 1});
     });
 
-    test('공방 물약(팔 수 없는 것)은 창이 아니라 우편함에 · 묶음 75: 알은 창으로', () async {
+    test('공방 물약 · 알도 우편함에 (사라지지 않음)', () async {
       final c = await startNpc(level: 12, mats: _full99);
       await c.admitBagForTest(const {'egg:rare': 1, 'alc:healBig': 2, 'herb': 1});
-      expect({for (final e in c.bagHoldList) e.key: e.count}, {'egg:rare': 1, 'herb': 1});
-      expect(c.bagHoldList.firstWhere((e) => e.key == 'egg:rare').price, EggGrade.rare.price);
-      final m = c.giftMails.firstWhere((m) => m.id.startsWith('bag_'));
-      expect(m.gifts, {'alc:healBig': 2});
+      final m = c.giftMails.firstWhere((m) => m.gifts.containsKey('alc:healBig'));
+      expect(m.gifts, {'egg:rare': 1, 'alc:healBig': 2, 'herb': 1});
       expect(m.expiresAt, isNull); // 사라지지 않음
-      expect(c.takeBagMailed(), 1);
+      expect(c.takeBagMailed(), 3);
     });
 
-    test('의뢰·이야기 보상은 창 없이 모두 우편함에', () async {
-      final c = await startNpc(level: 8, mats: _full99);
-      await c.admitBagForTest(const {'herb': 2, 'item:spareKey': 1}, toMail: true);
-      expect(c.hasBagHold, isFalse);
-      final m = c.giftMails.firstWhere((m) => m.id.startsWith('bag_'));
-      expect(m.gifts, {'herb': 2, 'item:spareKey': 1});
-    });
-
-    test('창: 바로 판매(잡화상 파는 값) · 버리기 · 모두 판매', () async {
-      final c = await startNpc(level: 8, mats: _full99, json: {
-        'bag': const BagState(hold: {'herb': 3, 'item:healSmall': 2, 'ironShard': 4}).toJson(),
-      });
-      expect(c.bagHoldList, hasLength(3));
-      final g0 = c.player.gold;
-      final got = await c.sellHold('herb');
-      expect(got, 3 * BagRules.materialPrice(MaterialId.herb));
-      expect(c.player.gold, g0 + got);
-      await c.discardHold('item:healSmall');
-      expect(c.bagHoldList.map((e) => e.key), ['ironShard']);
-      final all = await c.sellAllHold();
-      expect(all, 4 * BagRules.materialPrice(MaterialId.ironShard));
-      expect(c.hasBagHold, isFalse);
-    });
-
-    test('가방을 정리한 뒤 「다시 받기」: 들어가는 만큼 넣고 나머지는 남김', () async {
+    test('묶음 91: 예전 창에 맡겨 둔 것은 켤 때 우편함으로', () async {
       final c = await startNpc(level: 8, json: {
         'bag': const BagState(hold: {'herb': 3, 'item:healSmall': 2}).toJson(),
       });
-      expect(c.bagFree, greaterThan(1));
-      final h0 = c.player.materialCount(MaterialId.herb);
-      expect(await c.retryHold(), 0);
-      expect(c.player.materialCount(MaterialId.herb), h0 + 3);
-      expect(c.bagCount(ShopItem.healSmall), 2);
-      expect(c.hasBagHold, isFalse);
+      await c.settleBag();
+      final m = c.giftMails.firstWhere((m) => m.gifts.containsKey('item:healSmall'));
+      expect(m.gifts, {'herb': 3, 'item:healSmall': 2});
+      expect(c.bagUsed, lessThanOrEqualTo(c.bagCapacity));
     });
 
     test('우편: 가방에 안 들어가는 것은 우편에 남기고, 자리가 나면 마저 받음', () async {
@@ -144,10 +117,10 @@ void main() {
       expect(m.gifts, {'item:healSmall': 2, 'egg': 1}); // 금화는 받았으니 다시 주지 않음
       expect(m.equips, hasLength(1));
       // 자리를 만든다 (재료 몇 가지를 버림)
-      final need = c.bagUsed - c.bagCapacity + 3;
       var k = 0;
       for (final mat in MaterialId.values) {
-        if (k >= need) break;
+        if (k >= 3) break;
+        if (c.player.materialExact(mat) < 99) continue;
         await c.discardMaterial(mat, 99);
         k++;
       }

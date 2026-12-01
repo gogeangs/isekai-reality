@@ -891,6 +891,8 @@ class AppController extends ChangeNotifier {
     await _reviveVillage82();
     await _seenUsedFeatures82();
     _ready = true;
+    // 묶음 91 #454: 켤 때 한 번 — 칸보다 많으면 최근 것부터 · 예전 창에 맡긴 것도 우편함으로
+    await _serial(() async {});
     // 묶음 56: 기록을 다 읽은 뒤 한 번 더 (걸음으로 쌓이는 것들 — 켜는 중에는 건너뜀)
     await refreshVitals();
     await checkLegalNotices();
@@ -979,7 +981,14 @@ class AppController extends ChangeNotifier {
     // 앞의 일이 오래 걸려도(멈춰도) 앱이 굳지 않게 15초 뒤에는 이어 간다
     return prev
         .timeout(const Duration(seconds: 15), onTimeout: () {})
-        .then((_) => runZoned(job, zoneValues: {_lockZoneKey: this}))
+        .then((_) => runZoned(() async {
+              try {
+                return await job();
+              } finally {
+                // 묶음 91 #454: 일이 끝날 때마다 가방이 칸을 넘지 않게 (넘친 것은 우편함으로)
+                await _settleBagQuiet();
+              }
+            }, zoneValues: {_lockZoneKey: this}))
         .whenComplete(done.complete);
   }
 
@@ -1183,8 +1192,13 @@ class AppController extends ChangeNotifier {
   Future<bool> Function(String placement)? watchAd;
 
   // 묶음 47 #240: 가방이 가득 찼을 때 (창을 띄울 차례 · 우편함에 맡긴 수)
-  bool _bagHoldNew = false;
   int _bagMailed = 0;
+
+  /// 묶음 91 #454: 가방 칸이 줄어 우편함에 넣은 것 수 · 마지막으로 본 가방 · 맞추는 중
+  int _bagShrunk = 0;
+  Map<String, int>? _bagSnap;
+  bool _settlingBag = false;
+  bool _bagSettleQueued = false;
 
   // ───────────────────────────────────────────── 스탯 5종 (11-11 #50)
 
@@ -1377,7 +1391,18 @@ class AppController extends ChangeNotifier {
   }
 
   /// 나눈 파일(lib/controller)에서 화면에 알릴 때
-  void _notify() => notifyListeners();
+  void _notify() {
+    // 묶음 91 #454: 잠금 밖에서 가방이 칸을 넘었으면 곧 맞춘다 (잠금 안이면 일이 끝날 때 맞춤)
+    if (_ready && !_bagSettleQueued && !_settlingBag && Zone.current[_lockZoneKey] != this) {
+      try {
+        if (bagUsed > bagCapacity) {
+          _bagSettleQueued = true;
+          _serial(() async {}).whenComplete(() => _bagSettleQueued = false);
+        }
+      } catch (_) {}
+    }
+    notifyListeners();
+  }
 }
 
 /// 대장간 속성 작업 결과 (11-11 #74)

@@ -713,20 +713,29 @@ extension _ShellPopups on _HomeShellState {
     });
   }
 
-  /// 묶음 47 #240: 가방이 가득 찼을 때.
-  /// 의뢰·이야기 보상 · 알 · 장비를 우편함에 맡겼으면 위쪽 띠로 알리고,
-  /// 들어가지 못한 재료·물건이 새로 생겼으면 「가방이 가득 찼어요」 창을 띄운다
-  /// (홈 화면이 맨 위일 때, 다른 창이 끝난 뒤. 튜토리얼 중에는 모아 둔다)
+  /// 묶음 91 #454: 가방이 가득해(또는 칸이 줄어) 우편함에 맡겼으면 위쪽 띠 한 줄.
+  /// 홈 화면이 맨 위로 돌아왔을 때 한 번에 — 싸움 한 판에 여러 번 맡겨도 합쳐서 한 번
   void _maybeShowBagFull() {
     final c = widget.controller;
-    if (c.pendingBagMailed > 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted || c.takeBagMailed() <= 0) return;
-        showTopNoticeQueued(context, '가방이 가득 차서 우편함에 맡겨 뒀어요. 자리를 만든 뒤 받아 가세요.',
-            icon: Icons.mail_rounded);
-      });
-    }
-    if (!c.bagHoldNew ||
+    if (c.pendingBagMailed <= 0 && c.pendingBagShrunk <= 0) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+      final full = c.takeBagMailed();
+      final shrunk = c.takeBagShrunk();
+      if (shrunk > 0) {
+        showTopNoticeQueued(context, '가방 칸이 줄어 $shrunk개를 우편함에 넣었어요', icon: Icons.mail_rounded);
+      }
+      if (full > 0) {
+        showTopNoticeQueued(context, '가방이 가득해 $full개를 우편함에 맡겼어요', icon: Icons.mail_rounded);
+      }
+    });
+  }
+
+  /// 묶음 91 #455: 마레가 물가에서 주워 온 것 — 앱을 볼 때 · 지도로 돌아올 때 마레 얼굴 작은 창
+  void _maybeShowMare() {
+    final c = widget.controller;
+    if (c.mareFind == null ||
         _popupBusy ||
         _ahead(3) ||
         c.holdNotices ||
@@ -734,15 +743,14 @@ extension _ShellPopups on _HomeShellState {
         !(ModalRoute.of(context)?.isCurrent ?? true)) {
       return;
     }
-    _bagHoldShowing = true;
+    _mareShowing = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted || !c.bagHoldNew) {
-        _bagHoldShowing = false;
+      if (!mounted || c.mareFind == null) {
+        _mareShowing = false;
         return;
       }
-      await showBagHoldSheet(context, c,
-          onOpenBag: () => _set(() => _openTab(_HomeShellState.tBag)));
-      _bagHoldShowing = false;
+      await showMareFindDialog(context, c);
+      _mareShowing = false;
       _kick();
     });
   }

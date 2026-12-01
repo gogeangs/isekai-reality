@@ -270,7 +270,7 @@ extension AlchemyOps on AppController {
       if (info.shopItem != null &&
           (q == PotionQuality.normal || AlchemyRules.needsJobs(match.id))) {
         // 잡화상과 같은 물약은 같은 물건으로 가방에.
-        // 묶음 47 #240: 가방이 가득하면 「가방이 가득 찼어요」 창으로
+        // 묶음 91 #454: 가방이 가득하면 우편함으로
         await _admitBag({'item:${info.shopItem!.name}': yields});
       } else {
         // 묶음 47 #240: 공방 물약은 팔 수 없어서, 가방이 가득하면 우편함에
@@ -289,7 +289,7 @@ extension AlchemyOps on AppController {
           discovered: isNew);
     }
     await _saveAlc(a);
-    await _bagOverflowTo(alcRest, over: BagOver.hold, title: '공방 물약');
+    await _bagOverflowTo(alcRest, title: '공방 물약');
     // 묶음 42 #226: 엘리엘 부탁 (물약 끓이기 · 처음 보는 레시피)
     await _npcTally(NpcTally.brew);
     if (result.discovered) await _npcTally(NpcTally.newRecipe);
@@ -831,7 +831,7 @@ extension AlchemyOps on AppController {
         if (r.gold > 0) Wallet.gold: r.gold,
       }),
     ));
-    // 묶음 72 #305: 만든 재료도 가방에 들어가는 만큼만 (남으면 「가방이 가득 찼어요」 창)
+    // 묶음 72 #305: 만든 재료도 가방에 들어가는 만큼만 (묶음 91: 남으면 우편함)
     await _admitBag({r.output.name: r.count});
     return true;
   });

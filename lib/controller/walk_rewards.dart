@@ -87,7 +87,7 @@ extension WalkRewardOps on AppController {
           ...today.counters,
           for (final (d, t) in chests) WalkRewardRules.openedKey(d, t): 1,
         }));
-        final got = await _applyGifts(gifts, over: BagOver.mail, title: '걸음 상자');
+        final got = await _applyGifts(gifts, title: '걸음 상자');
         // 상자 숫자는 숨김: 이름만
         final names = [
           for (final g in got)

@@ -103,16 +103,13 @@ extension MailOps on AppController {
   });
 
   /// 선물을 준다 (우편·마을 사람 부탁 · 훈련장). 받은 것 글 목록을 돌려준다.
-  /// 금화·마석·경험치는 늘 받는다. 묶음 47 #240: 가방에 남는 자리가 없으면
-  /// [over] 대로 — 의뢰·이야기 보상은 우편함([BagOver.mail]), 그 밖은 「가방이 가득 찼어요」 창
+  /// 금화·마석·경험치는 늘 받는다. 묶음 91 #454: 가방에 남는 자리가 없으면 우편함에
   Future<List<String>> _applyGifts(Map<String, int> gifts,
-      {BagOver over = BagOver.mail, String? title}) async {
+      {String? title}) async {
     final r = await _applyGiftsSplit(gifts);
     if (r.left.isNotEmpty) {
-      await _bagOverflowTo(r.left, over: over, title: title);
-      r.got.add(over == BagOver.mail
-          ? '(가방이 가득해 ${r.left.length}가지는 우편함에)'
-          : '(가방이 가득해 ${r.left.length}가지는 받지 못했어요)');
+      await _bagOverflowTo(r.left, title: title);
+      r.got.add('(가방이 가득해 ${r.left.length}가지는 우편함에)');
     }
     return r.got;
   }
@@ -193,6 +190,7 @@ extension MailOps on AppController {
   /// 선물 키 → 이름
   String _giftName(String k) {
     if (EggGrade.ofKey(k) case final g?) return g.label;
+    if (k == 'pouch') return '걸음 주머니';
     if (k.startsWith('alc:')) return potionName(k.substring(4));
     if (k.startsWith('item:')) {
       final it = _shopItemNamed(k.substring(5));

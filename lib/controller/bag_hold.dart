@@ -1,50 +1,8 @@
 part of '../app_controller.dart';
 
-/// 묶음 47 #240: 가방이 가득 찼을 때 남는 것을 어디로 보낼지.
-/// [hold] 「가방이 가득 찼어요」 창(버리기 · 바로 판매하기)으로, 팔 수 없는 것만 우편함에.
-/// [mail] 의뢰·이야기 보상 — 창 없이 모두 우편함에 맡긴다.
-enum BagOver { hold, mail }
-
-/// 「가방이 가득 찼어요」 창의 한 줄
-class BagHoldEntry {
-  const BagHoldEntry(
-      {required this.key,
-      required this.count,
-      required this.name,
-      required this.price,
-      this.material,
-      this.item,
-      this.egg});
-
-  /// 묶음 75 #327: 알 (등급)
-  final EggGrade? egg;
-
-  /// 우편 선물과 같은 키 (재료 이름 · 'item:<잡화상 물건>')
-  final String key;
-  final int count;
-  final String name;
-
-  /// 하나를 바로 팔 때 금화 (잡화상에 파는 값)
-  final int price;
-  final MaterialId? material;
-  final ShopItem? item;
-}
-
+/// 묶음 91 #454: 가방이 가득해 들어가지 못한 것은 모두 우편함으로 (「가방이 가득 찼어요」 창 없음).
+/// 칸이 줄어 넘친 것도 가장 최근에 얻은 것부터 우편함으로 — 어떤 길로 얻어도 가방은 칸을 넘지 않는다.
 extension BagHoldOps on AppController {
-  /// 가방이 가득해 받지 못하고 기다리는 것
-  List<BagHoldEntry> get bagHoldList => [
-        for (final e in _bag.hold.entries)
-          if (_holdEntry(e.key, e.value) case final x?) x,
-      ];
-
-  bool get hasBagHold => _bag.hold.isNotEmpty;
-
-  /// 새로 기다리게 된 것이 있어 창을 띄울 차례인지
-  bool get bagHoldNew => _bagHoldNew && _bag.hold.isNotEmpty;
-
-  /// 창을 띄웠다 (다음에 새로 생길 때까지 다시 띄우지 않는다)
-  void seenBagHold() => _bagHoldNew = false;
-
   /// 가방이 가득해 우편함에 맡긴 것 수 (띠를 띄우고 0으로)
   int takeBagMailed() {
     final n = _bagMailed;
@@ -54,30 +12,14 @@ extension BagHoldOps on AppController {
 
   int get pendingBagMailed => _bagMailed;
 
-  BagHoldEntry? _holdEntry(String key, int n) {
-    if (n <= 0) return null;
-    if (EggGrade.ofKey(key) case final g?) {
-      return BagHoldEntry(key: key, count: n, name: g.label, price: g.price, egg: g);
-    }
-    if (key.startsWith('item:')) {
-      final it = _shopItemNamed(key.substring(5));
-      if (it == null) return null;
-      return BagHoldEntry(
-          key: key,
-          count: n,
-          name: itemName(it),
-          price: BagRules.itemPrice(it),
-          item: it);
-    }
-    final m = Materials.byName(key);
-    if (m == null) return null;
-    return BagHoldEntry(
-        key: key,
-        count: n,
-        name: Materials.info(m).name,
-        price: BagRules.materialPrice(m),
-        material: m);
+  /// 묶음 91 #454: 가방 칸이 줄어 우편함에 넣은 것 수 (띠를 띄우고 0으로)
+  int takeBagShrunk() {
+    final n = _bagShrunk;
+    _bagShrunk = 0;
+    return n;
   }
+
+  int get pendingBagShrunk => _bagShrunk;
 
   ShopItem? _shopItemNamed(String name) {
     for (final it in ShopItem.values) {
@@ -86,15 +28,13 @@ extension BagHoldOps on AppController {
     return null;
   }
 
-  /// 가방 칸을 쓰는 선물인지 (재료 · 잡화상 물건 · 알 · 공방 물약)
+  /// 가방 칸을 쓰는 선물인지 (재료 · 잡화상 물건 · 알 · 공방 물약 · 묶음 91 걸음 주머니)
   bool _bagKey(String k) =>
       EggGrade.ofKey(k) != null ||
       k.startsWith('item:') ||
       k.startsWith('alc:') ||
+      k == 'pouch' ||
       Materials.byName(k) != null;
-
-  /// 「가방이 가득 찼어요」 창에서 고를 수 있는 것 (팔 수 있는 것 · 묶음 75 #327 알도). 공방 물약은 우편함으로
-  bool _holdable(String k) => k.startsWith('item:') || EggGrade.ofKey(k) != null || Materials.byName(k) != null;
 
   int _haveOf(String k) {
     if (EggGrade.ofKey(k) != null) return 0;
@@ -103,6 +43,7 @@ extension BagHoldOps on AppController {
       return it == null ? 0 : bagCount(it);
     }
     if (k.startsWith('alc:')) return _alc.potions[k.substring(4)] ?? 0;
+    if (k == 'pouch') return _gather.pouches;
     final m = Materials.byName(k);
     return m == null ? 0 : player.materialExact(m);
   }
@@ -143,8 +84,13 @@ extension BagHoldOps on AppController {
     final eggs = <EggGrade>[];
     var a = _alc;
     var alc = false;
+    var pouch = 0;
     g.forEach((k, v) {
       if (v <= 0) return;
+      if (k == 'pouch') {
+        pouch += v;
+        return;
+      }
       if (EggGrade.ofKey(k) case final g?) {
         eggs.addAll(List.filled(v, g));
       } else if (k.startsWith('item:')) {
@@ -172,6 +118,7 @@ extension BagHoldOps on AppController {
       ));
     }
     if (alc) await _saveAlc(a);
+    if (pouch > 0) await _saveGather(_gather.copyWith(pouches: _gather.pouches + pouch));
     if (eggs.isNotEmpty) {
       final p = _pets;
       await _savePets(p.copyWith(
@@ -191,60 +138,49 @@ extension BagHoldOps on AppController {
     }
   }
 
-  /// 들어가는 만큼 넣고, 남는 것은 [over] 대로 보낸다. 넣은 것을 돌려준다
-  Future<Map<String, int>> _admitBag(Map<String, int> g,
-      {BagOver over = BagOver.hold, String? title}) async {
+  /// 들어가는 만큼 넣고, 남는 것은 우편함에 맡긴다. 넣은 것을 돌려준다
+  Future<Map<String, int>> _admitBag(Map<String, int> g, {String? title}) async {
     final s = _splitBag(g);
     await _giveBag(s.fit);
-    await _bagOverflowTo(s.rest, over: over, title: title);
+    await _bagOverflowTo(s.rest, title: title);
     return s.fit;
   }
 
-  /// 가방에 들어가지 못한 것: 창에서 고르게 맡겨 두거나 우편함으로
+  /// 가방에 들어가지 못한 것: 우편함으로 (묶음 91 #454: 창 없음)
   Future<void> _bagOverflowTo(Map<String, int> rest,
-      {required BagOver over,
-      String? title,
-      List<EquipItem> equips = const []}) async {
-    if (rest.isEmpty && equips.isEmpty) return;
-    final toHold = <String, int>{};
-    final toMail = <String, int>{};
-    rest.forEach((k, v) {
-      if (v <= 0) return;
-      if (over == BagOver.hold && _holdable(k)) {
-        toHold[k] = v;
-      } else {
-        toMail[k] = v;
-      }
-    });
-    if (toHold.isNotEmpty) {
-      final h = {..._bag.hold};
-      toHold.forEach((k, v) => h[k] = (h[k] ?? 0) + v);
-      _bag = _bag.copyWith(hold: h);
-      await _saveJson(AppController._bagKey, _bag.toJson());
-      _bagHoldNew = true;
-    }
-    if (toMail.isNotEmpty || equips.isNotEmpty) {
-      await _mailBagRest(toMail, equips: equips, title: title);
-    }
+      {String? title, List<EquipItem> equips = const []}) async {
+    final toMail = {
+      for (final e in rest.entries)
+        if (e.value > 0) e.key: e.value,
+    };
+    if (toMail.isEmpty && equips.isEmpty) return;
+    await _mailBagRest(toMail, equips: equips, title: title);
     _notify();
   }
 
   /// 가방이 가득해 우편함에 맡긴다 (사라지지 않음, 자리가 나면 받기)
   Future<void> _mailBagRest(Map<String, int> gifts,
-      {List<EquipItem> equips = const [], String? title}) async {
+      {List<EquipItem> equips = const [], String? title, bool shrunk = false}) async {
     final now = _clock();
     await _sendMail(MailItem(
       id: 'bag_${now.microsecondsSinceEpoch}_${_mail.sent.length}',
       kind: MailKind.letter,
       from: MailRules.operator,
-      title: title ?? '가방이 가득해 맡아 둔 것',
-      body: '가방이 가득 차서 우편함에 맡아 두었어요. '
-          '가방에 자리를 만든 뒤 받아 가세요.',
+      title: title ?? (shrunk ? '가방 칸이 줄어 맡아 둔 것' : '가방이 가득해 맡아 둔 것'),
+      body: shrunk
+          ? '늘어났던 가방 칸이 줄어서 넘친 것을 우편함에 맡아 두었어요. '
+              '가방에 자리를 만든 뒤 받아 가세요.'
+          : '가방이 가득 차서 우편함에 맡아 두었어요. '
+              '가방에 자리를 만든 뒤 받아 가세요.',
       gifts: gifts,
       equips: equips,
       sentAt: now,
     ));
-    _bagMailed += gifts.length + equips.length;
+    if (shrunk) {
+      _bagShrunk += gifts.length + equips.length;
+    } else {
+      _bagMailed += gifts.length + equips.length;
+    }
   }
 
   /// 장비 보상 (마을 사람 특별 보상 · 유품 · 왕관): 칸이 없으면 우편함에
@@ -259,67 +195,178 @@ extension BagHoldOps on AppController {
     return false;
   }
 
-  /// 시험용: 선물을 가방에 넣어 본다 (남는 것은 창 또는 우편함으로)
+  /// 시험용: 선물을 가방에 넣어 본다 (남는 것은 우편함으로)
   @visibleForTesting
-  Future<Map<String, int>> admitBagForTest(Map<String, int> g,
-          {bool toMail = false}) =>
-      _admitBag(g, over: toMail ? BagOver.mail : BagOver.hold);
+  Future<Map<String, int>> admitBagForTest(Map<String, int> g) => _admitBag(g);
 
-  // ───────────── 「가방이 가득 찼어요」 창에서
+  // ───────────── 묶음 91 #454: 가방은 어떤 길로 얻어도 칸을 넘지 않는다
 
-  /// 하나 줄을 바로 판다 (잡화상에 파는 값). 받은 금화
-  Future<int> sellHold(String key) => _serial(() async {
-        final e = _holdEntry(key, _bag.hold[key] ?? 0);
-        if (e == null) return 0;
-        final gold = e.price * e.count;
-        await _dropHold([key], gold);
-        return gold;
-      });
-
-  /// 하나 줄을 버린다
-  Future<void> discardHold(String key) => _serial(() async {
-        if (!_bag.hold.containsKey(key)) return;
-        await _dropHold([key], 0);
-      });
-
-  /// 모두 판다. 받은 금화
-  Future<int> sellAllHold() => _serial(() async {
-        var gold = 0;
-        for (final e in bagHoldList) {
-          gold += e.price * e.count;
-        }
-        await _dropHold(_bag.hold.keys.toList(), gold);
-        return gold;
-      });
-
-  /// 모두 버린다
-  Future<void> discardAllHold() => _serial(() async {
-        await _dropHold(_bag.hold.keys.toList(), 0);
-      });
-
-  Future<void> _dropHold(List<String> keys, int gold) async {
-    if (gold > 0) {
-      final today = await _todayRecord();
-      await _save(today.copyWith(
-          gains: DailyRecord.addCounts(today.gains, {Wallet.gold: gold})));
+  /// 지금 가방에 든 것 (가방 화면 칸 열쇠와 같은 꼴: m: · i: · p: · g: · e: · pouch). 알 · 장비는 하나씩
+  Map<String, int> _bagNow() {
+    final out = <String, int>{};
+    player.materials.forEach((m, v) {
+      if (v > 0) out['m:${m.name}'] = v;
+    });
+    for (final i in TownRules.bagItems) {
+      final n = bagCount(i);
+      if (n > 0) out['i:${i.name}'] = n;
     }
-    final h = {..._bag.hold};
-    for (final k in keys) {
-      h.remove(k);
+    _alc.potions.forEach((k, v) {
+      if (v > 0) out['p:$k'] = v;
+    });
+    if (_gather.pouches > 0) out['pouch'] = _gather.pouches;
+    if (_pets.farewellDone) {
+      for (final e in _pets.eggs) {
+        if (e.incubatedAt == null) out['g:${e.id}'] = 1;
+      }
     }
-    _bag = _bag.copyWith(hold: h);
-    await _saveJson(AppController._bagKey, _bag.toJson());
-    _notify();
+    for (final e in _armory.items) {
+      if (!_armory.isWorn(e)) out['e:${e.uid}'] = 1;
+    }
+    return out;
   }
 
-  /// 가방을 정리한 뒤 다시 받는다. 아직 남은 줄 수
-  Future<int> retryHold() => _serial(() async {
-        if (_bag.hold.isEmpty) return 0;
-        final s = _splitBag(_bag.hold);
-        await _giveBag(s.fit);
-        _bag = _bag.copyWith(hold: s.rest);
+  /// 칸을 넘었으면 가장 최근에 얻은 것부터 우편함으로 (예전 창에 맡겨 둔 것도 우편함으로).
+  /// 일이 하나 끝날 때마다(잠금 안) 부른다. 넘친 까닭이 새로 얻은 것이면 「가방이 가득해…」,
+  /// 칸이 줄어서면 「가방 칸이 줄어…」 띠
+  Future<void> _settleBag() async {
+    if (!_ready || _needsAwakening || _settlingBag) return;
+    _settlingBag = true;
+    try {
+      // 켤 때 한 번: 예전 「가방이 가득 찼어요」 창에 맡겨 둔 것
+      if (_bag.hold.isNotEmpty) {
+        final h = _bag.hold;
+        _bag = _bag.copyWith(hold: const {});
         await _saveJson(AppController._bagKey, _bag.toJson());
-        _notify();
-        return s.rest.length;
+        await _mailBagRest(h);
+      }
+      final now = _bagNow();
+      final snap = _bagSnap ?? now;
+      final order = {..._bag.order};
+      var seq = order.values.fold<int>(0, (m, v) => v > m ? v : m);
+      final fresh = <String>{};
+      var changed = false;
+      for (final e in now.entries) {
+        if (e.value > (snap[e.key] ?? 0)) {
+          order[e.key] = ++seq;
+          fresh.add(e.key);
+          changed = true;
+        } else if (!order.containsKey(e.key)) {
+          // 예전 기록: 가방 화면이 기억한 차례 (그보다 앞)
+          order[e.key] = bagOrderOf(e.key) - (1 << 30);
+          changed = true;
+        }
+      }
+      final before = order.length;
+      order.removeWhere((k, _) => !now.containsKey(k));
+      if (order.length != before) changed = true;
+      var over = bagUsed - bagCapacity;
+      final take = <String, int>{};
+      if (over > 0) {
+        final keys = order.keys.toList()
+          ..sort((a, b) {
+            final d = order[b]!.compareTo(order[a]!);
+            return d != 0 ? d : b.compareTo(a);
+          });
+        for (final k in keys) {
+          if (over <= 0) break;
+          final v = now[k] ?? 0;
+          if (v <= 0) continue;
+          if (k.startsWith('g:') || k.startsWith('e:')) {
+            take[k] = 1;
+            over--;
+            continue;
+          }
+          var left = v;
+          while (over > 0 && left > 0) {
+            final part = left - (BagRules.stacks(left) - 1) * BagRules.stackMax;
+            take[k] = (take[k] ?? 0) + part;
+            left -= part;
+            over--;
+          }
+        }
+      }
+      if (take.isNotEmpty) await _bagTakeOut(take, shrunk: !take.keys.any(fresh.contains));
+      if (changed || take.isNotEmpty) {
+        _bag = _bag.copyWith(order: {
+          for (final e in order.entries)
+            if (now.containsKey(e.key) && (now[e.key]! - (take[e.key] ?? 0)) > 0) e.key: e.value,
+        });
+        await _saveJson(AppController._bagKey, _bag.toJson());
+      }
+      _bagSnap = take.isEmpty ? now : _bagNow();
+    } finally {
+      _settlingBag = false;
+    }
+  }
+
+  /// 가방에서 빼서 우편함 한 통으로
+  Future<void> _bagTakeOut(Map<String, int> take, {required bool shrunk}) async {
+    final spends = <String, int>{};
+    final drops = <String, int>{};
+    final gifts = <String, int>{};
+    final eggIds = <String>{};
+    final eqIds = <String>{};
+    var a = _alc;
+    var pouch = 0;
+    void gift(String k, int n) => gifts[k] = (gifts[k] ?? 0) + n;
+    take.forEach((k, n) {
+      if (k.startsWith('m:')) {
+        spends[k.substring(2)] = n;
+        gift(k.substring(2), n);
+      } else if (k.startsWith('i:')) {
+        if (_shopItemNamed(k.substring(2)) case final it?) {
+          drops[TownRules.dropKey(it)] = n;
+          gift('item:${it.name}', n);
+        }
+      } else if (k.startsWith('p:')) {
+        a = a.add(k.substring(2), -n);
+        gift('alc:${k.substring(2)}', n);
+      } else if (k == 'pouch') {
+        pouch = n;
+        gift('pouch', n);
+      } else if (k.startsWith('g:')) {
+        eggIds.add(k.substring(2));
+      } else if (k.startsWith('e:')) {
+        eqIds.add(k.substring(2));
+      }
+    });
+    if (spends.isNotEmpty || drops.isNotEmpty) {
+      final today = await _todayRecord();
+      await _save(today.copyWith(
+        spends: spends.isEmpty ? null : DailyRecord.addCounts(today.spends, spends),
+        counters: drops.isEmpty ? null : DailyRecord.addCounts(today.counters, drops),
+      ));
+    }
+    if (!identical(a, _alc)) await _saveAlc(a);
+    if (pouch > 0) await _saveGather(_gather.copyWith(pouches: math.max(0, _gather.pouches - pouch)));
+    if (eggIds.isNotEmpty) {
+      for (final e in _pets.eggs) {
+        if (eggIds.contains(e.id)) gift(e.grade.key, 1);
+      }
+      await _savePets(_pets.copyWith(eggs: [for (final e in _pets.eggs) if (!eggIds.contains(e.id)) e]));
+    }
+    final equips = [for (final e in _armory.items) if (eqIds.contains(e.uid)) e];
+    if (equips.isNotEmpty) {
+      await _saveArmory(_armory.copyWith(items: [for (final e in _armory.items) if (!eqIds.contains(e.uid)) e]));
+    }
+    await _mailBagRest(gifts, equips: equips, shrunk: shrunk);
+  }
+
+  /// 일이 끝난 뒤 가방 맞추기 (실패해도 일은 그대로)
+  Future<void> _settleBagQuiet() async {
+    try {
+      await _settleBag();
+    } catch (_) {}
+  }
+
+  /// 시험용: 가방 넣기 함수를 거치지 않고 재료를 바로 더한다 (예전에 칸을 넘기던 길 흉내)
+  @visibleForTesting
+  Future<void> gainRawForTest(Map<String, int> gains) => _serial(() async {
+        final today = await _todayRecord();
+        await _save(today.copyWith(gains: DailyRecord.addCounts(today.gains, gains)));
       });
+
+  /// 시험 · 화면: 가방을 지금 맞춘다 (칸이 줄었을 때 등)
+  Future<void> settleBag() => _serial(() async {});
 }

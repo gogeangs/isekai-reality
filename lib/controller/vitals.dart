@@ -49,9 +49,15 @@ extension VitalsOps on AppController {
   /// HP · 기력 · (각성 뒤) MP가 모두 가득
   bool get innFull => hp >= maxHp && mp >= mpMax && (!jobsOpen || jobMp >= jobMpMax);
 
-  /// 광고 보고 바로 회복 (가득이거나 원정 중이면 없음, 한 번 체크인에 두 번)
+  /// 「광고 보고 1시간 쉬기」 (가득이거나 원정 중이면 없음, 한 번 체크인에 두 번)
   bool get canInnAd =>
       adsReady && resting && !innPaused && !innFull && _vitals.restAds < InnRules.adsPerRest;
+
+  /// 묶음 91 #457: 이번 휴식에서 남은 「광고 보고 1시간 쉬기」 횟수
+  int get innAdsLeft => math.max(0, InnRules.adsPerRest - _vitals.restAds);
+
+  /// 버튼을 보일지 (다 쓴 뒤에도 흐리게 보임)
+  bool get showInnAd => adsReady && resting && !innPaused && (!innFull || innAdsLeft <= 0);
 
   /// 원정 나간 구간 (여관 회복이 멈추는 때)
   List<(DateTime, DateTime)> get _awaySpans => [
@@ -97,7 +103,7 @@ extension VitalsOps on AppController {
     );
   }
 
-  /// 광고 보고 바로 회복: 최대치의 20%씩 바로 (HP · 기력 · MP)
+  /// 광고 보고 1시간 쉬기: 1시간 쉰 만큼(최대치의 일부, 숨김) 바로 (HP · 기력 · MP)
   Future<bool> innAd() async {
     if (!canInnAd || !await _watchAd('inn_heal')) return false;
     return _serial(() async {

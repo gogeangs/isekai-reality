@@ -759,7 +759,7 @@ extension TutorialOps on AppController {
         extraMana ~/= 2;
         gold ~/= 2;
       }
-      // 묶음 47 #240: 가방이 가득하면 남는 재료는 「가방이 가득 찼어요」 창으로
+      // 묶음 91 #454: 가방이 가득하면 남는 재료는 우편함으로
       final kept = await _fitBag(mats);
       mats
         ..clear()

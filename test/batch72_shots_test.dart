@@ -23,7 +23,6 @@ import 'package:isekai_reality/features/map/map_screen.dart';
 import 'package:isekai_reality/features/pets/farewell_talk.dart';
 import 'package:isekai_reality/features/profile/profile_screen.dart';
 import 'package:isekai_reality/features/smithy/smithy_screen.dart';
-import 'package:isekai_reality/features/town/bag_hold_sheet.dart';
 import 'package:isekai_reality/features/town/bag_tab.dart';
 import 'package:isekai_reality/features/town/inn_screen.dart';
 import 'package:isekai_reality/features/town/shop_screen.dart';
@@ -36,7 +35,6 @@ import 'package:isekai_reality/theme/top_notice.dart';
 import 'batch52_test.dart' as b52;
 import 'batch56_test.dart' as b56;
 import 'batch70_test.dart' as b70;
-import 'batch72_test.dart' as b72;
 import 'support/npc_seed.dart';
 import 'support/village_seed.dart';
 
@@ -141,32 +139,6 @@ void main() {
 
   for (final d in _devices) {
     final n = d.$1;
-
-    testWidgets('b72 $n: 가득 찬 가방 → 「가방이 가득 찼어요」 · 칸이 줄어 넘친 가방', (tester) async {
-      _device(tester, d);
-      late AppController c;
-      await tester.runAsync(() async {
-        c = await b72.fullBag();
-        final r = ProcessRules.all.firstWhere((x) => x.id == 'ingot');
-        await c.process(r);
-      });
-      await _page(tester, Scaffold(body: Builder(builder: (ctx) => Center(child: TextButton(onPressed: () => showBagHoldSheet(ctx, c), child: const Text(''))))));
-      await tester.tap(find.byType(TextButton));
-      await _settle(tester, 4);
-      await _shot(tester, '${n}_01_가방가득_창');
-      await tester.tap(find.text('닫기').last);
-      await _settle(tester, 3);
-      await tester.runAsync(() async => c = await startVillage(12, gains: {
-            for (final m in MaterialId.values.take(40)) m.name: 1,
-          }, more: {
-            'jobs': {
-              'marks': {'bigPackDay': 20261115},
-            },
-          }));
-      await _page(tester, Scaffold(body: NightBackground(child: BagTab(key: ObjectKey('bg$n'), controller: c))));
-      await _shot(tester, '${n}_02_칸이줄어_넘친가방');
-      await tester.pumpWidget(const SizedBox());
-    });
 
     testWidgets('b72 $n: Lv.8 로그인 권유 · 대장간 수리 재료 · 위쪽 버튼 · 대화방 설정', (tester) async {
       _device(tester, d);

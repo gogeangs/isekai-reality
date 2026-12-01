@@ -126,7 +126,11 @@ class HighlandState {
     this.climb,
     this.guideSeen = false,
     this.fought = const [],
+    this.contAds = 0,
   });
+
+  /// 묶음 91 #458: 이번에 떠오른 섬에서 광고로 이어한 횟수 (섬이 새로 뜨면 0)
+  final int contAds;
 
   /// 묶음 83: 지금 하고 있는 구름 걷기 (없으면 null)
   final SkyClimb? climb;
@@ -192,6 +196,7 @@ class HighlandState {
     SkyClimb? Function()? climb,
     bool? guideSeen,
     List<int>? fought,
+    int? contAds,
   }) =>
       HighlandState(
         sceneSeen: sceneSeen ?? this.sceneSeen,
@@ -212,6 +217,7 @@ class HighlandState {
         climb: climb != null ? climb() : this.climb,
         guideSeen: guideSeen ?? this.guideSeen,
         fought: fought ?? this.fought,
+        contAds: contAds ?? this.contAds,
       );
 
   Map<String, dynamic> toJson() => {
@@ -234,6 +240,7 @@ class HighlandState {
         if (climb != null) 'climb': climb!.toJson(),
         if (guideSeen) 'guide': true,
         if (fought.isNotEmpty) 'fought': fought,
+        if (contAds > 0) 'contAds': contAds,
       };
 
   static HighlandState fromJson(Map<String, dynamic> j) => HighlandState(
@@ -257,6 +264,7 @@ class HighlandState {
         featherGot: ((j['featherGot'] as num?) ?? 0).toInt(),
         climb: SkyClimb.fromJson(j['climb']),
         guideSeen: j['guide'] == true,
+        contAds: ((j['contAds'] as num?) ?? 0).toInt(),
         fought: [
           for (final x in (j['fought'] as List?) ?? const [])
             if (x is num && x >= 0 && x < 5) x.toInt(),

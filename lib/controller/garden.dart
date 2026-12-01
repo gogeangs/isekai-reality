@@ -188,8 +188,7 @@ extension GardenOps on AppController {
             starter: true,
             openWeek: _garden.openWeek ??
                 DailyRecord.dayKeyOf(TownRules.weekStart(_clock()))));
-        await _admitBag(GardenRules.starterSeeds,
-            over: BagOver.mail, title: '포포가 나눠 준 씨앗');
+        await _admitBag(GardenRules.starterSeeds, title: '포포가 나눠 준 씨앗');
         await _seeSeeds([MaterialId.herbSeed]);
       });
 
@@ -213,8 +212,7 @@ extension GardenOps on AppController {
     ];
     if (due.isEmpty) return;
     await _saveGarden(_garden.copyWith(glowWeeks: [..._garden.glowWeeks, ...due]));
-    await _admitBag({MaterialId.glowSeed.name: GardenRules.weeklyGlow * due.length},
-        over: BagOver.mail, title: '주간 의뢰 보상 · 빛나는 씨앗');
+    await _admitBag({MaterialId.glowSeed.name: GardenRules.weeklyGlow * due.length}, title: '주간 의뢰 보상 · 빛나는 씨앗');
     await _seeSeeds([MaterialId.glowSeed]);
   }
 

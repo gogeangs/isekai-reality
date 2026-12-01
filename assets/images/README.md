@@ -643,3 +643,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-01 | pet_drake_evoFire, pet_drake_evoEarth | 드레이크 진화 두 갈래(불 · 땅 용암) 512 투명 · 오른쪽 보기, 떨어진 불씨 뺌 |
 | 2026-12-02 | pet_kelpie_evoWater, pet_kelpie_evoIce | 켈피 진화 두 갈래(물 · 얼음) 512 투명 · 오른쪽 보기, 검은 배경을 지워 투명 처리 · 떨어진 눈송이 · 물방울 뺌 |
 | 2026-12-02 | pet_mimic_evoMetal, pet_mimic_evoDark | 미믹 진화 두 갈래(황금 왕관 상자 · 어둠 상자) 512 투명, 떨어진 반짝이 · 보라 불꽃 뺌 |
+| 2026-12-02 | pet_golem_evoEarth, pet_golem_evoMetal | 골렘 진화 두 갈래(땅 이끼 · 강철 갑옷) 512 투명 |

@@ -96,6 +96,7 @@ class IsekaiRealityApp extends StatelessWidget {
           kind: controller.profile.spiritKind,
           petSpecies: controller.voicePet?.species,
           petAdult: controller.voicePet?.adult ?? false,
+          petEvo: controller.voicePet?.evo,
           // 차량 속도 이동 확인 (11-11 #61): 모든 화면 위를 가린다
           // 앱 안 알림은 모두 위쪽 금테 띠로 (11-11 #85)
           child: TopNoticeHost(

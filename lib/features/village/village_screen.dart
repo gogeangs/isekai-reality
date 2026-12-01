@@ -267,7 +267,7 @@ class _VillageScreenState extends State<VillageScreen> {
   /// 새 소식 (빨간 점): 게시판 보상 · 쉼터의 깨어날 알
   bool _news(Facility f) => switch (f) {
         Facility.board => controller.questRewardsReady > 0,
-        Facility.shelter => controller.shelterOpen && controller.readyEgg != null,
+        Facility.shelter => controller.shelterOpen && (controller.readyEgg != null || controller.evoDot),
         // 묶음 48 #230: 다 자란 칸
         Facility.garden => controller.gardenReady > 0,
         // 묶음 86 #429: 다 끓은 가마솥

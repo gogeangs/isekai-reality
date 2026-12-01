@@ -69,6 +69,46 @@ enum PetSkill {
   abyssTide,
   dragonFire,
   holyHorn,
+  // 묶음 92 #459 진화 (다른 속성 갈래: 전투 스킬이 바뀜)
+  cursePeck,
+  frostClaw,
+  whirlTongue,
+  moonInsight,
+  emberArmor,
+  steelShield,
+  stormClaw,
+  moonBite,
+  lavaBreath,
+  glacierWrap,
+  abyssBite,
+  steelBulwark,
+}
+
+/// 묶음 92 #459: 펫 진화 갈래 하나 (일반 · 희귀 12종, Lv.20에 한 번)
+class PetEvo {
+  const PetEvo(this.species, this.code, this.name, this.text,
+      {this.skill, this.skillName, this.element});
+
+  final PetSpecies species;
+
+  /// 저장 · 그림 이름 ('wind' → pet_crow_evoWind) · 호문쿨루스 현자는 'sage'
+  final String code;
+  final String name;
+
+  /// 화면 문장 (원정 특기 또는 새 스킬 설명, 숫자 없이)
+  final String text;
+
+  /// 다른 속성 갈래: 바뀐 전투 스킬 (같은 속성 갈래는 null → 원정 특기가 세짐)
+  final PetSkill? skill;
+  final String? skillName;
+
+  /// 진화에 쓰는 속성 보석 (현자 갈래는 null → 아무 보석)
+  final Element? element;
+
+  /// 원정 특기가 세지는 갈래인지
+  bool get expedition => skill == null;
+
+  String get asset => 'assets/images/pet_${species.name}_evo${code[0].toUpperCase()}${code.substring(1)}.webp';
 }
 
 class PetSpeciesInfo {
@@ -192,6 +232,31 @@ class PetRules {
     PetSpecies.unicorn,
     PetSpecies.whale,
     PetSpecies.wolf,
+    // 묶음 92 #461: 빠져 있던 셋 (성체 · 각성 그림이 왼쪽)
+    PetSpecies.griffin,
+    PetSpecies.panther,
+    PetSpecies.behemoth,
+  };
+
+  /// 묶음 92 #461: 아기 그림이 왼쪽을 보는 펫 (검은 고양이 · 정면 5종 · 거북 아기는 그대로)
+  static const Set<PetSpecies> babyFacesLeft = {
+    PetSpecies.crow,
+    PetSpecies.lizard,
+    PetSpecies.griffin,
+    PetSpecies.direwolf,
+    PetSpecies.drake,
+    PetSpecies.kelpie,
+    PetSpecies.wolf,
+    PetSpecies.panther,
+    PetSpecies.whale,
+    PetSpecies.phoenix,
+    PetSpecies.stag,
+    PetSpecies.pegasus,
+    PetSpecies.behemoth,
+    PetSpecies.nightmare,
+    PetSpecies.leviathan,
+    PetSpecies.dragon,
+    PetSpecies.unicorn,
   };
 
   /// 전투 무대에 쓰는 그림 (아기는 그대로)
@@ -200,9 +265,9 @@ class PetRules {
           ? 'assets/images/pet_${s.name}_battle.webp'
           : info(s).asset(adult: adult, awake: awake);
 
-  /// 전투 무대에서 좌우를 뒤집는지 (그림마다 보는 방향 표)
+  /// 전투 무대에서 좌우를 뒤집는지 (그림마다 보는 방향 표 · 묶음 92 #461 아기도)
   static bool flipInBattle(PetSpecies s, {required bool adult, bool awake = false}) =>
-      (adult || awake) && !battleArt.contains(s) && facesLeft.contains(s);
+      (adult || awake) ? !battleArt.contains(s) && facesLeft.contains(s) : babyFacesLeft.contains(s);
 
   /// 아기 → 성체
   static const int adultLevel = 10;
@@ -548,13 +613,15 @@ class PetRules {
       '원정에서 재료를 많이 가져오고, 어느 몬스터에게도 약하지 않아요. 함께 있으면 물약이 가끔 하나 더 나와요';
 
   /// 동행 중 연금술 물약이 가끔 하나 더 (연금술 숙련도·연금술사와 따로)
-  static double homunculusBrew({required bool adult}) => adult ? 0.15 : 0.10;
+  static double homunculusBrew({required bool adult, bool evo = false}) =>
+      (adult ? 0.15 : 0.10) * (evo ? evoSpecial : 1);
 
   /// 이긴 원정에서 가끔 귀한 연금술 재료 (정제 에센스 계열)
   static const double homunculusEssence = 0.20;
 
   /// 원정에서 속성 몬스터에게 받는 피해 줄이기 (상성 약점도 없음)
-  static double homunculusGuard({required bool adult}) => adult ? 0.15 : 0.10;
+  static double homunculusGuard({required bool adult, bool evo = false}) =>
+      (adult ? 0.15 : 0.10) * (evo ? evoSpecial : 1);
 
   /// 돌려보내기: 마석 (5 + 레벨 × 2) + 좋아하던 재료 3개
   static int releaseMana(int level) => 5 + level * 2;
@@ -564,8 +631,10 @@ class PetRules {
 
   /// 원정 이동 시간 배율 (까마귀)
   static double travelTimeFactor(PetSpecies s,
-      {required bool adult, int bond = 0, bool resonant = false}) {
-    final m = bondMultiplier(bond, resonant: resonant);
+      {required bool adult, int bond = 0, bool resonant = false, bool evo = false, bool night = false}) {
+    final m = bondMultiplier(bond, resonant: resonant) * (evo ? evoSpecial : 1);
+    // 묶음 92 #459: 그림자 고양이는 밤엔 빨리 다녀옴
+    if (evo && s == PetSpecies.blackCat) return night ? 1 - evoCatNightTravel * m : 1;
     return switch (s) {
       PetSpecies.crow => 1 - (adult ? 0.30 : 0.20) * m,
       // 묶음 33 #185: 그리핀 빨리, 켈피 다른 원정도 조금 빨리
@@ -586,14 +655,17 @@ class PetRules {
       {required bool adult,
       int bond = 0,
       bool waterside = false,
-      bool resonant = false}) {
-    final m = bondMultiplier(bond, resonant: resonant);
+      bool resonant = false,
+      bool evo = false}) {
+    final m = bondMultiplier(bond, resonant: resonant) * (evo ? evoSpecial : 1);
     if (s == PetSpecies.lizard) return 1 - (adult ? 0.35 : 0.25) * m;
     if (s == PetSpecies.drake) return 1 - (adult ? 0.40 : 0.30) * m;
     if (s == PetSpecies.toad && waterside) return 1 - (adult ? 0.60 : 0.50) * m;
     if (s == PetSpecies.kelpie && waterside) {
       return 1 - (adult ? 0.70 : 0.60) * m;
     }
+    // 묶음 92 #459: 파도 켈피는 모든 원정이 가벼움
+    if (s == PetSpecies.kelpie && evo) return 1 - evoKelpieMp * m;
     // 묶음 49 #235 영웅 펫
     if (s == PetSpecies.whale) {
       return 1 - (waterside ? (adult ? 0.80 : 0.70) : (adult ? 0.45 : 0.35)) * m;
@@ -612,11 +684,12 @@ class PetRules {
           {required bool adult,
           int bond = 0,
           bool waterside = false,
-          bool resonant = false}) =>
+          bool resonant = false,
+          bool evo = false}) =>
       s == PetSpecies.toad && waterside
-          ? 1 - 0.30 * bondMultiplier(bond, resonant: resonant)
+          ? 1 - 0.30 * bondMultiplier(bond, resonant: resonant) * (evo ? evoSpecial : 1)
           : s == PetSpecies.kelpie && waterside
-              ? 1 - 0.40 * bondMultiplier(bond, resonant: resonant)
+              ? 1 - 0.40 * bondMultiplier(bond, resonant: resonant) * (evo ? evoSpecial : 1)
               : (s == PetSpecies.whale || s == PetSpecies.leviathan) && waterside
                   ? 1 - (s == PetSpecies.leviathan ? 0.60 : 0.50) * bondMultiplier(bond, resonant: resonant)
                   : 1;
@@ -626,8 +699,9 @@ class PetRules {
       {required bool adult,
       int bond = 0,
       bool night = false,
-      bool resonant = false}) {
-    final m = bondMultiplier(bond, resonant: resonant);
+      bool resonant = false,
+      bool evo = false}) {
+    final m = bondMultiplier(bond, resonant: resonant) * (evo ? evoSpecial : 1);
     if (s == PetSpecies.owl) return 1 + (adult ? 0.12 : 0.08) * m;
     if (s == PetSpecies.blackCat && night) {
       return 1 + (adult ? 0.25 : 0.15) * m;
@@ -654,6 +728,14 @@ class PetRules {
 
   /// 원정 성공 때 더 가져오는 재료 수 (호문쿨루스: +2, 성체는 가끔 +3. 묶음 32 #190)
   static int extraMaterials(PetSpecies s, math.Random rng,
+      {required bool adult, int bond = 0, bool evo = false, bool waterside = false}) {
+    // 묶음 92 #459: 진화(원정 갈래) — 서리 군주 늑대 · 현자의 호문쿨루스는 하나 더, 늪의 왕두꺼비는 물가에서
+    if (evo && s == PetSpecies.toad) return waterside ? evoToadWater : 0;
+    final more = evo && (s == PetSpecies.direwolf || s == PetSpecies.homunculus) ? 1 : 0;
+    return more + _extraMaterials(s, rng, adult: adult, bond: bond);
+  }
+
+  static int _extraMaterials(PetSpecies s, math.Random rng,
       {required bool adult, int bond = 0}) {
     // 묶음 49 #235: 모스 2 (성체 가끔 3) · 여명 1 (성체 가끔 2)
     if (s == PetSpecies.turtle) {
@@ -680,8 +762,8 @@ class PetRules {
   }
 
   /// 미믹: 이긴 원정에서 가끔 금화·귀한 재료 (숨은 값)
-  static double mimicChance({required bool adult, int bond = 0}) =>
-      (adult ? 0.35 : 0.25) * bondMultiplier(bond);
+  static double mimicChance({required bool adult, int bond = 0, bool evo = false}) =>
+      (adult ? 0.35 : 0.25) * bondMultiplier(bond) * (evo ? evoSpecial : 1);
   static const int mimicGoldMin = 30, mimicGoldMax = 80;
 
   /// 골렘: 원정에서 져도 기력을 돌려받음
@@ -729,7 +811,115 @@ class PetRules {
         PetSkill.abyssTide => adult ? 5.0 : 4.5,
         PetSkill.dragonFire => adult ? 7.0 : 6.0,
         PetSkill.holyHorn => adult ? 4.5 : 4.0,
+        // 묶음 92 #459 진화 스킬 (성체보다 한 단계 세게 — 희귀 성체가 일반 성체보다 센 만큼쯤)
+        PetSkill.cursePeck => 6.0,
+        PetSkill.frostClaw => 5.5,
+        PetSkill.whirlTongue => 4.0,
+        PetSkill.moonInsight => 4.0,
+        PetSkill.emberArmor => 4.5,
+        PetSkill.steelShield => 3.0,
+        PetSkill.stormClaw => 6.5,
+        PetSkill.moonBite => 5.0,
+        PetSkill.lavaBreath => 5.5,
+        PetSkill.glacierWrap => 4.5,
+        PetSkill.abyssBite => 4.5,
+        PetSkill.steelBulwark => 3.0,
       };
+
+  // ───────────────────────── 묶음 92 #459 진화 (숨은 값)
+
+  /// 진화하는 레벨 (최대 레벨)
+  static const int evoLevel = 20;
+
+  /// 같은 속성 갈래: 원정 특기 효과 배율 (성체 대비, 희귀 성체가 일반 성체보다 센 만큼쯤)
+  static const double evoSpecial = 1.35;
+
+  /// 그림자 고양이 밤 원정 시간 · 파도 켈피 모든 원정 기력 · 늪의 왕두꺼비 물가 재료 · 거암 골렘 지침 시간
+  static const double evoCatNightTravel = 0.25;
+  static const double evoKelpieMp = 0.30;
+  static const int evoToadWater = 1;
+  static const double evoGolemTired = 0.5;
+
+  /// 진화 비용: 진화의 돌 1 + 그 갈래 속성 보석 5
+  static const int evoStones = 1;
+  static const int evoGems = 5;
+
+  /// 진화 스킬 (숨은 값): 저주 쪼기 약하게 하는 횟수 · 배율 / 서리 · 소용돌이 · 달빛 물기 더 묶는 턴 /
+  /// 달빛 간파 턴 · 배율 / 불씨 갑옷 · 강철 방패 · 강철 방벽 막는 횟수 / 폭풍 발톱 멈춤 /
+  /// 용암 숨결 타는 턴 / 빙하 휘감기 회복 / 심연 물기 확률 · 배율 / 강철 방벽 돌려주기
+  static const int curseHits = 3;
+  static const double curseTaken = 0.7;
+  static const int whirlBind = 2;
+  static const int moonBiteBind = 2;
+  static const int moonInsightTurns = 6;
+  static const double moonInsightBonus = 0.40;
+  static const int emberArmorHits = 4;
+  static const int steelShieldHits = 8;
+  static const double stormStun = 0.60;
+  static const int lavaTurns = 6;
+  static const double glacierHeal = 0.15;
+  static const double abyssChance = 0.60;
+  static const double abyssMultiplier = 3.5;
+  static const int bulwarkHits = 9;
+  static const double bulwarkThorns = 0.30;
+
+  static bool canEvolve(PetSpecies s) => info(s).grade == PetGrade.common || info(s).grade == PetGrade.rare;
+
+  static List<PetEvo> evosOf(PetSpecies s) => [for (final e in evos) if (e.species == s) e];
+
+  static PetEvo? evoOf(PetSpecies s, String? code) {
+    if (code == null) return null;
+    for (final e in evos) {
+      if (e.species == s && e.code == code) return e;
+    }
+    return null;
+  }
+
+  /// 진화 스킬의 이름 (바뀐 스킬)
+  static const List<PetEvo> evos = [
+    PetEvo(PetSpecies.crow, 'wind', '질풍 까마귀', '원정을 아주 빨리 다녀와요', element: Element.wind),
+    PetEvo(PetSpecies.crow, 'dark', '밤까마귀', '세게 쪼고 잠시 몬스터 공격을 약하게 해요',
+        skill: PetSkill.cursePeck, skillName: '저주 쪼기', element: Element.dark),
+    PetEvo(PetSpecies.blackCat, 'dark', '그림자 고양이', '밤 원정에 아주아주 강하고, 밤엔 빨리 다녀와요',
+        element: Element.dark),
+    PetEvo(PetSpecies.blackCat, 'ice', '서리 살쾡이', '급소를 할퀴고 잠시 얼려 느리게 해요',
+        skill: PetSkill.frostClaw, skillName: '서리 할퀴기', element: Element.ice),
+    PetEvo(PetSpecies.toad, 'poison', '늪의 왕두꺼비', '물가 원정이 아주 가볍고 빠르고, 물가에서 재료를 더 가져와요',
+        element: Element.poison),
+    PetEvo(PetSpecies.toad, 'water', '소용돌이 두꺼비', '몬스터를 오래 묶고 물살로 피해를 줘요',
+        skill: PetSkill.whirlTongue, skillName: '소용돌이 혀', element: Element.water),
+    PetEvo(PetSpecies.owl, 'light', '새벽 부엉이', '원정에서 아주 잘 싸우고 지는 일이 드물어요', element: Element.light),
+    PetEvo(PetSpecies.owl, 'dark', '달그림자 올빼미', '약점을 찾아 내 공격이 오래 세져요',
+        skill: PetSkill.moonInsight, skillName: '달빛 간파', element: Element.dark),
+    PetEvo(PetSpecies.lizard, 'fire', '살라만더', '원정 기력을 아주 적게 써요', element: Element.fire),
+    PetEvo(PetSpecies.lizard, 'earth', '바위 도마뱀', '불씨로 태우고 나를 지키는 보호막을 쳐요',
+        skill: PetSkill.emberArmor, skillName: '불씨 갑옷', element: Element.earth),
+    PetEvo(PetSpecies.homunculus, 'sage', '현자의 호문쿨루스',
+        '원정에서 재료를 아주 많이 가져오고, 연금술을 도와 물약이 더 잘 나와요'),
+    PetEvo(PetSpecies.homunculus, 'metal', '강철 호문쿨루스', '받는 피해를 크게 막는 보호막을 오래 쳐요',
+        skill: PetSkill.steelShield, skillName: '강철 방패', element: Element.metal),
+    PetEvo(PetSpecies.griffin, 'thunder', '뇌조 그리핀', '원정을 아주 빨리 다녀오고 아주 잘 싸워요',
+        element: Element.thunder),
+    PetEvo(PetSpecies.griffin, 'wind', '폭풍 그리핀', '세게 할퀴고 자주 멈추게 해요',
+        skill: PetSkill.stormClaw, skillName: '폭풍 발톱', element: Element.wind),
+    PetEvo(PetSpecies.direwolf, 'ice', '서리 군주 늑대', '원정에서 아주 잘 싸우고, 이기면 재료를 아주 많이 가져와요',
+        element: Element.ice),
+    PetEvo(PetSpecies.direwolf, 'dark', '달 늑대', '물어서 얼려 오래 움직이지 못하게 해요',
+        skill: PetSkill.moonBite, skillName: '달빛 물기', element: Element.dark),
+    PetEvo(PetSpecies.drake, 'fire', '화염 와이번', '원정 기력을 아주 적게 쓰고 아주 잘 싸워요', element: Element.fire),
+    PetEvo(PetSpecies.drake, 'earth', '용암 드레이크', '크게 태우고 오래 불타게 해요',
+        skill: PetSkill.lavaBreath, skillName: '용암 숨결', element: Element.earth),
+    PetEvo(PetSpecies.kelpie, 'water', '파도 켈피', '모든 원정이 아주 가볍고 빨라요', element: Element.water),
+    PetEvo(PetSpecies.kelpie, 'ice', '빙하 켈피', '몬스터를 묶고 내 HP를 많이 채워요',
+        skill: PetSkill.glacierWrap, skillName: '빙하 휘감기', element: Element.ice),
+    PetEvo(PetSpecies.mimic, 'metal', '황금 미믹', '원정에서 자주 금화나 귀한 재료를 가져와요', element: Element.metal),
+    PetEvo(PetSpecies.mimic, 'dark', '심연 미믹', '자주 아주아주 크게 물어요',
+        skill: PetSkill.abyssBite, skillName: '심연 물기', element: Element.dark),
+    PetEvo(PetSpecies.golem, 'earth', '거암 골렘', '원정에서 져도 기력을 잃지 않고, 함께 간 펫도 덜 지쳐요',
+        element: Element.earth),
+    PetEvo(PetSpecies.golem, 'metal', '강철 골렘', '아주 오래 막고 받은 피해 일부를 돌려줘요',
+        skill: PetSkill.steelBulwark, skillName: '강철 방벽', element: Element.metal),
+  ];
 
   /// 번개 발톱이 멈추게 할 확률 · 깜짝 물기가 아주 크게 물 확률·배율 (숨은 값)
   static const double thunderStun = 0.30;
@@ -743,7 +933,7 @@ class PetRules {
 
   /// 스킬 충전 틱 (쪼기만 4, 나머지는 기본 5)
   static int? skillChargeTicks(PetSkill s) => switch (s) {
-        PetSkill.peck => 4,
+        PetSkill.peck || PetSkill.cursePeck => 4,
         PetSkill.galeFang => 3, // 묶음 49: 질풍 송곳니는 더 빨리
         PetSkill.starWing => 3, // 묶음 57: 별빛 날개도
         _ => null,
@@ -1198,4 +1388,17 @@ class LetterInfo {
         if (recipeNotes > 0) '레시피 쪽지 $recipeNotes',
         if (eggs > 0) '알 $eggs',
       ].join(' · ');
+}
+
+/// 묶음 92 #459: 진화의 돌 얻는 곳 (숨은 값)
+class PetEvoRules {
+  PetEvoRules._();
+
+  /// 3막 등불 보스를 다시 쓰러뜨렸을 때
+  static const double lampAgain = 0.25;
+
+  /// 던전 보스 (2막 이후) · 하루 이만큼까지
+  static const double dungeonChance = 0.03;
+  static const int dungeonPerDay = 1;
+  static const String dungeonKey = 'evoDungeon';
 }

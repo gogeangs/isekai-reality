@@ -382,7 +382,7 @@ class _SkillScreenState extends State<SkillScreen> {
       _Fixed.strike => ('강타', '몇 턴마다 크게 쳐요', 'btn_strike'),
       _Fixed.guard => ('방어 태세', '몇 턴마다 잠시 받는 피해를 줄여요', 'btn_guard'),
       _Fixed.pet => pet != null
-          ? (pet.info.skillName, '함께 있는 펫의 스킬 — 펫을 바꾸면 바뀌어요', 'btn_pet')
+          ? (pet.skillName, '함께 있는 펫의 스킬 — 펫을 바꾸면 바뀌어요', 'btn_pet')
           : ('정령의 일격', '정령이 함께 싸워요', 'btn_pet'),
     };
   }
@@ -672,8 +672,10 @@ class _MasteryCard extends StatelessWidget {
                         style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
                   ]),
                 ),
-                if (hasActive)
-                  _PutButton(key: Key('masteryToSlot_${m.name}'), onTap: onPut),
+                if (hasActive) ...[
+                  const SizedBox(width: 8),
+                  _PutButton(key: Key('masteryToSlot_${m.name}'), onTap: onPut, slot: slotOf(c, 'mastery:${m.name}')),
+                ],
               ]),
             ),
           ],
@@ -683,25 +685,42 @@ class _MasteryCard extends StatelessWidget {
   }
 }
 
-/// 「칸에」 작은 버튼
+/// 지금 전투 칸에 들어 있는 칸 번호 (1부터, 없으면 null)
+int? slotOf(AppController c, String entry) {
+  final cur = c.fourSlots ? c.battleSlots : c.battleLoadout;
+  final i = cur.indexOf(entry);
+  return i < 0 ? null : i + 1;
+}
+
+/// 묶음 92 #460: 「칸에」 버튼 — 「+ 강화 / 배우기」와 가로로 나란히, 같은 높이(36) · 같은 둥근 모양(남색).
+/// 이미 칸에 들어 있으면 금색 「칸 ○」 (누르면 지금처럼 위 칸을 골라 옮기기)
 class _PutButton extends StatelessWidget {
-  const _PutButton({super.key, required this.onTap});
+  const _PutButton({super.key, required this.onTap, this.slot});
   final VoidCallback onTap;
+  final int? slot;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.only(top: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: const Color(0xFF272A58),
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFF3B3F7A)),
-          ),
-          child: const Text('칸에', style: TextStyle(color: AppColors.text, fontSize: 11.5, fontWeight: FontWeight.w700)),
+  Widget build(BuildContext context) {
+    final narrow = MediaQuery.sizeOf(context).width < 390;
+    final inSlot = slot != null;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        constraints: BoxConstraints(minWidth: narrow ? 52 : 60, minHeight: 36),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: const Color(0xFF272A58),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: inSlot ? AppColors.gold : const Color(0xFF3B3F7A), width: 2),
         ),
-      );
+        child: Text(inSlot ? '칸 $slot' : '칸에',
+            style: TextStyle(
+                color: inSlot ? AppColors.goldBright : AppColors.text, fontSize: 12, fontWeight: FontWeight.w900)),
+      ),
+    );
+  }
 }
 
 /// 전투 버튼 줄의 한 칸
@@ -853,7 +872,7 @@ class _SkillRow extends StatelessWidget {
     final up = info.attack || info.isBattle ? '더 세져요' : 'MP가 덜 들어요';
     final stage = lv > 0 ? c.skillStageOf(skill.name) : null;
 
-    Widget button() {
+    Widget? button() {
       if (pair) return const _Chip('이명', color: AppColors.goldBright);
       if (c.skillLockedAt(skill) case final at?) {
         return Container(
@@ -871,18 +890,8 @@ class _SkillRow extends StatelessWidget {
               style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, fontWeight: FontWeight.w800, height: 1.15)),
         );
       }
-      if (lv >= max) {
-        return Container(
-          key: Key('skillMax_${skill.name}'),
-          constraints: const BoxConstraints(minWidth: 64, minHeight: 36),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: AppColors.gold, width: 2),
-          ),
-          child: const Text('MAX', style: TextStyle(color: AppColors.goldBright, fontSize: 12, fontWeight: FontWeight.w900)),
-        );
-      }
+      // 묶음 92 #460: MAX는 버튼 모양 없이 Lv 옆 작은 금색 「MAX」
+      if (lv >= max) return null;
       return GestureDetector(
         key: Key('skillRaise_${skill.name}'),
         onTap: can ? onRaise : null,
@@ -914,6 +923,7 @@ class _SkillRow extends StatelessWidget {
       );
     }
 
+    final btn = button();
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: SkillMasterFrame(
@@ -943,6 +953,10 @@ class _SkillRow extends StatelessWidget {
                               color: lv > 0 ? AppColors.goldBright : AppColors.textMuted,
                               fontSize: 11,
                               fontWeight: FontWeight.w900)),
+                      if (lv >= max && !pair)
+                        Text('MAX',
+                            key: Key('skillMax_${skill.name}'),
+                            style: const TextStyle(color: AppColors.goldBright, fontSize: 10.5, fontWeight: FontWeight.w900)),
                       // 묶음 86 #433: 액티브(금색) · 패시브(초록) + 전투 / 생활
                       KindTag(key: Key('skillKind_${skill.name}'), active: info.mode != SkillMode.passive),
                       _Chip(info.isBattle ? '전투' : '생활', color: info.isBattle ? const Color(0xFFF2C3BD) : const Color(0xFFBFF0C6)),
@@ -975,10 +989,13 @@ class _SkillRow extends StatelessWidget {
                   ]),
                 ),
                 const SizedBox(width: 8),
-                Column(mainAxisSize: MainAxisSize.min, children: [
-                  button(),
+                // 묶음 92 #460: [칸에] [+ 강화 / 배우기] 가로로 나란히 (사이 10)
+                Row(mainAxisSize: MainAxisSize.min, children: [
                   // 묶음 86 #433: 전투 스킬은 「칸에」 → 위 전투 칸을 누르면 끼움
-                  if (info.isBattle && lv > 0) _PutButton(key: Key('skillToSlot_${skill.name}'), onTap: onPutSlot),
+                  if (info.isBattle && lv > 0)
+                    _PutButton(key: Key('skillToSlot_${skill.name}'), onTap: onPutSlot, slot: slotOf(c, 'job:${skill.name}')),
+                  if (info.isBattle && lv > 0 && btn != null) const SizedBox(width: 10),
+                  if (btn != null) btn,
                 ]),
               ]),
               if (open) ...[

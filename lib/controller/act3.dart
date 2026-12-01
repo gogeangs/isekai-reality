@@ -584,7 +584,7 @@ extension Act3Ops on AppController {
       skillChargeTicks: _skillTicks(p0),
       gear: gear,
       power: combatPower() * jobPower,
-      petSkill: companionPet?.info.skill,
+      petSkill: companionPet?.skill,
       petAdult: companionPet?.adult ?? false,
       petResonant: companionPet != null && petResonant(companionPet!),
       potions: battlePotions,
@@ -842,6 +842,16 @@ extension Act3Ops on AppController {
           case A3Kind.floor || A3Kind.event:
             break;
         }
+        }
+        // 묶음 92 #459: 3막 지역 보스(등불 보스) — 처음 쓰러뜨리면 진화의 돌 1개, 다시면 가끔
+        if (e.kind == A3Kind.lamp) {
+          final k = 'evoLamp:${reg?.prefix ?? 'baldrin'}';
+          final first = !_act3.has(k);
+          if (first || _random.nextDouble() < PetEvoRules.lampAgain) {
+            if (first) _act3 = _act3.flag(k);
+            await _giveEvoStone('진화의 돌');
+            lines.add('진화의 돌을 얻었어요');
+          }
         }
         if (tickets > 0) _act3 = _act3.copyWith(tickets: _act3.tickets + tickets);
         await _saveAct3();

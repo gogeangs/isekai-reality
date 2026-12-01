@@ -67,8 +67,29 @@ class Pet {
     this.evoElement,
   });
 
-  /// 진화 갈래 속성 (11-11 #63, 구조만. 진화 상세는 나중에 채운다)
+  /// 묶음 92 #459: 진화 갈래 (속성 이름 · 호문쿨루스 현자는 'sage'). 있으면 진화한 펫
   final String? evoElement;
+
+  /// 진화 갈래 (없으면 null)
+  PetEvo? get evo => PetRules.evoOf(species, evoElement);
+  bool get evolved => evo != null;
+
+  /// 원정 특기가 세진 진화 (같은 속성 갈래)
+  bool get evoBoost => evo?.expedition ?? false;
+
+  /// Lv.20 · 일반/희귀 · 아직 진화 안 함
+  bool get canEvolve => !evolved && PetRules.canEvolve(species) && level >= PetRules.evoLevel;
+
+  /// 종류 이름 (진화하면 진화 이름)
+  String get kindName => evo?.name ?? info.name;
+
+  /// 전투 스킬 (다른 속성 갈래면 바뀐 스킬)
+  PetSkill get skill => evo?.skill ?? info.skill;
+  String get skillName => evo?.skillName ?? info.skillName;
+  String get skillText => evo?.skill != null ? evo!.text : adult ? info.skillTextAdult : info.skillText;
+
+  /// 원정 특기 문장
+  String get specialText => evoBoost ? evo!.text : adult ? info.specialAdult : info.special;
 
   /// 펫 속성: 종류의 기본 속성
   Element? get element => PetRules.info(species).element;
@@ -95,14 +116,14 @@ class Pet {
   /// 영웅 펫이 단짝(친밀도 100)이 되면 「각성 모습」
   bool get awake => hero && bond >= PetRules.maxBond;
 
-  Pet copyWith({String? name, int? exp, int? bond}) => Pet(
+  Pet copyWith({String? name, int? exp, int? bond, String? evoElement}) => Pet(
         uid: uid,
         species: species,
         name: name ?? this.name,
         exp: exp ?? this.exp,
         bond: bond ?? this.bond,
         bornAt: bornAt,
-        evoElement: evoElement,
+        evoElement: evoElement ?? this.evoElement,
       );
 
   Map<String, dynamic> toJson() => {
@@ -154,6 +175,7 @@ class PetState {
     this.legendMiss = 0,
     this.legendTalk = const [],
     this.mareFinds = const {},
+    this.evoSeenDay,
     this.heroDay,
     this.heroLat,
     this.heroLng,
@@ -173,6 +195,9 @@ class PetState {
 
   /// 묶음 91 #455: 마레가 물가에서 주워 와 「팔까요?」 창을 기다리는 것 (재료 이름 → 개수)
   final Map<String, int> mareFinds;
+
+  /// 묶음 92 #459: 「진화할 수 있어요」 빨간 점을 본 날 (펫 화면을 열면 그날은 사라짐)
+  final String? evoSeenDay;
 
   /// 영웅 펫 동행 효과의 그날 기준 자리 (그날 처음 위치) · 그날 센 이른 아침 걸음
   final String? heroDay;
@@ -279,6 +304,7 @@ class PetState {
     int? legendMiss,
     List<String>? legendTalk,
     Map<String, int>? mareFinds,
+    String? evoSeenDay,
     String? heroDay,
     double? heroLat,
     double? heroLng,
@@ -291,6 +317,7 @@ class PetState {
         legendMiss: legendMiss ?? this.legendMiss,
         legendTalk: legendTalk ?? this.legendTalk,
         mareFinds: mareFinds ?? this.mareFinds,
+        evoSeenDay: evoSeenDay ?? this.evoSeenDay,
         heroDay: heroDay ?? this.heroDay,
         heroLat: heroLat ?? this.heroLat,
         heroLng: heroLng ?? this.heroLng,
@@ -347,6 +374,7 @@ class PetState {
         if (legendMiss > 0) 'legendMiss': legendMiss,
         if (legendTalk.isNotEmpty) 'legendTalk': legendTalk,
         if (mareFinds.isNotEmpty) 'mareFinds': mareFinds,
+        if (evoSeenDay != null) 'evoSeenDay': evoSeenDay,
         if (heroDay != null) 'heroDay': heroDay,
         if (heroLat != null) 'heroLat': heroLat,
         if (heroLng != null) 'heroLng': heroLng,
@@ -391,6 +419,7 @@ class PetState {
       heroMiss: (j['heroMiss'] as num?)?.toInt() ?? 0,
       legendMiss: (j['legendMiss'] as num?)?.toInt() ?? 0,
       legendTalk: [for (final x in (j['legendTalk'] as List?) ?? const []) '$x'],
+      evoSeenDay: j['evoSeenDay'] as String?,
       mareFinds: {
         for (final e in ((j['mareFinds'] as Map?) ?? const {}).entries)
           if (e.value is num && (e.value as num) > 0) '${e.key}': (e.value as num).toInt(),

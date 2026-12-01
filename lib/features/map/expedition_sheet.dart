@@ -352,7 +352,7 @@ class _SpawnSheetState extends State<SpawnSheet> {
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: KText(
-                              '특기: ${chosenPet.adult ? chosenPet.info.specialAdult : chosenPet.info.special}',
+                              '특기: ${chosenPet.specialText}',
                               style: const TextStyle(
                                   color: AppColors.goldBright, fontSize: 12)),
                         ),

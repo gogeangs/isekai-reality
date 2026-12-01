@@ -255,7 +255,7 @@ extension AlchemyOps on AppController {
       final comp = companionPet;
       if (comp != null &&
           comp.species == PetSpecies.homunculus &&
-          _random.nextDouble() < PetRules.homunculusBrew(adult: comp.adult)) {
+          _random.nextDouble() < PetRules.homunculusBrew(adult: comp.adult, evo: comp.evoBoost)) {
         yields += 1;
       }
       // 품질 3등급 (11-11 #74): 숙련도 보너스는 연금술사 직업 각성 뒤에 더한다

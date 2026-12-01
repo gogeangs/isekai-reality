@@ -159,6 +159,8 @@ enum MaterialId {
   zephiraLeaf,
   noctiGrass,
   mandragora,
+  // 묶음 92 #459: 펫을 한 번 더 진화시키는 돌
+  evoStone,
 }
 
 class MaterialInfo {
@@ -238,6 +240,9 @@ class Materials {
     MaterialInfo(MaterialId.zephiraLeaf, '제피라 잎', '깃털처럼 가벼운 잎. 바람을 타고 날아다녀요.'),
     MaterialInfo(MaterialId.noctiGrass, '녹티 풀', '밤에만 은빛 별무늬가 떠오르는 풀.'),
     MaterialInfo(MaterialId.mandragora, '만드라고라 뿌리', '잠든 아이처럼 생긴 귀한 뿌리. 깨우지 않게 살살 캐세요.', rare: true),
+    // 묶음 92 #459
+    MaterialInfo(MaterialId.evoStone, '진화의 돌', '펫을 한 번 더 진화시키는 무지개빛 돌. 3막 보스와 하이랜드 수호자가 남겨요.',
+        rare: true, price: 400),
     MaterialInfo(MaterialId.labyrinthStone, '미궁 석재',
         '던전에서만 나오는 단단한 돌. 가마솥과 상급 장비에 써요.'),
     MaterialInfo(MaterialId.runeStone, '빛바랜 룬석',

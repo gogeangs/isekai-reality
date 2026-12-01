@@ -87,6 +87,7 @@ part 'controller/mastery.dart';
 part 'controller/npc.dart';
 part 'controller/npc_small.dart';
 part 'controller/pets.dart';
+part 'controller/pet_evo.dart';
 part 'controller/settings.dart';
 part 'controller/shop_bag.dart';
 part 'controller/tavern.dart';
@@ -1193,6 +1194,9 @@ class AppController extends ChangeNotifier {
 
   // 묶음 47 #240: 가방이 가득 찼을 때 (창을 띄울 차례 · 우편함에 맡긴 수)
   int _bagMailed = 0;
+
+  /// 묶음 92 #459: 방금 진화의 돌을 얻음 (결과 화면 한 줄)
+  bool _evoStoneGot = false;
 
   /// 묶음 91 #454: 가방 칸이 줄어 우편함에 넣은 것 수 · 마지막으로 본 가방 · 맞추는 중
   int _bagShrunk = 0;

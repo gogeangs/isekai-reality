@@ -147,6 +147,7 @@ class MaterialIcon extends StatelessWidget {
         MaterialId.fireStone => Icons.local_fire_department_rounded,
         MaterialId.gortRoot || MaterialId.silvaFern || MaterialId.mireaGrass || MaterialId.zephiraLeaf || MaterialId.noctiGrass => Icons.eco_rounded,
         MaterialId.mandragora => Icons.spa_rounded,
+        MaterialId.evoStone => Icons.auto_awesome_rounded,
       };
 
   @override

@@ -640,3 +640,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-01 | pet_homunculus_evoSage, pet_homunculus_evoMetal | 호문쿨루스 진화 두 갈래(현자 · 강철) 512 투명 · 오른쪽 보기, 책 옆 떨어진 반짝이 뺌 |
 | 2026-12-01 | pet_griffin_evoThunder, pet_griffin_evoWind | 그리핀 진화 두 갈래(번개 · 바람) 512 투명 · 오른쪽 보기, 몸에서 떨어진 번개 줄기 뺌 |
 | 2026-12-01 | pet_direwolf_evoIce, pet_direwolf_evoDark | 다이어울프 진화 두 갈래(얼음 · 어둠) 512 투명 · 오른쪽 보기, 떨어진 눈송이 · 수정 조각 뺌 |
+| 2026-12-01 | pet_drake_evoFire, pet_drake_evoEarth | 드레이크 진화 두 갈래(불 · 땅 용암) 512 투명 · 오른쪽 보기, 떨어진 불씨 뺌 |

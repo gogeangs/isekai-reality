@@ -54,7 +54,7 @@ void main() {
     expect(c.journeyEnergy, 70);
   });
 
-  test('#448 무대 누르기 추가 일격 · 보통 공격의 1/5 · 콤보 +2% (최대 +30%)', () {
+  test('#448 무대 누르기 추가 일격 · 묶음 91: 보통 공격의 1/40 · 콤보 +2% (최대 +30%)', () {
     Battle b() => Battle(
           playerMaxHp: 1000,
           playerAttack: 100,
@@ -63,12 +63,13 @@ void main() {
         );
     final a = b();
     final d1 = a.tapStrike(1);
-    expect(d1, inInclusiveRange(17, 23));
+    expect(d1, inInclusiveRange(1, 4));
     final big = b();
     final d16 = big.tapStrike(16);
-    expect(d16, inInclusiveRange(22, 30));
+    expect(d16, inInclusiveRange(2, 5));
+    expect(d16, greaterThanOrEqualTo(d1));
     expect(big.taps, 1);
-    final end = b()..foeHp = 5;
+    final end = b()..foeHp = 1;
     end.tapStrike(1);
     expect(end.phase, BattlePhase.cleared);
   });

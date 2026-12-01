@@ -624,3 +624,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-11-29 | fx_rootBind.webp | 3막 보스 턴제(#439) 뿌리 묶기 효과 512×384 투명 webp, 그린 구도 그대로 바닥 380 |
 | 2026-11-30 | mat_hollowPlate, mat_cartWheel, mat_elderBark, mat_captainCrest, mat_undyingEmber (.webp) | 3막 등불 보스 재료 5종(#444) 512×512 투명 webp (기존 mat_boss…는 192×192) |
 | 2026-12-01 | bg_guild_desk.webp | 조합 개선 — 조합 접수대 바탕 1536×768 불투명 webp |
+| 2026-12-01 | npc_sera_desk, npc_sera_advise (.webp) | 조합 개선 — 세라 허리까지 2포즈 768×768 투명 webp, 같은 비율 · 허리선이 아래 끝(768)에 닿게 |

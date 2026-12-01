@@ -221,6 +221,9 @@ class AppController extends ChangeNotifier {
   ({String day, DateTime at, int max})? _maxHourCache;
 
   /// 하루 기록에 남기는 「손으로 입력한 걸음」 (함께하는 기능에서만 뺌)
+  /// 묶음 90 #446: 원정 보상 두 배 광고 하루 횟수
+  static const int expeditionDoublePerDay = 5;
+
   static const manualStepsKey = 'manualSteps';
   DateTime? _partyPingAt;
 

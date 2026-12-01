@@ -60,7 +60,20 @@ extension ExpeditionOps on AppController {
       ex.cleared == true &&
       !AppController.isTutorialSpawn(ex.spawnId) &&
       ex.baseReward.isNotEmpty &&
-      !ex.adUsed.contains('double');
+      !ex.adUsed.contains('double') &&
+      expeditionDoublesLeft > 0;
+
+  /// 묶음 90 #446: 원정 보상 두 배 광고는 하루 [ExpeditionRules.doublePerDay] 번 (자정에 다시)
+  static const String _doubleKey = 'adExpDouble';
+  int get expeditionDoublesToday {
+    final day = DailyRecord.dayKeyOf(_clock());
+    for (final r in _history.reversed) {
+      if (r.dayKey == day) return r.counters[_doubleKey] ?? 0;
+    }
+    return 0;
+  }
+
+  int get expeditionDoublesLeft => math.max(0, AppController.expeditionDoublePerDay - expeditionDoublesToday);
 
   Future<bool> adDoubleExpedition(Expedition ex) async {
     if (!canDoubleExpedition(ex) || !await _watchAd('expedition_double')) {
@@ -82,6 +95,8 @@ extension ExpeditionOps on AppController {
     }
     _markAd(ex, 'double');
     await store.saveVitals(_vitals);
+    final t2 = await _todayRecord();
+    await _save(t2.copyWith(counters: DailyRecord.addCounts(t2.counters, {_doubleKey: 1})));
     _notify();
     return true;
   });

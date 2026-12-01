@@ -536,7 +536,7 @@ class ExpeditionCard extends StatelessWidget {
     final done = now.difference(ex.startedAt).inSeconds;
     final left = ex.returnAt.difference(now);
     final pet = ex.petUid == null ? null : controller.pets.byUid(ex.petUid!);
-    // 묶음 78 #360: 한 줄짜리 낮은 카드 (얼굴 · 이름 · 가는 중/돌아오는 중 · 막대 · 남은 시간 · 「시간 절반」)
+    // 묶음 78 #360: 한 줄짜리 낮은 카드 (얼굴 · 이름 · 가는 중/돌아오는 중 · 막대 · 남은 시간 · 묶음 90 #445: 「시간 절반」 광고 없앰)
     return Container(
       key: Key('expCard_${ex.spawnId}'),
       height: MapScreenSizes.expCardH,
@@ -579,20 +579,6 @@ class ExpeditionCard extends StatelessWidget {
             GlowBar(ratio: total <= 0 ? 1 : (done / total).clamp(0.0, 1.0), colors: BarColors.mana, height: 6),
           ]),
         ),
-        // 묶음 15 #103: 광고 보고 남은 시간 절반 (튜토리얼 원정에는 없음)
-        if (controller.canHalveExpedition(ex)) ...[
-          const SizedBox(width: 8),
-          AdChip(
-            key: Key('adHalf_${ex.spawnId}'),
-            label: '시간 절반',
-            onTap: () async {
-              final ok = await controller.adHalveExpedition(ex);
-              if (!ok && context.mounted) {
-                showTopNotice(context, '광고를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');
-              }
-            },
-          ),
-        ],
       ]),
     );
   }
@@ -798,39 +784,4 @@ class MapScreenSizes {
   MapScreenSizes._();
   static const double expStripH = 44;
   static const double expCardH = 64;
-}
-
-
-/// 광고 보고 받는 작은 버튼 (묶음 15 #103): ▶ 아이콘 + 짧은 글
-class AdChip extends StatelessWidget {
-  const AdChip({super.key, required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: '광고 보고 $label',
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            margin: const EdgeInsets.only(left: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-            decoration: BoxDecoration(
-              gradient: kGoldGradient,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.smart_display_rounded,
-                  size: 18, color: AppColors.goldInk),
-              Text(label,
-                  style: const TextStyle(
-                      color: AppColors.goldInk,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800)),
-            ]),
-          ),
-        ),
-      );
 }

@@ -500,7 +500,7 @@ extension Act3RegionsOps on AppController {
       kind: A3Kind.den,
       foes: [r.hidden.boss],
       place: r.hidden.place,
-      energy: 10,
+      energy: Act3Rules.energyFloor,
       background: Act3Rules.place(r.hidden.place)?.background);
 
   // ───────────── 지역 무기 (대장간 보스 장비 탭)

@@ -449,7 +449,7 @@ extension Act3Ops on AppController {
       hp > 0 &&
       Act3Rules.place(placeId)?.monster != null;
 
-  /// 지역 지도의 필드 사냥 (여정 기력 5). 잿빛 들판 고블린은 무리로 (둘)
+  /// 지역 지도의 필드 사냥 (여정 기력 Act3Rules.energyField). 잿빛 들판 고블린은 무리로 (둘)
   Battle? startAct3Fight(String placeId) {
     final m = Act3Rules.place(placeId)?.monster;
     if (m == null || !canFieldFight(placeId)) return null;

@@ -625,3 +625,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-11-30 | mat_hollowPlate, mat_cartWheel, mat_elderBark, mat_captainCrest, mat_undyingEmber (.webp) | 3막 등불 보스 재료 5종(#444) 512×512 투명 webp (기존 mat_boss…는 192×192) |
 | 2026-12-01 | bg_guild_desk.webp | 조합 개선 — 조합 접수대 바탕 1536×768 불투명 webp |
 | 2026-12-01 | npc_sera_desk, npc_sera_advise (.webp) | 조합 개선 — 세라 허리까지 2포즈 768×768 투명 webp, 같은 비율 · 허리선이 아래 끝(768)에 닿게 |
+| 2026-12-01 | deco_guild_shelf.webp | 조합 개선 — 빈 스킬북 책장 1024×1024 투명 webp (가로로 넓은 그림, 가운데) |

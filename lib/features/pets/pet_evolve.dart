@@ -208,6 +208,15 @@ class _EvoCard extends StatelessWidget {
               gem == null ? '속성 보석 (아무거나)' : Materials.info(gem).name,
               cost.gems,
               PetRules.evoGems),
+          // 묶음 93 #466: 보석이 모자라면 얻는 곳
+          if (!cost.gemOk)
+            Padding(
+              padding: const EdgeInsets.only(top: 3),
+              child: KText(
+                  '${gem == null ? '속성 보석' : Materials.info(gem).name}: ${PetEvoRules.gemSources(evo.element)}',
+                  key: Key('evoGemWhere_${evo.code}'),
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+            ),
         ]),
       ),
     );

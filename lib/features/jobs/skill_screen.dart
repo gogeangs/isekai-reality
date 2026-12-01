@@ -165,7 +165,7 @@ class _SkillScreenState extends State<SkillScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('스킬 포인트', style: AppText.title(17, color: AppColors.goldBright)),
-              const KText('레벨이 오를 때마다 3 · 직업 · 공용 스킬에 나눠 써요',
+              const KText('레벨이 오를 때마다 2 · 직업 · 공용 스킬에 나눠 써요',
                   style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
             ]),
           ),
@@ -869,6 +869,9 @@ class _SkillRow extends StatelessWidget {
     final lv = c.skillLevel(skill);
     const max = JobRules.maxSkillLevel;
     final can = c.canRaiseSkill(skill);
+    // 묶음 93 #464: 4 · 5단계는 포인트 2 (1만 남으면 흐리게 「포인트 2 필요」)
+    final cost = JobRules.stepCost(lv + 1);
+    final more = c.skillNeedsMorePoints(skill);
     final up = info.attack || info.isBattle ? '더 세져요' : 'MP가 덜 들어요';
     final stage = lv > 0 ? c.skillStageOf(skill.name) : null;
 
@@ -915,7 +918,7 @@ class _SkillRow extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w900,
                     height: 1.1)),
-            Text('포인트 1',
+            Text(more ? '포인트 2 필요' : '포인트 $cost',
                 style: TextStyle(
                     color: can ? const Color(0xFF0D2412) : AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.w700)),
           ]),

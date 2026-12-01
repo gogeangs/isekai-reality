@@ -131,6 +131,13 @@ extension BattleOps on AppController {
       loot[MaterialId.evoStone] = (loot[MaterialId.evoStone] ?? 0) + 1;
       evoDungeon = true;
     }
+    // 묶음 93 #466: 2막 이후 던전 보스 → 25% 보석 1개 (보스 속성, 없으면 무작위)
+    if (run.cleared && _act2Ready && _random.nextDouble() < PetEvoRules.dungeonGemChance) {
+      final el = Monsters.info(battle.floors.last.monster).element ??
+          Element.values[_random.nextInt(Element.values.length)];
+      final g = Materials.elementGem(el);
+      loot[g] = (loot[g] ?? 0) + 1;
+    }
     final mats = await _fitBag(loot);
     await _save(today.copyWith(
       dungeonRuns: [...today.dungeonRuns, run],

@@ -180,6 +180,9 @@ extension Act3Ops on AppController {
   /// 광고로 모집권 (하루 1장)
   bool get canAdTicket => adsReady && act3Open && _act3.adDay != _a3Day;
 
+  /// 묶음 93 #465: 오늘 광고 모집권을 이미 받았는지
+  bool get adTicketUsedToday => adsReady && act3Open && _act3.adDay == _a3Day;
+
   Future<bool> adTicket() async {
     if (!canAdTicket || !await _watchAd('recruit_ticket')) return false;
     return _serial(() async {
@@ -274,6 +277,8 @@ extension Act3Ops on AppController {
         _act3 = _act3.copyWith(
           allies: [for (final x in _act3.allies) if (x.id != id) x],
           party: [for (final p in _act3.party) if (p != id) p],
+          // 묶음 93 #463: 내보낸 동료의 NEW 표시도 지움
+          flags: {for (final f in _act3.flags) if (f != 'new:$id') f},
         );
         await _saveAct3();
         await _grant(Act3Rules.releaseGold, 0, const {});
@@ -843,10 +848,17 @@ extension Act3Ops on AppController {
             break;
         }
         }
-        // 묶음 92 #459: 3막 지역 보스(등불 보스) — 처음 쓰러뜨리면 진화의 돌 1개, 다시면 가끔
-        if (e.kind == A3Kind.lamp) {
-          final k = 'evoLamp:${reg?.prefix ?? 'baldrin'}';
+        // 묶음 92 #459 · 묶음 93 #467: 3막 등불 보스 · 숨은 보스 — 처음 쓰러뜨리면 진화의 돌 1개, 다시면 가끔
+        if (e.kind == A3Kind.lamp || e.kind == A3Kind.den) {
+          final k = '${e.kind == A3Kind.lamp ? 'evoLamp' : 'evoDen'}:${reg?.prefix ?? 'baldrin'}';
           final first = !_act3.has(k);
+          // 묶음 93 #466: 등불 보스는 쓰러뜨릴 때마다 그 지역 속성 보석 (처음 3개 · 다시 1~2개)
+          if (e.kind == A3Kind.lamp) {
+            final gem = Materials.elementGem(PetEvoRules.lampGemElement(reg?.weaponElement));
+            final n = first ? PetEvoRules.lampGemFirst : PetEvoRules.lampGemMin + _random.nextInt(PetEvoRules.lampGemMax - PetEvoRules.lampGemMin + 1);
+            await _grant(0, 0, {gem: n}, title: Materials.info(gem).name);
+            lines.add('${Materials.info(gem).name} $n개를 얻었어요');
+          }
           if (first || _random.nextDouble() < PetEvoRules.lampAgain) {
             if (first) _act3 = _act3.flag(k);
             await _giveEvoStone('진화의 돌');

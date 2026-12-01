@@ -1401,4 +1401,34 @@ class PetEvoRules {
   static const double dungeonChance = 0.03;
   static const int dungeonPerDay = 1;
   static const String dungeonKey = 'evoDungeon';
+
+  /// 묶음 93 #466: 등불 보스 속성 보석 (처음 · 다시 최소~최대)
+  static const int lampGemFirst = 3;
+  static const int lampGemMin = 1, lampGemMax = 2;
+
+  /// 하이랜드 수호자: 속성 무작위 보석 개수 · 던전 보스(2막 이후) 보석 확률
+  static const int guardianGems = 2;
+  static const double dungeonGemChance = 0.25;
+
+  /// 등불 보스는 모두 잿빛(어둠)이라 지역 속성으로: 지역 무기 속성(셀레니아 금속 · 엘로윈 대지 · 모르발 어둠 ·
+  /// 아우렐 불), 발드린은 테오의 창(빛)
+  static Element lampGemElement(Element? regionWeapon) => regionWeapon ?? Element.light;
+
+  /// 진화 창: 보석이 모자랄 때 그 속성을 얻는 곳 (null = 아무 속성)
+  static String gemSources(Element? e) {
+    final region = switch (e) {
+      Element.light => '발드린',
+      Element.metal => '셀레니아',
+      Element.earth => '엘로윈',
+      Element.dark => '모르발',
+      Element.fire => '아우렐',
+      null => '',
+      _ => null,
+    };
+    return [
+      if (region != null) '3막 ${region.isEmpty ? '' : '$region '}등불 보스',
+      '하이랜드 수호자',
+      '보석 광맥',
+    ].join(' · ');
+  }
 }

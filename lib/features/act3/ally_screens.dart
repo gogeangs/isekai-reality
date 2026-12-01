@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide Element;
 
 import '../../app_controller.dart';
@@ -63,25 +65,15 @@ class _AllyTabState extends State<AllyTab> {
     }
     await showDialog<void>(
       context: context,
-      builder: (d) => GameAlert(
-        key: const Key('recruitResult'),
-        title: Text('새 동료', style: AppText.title(18)),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          AllyFace(look: c.allyLook(a), size: 64),
-          const SizedBox(height: 8),
-          Text(a.name, style: AppText.title(20)),
-          Text(c.allyJobName(a),
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
-          const SizedBox(height: 6),
-          _Stats(ally: a),
-          const SizedBox(height: 4),
-          _Traits(ally: a),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(d), child: const Text('좋아요')),
-        ],
-      ),
+      builder: (d) => RecruitResultDialog(controller: c, first: a),
     );
+  }
+
+  Future<void> _adTicket(BuildContext context) async {
+    final ok = await c.adTicket();
+    if (!ok && context.mounted) {
+      showTopNotice(context, '광고를 끝까지 보지 못해 모집권을 받지 못했어요', icon: Icons.info_outline_rounded);
+    }
   }
 
   Future<void> _odds(BuildContext context) => showDialog<void>(
@@ -107,8 +99,19 @@ class _AllyTabState extends State<AllyTab> {
         ),
       );
 
+  /// 지금 보이는 목록 (고른 칩 · 보이는 순서) — 상세에서 ‹ › 로 넘길 때 같은 순서
+  List<AllyData> get _list {
+    final story = [for (final a in c.allies) if (a.isStory) a];
+    final adv = c.nameless;
+    return switch (_filter) {
+      _AllyFilter.story => story,
+      _AllyFilter.adv => adv,
+      _ => [...story, ...adv],
+    };
+  }
+
   void _detail(AllyData a) => Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => AllyDetailScreen(controller: c, allyId: a.id)));
+      builder: (_) => AllyDetailScreen(controller: c, allyId: a.id, order: [for (final x in _list) x.id])));
 
   /// 카드를 누르면: 데려가는 중이면 뺌, 아니면 고른 자리(없으면 빈 자리)에 끼움
   Future<void> _tapCard(AllyData a) async {
@@ -295,20 +298,6 @@ class _AllyTabState extends State<AllyTab> {
                   Text('모집권 ${c.recruitTickets}장',
                       key: const Key('ticketCount'),
                       style: const TextStyle(color: AppColors.goldBright, fontSize: 11.5, fontWeight: FontWeight.w700)),
-                  if (c.canAdTicket)
-                    GestureDetector(
-                      key: const Key('adTicket'),
-                      onTap: () async {
-                        final ok = await c.adTicket();
-                        if (!ok && context.mounted) showTopNotice(context, '광고를 불러오지 못했어요.');
-                      },
-                      child: const Text(' · 광고로 하루 1장',
-                          style: TextStyle(
-                              color: AppColors.text,
-                              fontSize: 11.5,
-                              decoration: TextDecoration.underline,
-                              decorationColor: AppColors.text)),
-                    ),
                   GestureDetector(
                     key: const Key('oddsButton'),
                     onTap: () => _odds(context),
@@ -322,18 +311,48 @@ class _AllyTabState extends State<AllyTab> {
                 ]),
               ]),
             ),
+            // 묶음 93 #465: 모집권 0 + 광고 남음 → 큰 버튼이 광고 · 모집권이 있으면 아래 작은 광고 버튼
             SizedBox(
-              width: 100,
-              child: GoldButton(
-                key: const Key('recruitButton'),
-                label: '1장 쓰기',
-                height: 40,
-                fontSize: 14,
-                onPressed: c.recruitTickets > 0 ? () => _recruit(context) : null,
-              ),
+              width: 142,
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if (c.recruitTickets <= 0 && c.canAdTicket)
+                  AdButton(
+                    key: const Key('adTicket'),
+                    label: '광고 보고 1장',
+                    height: 40,
+                    onPressed: () => _adTicket(context),
+                  )
+                else
+                  Opacity(
+                    opacity: c.recruitTickets > 0 ? 1 : 0.5,
+                    child: GoldButton(
+                      key: const Key('recruitButton'),
+                      label: c.recruitTickets > 0 ? '1장 쓰기' : '모집권이 없어요',
+                      height: 40,
+                      fontSize: c.recruitTickets > 0 ? 14 : 12.5,
+                      onPressed: c.recruitTickets > 0 ? () => _recruit(context) : null,
+                    ),
+                  ),
+                if (c.recruitTickets > 0 && c.canAdTicket) ...[
+                  const SizedBox(height: 6),
+                  SmallAdButton(
+                    key: const Key('adTicketSmall'),
+                    label: '광고 1장 · 오늘 1번',
+                    onTap: () => _adTicket(context),
+                  ),
+                ],
+              ]),
             ),
           ]),
         ),
+        if (c.adTicketUsedToday)
+          const Padding(
+            padding: EdgeInsets.only(top: 4),
+            child: KText('광고는 내일 다시 · 걸으면 모집권',
+                key: Key('adTicketDone'),
+                textAlign: TextAlign.right,
+                style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+          ),
         const SizedBox(height: 4),
         KText('다리 너머에서 ${comma(Act3Rules.ticketSteps)}보 걸을 때마다 1장 (하루 ${Act3Rules.ticketStepsPerDay}장까지)',
             style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
@@ -342,7 +361,7 @@ class _AllyTabState extends State<AllyTab> {
   }
 }
 
-/// 동료 카드 (얼굴 · 이름 · Lv · 역할 · 특성). 누르면 끼우기 · 빼기, 길게 누르거나 「상세」로 자세히
+/// 동료 카드 (얼굴 · 이름 · Lv · 역할 · 특성). 묶음 93 #462: 카드를 누르면 상세, 오른쪽 아래 버튼으로 데려가기 · 빼기
 class _AllyCard extends StatelessWidget {
   const _AllyCard(
       {required this.c,
@@ -358,88 +377,113 @@ class _AllyCard extends StatelessWidget {
 
   /// 묶음 91 #453: 새로 온 동료 「NEW」 리본
   final bool fresh;
+
+  /// 데려가기 · 빼기 (지금 규칙 그대로)
   final void Function(AllyData) onTap;
   final void Function(AllyData) onDetail;
 
   @override
   Widget build(BuildContext context) {
     final traits = [for (final t in ally.traits) if (Act3Rules.trait(t) case final x?) x.name];
-    return GestureDetector(
-      key: Key('allyRow_${ally.id}'),
-      onLongPress: () => onDetail(ally),
-      child: InkWell(
-        key: Key('partyToggle_${ally.id}'),
-        onTap: () => onTap(ally),
-        borderRadius: BorderRadius.circular(12),
-        child: Stack(clipBehavior: Clip.none, children: [
-          Container(
-          padding: const EdgeInsets.fromLTRB(8, 8, 6, 6),
-          decoration: BoxDecoration(
-            color: const Color(0xE6231C33),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-                color: inParty ? const Color(0xFFFFB85C) : AppColors.gold.withValues(alpha: 0.3),
-                width: inParty ? 2 : 1),
-          ),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            AllyFace(look: c.allyLook(ally), size: 40),
-            const SizedBox(width: 6),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(ally.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
-                Text('Lv.${ally.level} · ${c.allyJobName(ally)}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
-                if (traits.isNotEmpty)
-                  Text(traits.join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.goldBright, fontSize: 10.5)),
-                if (inParty)
-                  const Text('함께 가는 중',
-                      style: TextStyle(color: Color(0xFFFFB85C), fontSize: 10.5, fontWeight: FontWeight.w800)),
-              ]),
+    return Stack(clipBehavior: Clip.none, children: [
+      Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: Key('allyRow_${ally.id}'),
+          onTap: () => onDetail(ally),
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            key: Key('allyDetail_${ally.id}'),
+            padding: const EdgeInsets.fromLTRB(8, 8, 6, 6),
+            decoration: BoxDecoration(
+              color: const Color(0xE6231C33),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                  color: inParty ? const Color(0xFFFFB85C) : AppColors.gold.withValues(alpha: 0.3),
+                  width: inParty ? 2 : 1),
             ),
-            GestureDetector(
-              key: Key('allyDetail_${ally.id}'),
-              onTap: () => onDetail(ally),
-              child: const Padding(
-                padding: EdgeInsets.only(left: 2, top: 2),
-                child: Text('상세',
-                    style: TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 11,
-                        decoration: TextDecoration.underline,
-                        decorationColor: AppColors.textMuted)),
-              ),
-            ),
-          ]),
-        ),
-          if (fresh)
-            Positioned(
-              left: -4,
-              top: -6,
-              child: IgnorePointer(
-                child: Container(
-                  key: Key('allyNew_${ally.id}'),
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE0574F),
-                    borderRadius: BorderRadius.circular(6),
-                    boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 3, offset: Offset(0, 1))],
-                  ),
-                  child: const Text('NEW',
-                      style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                AllyFace(look: c.allyLook(ally), size: 40),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(ally.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
+                    Text('Lv.${ally.level} · ${c.allyJobName(ally)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
+                    if (traits.isNotEmpty)
+                      Text(traits.join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AppColors.goldBright, fontSize: 10.5)),
+                  ]),
                 ),
-              ),
-            ),
-        ]),
+              ]),
+              const SizedBox(height: 4),
+              Row(children: [
+                Expanded(
+                  child: inParty
+                      ? const Text('함께 가는 중',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Color(0xFFFFB85C), fontSize: 10.5, fontWeight: FontWeight.w800))
+                      : const SizedBox.shrink(),
+                ),
+                // 버튼: 누르는 범위 44 · 높이 32, 카드 누르기와 겹치지 않음
+                GestureDetector(
+                  key: Key('partyToggle_${ally.id}'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onTap(ally),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 44, minWidth: 64),
+                    alignment: Alignment.centerRight,
+                    child: Container(
+                      height: 32,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: inParty ? const Color(0xFF272A58) : const Color(0x332A1A08),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                            color: inParty ? const Color(0xFF3B3F7A) : AppColors.goldBright, width: inParty ? 1.2 : 1.6),
+                      ),
+                      child: Text(inParty ? '빼기' : '데려가기',
+                          style: TextStyle(
+                              color: inParty ? AppColors.textMuted : AppColors.goldBright,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                ),
+              ]),
+            ]),
+          ),
+        ),
       ),
-    );
+      if (fresh)
+        Positioned(
+          left: -4,
+          top: -6,
+          child: IgnorePointer(
+            child: Container(
+              key: Key('allyNew_${ally.id}'),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE0574F),
+                borderRadius: BorderRadius.circular(6),
+                boxShadow: const [BoxShadow(color: Color(0x66000000), blurRadius: 3, offset: Offset(0, 1))],
+              ),
+              child: const Text('NEW',
+                  style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+            ),
+          ),
+        ),
+    ]);
   }
 }
 
@@ -482,11 +526,43 @@ class _Traits extends StatelessWidget {
 }
 
 /// 동료 자세히: 능력치 · 특성 · 레벨 · 장비 6칸 · 스킬 4칸 · 이름 바꾸기 · 내보내기
-class AllyDetailScreen extends StatelessWidget {
-  const AllyDetailScreen({super.key, required this.controller, required this.allyId});
+class AllyDetailScreen extends StatefulWidget {
+  const AllyDetailScreen({super.key, required this.controller, required this.allyId, this.order});
 
   final AppController controller;
   final String allyId;
+
+  /// 묶음 93 #468: 동료 탭에서 보던 목록 순서 (‹ › · 밀어서 넘기기). 없으면 넘기기 없음
+  final List<String>? order;
+
+  @override
+  State<AllyDetailScreen> createState() => _AllyDetailScreenState();
+}
+
+class _AllyDetailScreenState extends State<AllyDetailScreen> {
+  AppController get controller => widget.controller;
+  late String allyId = widget.allyId;
+  late final List<String> _order = [...?widget.order];
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// 지금 있는 동료만 (내보낸 동료는 빠짐)
+  List<String> get _ids => [for (final id in _order) if (controller.act3.ally(id) != null) id];
+
+  /// [d] 칸 옆 동료로 (끝에서 처음으로)
+  void _go(int d) {
+    final ids = _ids;
+    if (ids.length < 2) return;
+    final i = ids.indexOf(allyId);
+    final next = ids[((i < 0 ? 0 : i) + d) % ids.length];
+    setState(() => allyId = next);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
+  }
 
   Future<void> _rename(BuildContext context, AllyData a) async {
     final text = TextEditingController(text: a.name);
@@ -529,8 +605,18 @@ class AllyDetailScreen extends StatelessWidget {
         ) ??
         false;
     if (!ok) return;
+    final ids = _ids;
+    final i = ids.indexOf(a.id);
     await controller.releaseAlly(a.id);
-    if (context.mounted) Navigator.of(context).pop();
+    if (!context.mounted) return;
+    // 묶음 93 #468: 다음 동료로 (없으면 목록으로)
+    final left = _ids;
+    if (left.isEmpty) {
+      Navigator.of(context).pop();
+      return;
+    }
+    setState(() => allyId = left[(i < 0 ? 0 : i) % left.length]);
+    if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
   Future<void> _pickGear(BuildContext context, AllyData a, EquipSlot slot) async {
@@ -606,10 +692,48 @@ class AllyDetailScreen extends StatelessWidget {
             final skills = c.allySkills(a);
             final points = c.allyPoints(a);
             final inParty = c.act3.party.contains(a.id);
-            return ListView(
+            final paging = _ids.length > 1;
+            Widget arrow(String key, IconData icon, int d) => SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: IconButton(
+                    key: Key(key),
+                    onPressed: () => _go(d),
+                    icon: Icon(icon, color: AppColors.goldBright, size: 30),
+                  ),
+                );
+            return GestureDetector(
+              // 묶음 93 #468: 좌우로 밀어 옆 동료로
+              onHorizontalDragEnd: paging
+                  ? (e) {
+                      final v = e.primaryVelocity ?? 0;
+                      if (v.abs() < 250) return;
+                      _go(v < 0 ? 1 : -1);
+                    }
+                  : null,
+              child: ListView(
+              key: const Key('allyDetailList'),
+              controller: _scroll,
               padding: EdgeInsets.fromLTRB(14, top + 6, 14, 28),
               children: [
-                OrnateTopBar(title: a.name, onBack: () => Navigator.of(context).maybePop()),
+                SizedBox(
+                  height: 52,
+                  child: Row(children: [
+                    DecoratedBox(
+                      decoration: const BoxDecoration(color: Color(0x990B0D26), shape: BoxShape.circle),
+                      child: IconButton(
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.goldBright),
+                        tooltip: '뒤로',
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    if (paging) arrow('allyPrev', Icons.chevron_left_rounded, -1) else const SizedBox(width: 44),
+                    Expanded(child: RibbonHeading(a.name, size: 21)),
+                    if (paging) arrow('allyNext', Icons.chevron_right_rounded, 1) else const SizedBox(width: 44),
+                    const SizedBox(width: 44),
+                  ]),
+                ),
                 const SizedBox(height: 8),
                 OrnatePanel(
                   ornament: true,
@@ -761,6 +885,7 @@ class AllyDetailScreen extends StatelessWidget {
                   ]),
                 ],
               ],
+            ),
             );
           },
         ),
@@ -889,4 +1014,202 @@ class _SkillRow extends StatelessWidget {
           ]),
         ),
       );
+}
+
+/// 묶음 93 #465: 작은 테두리 광고 버튼 (▶ 그림 + 글)
+class SmallAdButton extends StatelessWidget {
+  const SmallAdButton({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 32),
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: const Color(0x33000000),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.gold.withValues(alpha: 0.8)),
+          ),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const GameGlyph(Glyph.ad, size: 14),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppColors.goldBright, fontSize: 11, fontWeight: FontWeight.w800)),
+            ),
+          ]),
+        ),
+      );
+}
+
+/// 묶음 93 #463: 「새 동료」 창 — 「좋아요」 · 「바로 내보내기 · 금화 30」(한 번 더 누르기, 3초) ·
+/// 내보낸 뒤 「○○을(를) 내보냈어요 · 금화 30」 + [한 장 더 쓰기] [닫기]
+class RecruitResultDialog extends StatefulWidget {
+  const RecruitResultDialog({super.key, required this.controller, required this.first});
+
+  final AppController controller;
+  final AllyData first;
+
+  @override
+  State<RecruitResultDialog> createState() => _RecruitResultDialogState();
+}
+
+class _RecruitResultDialogState extends State<RecruitResultDialog> {
+  AppController get c => widget.controller;
+  late AllyData _ally = widget.first;
+  bool _arming = false;
+  String? _released;
+  Timer? _timer;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _arm() {
+    _timer?.cancel();
+    setState(() => _arming = true);
+    _timer = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _arming = false);
+    });
+  }
+
+  Future<void> _release() async {
+    if (_busy) return;
+    if (!_arming) {
+      _arm();
+      return;
+    }
+    _timer?.cancel();
+    _busy = true;
+    final name = _ally.name;
+    final ok = await c.releaseAlly(_ally.id);
+    _busy = false;
+    if (!mounted) return;
+    if (!ok) {
+      setState(() => _arming = false);
+      showTopNotice(context, '지금은 내보낼 수 없어요', icon: Icons.info_outline_rounded);
+      return;
+    }
+    setState(() {
+      _arming = false;
+      _released = name;
+    });
+  }
+
+  Future<void> _again() async {
+    if (_busy) return;
+    if (c.rosterFull) {
+      showTopNotice(context, '동료 자리가 꽉 찼어요 · 리안과 친해지면 늘어요', icon: Icons.info_outline_rounded);
+      return;
+    }
+    _busy = true;
+    final a = await c.recruit();
+    _busy = false;
+    if (!mounted) return;
+    if (a == null) {
+      showTopNotice(context, '모집권이 없어요', icon: Icons.info_outline_rounded);
+      return;
+    }
+    setState(() {
+      _ally = a;
+      _released = null;
+      _arming = false;
+    });
+  }
+
+  Future<void> _ad() async {
+    final ok = await c.adTicket();
+    if (!mounted) return;
+    if (!ok) {
+      showTopNotice(context, '광고를 끝까지 보지 못해 모집권을 받지 못했어요', icon: Icons.info_outline_rounded);
+    }
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = _ally;
+    final gone = _released;
+    final Widget body;
+    final List<Widget> buttons;
+    if (gone == null) {
+      body = Column(mainAxisSize: MainAxisSize.min, children: [
+        AllyFace(look: c.allyLook(a), size: 64),
+        const SizedBox(height: 8),
+        Text(a.name, style: AppText.title(20)),
+        Text(c.allyJobName(a), style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+        const SizedBox(height: 6),
+        _Stats(ally: a),
+        const SizedBox(height: 4),
+        _Traits(ally: a),
+      ]);
+      buttons = [
+        GoldButton(key: const Key('recruitOk'), label: '좋아요', height: 46, onPressed: () => Navigator.pop(context)),
+        const SizedBox(height: 8),
+        GestureDetector(
+          key: const Key('recruitRelease'),
+          behavior: HitTestBehavior.opaque,
+          onTap: _release,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 40),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              color: _arming ? const Color(0x33C0473C) : null,
+              border: Border.all(
+                  color: _arming ? const Color(0xFFE0574F) : AppColors.gold.withValues(alpha: 0.6), width: _arming ? 2 : 1.2),
+            ),
+            child: Text(_arming ? '정말 내보낼까요? 한 번 더' : '바로 내보내기 · 금화 ${Act3Rules.releaseGold}',
+                style: TextStyle(
+                    color: _arming ? const Color(0xFFFF8A80) : AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
+          ),
+        ),
+      ];
+    } else {
+      final tickets = c.recruitTickets;
+      body = KText('${josa(gone, '을/를')} 내보냈어요 · 금화 ${Act3Rules.releaseGold}',
+          key: const Key('recruitReleased'),
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.text, fontSize: 15, fontWeight: FontWeight.w700));
+      buttons = [
+        if (tickets <= 0 && c.canAdTicket)
+          AdButton(key: const Key('recruitAgainAd'), label: '광고 보고 1장', height: 44, onPressed: _ad)
+        else
+          Opacity(
+            opacity: tickets > 0 ? 1 : 0.5,
+            child: GoldButton(
+              key: const Key('recruitAgain'),
+              label: tickets > 0 ? '한 장 더 쓰기' : '모집권이 없어요',
+              height: 44,
+              onPressed: tickets > 0 ? _again : null,
+            ),
+          ),
+        const SizedBox(height: 4),
+        TextButton(
+          key: const Key('recruitClose'),
+          onPressed: () => Navigator.pop(context),
+          child: const Text('닫기', style: TextStyle(color: AppColors.textMuted)),
+        ),
+      ];
+    }
+    return GameAlert(
+      key: const Key('recruitResult'),
+      title: Text(gone == null ? '새 동료' : '내보냈어요', style: AppText.title(18)),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        body,
+        const SizedBox(height: 14),
+        ...buttons,
+      ]),
+    );
+  }
 }

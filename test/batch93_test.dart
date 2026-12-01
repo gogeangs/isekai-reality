@@ -89,9 +89,9 @@ void main() {
     });
 
     test('진화 창: 보석이 모자랄 때 얻는 곳', () {
-      expect(PetEvoRules.gemSources(Element.light), '3막 발드린 등불 보스 · 하이랜드 수호자 · 보석 광맥');
-      expect(PetEvoRules.gemSources(Element.water), '하이랜드 수호자 · 보석 광맥');
-      expect(PetEvoRules.gemSources(null), '3막 등불 보스 · 하이랜드 수호자 · 보석 광맥');
+      expect(PetEvoRules.gemSources(Element.light), '3막 발드린 등불 보스 · 하이랜드 햇살 정원 수호자 · 보석 광맥');
+      expect(PetEvoRules.gemSources(Element.water), '하이랜드 폭포 계곡 수호자 · 보석 광맥');
+      expect(PetEvoRules.gemSources(null), '3막 등불 보스 · 3막 숨은 보스 · 하이랜드 수호자 · 보석 광맥');
     });
   });
 

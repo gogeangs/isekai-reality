@@ -114,7 +114,7 @@ class BattleView extends StatefulWidget {
   /// 버튼을 누르면 [onJobSkill] 이 MP를 쓴다. 숙련 스킬 칸은 전투([Battle.masteryActives])에서
   final List<(JobSkill, int, double)> jobSkills;
 
-  /// 묶음 85 #420: 각성 뒤 버튼 줄 4칸 (왼쪽부터 칸 3 · 칸 4 · 칸 1 · 칸 2). 'base:bash' · 'base:stance' ·
+  /// 묶음 85 #420: 각성 뒤 버튼 줄 4칸 (왼쪽부터 저장 2 · 3 · 0 · 1, 묶음 94 #471 보이는 번호는 칸 1 · 2 · 3 · 4). 'base:bash' · 'base:stance' ·
   /// 'job:<스킬>' · 'mastery:<숙련도>' · '' (빈 칸). null 이면 예전 줄 (강타 · 방어 태세 · 칸 2 · 펫)
   final List<String>? bar;
 

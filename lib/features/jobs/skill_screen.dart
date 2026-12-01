@@ -221,7 +221,7 @@ class _SkillScreenState extends State<SkillScreen> {
         icon: e == null ? _btnArt('btn_skill_empty', 40) : _entryIcon(e, size: 40),
         name: e == null ? '비어 있음' : _entryName(e),
         sub: e == null ? '「칸에」로 끼워요' : _entryMp(e),
-        ribbon: '칸 ${i + 1}',
+        ribbon: '칸 ${slotLabel(four, i)}',
         dashed: true,
         on: _pick != null,
         onTap: () => _tapSlot(i),
@@ -330,7 +330,7 @@ class _SkillScreenState extends State<SkillScreen> {
     final lostBash = hadBash && !c.battleSlots.contains('base:bash');
     setState(() {
       _pick = null;
-      _toast = lostBash ? '강타를 빼면 MP가 없을 때 쓸 버튼이 줄어요' : '칸 ${i + 1}에 「$name」${_obj(name)} 끼웠어요';
+      _toast = lostBash ? '강타를 빼면 MP가 없을 때 쓸 버튼이 줄어요' : '칸 ${slotLabel(c.fourSlots, i)}에 「$name」${_obj(name)} 끼웠어요';
     });
   }
 
@@ -685,11 +685,18 @@ class _MasteryCard extends StatelessWidget {
   }
 }
 
-/// 지금 전투 칸에 들어 있는 칸 번호 (1부터, 없으면 null)
+/// 묶음 94 #471: 보이는 칸 번호(전투 칸 줄 왼쪽부터 1 · 2 · 3 · 4) ↔ 저장 순서(battleSlots · battleLoadout).
+/// 각성 뒤 왼쪽부터 저장 2 · 3 · 0 · 1 (묶음 85 #420 강타 · 방어 태세 자리) → 칸 1 · 2 · 3 · 4.
+/// 각성 전(칸 2개)은 강타 · 방어 태세 고정 뒤 저장 0 · 1 → 칸 1 · 2. 저장 · 전투 화면 버튼 자리는 그대로.
+const List<int> fourSlotLabels = [3, 4, 1, 2];
+int slotLabel(bool four, int storage) =>
+    four && storage >= 0 && storage < fourSlotLabels.length ? fourSlotLabels[storage] : storage + 1;
+
+/// 지금 전투 칸에 들어 있는 칸 번호 (보이는 번호, 없으면 null)
 int? slotOf(AppController c, String entry) {
   final cur = c.fourSlots ? c.battleSlots : c.battleLoadout;
   final i = cur.indexOf(entry);
-  return i < 0 ? null : i + 1;
+  return i < 0 ? null : slotLabel(c.fourSlots, i);
 }
 
 /// 묶음 92 #460: 「칸에」 버튼 — 「+ 강화 / 배우기」와 가로로 나란히, 같은 높이(36) · 같은 둥근 모양(남색).

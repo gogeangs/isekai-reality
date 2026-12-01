@@ -859,6 +859,13 @@ extension Act3Ops on AppController {
             await _grant(0, 0, {gem: n}, title: Materials.info(gem).name);
             lines.add('${Materials.info(gem).name} $n개를 얻었어요');
           }
+          // 묶음 94 #474: 숨은 보스는 독 보석 (처음 3개 · 다시 1~2개)
+          if (e.kind == A3Kind.den) {
+            final gem = Materials.elementGem(PetEvoRules.denGemElement);
+            final n = first ? PetEvoRules.denGemFirst : PetEvoRules.denGemMin + _random.nextInt(PetEvoRules.denGemMax - PetEvoRules.denGemMin + 1);
+            await _grant(0, 0, {gem: n}, title: Materials.info(gem).name);
+            lines.add('${Materials.info(gem).name} $n개를 얻었어요');
+          }
           if (first || _random.nextDouble() < PetEvoRules.lampAgain) {
             if (first) _act3 = _act3.flag(k);
             await _giveEvoStone('진화의 돌');

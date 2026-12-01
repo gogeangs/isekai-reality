@@ -54,7 +54,7 @@ class SceneHeader extends StatelessWidget {
     return LayoutBuilder(builder: (context, box) {
       final w = box.maxWidth;
       final h = w / 2;
-      final npcH = h * 0.66;
+      final npcH = h * 0.56;
       final npcBottom = h * (1 - standLine);
       return SizedBox(
         height: h + top,
@@ -102,8 +102,7 @@ class SceneHeader extends StatelessWidget {
           ),
           // 이름표 (카운터 위)
           Positioned(
-            left: w * 0.02,
-            width: npcH,
+            left: w * 0.03,
             bottom: npcBottom - 22,
             child: IgnorePointer(
               child: Center(

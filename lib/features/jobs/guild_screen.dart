@@ -325,9 +325,11 @@ class _GuildScreenState extends State<GuildScreen> {
               ),
             ),
             // 아래 판 (화면 아래 고정)
-            if (!_books && sel != null && main != null)
-              _bottom(sel, main, sub, open20, pad.bottom, locked: selLocked),
-            if (_books) SizedBox(height: pad.bottom),
+            // 묶음 90 #450: 칸을 고르면 아래 판 (처음엔 목록이 다 보이게 접어 둠)
+            if (!_books && _sel != null && sel != null && main != null)
+              _bottom(sel, main, sub, open20, pad.bottom, locked: selLocked)
+            else
+              SizedBox(height: pad.bottom),
           ]);
         },
       ),
@@ -478,8 +480,8 @@ class _GuildScreenState extends State<GuildScreen> {
       final short = cost > gold;
       final off = onTap == null || short;
       final ok = primary
-          ? GoldButton(key: key, label: label, height: 40, fontSize: 14, onPressed: off ? null : onTap)
-          : FrameButton(key: key, label: label, height: 40, onPressed: off ? null : onTap);
+          ? GoldButton(key: key, label: label, height: 38, fontSize: 14, onPressed: off ? null : onTap)
+          : FrameButton(key: key, label: label, height: 38, onPressed: off ? null : onTap);
       return Expanded(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           ok,
@@ -515,16 +517,16 @@ class _GuildScreenState extends State<GuildScreen> {
           Text('잘 맞는 스탯 · ${info.mainStat.label}',
               style: const TextStyle(color: AppColors.goldBright, fontSize: 11.5, fontWeight: FontWeight.w700)),
         ]),
-        const SizedBox(height: 5),
+        const SizedBox(height: 4),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           tag(false),
           Expanded(
             child: KText('고유 기술 · ${info.trait}',
-                maxLines: 2, style: const TextStyle(color: AppColors.text, fontSize: 12)),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.text, fontSize: 12)),
           ),
         ]),
         const SizedBox(height: 4),
-        Wrap(spacing: 4, runSpacing: 4, children: [
+        SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
           for (final sk in info.skills)
             Container(
               padding: const EdgeInsets.fromLTRB(3, 2, 7, 2),
@@ -533,13 +535,14 @@ class _GuildScreenState extends State<GuildScreen> {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: const Color(0xFF47507E)),
               ),
+              margin: const EdgeInsets.only(right: 4),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 tag(JobRules.skill(sk).isBattle),
                 Text(JobRules.skill(sk).name, style: const TextStyle(color: AppColors.text, fontSize: 11)),
               ]),
             ),
-        ]),
-        const SizedBox(height: 6),
+        ])),
+        const SizedBox(height: 4),
         if (locked)
           const Text('숙련도를 더 쌓으면 열려요',
               key: Key('guildLocked'),
@@ -555,7 +558,7 @@ class _GuildScreenState extends State<GuildScreen> {
                   : '보조로 달면 → 이명 「${pv.name}」 · ${JobPairRules.imprintOf(j).prefix} 각인: ${pv.imprint}',
               key: const Key('guildPickPreview'),
               style: const TextStyle(color: AppColors.goldBright, fontSize: 12, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
+        const SizedBox(height: 4),
         if (open20 && j == sub)
           Row(children: [
             btn('주 직업으로', '지금 보조 직업', const Key('jobAsMain'), null),

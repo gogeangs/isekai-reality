@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Element;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../../core/format.dart';
@@ -220,7 +221,6 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
   int _combo = 0;
   int _lastTapMs = -100000;
   final List<int> _tapTimes = [];
-  final _feelClock = Stopwatch()..start();
   Timer? _comboTimer;
   final List<_FeelFloat> _feelFloats = [];
   int _feelId = 0;
@@ -273,7 +273,8 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
     if (!widget.tapFeel || _b.isOver || _paused || _tipOpen) return;
     if (_warning) return; // 예고 동안은 막기 (콤보는 끊지 않음)
     if (_b.phase != BattlePhase.fighting) return;
-    final now = _feelClock.elapsedMilliseconds;
+    // 프레임 시각 (시험의 가짜 시계와도 맞음)
+    final now = SchedulerBinding.instance.currentSystemFrameTimeStamp.inMilliseconds;
     _tapTimes.removeWhere((t) => now - t >= 1000);
     if (_tapTimes.length >= 6) return;
     _tapTimes.add(now);
@@ -706,8 +707,8 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
             ),
           if (_combo >= 2)
             Positioned(
-              right: 10,
-              top: 64,
+              left: 12,
+              top: 96,
               child: IgnorePointer(
                 child: Text('$_combo히트',
                     key: const Key('feelCombo'),
@@ -745,8 +746,8 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
                     borderRadius: BorderRadius.circular(16),
                     gradient: RadialGradient(
                       radius: 0.95,
-                      colors: [c.withValues(alpha: 0), c.withValues(alpha: 0.55)],
-                      stops: const [0.55, 1],
+                      colors: [c.withValues(alpha: 0), c.withValues(alpha: 0.8)],
+                      stops: const [0.5, 1],
                     ),
                   ),
                 ),

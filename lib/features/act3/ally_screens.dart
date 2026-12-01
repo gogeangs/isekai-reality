@@ -307,12 +307,12 @@ class _AllyTabState extends State<AllyTab> {
               ]),
             ),
             SizedBox(
-              width: 82,
+              width: 100,
               child: GoldButton(
                 key: const Key('recruitButton'),
                 label: '1장 쓰기',
                 height: 40,
-                fontSize: 13.5,
+                fontSize: 14,
                 onPressed: c.recruitTickets > 0 ? () => _recruit(context) : null,
               ),
             ),

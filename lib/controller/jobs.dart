@@ -435,7 +435,7 @@ extension JobOps on AppController {
         : 0;
   }
 
-  /// 묶음 86 #431: 한 주머니 — Lv.15부터 레벨마다 3점. 주 · 보조 · 직업 숙련 · 공용 스킬에 나눠 씀
+  /// 묶음 86 #431: 한 주머니 — Lv.15부터 레벨마다 2점(묶음 93 #464). 주 · 보조 · 직업 숙련 · 공용 스킬에 나눠 씀
   int get skillPointsTotal =>
       _jobs.awakened ? JobRules.pointsFor(player.level.level) : 0;
 
@@ -445,7 +445,7 @@ extension JobOps on AppController {
     if (s == null || lv <= 0) return 0;
     final freeFirst = _jobs.free.contains(k) ||
         (JobRules.isCommon(s) ? _jobs.books.contains(k) : JobRules.firstOf(JobRules.jobOf(s)) == s);
-    return freeFirst ? lv - 1 : lv;
+    return JobRules.paidFor(lv, freeFirst: freeFirst);
   }
 
   /// [job] 에 쓴 포인트 (스킬 + 직업 숙련)
@@ -497,7 +497,16 @@ extension JobOps on AppController {
     final lv = skillLevel(s);
     return lv < JobRules.maxSkillLevel &&
         JobRules.levelOpen(lv + 1, player.level.level) &&
-        skillPointsLeft > 0;
+        skillPointsLeft >= JobRules.stepCost(lv + 1);
+  }
+
+  /// 묶음 93 #464: 다음 단계가 포인트 2인데 1만 남았는지 (버튼 「포인트 2 필요」)
+  bool skillNeedsMorePoints(JobSkill s) {
+    final lv = skillLevel(s);
+    return lv < JobRules.maxSkillLevel &&
+        JobRules.levelOpen(lv + 1, player.level.level) &&
+        skillPointsLeft > 0 &&
+        skillPointsLeft < JobRules.stepCost(lv + 1);
   }
 
   /// 묶음 85 #414: 다음 단계가 레벨로 잠겨 있으면 열리는 레벨 (아니면 null)
@@ -588,8 +597,7 @@ extension JobOps on AppController {
     if (tokenKeys.any(_jobs.marks.containsKey)) {
       await _saveJobs(_jobs.copyWith(marks: {..._jobs.marks}..removeWhere((k, _) => tokenKeys.contains(k))));
     }
-    if (!_jobs.awakened || skillPointsSpentAll <= skillPointsTotal) return;
-    await resetSkills();
+    // 묶음 93 #464: 쓴 포인트가 가진 것보다 많아도 그대로 둠 (남은 포인트 0 · 올리기만 막힘, 「포인트 다시 나누기」로 정리)
   }
 
   // ───────────── 묶음 86 #425: 조합 스킬북 (공용 스킬)

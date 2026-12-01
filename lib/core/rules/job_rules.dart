@@ -371,10 +371,23 @@ class JobRules {
 
   // ───────────── 스킬 포인트·레벨 (#195·#196, 숨은 값)
 
-  /// 묶음 86 #431: 한 주머니 — Lv.15부터 레벨이 오를 때마다 3점 (Lv.15 = 3점). 주 · 보조 · 직업 숙련 · 공용 스킬에 나눠 씀
+  /// 묶음 86 #431: 한 주머니 — Lv.15부터 레벨이 오를 때마다 포인트 (Lv.15 = 첫 몫). 주 · 보조 · 직업 숙련 · 공용 스킬에 나눠 씀
+  /// 묶음 93 #464: 3 → 2점
   static int pointsFor(int level) =>
       level >= awakenLevel ? pointsPerLevel * (level - awakenLevel + 1) : 0;
-  static const int pointsPerLevel = 3;
+  static const int pointsPerLevel = 2;
+
+  /// 묶음 93 #464: 그 단계로 올리는 데 드는 포인트 (1~3단계 1점 · 4 · 5단계 2점 → 스킬 하나 7점)
+  static int stepCost(int toLevel) => toLevel >= 4 ? 2 : 1;
+
+  /// 1단계부터 [lv] 단계까지 든 포인트 ([freeFirst] 면 첫 단계는 무료)
+  static int paidFor(int lv, {bool freeFirst = false}) {
+    var n = 0;
+    for (var i = freeFirst ? 2 : 1; i <= lv; i++) {
+      n += stepCost(i);
+    }
+    return n;
+  }
 
   /// 묶음 86 #423: 내 레벨에서 열린 가장 높은 스킬 단계 (Lv.15~24 = 3 · 25~34 = 4 · 35~ = 5)
   static int openMaxLevel(int playerLevel) =>

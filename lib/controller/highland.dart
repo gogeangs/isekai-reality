@@ -596,6 +596,11 @@ extension HighlandOps on AppController {
           // 묶음 92 #459: 수호자는 진화의 돌 1개
           MaterialId.evoStone: 1,
         };
+        // 묶음 93 #466: 속성 보석 2개 (속성 무작위, 같을 수 있음)
+        for (var k = 0; k < PetEvoRules.guardianGems; k++) {
+          final g = Materials.elementGem(Element.values[_random.nextInt(Element.values.length)]);
+          mats[g] = (mats[g] ?? 0) + 1;
+        }
         final beaten = first ? [..._highland.beaten, isle.index] : _highland.beaten;
         final titles = <TitleId>[
           if (first && beaten.length >= 5) ...[

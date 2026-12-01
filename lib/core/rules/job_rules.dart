@@ -1005,6 +1005,20 @@ class JobRules {
     return out;
   }
 
+  /// 묶음 90 #450: 그 직업이 열리기까지 얼마나 왔는지 (0~1, 「곧 열릴 것 같은 직업」과 같은 기준)
+  static double progressOf(double Function(Mastery) value, JobId id) {
+    final j = info(id);
+    if (j.masteries.isEmpty) return 0;
+    final goal = j.kind == JobKind.basic
+        ? MasteryRules.bigSteps[MasteryStage.skilled.index]
+        : MasteryRules.bigSteps[MasteryStage.expert.index];
+    var left = 0.0;
+    for (final m in j.masteries) {
+      left += (goal - value(m)).clamp(0, goal) / goal;
+    }
+    return (1 - left / j.masteries.length).clamp(0.0, 1.0);
+  }
+
   /// 길드 「곧 열릴 것 같은 직업」 (#192): 아직 없는 기본·복합 직업 중 조건에
   /// 가장 가까운 것 2~3개. [value] 는 큰 숙련도 값 (화면엔 숫자 없음)
   static List<JobId> nearJobs(double Function(Mastery) value,

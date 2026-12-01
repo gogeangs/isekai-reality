@@ -1280,6 +1280,9 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
                                 c.setAutoUse(hpPercent: hp, cure: cure),
                             poisonTip: !c.poisonTipSeen,
                             onPoisonTipShown: c.markPoisonTipSeen,
+                            // 묶음 90 #448: 3막 실시간 싸움 타격감
+                            tapFeel: true,
+                            shake: c.screenShake,
                           ),
               ),
             ],

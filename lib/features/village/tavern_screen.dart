@@ -10,7 +10,7 @@ import '../act3/ally_screens.dart' show AllyTab;
 import '../awakening/awakening_screen.dart' show IllustratedScene, SceneWho;
 import '../tutorial/feature_tour.dart' show TourScreenMark;
 import '../party/party_tab.dart';
-import 'npc_header.dart';
+import 'scene_header.dart';
 
 export 'market_screen.dart';
 
@@ -47,13 +47,28 @@ class _TavernScreenState extends State<TavernScreen> {
   /// 탭: 0 주점 · 1 파티(묶음 56, 서버 묶음) · 2 동료(3막이 열리면, 묶음 52)
   late int _tab = widget.allyTab && c.act3Open ? 2 : widget.partyTab ? 1 : 0;
 
-  List<(int, String)> get _tabs => [
-        (0, '주점'),
-        (1, '파티'),
-        if (c.act3Open) (2, '동료'),
+  /// 묶음 90 #449: 얇은 탭 「주점 · 동료(3막) · 파티」 (예전 열쇠 그대로)
+  List<(int, String, String, bool)> get _tabs => [
+        (0, 'tavernTab_0', '주점', c.todayMeal == null || !c.rumorHeardToday),
+        if (c.act3Open) (2, 'tavernTab_1', '동료', false),
+        (1, 'tavernTab_party', '파티', _partyDot),
       ];
 
+  /// 파티 보상을 받을 수 있으면 빨간 점 (보스 · 지난 보스 · 함께 걷기 단계)
+  bool get _partyDot {
+    final v = c.party;
+    if (v == null || !v.inParty) return false;
+    final b = v.boss;
+    if (b != null && b.defeated && !b.claimed && b.myDamage > 0) return true;
+    if (v.lastBoss != null) return true;
+    for (var i = 0; i < v.walkGoals.length; i++) {
+      if (v.walkTotal >= v.walkGoals[i] && !v.walkClaimed.contains(i)) return true;
+    }
+    return false;
+  }
+
   Future<void> _hear() async {
+    if (_rumor != null) return;
     final r = await c.hearRumor();
     if (mounted) setState(() => _rumor = r);
   }
@@ -69,133 +84,150 @@ class _TavernScreenState extends State<TavernScreen> {
         icon: Icons.restaurant_rounded);
   }
 
+  /// 식사 짧은 이름표
+  static String _tag(Meal m) => switch (m) {
+        Meal.stew => '기력',
+        Meal.honeyBread => '채집 자리',
+        Meal.skewer => '경험치',
+        Meal.mushroomSoup => '채집',
+      };
+
   @override
   Widget build(BuildContext context) {
-    final top = MediaQuery.paddingOf(context).top;
     return TourScreenMark(
       name: 'tavern',
       child: Scaffold(
         key: const Key('tavernScreen'),
         backgroundColor: AppColors.deepNight,
-        body: NightBackground(
-          header: true,
-          interior: 'tavern', // 묶음 67 #272
-          child: ListenableBuilder(
-            listenable: c,
-            builder: (context, _) => ListView(
-              padding: EdgeInsets.fromLTRB(14, top + 6, 14, 28),
+        body: ListenableBuilder(
+          listenable: c,
+          builder: (context, _) {
+            final tabs = _tabs;
+            final sel = tabs.indexWhere((t) => t.$1 == _tab);
+            final eaten = c.todayMeal;
+            return ListView(
+              padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 24),
               children: [
-                OrnateTopBar(
-                    title: '주점', onBack: () => Navigator.of(context).maybePop()),
-                const SizedBox(height: 6),
-                NpcHeader(
-                    controller: c, npc: Npc.lian, guide: VillageRules.tavernGuide),
-                const SizedBox(height: 10),
-                Row(children: [
-                  for (final (k, (i, t)) in _tabs.indexed) ...[
-                    if (k > 0) const SizedBox(width: 6),
-                    Expanded(
-                      child: ChoiceChip(
-                        // 예전 열쇠 그대로: 동료 탭은 tavernTab_1 (묶음 52 시험)
-                        key: Key(i == 1 ? 'tavernTab_party' : 'tavernTab_${i == 2 ? 1 : 0}'),
-                        label: SizedBox(
-                            width: double.infinity,
-                            child: Text(t, textAlign: TextAlign.center)),
-                        selected: _tab == i,
-                        onSelected: (_) => setState(() => _tab = i),
-                      ),
-                    ),
-                  ],
-                ]),
-                const SizedBox(height: 10),
-                if (_tab == 2)
-                  AllyTab(controller: c)
-                else if (_tab == 1)
-                  PartyTab(controller: c, inviteCode: widget.inviteCode)
-                else ...[
-                  _rumors(),
-                  const SizedBox(height: 10),
-                  _meals(),
-                ],
+                SceneHeader(
+                  key: const Key('tavernScene'),
+                  background: 'assets/images/bg_tavern_counter.webp',
+                  npcArt: _rumor == null ? 'assets/images/npc_lian_counter.webp' : 'assets/images/npc_lian_rumor.webp',
+                  npcName: '리안 · 먼저 온 각성자',
+                  npcKey: const Key('tavernHear'),
+                  bubbleKey: Key(_rumor == null ? 'tavernBubble' : 'tavernRumorText'),
+                  title: '주점',
+                  gold: c.player.gold,
+                  onBack: () => Navigator.of(context).maybePop(),
+                  onNpcTap: _hear,
+                  standLine: 0.7,
+                  bubble: _rumor == null ? '어서 와요! 오늘 들은 소문이 있는데…' : '「$_rumor」',
+                  bubbleNote: _rumor == null ? '▶ 리안을 눌러 소문 듣기' : TavernRules.rumorAgain,
+                  badge: eaten == null
+                      ? null
+                      : Container(
+                          key: const Key('tavernMealBadge'),
+                          padding: const EdgeInsets.fromLTRB(4, 2, 9, 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xE6123A2A),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0xFF7FD6A4)),
+                          ),
+                          child: Row(mainAxisSize: MainAxisSize.min, children: [
+                            Image.asset(TavernRules.meal(eaten).asset,
+                                width: 22, height: 22, errorBuilder: (_, __, ___) => const SizedBox(width: 4)),
+                            const SizedBox(width: 3),
+                            Text('오늘 ${_tag(eaten)} +',
+                                style: const TextStyle(
+                                    color: Color(0xFF7FD6A4), fontSize: 11.5, fontWeight: FontWeight.w800)),
+                          ]),
+                        ),
+                ),
+                ThinTabs(
+                  tabs: [for (final t in tabs) (t.$2, t.$3, t.$4)],
+                  selected: sel < 0 ? 0 : sel,
+                  onTap: (i) => setState(() => _tab = tabs[i].$1),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 0),
+                  child: _tab == 2
+                      ? AllyTab(controller: c)
+                      : _tab == 1
+                          ? PartyTab(controller: c, inviteCode: widget.inviteCode)
+                          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                              _meals(eaten),
+                              const SizedBox(height: 14),
+                              _rumors(),
+                            ]),
+                ),
               ],
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
   }
 
+  /// 이번 주 들은 소문 (오늘 것 맨 위)
   Widget _rumors() {
-    final r = _rumor;
-    return OrnatePanel(
+    final week = c.weekRumors;
+    return Column(
       key: const Key('tavernRumor'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(children: [
-            const Icon(Icons.campaign_rounded, color: AppColors.goldBright, size: 22),
-            const SizedBox(width: 6),
-            Text('소문판', style: AppText.title(17)),
-          ]),
-          const SizedBox(height: 8),
-          if (r == null)
-            Center(
-              child: GoldButton(
-                key: const Key('tavernHear'),
-                label: '리안에게 소문 듣기',
-                height: 44,
-                onPressed: _hear,
-              ),
-            )
-          else ...[
-            Container(
-              key: const Key('tavernRumorText'),
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE9DDC4),
-                borderRadius: BorderRadius.circular(6),
-                border: Border.all(color: const Color(0x998A6F45)),
-              ),
-              child: KText('「$r」',
-                  style: const TextStyle(
-                      color: Color(0xFF3A2C1A),
-                      fontSize: 14,
-                      height: 1.5,
-                      fontWeight: FontWeight.w600)),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(children: [
+          Expanded(child: Text('이번 주 들은 소문', style: AppText.title(15, color: AppColors.goldBright))),
+          const Text('리안에게 하루 한 번', style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+        ]),
+        const SizedBox(height: 6),
+        if (week.isEmpty)
+          const KText('아직 들은 소문이 없어요. 리안을 눌러 보세요.',
+              style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+        for (final (i, r) in week.indexed)
+          Container(
+            key: Key('weekRumor_$i'),
+            margin: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.fromLTRB(10, 7, 10, 7),
+            decoration: const BoxDecoration(
+              color: Color(0x14FFFFFF),
+              borderRadius: BorderRadius.all(Radius.circular(6)),
+              border: Border(left: BorderSide(color: Color(0xFFFFB85C), width: 3)),
             ),
-            const SizedBox(height: 6),
-            const KText(TavernRules.rumorAgain,
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-          ],
-        ],
-      ),
+            child: KText('「$r」${i == 0 && c.rumorHeardToday ? ' · 오늘' : ''}',
+                style: const TextStyle(color: AppColors.text, fontSize: 12.5, height: 1.45)),
+          ),
+      ],
     );
   }
 
-  Widget _meals() {
-    final eaten = c.todayMeal;
-    return OrnatePanel(
+  /// 메뉴판 (deco_tavern_menu 위 식사 줄)
+  Widget _meals(Meal? eaten) {
+    return Column(
       key: const Key('tavernMeals'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(children: [
-            const Icon(Icons.restaurant_rounded, color: AppColors.goldBright, size: 22),
-            const SizedBox(width: 6),
-            Expanded(child: Text('한 끼 식사', style: AppText.title(17))),
-            Text('금화 ${c.player.gold}',
-                style: const TextStyle(color: AppColors.goldBright, fontSize: 12)),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(children: [
+          Expanded(child: Text('한 끼 식사', style: AppText.title(15, color: AppColors.goldBright))),
+          const Text('하루 한 번 · 자정까지 걸을 때만', style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+        ]),
+        const SizedBox(height: 6),
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 22, 16, 22),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: const Color(0xFF3A2A1E),
+            image: const DecorationImage(
+              image: AssetImage('assets/images/deco_tavern_menu.webp'),
+              fit: BoxFit.fill,
+            ),
+          ),
+          child: Column(children: [
+            for (final m in c.mealMenu) _mealRow(m, eaten),
           ]),
-          const SizedBox(height: 4),
-          KText(
-              eaten == null
-                  ? '하루 한 번, ${c.mealMenu.length == 4 ? '넷' : '셋'} 중 하나를 골라요. 오늘 자정까지 걸을 때만 효과가 있어요.'
-                  : '오늘은 ${josa(TavernRules.meal(eaten).name, '을/를')} 먹었어요. 내일 또 와요.',
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-          const SizedBox(height: 8),
-          for (final m in c.mealMenu) _mealRow(m, eaten),
-        ],
-      ),
+        ),
+        const SizedBox(height: 4),
+        Text(eaten == null ? '${c.mealMenu.length == 4 ? '넷' : '셋'} 중 하나를 골라요' : '내일 또 와요',
+            textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+      ],
     );
   }
 
@@ -204,42 +236,59 @@ class _TavernScreenState extends State<TavernScreen> {
     final mine = eaten == m.id;
     final can = eaten == null && c.player.gold >= price;
     return Padding(
-      padding: const EdgeInsets.only(top: 6),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Opacity(
         opacity: eaten == null || mine ? 1 : 0.45,
-        child: Row(children: [
-          Image.asset(m.asset,
-              key: Key('food_${m.id.name}'),
-              width: 52,
-              height: 52,
-              errorBuilder: (_, __, ___) =>
-                  const Icon(Icons.restaurant_rounded, size: 40, color: AppColors.gold)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(m.name,
-                    style: const TextStyle(
-                        color: AppColors.text, fontSize: 15, fontWeight: FontWeight.w800)),
-                KText(m.text,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-              ],
-            ),
+        child: Container(
+          key: Key('mealRow_${m.id.name}'),
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: mine ? const Color(0x99123A2A) : const Color(0x8C1E140C),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: mine ? const Color(0xFF7FD6A4) : const Color(0x33FFFFFF)),
           ),
-          const SizedBox(width: 6),
-          mine
-              ? const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10),
-                  child: Icon(Icons.check_circle_rounded, color: AppColors.goldBright),
-                )
-              : TextButton(
-                  key: Key('eat_${m.id.name}'),
-                  style: gameButtonStyle(gold: can),
-                  onPressed: can ? () => _eat(m.id) : null,
-                  child: Text('금화 $price'),
-                ),
-        ]),
+          child: Row(children: [
+            Image.asset(m.asset,
+                key: Key('food_${m.id.name}'),
+                width: 50,
+                height: 50,
+                errorBuilder: (_, __, ___) =>
+                    const Icon(Icons.restaurant_rounded, size: 40, color: AppColors.gold)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(m.name,
+                      style: const TextStyle(color: Color(0xFFF4ECDF), fontSize: 14.5, fontWeight: FontWeight.w800)),
+                  KText(m.text, style: const TextStyle(color: Color(0xFFD2C3B3), fontSize: 12)),
+                  const SizedBox(height: 2),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                    decoration: BoxDecoration(color: const Color(0xFF3D2C50), borderRadius: BorderRadius.circular(8)),
+                    child: Text(_tag(m.id),
+                        style: const TextStyle(color: Color(0xFFD9C4FF), fontSize: 10.5, fontWeight: FontWeight.w700)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            mine
+                ? Container(
+                    key: Key('ate_${m.id.name}'),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(color: const Color(0xFF7FD6A4), borderRadius: BorderRadius.circular(10)),
+                    child: const Text('먹음',
+                        style: TextStyle(color: Color(0xFF0D2A1C), fontSize: 13, fontWeight: FontWeight.w900)),
+                  )
+                : TextButton(
+                    key: Key('eat_${m.id.name}'),
+                    style: gameButtonStyle(gold: can),
+                    onPressed: can ? () => _eat(m.id) : null,
+                    child: Text('금화 $price'),
+                  ),
+          ]),
+        ),
       ),
     );
   }

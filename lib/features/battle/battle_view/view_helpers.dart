@@ -95,8 +95,10 @@ extension _BattleViewHelpers on _BattleViewState {
           ? HapticFeedback.heavyImpact()
           : HapticFeedback.vibrate();
     }
-    // 마지막 타격을 잠깐 보여 주고 결과로 넘어간다
-    Timer(widget.tickInterval, () {
+    // 마지막 타격을 잠깐 보여 주고 결과로 넘어간다 (묶음 90 #448: 3막은 0.4초 느린 화면을 더)
+    final slow = widget.tapFeel && _b.phase == BattlePhase.cleared;
+    if (slow) _slowBlow();
+    Timer(widget.tickInterval + (slow ? const Duration(milliseconds: 400) : Duration.zero), () {
       if (mounted) widget.onFinished();
     });
   }

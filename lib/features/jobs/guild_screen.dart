@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'skill_icon.dart';
-import '../village/npc_header.dart';
+import '../village/scene_header.dart';
 import 'package:flutter/material.dart' hide Element;
 import '../../core/format.dart';
 
@@ -152,192 +152,235 @@ class _GuildScreenState extends State<GuildScreen> {
   /// 묶음 86 #425: 「스킬북」 탭
   bool _books = false;
 
+  /// 묶음 90 #450: 칸 아래 짧은 역할
+  static String roleOf(JobId j) => switch (j) {
+        JobId.warrior => '검 · 도끼',
+        JobId.archer => '활',
+        JobId.mage => '지팡이 · 속성',
+        JobId.priest => '회복 · 보호',
+        JobId.rogue => '단검 · 연타',
+        JobId.knight => '방패 · 막기',
+        JobId.blacksmith => '강화 · 제작',
+        JobId.alchemist => '물약',
+        JobId.herbalist => '채집',
+        JobId.tamer => '펫',
+        JobId.merchant => '장사',
+        JobId.explorer => '걷기',
+        JobId.appraiser => '감정',
+        _ => '숨은 이명',
+      };
+
+  /// 묶음 90 #450: 세라 말풍선 (고른 직업 · 탭에 따라)
+  String _seraLine(JobId? sel, JobId? main, JobId? sub, bool open20, bool locked) {
+    if (_books) return '스킬북은 한 번 사면 평생 너의 것이다. 포인트로 단계를 키워 보거라.';
+    if (main == null) return '직업은 언제든 바꿀 수 있다. 한 길을 깊게 걸어 보거라.';
+    if (sel == null || sel == main) {
+      final hint = open20 ? c.seraPairHint : null;
+      if (hint != null) return hint;
+      return open20
+          ? '주 직업 하나에 보조 직업 하나. 이명에 따라 이름도 힘도 달라지지.'
+          : '직업은 언제든 바꿀 수 있다. 한 길을 깊게 걸어 보거라.';
+    }
+    final n = JobRules.info(sel).name;
+    if (locked) return '${josa(n, '은/는')} 아직이다. 그 길을 조금 더 걸어 보거라.';
+    if (sel == sub) return '보조 직업은 주 직업 곁에서 절반의 힘으로 돕는다. 둘이 맞으면 이명이 달라지지.';
+    return switch (JobPairRules.groupOf(sel)) {
+      JobGroup.combat => '${josa(n, '으로/로')} 싸우겠다면 잘 맞는 무기와 스탯부터 갖춰 보거라.',
+      JobGroup.craft => '$n의 손은 마을을 살찌우지. 보조로 달아도 쓸모가 크다.',
+      _ => '숨은 길을 찾았구나. $n… 쉽게 얻은 이름이 아니다.',
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
     return Scaffold(
       backgroundColor: AppColors.deepNight,
-      body: NightBackground(
-        interior: 'guild', // 묶음 67 #272
-        child: ListenableBuilder(
-          listenable: c,
-          builder: (context, _) {
-            final main = c.mainJob;
-            final sub = c.subJob;
-            final open20 = c.subJobsOpen;
-            final owned = c.ownedJobs.toSet();
-            final hidden = [for (final j in JobPairRules.visibleHidden) if (owned.contains(j)) j];
-            final tab = _tab ?? (main == null ? JobGroup.combat : JobPairRules.groupOf(main));
-            final list = switch (tab) {
-              JobGroup.craft => JobPairRules.craftShown(owned),
-              JobGroup.hidden => hidden,
-              _ => JobPairRules.combat,
-            };
-            final sel = _sel ?? main;
-            final hint = open20 ? c.seraPairHint : null;
-            final found = {for (final p in c.foundPairs) p.id};
-            bool star(JobId j) {
-              if (!open20 || main == null || j == main) return false;
-              final sp = JobPairRules.specialOf(main, j);
-              return sp != null && found.contains(sp.id);
-            }
-            return Column(children: [
-              Expanded(
-                child: ListView(
-                  key: const Key('guildScroll'),
-                  padding: EdgeInsets.fromLTRB(14, pad.top + 6, 14, 12),
-                  children: [
-                    // 위: 뒤로 · 조합
-                    Row(children: [
-                      Expanded(child: OrnateTopBar(title: '조합', onBack: () => Navigator.of(context).maybePop())),
-                    ]),
-                    const SizedBox(height: 6),
-                    // 묶음 80 #366: 다른 시설처럼 위 줄 → 마을 사람 머리줄(세라) (그림 띠 없음)
-                    NpcHeader(
-                      key: const Key('guildSeraLine'),
-                      controller: c,
-                      npc: Npc.sera,
-                      situation: hint,
-                      guide: open20
-                          ? '주 직업 하나에 보조 직업 하나. 이명에 따라 이름도 힘도 달라지지.'
-                          : '직업은 언제든 바꿀 수 있다. 한 길을 깊게 걸어 보거라.',
-                    ),
-                    const SizedBox(height: 8),
-                    _myJob(main, sub, open20),
-                    const SizedBox(height: 10),
-                    // 탭 전투 6 · 생산 6 · 히든 (찾은 것만)
-                    Row(children: [
-                      for (final (g, n) in [
-                        (JobGroup.combat, JobPairRules.combat.length),
-                        (JobGroup.craft, JobPairRules.craftShown(owned).length),
-                        if (hidden.isNotEmpty) (JobGroup.hidden, hidden.length),
-                      ]) ...[
-                        Expanded(
-                          child: GestureDetector(
-                            key: Key('guildTab_${g.name}'),
-                            onTap: () => setState(() {
-                              _tab = g;
-                              _books = false;
-                            }),
-                            child: Container(
-                              height: 44,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                gradient: tab == g && !_books ? kGoldGradient : null,
-                                color: tab == g && !_books ? null : const Color(0xCC14163A),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.gold.withValues(alpha: tab == g && !_books ? 1 : 0.4)),
-                              ),
-                              child: Text('${g.label} $n',
-                                  style: TextStyle(
-                                      color: tab == g && !_books ? AppColors.goldInk : AppColors.text,
-                                      fontSize: 14.5,
-                                      fontWeight: FontWeight.w800)),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                      ],
-                      // 묶음 86 #425: 스킬북 (Lv.15 각성 뒤)
-                      if (c.jobsOpen)
-                        Expanded(
-                          child: GestureDetector(
-                            key: const Key('guildTab_books'),
-                            onTap: () => setState(() => _books = true),
-                            child: Container(
-                              height: 44,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                gradient: _books ? kGoldGradient : null,
-                                color: _books ? null : const Color(0xCC14163A),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.gold.withValues(alpha: _books ? 1 : 0.4)),
-                              ),
-                              child: Text('스킬북',
-                                  style: TextStyle(
-                                      color: _books ? AppColors.goldInk : AppColors.text,
-                                      fontSize: 14.5,
-                                      fontWeight: FontWeight.w800)),
-                            ),
-                          ),
-                        ),
-                    ]),
-                    const SizedBox(height: 8),
-                    if (_books)
-                      _BookList(controller: c)
-                    else
-                    GridView.count(
-                      key: const Key('guildGrid'),
-                      crossAxisCount: 3,
-                      shrinkWrap: true,
-                      padding: EdgeInsets.zero,
-                      physics: const NeverScrollableScrollPhysics(),
-                      mainAxisSpacing: 8,
-                      crossAxisSpacing: 8,
-                      childAspectRatio: 1.45,
-                      children: [
-                        for (final j in list)
-                          _GuildCell(
-                            key: Key('guildJob_${j.name}'),
-                            job: j,
-                            selected: j == sel,
-                            ribbon: j == main
-                                ? (open20 ? '주' : '지금')
-                                : j == sub
-                                    ? '보조'
-                                    : null,
-                            star: star(j),
-                            fresh: _fresh.contains(j),
-                            onTap: () => setState(() => _sel = j),
-                          ),
-                      ],
-                    ),
-                  ],
+      body: ListenableBuilder(
+        listenable: c,
+        builder: (context, _) {
+          final main = c.mainJob;
+          final sub = c.subJob;
+          final open20 = c.subJobsOpen;
+          final owned = c.ownedJobs.toSet();
+          final unlocked = c.unlockedJobs;
+          final hidden = [for (final j in JobPairRules.visibleHidden) if (owned.contains(j)) j];
+          final tab = _tab ?? (main == null ? JobGroup.combat : JobPairRules.groupOf(main));
+          final list = switch (tab) {
+            JobGroup.craft => JobPairRules.craftShown(owned),
+            JobGroup.hidden => hidden,
+            _ => JobPairRules.combat,
+          };
+          final sel = _sel ?? main;
+          final selLocked = sel != null && !unlocked.contains(sel) && !owned.contains(sel);
+          final found = {for (final p in c.foundPairs) p.id};
+          bool star(JobId j) {
+            if (!open20 || main == null || j == main) return false;
+            final sp = JobPairRules.specialOf(main, j);
+            return sp != null && found.contains(sp.id);
+          }
+          final advise = _books || (sel != null && sel != main);
+          Widget chip(JobGroup g, int n) => Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: ChoiceChip(
+                  key: Key('guildTab_${g.name}'),
+                  label: Text('${g.label} $n'),
+                  selected: tab == g,
+                  onSelected: (_) => setState(() {
+                    _tab = g;
+                    final l = switch (g) {
+                      JobGroup.craft => JobPairRules.craftShown(owned),
+                      JobGroup.hidden => hidden,
+                      _ => JobPairRules.combat,
+                    };
+                    if (l.isNotEmpty && !l.contains(_sel ?? main)) _sel = l.first;
+                  }),
+                  selectedColor: AppColors.gold,
+                  backgroundColor: AppColors.chipBg,
+                  showCheckmark: false,
+                  labelStyle: TextStyle(
+                      color: tab == g ? AppColors.night : AppColors.text, fontWeight: FontWeight.w700, fontSize: 12.5),
                 ),
+              );
+          return Column(children: [
+            Expanded(
+              child: ListView(
+                key: const Key('guildScroll'),
+                padding: const EdgeInsets.only(bottom: 12),
+                children: [
+                  SceneHeader(
+                    key: const Key('guildScene'),
+                    background: 'assets/images/bg_guild_desk.webp',
+                    npcArt: advise ? 'assets/images/npc_sera_advise.webp' : 'assets/images/npc_sera_desk.webp',
+                    npcName: '세라 · 조합',
+                    npcKey: const Key('guildSera'),
+                    bubbleKey: const Key('guildSeraLine'),
+                    title: '조합',
+                    gold: c.player.gold,
+                    onBack: () => Navigator.of(context).maybePop(),
+                    standLine: 0.7,
+                    bubble: _seraLine(sel, main, sub, open20, selLocked),
+                    bubbleColor: const Color(0xFFEEF0FA),
+                    inkColor: const Color(0xFF22264A),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+                    child: _myJob(main, sub, open20),
+                  ),
+                  const SizedBox(height: 8),
+                  ThinTabs(
+                    tabs: [
+                      ('guildTab_jobs', '직업', false),
+                      if (c.jobsOpen) ('guildTab_books', '스킬북', false),
+                    ],
+                    selected: _books ? 1 : 0,
+                    onTap: (i) => setState(() => _books = i == 1),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+                    child: _books
+                        ? _BookList(controller: c)
+                        : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(children: [
+                                chip(JobGroup.combat, JobPairRules.combat.length),
+                                chip(JobGroup.craft, JobPairRules.craftShown(owned).length),
+                                if (hidden.isNotEmpty) chip(JobGroup.hidden, hidden.length),
+                              ]),
+                            ),
+                            const SizedBox(height: 8),
+                            GridView.count(
+                              key: const Key('guildGrid'),
+                              crossAxisCount: 3,
+                              shrinkWrap: true,
+                              padding: EdgeInsets.zero,
+                              physics: const NeverScrollableScrollPhysics(),
+                              mainAxisSpacing: 8,
+                              crossAxisSpacing: 8,
+                              childAspectRatio: 1.05,
+                              children: [
+                                for (final j in list)
+                                  _GuildCell(
+                                    key: Key('guildJob_${j.name}'),
+                                    job: j,
+                                    role: roleOf(j),
+                                    locked: !unlocked.contains(j) && !owned.contains(j),
+                                    progress: c.jobProgress(j),
+                                    selected: j == sel,
+                                    ribbon: j == main
+                                        ? (open20 ? '주' : '지금')
+                                        : j == sub
+                                            ? '보조'
+                                            : null,
+                                    star: star(j),
+                                    fresh: _fresh.contains(j),
+                                    onTap: () => setState(() => _sel = j),
+                                  ),
+                              ],
+                            ),
+                          ]),
+                  ),
+                ],
               ),
-              // 아래 판 (화면 아래 고정)
-              if (!_books && sel != null && main != null) _bottom(sel, main, sub, open20, pad.bottom),
-              if (_books) SizedBox(height: pad.bottom),
-            ]);
-          },
-        ),
+            ),
+            // 아래 판 (화면 아래 고정)
+            if (!_books && sel != null && main != null)
+              _bottom(sel, main, sub, open20, pad.bottom, locked: selLocked),
+            if (_books) SizedBox(height: pad.bottom),
+          ]);
+        },
       ),
     );
   }
 
-  /// 「내 직업」 판
+  /// 묶음 90 #450: 내 직업 두 칸 (주 · 보조 나란히) + 지금 이명 한 줄
   Widget _myJob(JobId? main, JobId? sub, bool open20) {
     if (main == null) return const SizedBox.shrink();
-    final info = JobRules.info(main);
     final sp = c.activePair;
-    Widget slot(JobId? j, String label, {Key? key, bool glow = false}) {
+    Widget slot(JobId? j, String label, {Key? key, bool glow = false, VoidCallback? onTap}) {
       final empty = j == null;
-      final box = Container(
+      final box = GestureDetector(
         key: key,
-        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-        decoration: BoxDecoration(
-          color: empty ? Colors.transparent : const Color(0x66101333),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-              color: empty ? AppColors.gold.withValues(alpha: 0.5) : AppColors.gold.withValues(alpha: 0.8),
-              width: empty ? 1.2 : 1.4),
-        ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (j != null) JobEmblem(j, size: 34) else const Icon(Icons.add_rounded, color: AppColors.gold, size: 26),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
-              Text(j == null ? '아래에서 고르기' : JobRules.info(j).name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      color: j == null ? AppColors.textMuted : AppColors.text,
-                      fontSize: j == null ? 12.5 : 15,
-                      fontWeight: FontWeight.w800)),
-            ]),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(9, 8, 9, 8),
+          decoration: BoxDecoration(
+            color: empty ? Colors.transparent : const Color(0xCC262C52),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+                color: empty
+                    ? AppColors.gold.withValues(alpha: 0.5)
+                    : label == '주 직업'
+                        ? AppColors.gold
+                        : const Color(0xFF47507E),
+                width: 1.5),
           ),
-        ]),
+          child: Row(children: [
+            if (j != null)
+              JobEmblem(j, size: 40)
+            else
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.gold.withValues(alpha: 0.6))),
+                child: const Icon(Icons.add_rounded, color: AppColors.gold, size: 24),
+              ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
+                Text(j == null ? '+ 보조 넣기 · 무료' : JobRules.info(j).name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: j == null ? AppColors.goldBright : AppColors.text,
+                        fontSize: j == null ? 12.5 : 14.5,
+                        fontWeight: FontWeight.w800)),
+              ]),
+            ),
+          ]),
+        ),
       );
       if (!glow) return box;
       // 묶음 77 #357: 빈 보조 칸이 세 번 빛남
@@ -346,7 +389,7 @@ class _GuildScreenState extends State<GuildScreen> {
         tween: Tween(begin: 0, end: 1),
         duration: const Duration(milliseconds: 2400),
         builder: (_, t, child) => DecoratedBox(
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), boxShadow: [
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), boxShadow: [
             BoxShadow(
                 color: AppColors.goldBright.withValues(alpha: t >= 1 ? 0 : 0.7 * math.sin(t * math.pi * 3).abs()),
                 blurRadius: 16,
@@ -358,106 +401,108 @@ class _GuildScreenState extends State<GuildScreen> {
       );
     }
 
-    final dashed = sub == null;
-    return OrnatePanel(
-      key: const Key('guildMyJob'),
-      highlight: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (!open20)
-          Row(children: [
-            JobEmblem(main, size: 44),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text('내 직업 · ${info.name}',
-                  key: const Key('guildMain'), style: AppText.title(19, color: AppColors.goldBright)),
-            ),
-          ])
-        else ...[
-          Row(children: [
-            Flexible(
-              child: Text(c.pairName ?? info.name,
-                  key: const Key('guildPair'), style: AppText.title(21, color: AppColors.goldBright)),
-            ),
-            if (sp != null && c.foundPairs.any((p) => p.id == sp.id)) ...[
-              const SizedBox(width: 6),
-              Container(
-                key: const Key('guildPairStar'),
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                decoration: BoxDecoration(gradient: kGoldGradient, borderRadius: BorderRadius.circular(8)),
-                child: const Text('★ 숨은 이명',
-                    style: TextStyle(color: AppColors.goldInk, fontSize: 11, fontWeight: FontWeight.w900)),
-              ),
-            ],
-          ]),
-          const SizedBox(height: 6),
-          Row(children: [
-            Expanded(child: slot(main, '주 직업', key: const Key('guildMainSlot'))),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 4),
-              child: Icon(Icons.add_rounded, color: AppColors.goldBright, size: 20),
-            ),
-            Expanded(
-                child: dashed
-                    ? slot(null, '보조 직업', key: const Key('guildSub0'), glow: widget.glowSub)
-                    : slot(sub, '보조 직업', key: const Key('guildSub0'))),
-          ]),
+    // 보조가 비면 → 직업 목록 (주 직업이 아닌 첫 칸을 골라 둠)
+    void toList() => setState(() {
+          _books = false;
+          final l = switch (_tab ?? JobPairRules.groupOf(main)) {
+            JobGroup.craft => JobPairRules.craftShown(c.ownedJobs.toSet()),
+            JobGroup.hidden => <JobId>[],
+            _ => JobPairRules.combat,
+          };
+          _sel = l.firstWhere((x) => x != main, orElse: () => main);
+        });
+
+    final known = sp != null && c.foundPairs.any((p) => p.id == sp.id);
+    return Column(key: const Key('guildMyJob'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (open20)
+        Row(children: [
+          Expanded(child: slot(main, '주 직업', key: const Key('guildMainSlot'))),
+          const SizedBox(width: 8),
+          Expanded(
+              child: sub == null
+                  ? slot(null, '보조 직업', key: const Key('guildSub0'), glow: widget.glowSub, onTap: toList)
+                  : slot(sub, '보조 직업', key: const Key('guildSub0'))),
+        ])
+      else
+        slot(main, '내 직업', key: const Key('guildMainSlot')),
+      const SizedBox(height: 6),
+      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Flexible(
+          child: KText(
+              open20 ? '이명 「${c.pairName ?? JobRules.info(main).name}」' : '고유 기술 · ${JobRules.info(main).trait}',
+              key: const Key('guildPair'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        ),
+        if (known) ...[
+          const SizedBox(width: 6),
+          Container(
+            key: const Key('guildPairStar'),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+            decoration: BoxDecoration(gradient: kGoldGradient, borderRadius: BorderRadius.circular(8)),
+            child: const Text('★ 숨은 이명',
+                style: TextStyle(color: AppColors.goldInk, fontSize: 10.5, fontWeight: FontWeight.w900)),
+          ),
         ],
-        const SizedBox(height: 8),
-        KText('고유 기술 · ${info.trait}',
-            key: const Key('guildTrait'), style: const TextStyle(color: AppColors.text, fontSize: 13)),
-        if (open20 && sub != null && c.imprintLine != null) ...[
-          const SizedBox(height: 3),
-          KText(
-              '보조 각인${c.imprintDeep ? ' 2단계' : ''} · ${JobPairRules.imprintOf(sub).prefix} — ${c.imprintLine}',
-              key: const Key('guildImprint'),
-              style: const TextStyle(color: AppColors.goldBright, fontSize: 13)),
-        ],
-        if (open20 && sp != null && c.foundPairs.any((p) => p.id == sp.id)) ...[
-          const SizedBox(height: 3),
-          KText('숨은 이명 · ${sp.text}',
-              key: const Key('guildSpecial'), style: const TextStyle(color: AppColors.goldBright, fontSize: 13)),
-        ],
-        const SizedBox(height: 3),
-        Text('잘 맞는 스탯 · ${info.mainStat.label}',
-            key: const Key('guildStat'),
-            style: const TextStyle(color: AppColors.goldBright, fontSize: 13, fontWeight: FontWeight.w700)),
       ]),
-    );
+      if (open20 && sub != null && c.imprintLine != null)
+        KText(
+            '보조 각인${c.imprintDeep ? ' 2단계' : ''} · ${JobPairRules.imprintOf(sub).prefix} — ${c.imprintLine}',
+            key: const Key('guildImprint'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+    ]);
   }
 
-  /// 아래 판: 고른 직업 · 버튼
-  Widget _bottom(JobId j, JobId main, JobId? sub, bool open20, double bottomPad) {
+  /// 묶음 90 #450 아래 판: 문장 · 이름 · 역할 / 고유 기술(패시브) / 스킬(액티브 · 패시브) /
+  /// 「보조로 달면 → 이명」 / 버튼 「주 직업으로」 「보조로」 (#432 값 · 확인 창)
+  Widget _bottom(JobId j, JobId main, JobId? sub, bool open20, double bottomPad, {bool locked = false}) {
     final info = JobRules.info(j);
-    final g = JobPairRules.groupOf(j);
-    final pv = open20 && j != main ? c.jobPreview(main, j) : null;
-    final chipColor = switch (g) {
-      JobGroup.combat => const Color(0xFFE0645A),
-      JobGroup.craft => const Color(0xFF6CC27A),
-      _ => AppColors.goldBright,
-    };
-    // 묶음 86 #432: 금화가 모자라면 버튼 흐리게 + 「금화가 ○○ 더 필요해요」
+    final pv = open20 && j != main && !locked ? c.jobPreview(main, j) : null;
     final gold = c.player.gold;
-    Widget btn(String label, Key key, VoidCallback? onTap, {int cost = 0}) => Expanded(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            GoldButton(key: key, label: label, height: 44, onPressed: cost > gold ? null : onTap),
-            const SizedBox(height: 2),
-            Text(
-                cost <= 0
-                    ? '무료'
-                    : cost > gold
-                        ? '금화가 ${comma(cost - gold)} 더 필요해요'
-                        : '금화 ${comma(cost)}',
-                key: Key('${(key as ValueKey).value}_cost'),
-                style: TextStyle(
-                    color: cost > gold ? AppColors.danger : AppColors.textMuted, fontSize: 11.5, fontWeight: FontWeight.w700)),
-          ]),
+    final mine = j == main || j == sub;
+    Widget tag(bool active) => Container(
+          margin: const EdgeInsets.only(right: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 0),
+          decoration: BoxDecoration(
+            color: active ? const Color(0xFFE3B95A) : const Color(0xFF2E7A62),
+            borderRadius: BorderRadius.circular(7),
+          ),
+          child: Text(active ? '액티브' : '패시브',
+              style: TextStyle(
+                  color: active ? const Color(0xFF2A1D08) : const Color(0xFFE6FFF3),
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w800)),
         );
+    Widget btn(String label, String sub2, Key key, VoidCallback? onTap, {int cost = 0, bool primary = true}) {
+      final short = cost > gold;
+      final off = onTap == null || short;
+      final ok = primary
+          ? GoldButton(key: key, label: label, height: 40, fontSize: 14, onPressed: off ? null : onTap)
+          : FrameButton(key: key, label: label, height: 40, onPressed: off ? null : onTap);
+      return Expanded(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          ok,
+          const SizedBox(height: 2),
+          Text(short ? '금화가 ${comma(cost - gold)} 더 필요해요' : sub2,
+              key: Key('${(key as ValueKey).value}_cost'),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  color: short ? AppColors.danger : AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w700)),
+        ]),
+      );
+    }
+
+    final mainCost = c.planChange(j, null).gold;
+    final subCost = open20 ? c.planChange(main, j).gold : 0;
     return Container(
       key: const Key('guildPick'),
       padding: EdgeInsets.fromLTRB(14, 10, 14, bottomPad + 8),
-      decoration: BoxDecoration(
-        color: const Color(0xF20B0D26),
-        border: Border(top: BorderSide(color: AppColors.gold.withValues(alpha: 0.6))),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xF5262C52), Color(0xF51C2140)]),
+        border: Border(top: BorderSide(color: AppColors.gold, width: 2)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
@@ -465,83 +510,105 @@ class _GuildScreenState extends State<GuildScreen> {
           const SizedBox(width: 8),
           Text(info.name, style: AppText.title(17, color: AppColors.goldBright)),
           const SizedBox(width: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-            decoration: BoxDecoration(
-              color: chipColor.withValues(alpha: 0.18),
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: chipColor),
-            ),
-            child: Text(g.label, style: TextStyle(color: chipColor, fontSize: 11, fontWeight: FontWeight.w800)),
-          ),
+          Text(roleOf(j), style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
           const Spacer(),
           Text('잘 맞는 스탯 · ${info.mainStat.label}',
-              style: const TextStyle(color: AppColors.goldBright, fontSize: 12, fontWeight: FontWeight.w700)),
+              style: const TextStyle(color: AppColors.goldBright, fontSize: 11.5, fontWeight: FontWeight.w700)),
         ]),
-        const SizedBox(height: 3),
-        KText(info.trait, maxLines: 2, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-        if (pv != null) ...[
-          const SizedBox(height: 4),
+        const SizedBox(height: 5),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          tag(false),
+          Expanded(
+            child: KText('고유 기술 · ${info.trait}',
+                maxLines: 2, style: const TextStyle(color: AppColors.text, fontSize: 12)),
+          ),
+        ]),
+        const SizedBox(height: 4),
+        Wrap(spacing: 4, runSpacing: 4, children: [
+          for (final sk in info.skills)
+            Container(
+              padding: const EdgeInsets.fromLTRB(3, 2, 7, 2),
+              decoration: BoxDecoration(
+                color: const Color(0xFF262C52),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: const Color(0xFF47507E)),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                tag(JobRules.skill(sk).isBattle),
+                Text(JobRules.skill(sk).name, style: const TextStyle(color: AppColors.text, fontSize: 11)),
+              ]),
+            ),
+        ]),
+        const SizedBox(height: 6),
+        if (locked)
+          const Text('숙련도를 더 쌓으면 열려요',
+              key: Key('guildLocked'),
+              style: TextStyle(color: Color(0xFF7FD6A4), fontSize: 12.5, fontWeight: FontWeight.w700))
+        else if (mine)
+          Text(j == main ? '지금 내 ${open20 ? '주 ' : ''}직업이에요' : '지금 내 보조 직업이에요',
+              key: const Key('guildMine'),
+              style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w700))
+        else if (pv != null)
           KText(
               pv.imprint == null
-                  ? '보조로 달면 → ${pv.name}'
-                  : '보조로 달면 → ${pv.name} · ${JobPairRules.imprintOf(j).prefix} 각인: ${pv.imprint}',
+                  ? '보조로 달면 → 이명 「${pv.name}」'
+                  : '보조로 달면 → 이명 「${pv.name}」 · ${JobPairRules.imprintOf(j).prefix} 각인: ${pv.imprint}',
               key: const Key('guildPickPreview'),
-              style: const TextStyle(color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w700)),
-        ],
-        const SizedBox(height: 8),
-        // 묶음 86 #432: 지금 보조 직업을 골랐으면 「보조 직업 빼기」
+              style: const TextStyle(color: AppColors.goldBright, fontSize: 12, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 6),
         if (open20 && j == sub)
           Row(children: [
-            btn('보조 직업 빼기', const Key('jobRemoveSub'), () => _change(main, null), cost: c.subChangeGold),
+            btn('주 직업으로', '지금 보조 직업', const Key('jobAsMain'), null),
+            const SizedBox(width: 8),
+            btn('보조 직업 빼기', '금화 ${comma(c.subChangeGold)}', const Key('jobRemoveSub'), () => _change(main, null),
+                cost: c.subChangeGold, primary: false),
           ])
-        // 묶음 78 #359: 지금 내 직업(주 · 보조)을 골랐으면 버튼 대신 글
-        else if (j == main)
-          Container(
-            key: const Key('guildMine'),
-            height: 44,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
-            ),
-            child: const Text('지금 내 직업이에요',
-                style: TextStyle(color: AppColors.goldBright, fontSize: 14, fontWeight: FontWeight.w800)),
-          )
         else if (!open20)
           Row(children: [
-            btn('이 직업으로 바꾸기', const Key('jobAsMain'), () => _change(j, null), cost: c.planChange(j, null).gold),
+            btn('이 직업으로 바꾸기', mainCost <= 0 ? '무료' : '금화 ${comma(mainCost)}', const Key('jobAsMain'),
+                mine || locked ? null : () => _change(j, null),
+                cost: mine || locked ? 0 : mainCost),
           ])
         else
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            btn('주 직업으로', const Key('jobAsMain'), () => _change(j, sub), cost: c.planChange(j, null).gold),
+            btn(
+                '주 직업으로',
+                mine || locked
+                    ? ' '
+                    : '${mainCost <= 0 ? '무료' : '금화 ${comma(mainCost)}'}${sub != null ? ' · 보조가 비워져요' : ''}',
+                const Key('jobAsMain'),
+                mine || locked ? null : () => _change(j, sub),
+                cost: mine || locked ? 0 : mainCost),
             const SizedBox(width: 8),
-            btn('보조 직업으로', const Key('jobAsSub'), () => _change(main, j), cost: c.planChange(main, j).gold),
+            btn('보조로', mine || locked ? ' ' : (subCost <= 0 ? '무료' : '금화 ${comma(subCost)}'), const Key('jobAsSub'),
+                mine || locked ? null : () => _change(main, j),
+                cost: mine || locked ? 0 : subCost, primary: false),
           ]),
-        if (open20 && j != main && j != sub) ...[
-          const SizedBox(height: 2),
-          Text(sub == null ? '주 직업을 바꾸면 보조 칸도 비워져요' : '주 직업을 바꾸면 보조 직업 ${JobRules.info(sub).name}도 비워져요',
-              key: const Key('guildChangeNote'),
-              textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
-        ],
       ]),
     );
   }
 }
 
-/// 묶음 77 #356: 조합 직업 칸 (직업 고르기와 같은 칸: 문장 · 이름 · 리본 · ★)
+/// 묶음 77 #356 · 묶음 90 #450: 조합 직업 칸 (문장 · 이름 · 짧은 역할 · 주/보조 리본 · ★).
+/// 아직 없는 직업은 점선 + 「곧 열려요」 숙련도 막대
 class _GuildCell extends StatelessWidget {
   const _GuildCell(
       {super.key,
       required this.job,
+      required this.role,
       required this.selected,
       required this.onTap,
+      this.locked = false,
+      this.progress = 0,
       this.ribbon,
       this.star = false,
       this.fresh = false});
 
   final JobId job;
+  final String role;
   final bool selected;
+  final bool locked;
+  final double progress;
   final String? ribbon;
   final bool star;
   final bool fresh;
@@ -555,48 +622,104 @@ class _GuildCell extends StatelessWidget {
           onTap: onTap,
           child: Stack(clipBehavior: Clip.none, children: [
             Positioned.fill(
-              child: Container(
-                decoration: BoxDecoration(
-                  color: selected ? AppColors.gold.withValues(alpha: 0.18) : const Color(0xCC14163A),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                      color: selected || fresh ? AppColors.goldBright : AppColors.gold.withValues(alpha: 0.35),
-                      width: selected ? 2.2 : 1),
+              child: Opacity(
+                opacity: locked ? 0.65 : 1,
+                child: CustomPaint(
+                  foregroundPainter: locked ? _DashBorder(color: AppColors.gold.withValues(alpha: 0.6)) : null,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: selected ? AppColors.gold.withValues(alpha: 0.18) : const Color(0xCC1C2140),
+                      borderRadius: BorderRadius.circular(14),
+                      border: locked
+                          ? null
+                          : Border.all(
+                              color: selected || fresh ? AppColors.goldBright : const Color(0xFF47507E),
+                              width: selected ? 2.2 : 1.4),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      JobEmblem(job, size: 38),
+                      const SizedBox(height: 3),
+                      Text(JobRules.info(job).name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                              color: selected ? AppColors.goldBright : AppColors.text,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800)),
+                      if (locked) ...[
+                        const Text('곧 열려요', style: TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                        const SizedBox(height: 2),
+                        SizedBox(
+                          width: 56,
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(3),
+                            child: LinearProgressIndicator(
+                              key: Key('guildSoon_${job.name}'),
+                              value: progress,
+                              minHeight: 5,
+                              backgroundColor: const Color(0xFF0D0F26),
+                              color: const Color(0xFF7FD6A4),
+                            ),
+                          ),
+                        ),
+                      ] else
+                        Text(role,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                    ]),
+                  ),
                 ),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  JobEmblem(job, size: 36),
-                  const SizedBox(height: 3),
-                  Text(JobRules.info(job).name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          color: selected ? AppColors.goldBright : AppColors.text,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800)),
-                ]),
               ),
             ),
             if (ribbon != null)
               Positioned(
-                left: -2,
-                top: -4,
+                right: -1,
+                top: -1,
                 child: Container(
                   key: Key('guildRibbon_${job.name}'),
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  decoration: BoxDecoration(gradient: kGoldGradient, borderRadius: BorderRadius.circular(6)),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: ribbon == '보조' ? const Color(0xFF8FA0D8) : AppColors.gold,
+                    borderRadius: const BorderRadius.only(topRight: Radius.circular(14), bottomLeft: Radius.circular(8)),
+                  ),
                   child: Text(ribbon!,
                       style: const TextStyle(color: AppColors.goldInk, fontSize: 10, fontWeight: FontWeight.w900)),
                 ),
               ),
             if (star)
               Positioned(
-                right: 4,
+                left: 4,
                 top: 2,
                 child: Icon(Icons.star_rounded, key: Key('guildStar_${job.name}'), color: AppColors.goldBright, size: 18),
               ),
           ]),
         ),
       );
+}
+
+/// 점선 테 (아직 없는 직업 칸)
+class _DashBorder extends CustomPainter {
+  _DashBorder({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4;
+    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(14)));
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 10) {
+        canvas.drawPath(m.extractPath(d, d + 5), p);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashBorder old) => old.color != color;
 }
 
 /// 특별 짝 미리보기의 반짝임
@@ -790,7 +913,8 @@ class _Bubble extends StatelessWidget {
 }
 
 
-/// 묶음 86 #425: 조합 「스킬북」 — 책 카드 (이름 · 효과 · 값 · 「사기」, 산 책은 「배움」)
+/// 묶음 86 #425 · 묶음 90 #450: 조합 「스킬북」 — 책장(deco_guild_shelf 4단) 위에 책 카드 2열 × 4줄.
+/// 산 책은 초록 「배움」 도장 + 버튼 흐리게, 금화가 모자라면 흐리게 + 「금화가 ○○ 더 필요해요」
 class _BookList extends StatelessWidget {
   const _BookList({required this.controller});
 
@@ -799,78 +923,147 @@ class _BookList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    final gold = c.player.gold;
+    final books = JobRules.books;
+    final rows = (books.length / 2).ceil();
     return Column(key: const Key('guildBooks'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const KText('스킬북을 사면 그 스킬을 Lv.1로 배워요. 스킬 포인트로 단계를 올리고, 직업을 바꿔도 남아요.',
-          style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+          style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
       const SizedBox(height: 8),
-      for (final (s, price) in JobRules.books)
-        Builder(builder: (context) {
-          final info = JobRules.skill(s);
-          final has = c.hasBook(s);
-          final short = price - gold;
-          return Container(
-            key: Key('book_${s.name}'),
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-            decoration: BoxDecoration(
-              color: const Color(0xE61F1C40),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: has ? AppColors.gold : const Color(0xFF3A3468), width: 1.4),
-            ),
-            child: Row(children: [
-              SkillBookArt(s, size: 46),
-              const SizedBox(width: 12),
+      AspectRatio(
+        aspectRatio: 600 / 1000 * 4 / math.max(4, rows),
+        child: Container(
+          key: const Key('guildShelf'),
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color: const Color(0xFF3D3026),
+            image: const DecorationImage(image: AssetImage('assets/images/deco_guild_shelf.webp'), fit: BoxFit.fill),
+          ),
+          child: Column(children: [
+            for (var r = 0; r < rows; r++)
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                    Text(info.name, style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w800)),
-                    _BookTag(info.isBattle ? '액티브 · 전투' : '패시브 · 생활', active: info.isBattle),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    for (var k = 0; k < 2; k++) ...[
+                      if (k > 0) const SizedBox(width: 8),
+                      Expanded(
+                        child: r * 2 + k < books.length
+                            ? _BookCard(c: c, skill: books[r * 2 + k].$1, price: books[r * 2 + k].$2)
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
                   ]),
-                  const SizedBox(height: 2),
-                  KText(info.text, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-                  if (!has)
-                    Text('금화 ${comma(price)}',
-                        key: Key('bookPrice_${s.name}'),
-                        style: const TextStyle(color: AppColors.goldBright, fontSize: 12, fontWeight: FontWeight.w800)),
-                  if (!has && short > 0)
-                    Text('금화가 ${comma(short)} 더 필요해요',
-                        key: Key('bookShort_${s.name}'),
-                        style: const TextStyle(color: AppColors.danger, fontSize: 11.5, fontWeight: FontWeight.w700)),
-                ]),
+                ),
               ),
-              const SizedBox(width: 8),
-              if (has)
-                Container(
-                  key: Key('bookOwned_${s.name}'),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.gold),
-                  ),
-                  child: const Text('배움', style: TextStyle(color: AppColors.goldBright, fontSize: 13, fontWeight: FontWeight.w900)),
-                )
-              else
-                SizedBox(
-                  width: 84,
-                  child: GoldButton(
+          ]),
+        ),
+      ),
+    ]);
+  }
+}
+
+class _BookCard extends StatelessWidget {
+  const _BookCard({required this.c, required this.skill, required this.price});
+
+  final AppController c;
+  final JobSkill skill;
+  final int price;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = skill;
+    final info = JobRules.skill(s);
+    final has = c.hasBook(s);
+    final short = price - c.player.gold;
+    return Container(
+      key: Key('book_${s.name}'),
+      padding: const EdgeInsets.fromLTRB(7, 6, 7, 6),
+      decoration: BoxDecoration(
+        color: const Color(0xE61C2140),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: has ? const Color(0xFF7FD6A4) : const Color(0xFF47507E), width: 1.2),
+      ),
+      child: Stack(clipBehavior: Clip.none, children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SkillBookArt(s, size: 40),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(info.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 1),
+                _BookTag(info.isBattle ? '액티브' : '패시브', active: info.isBattle),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 3),
+          Expanded(
+            child: KText(info.text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, height: 1.3)),
+          ),
+          if (!has && short > 0)
+            Text('금화가 ${comma(short)} 더 필요해요',
+                key: Key('bookShort_${s.name}'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: AppColors.danger, fontSize: 10, fontWeight: FontWeight.w700)),
+          SizedBox(
+            height: 30,
+            child: has
+                ? Container(
+                    key: Key('bookOwned_${s.name}'),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
+                    ),
+                    child: const Text('배움',
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                  )
+                : GoldButton(
                     key: Key('bookBuy_${s.name}'),
-                    label: '사기',
-                    height: 38,
+                    label: '금화 ${comma(price)}',
+                    height: 30,
+                    fontSize: 12.5,
                     onPressed: short > 0
                         ? null
                         : () async {
                             final ok = await c.buyBook(s);
                             if (!context.mounted) return;
-                            showTopNotice(context, ok ? '「${info.name}」${josa(info.name, '을/를').substring(info.name.length)} 배웠어요' : '살 수 없어요',
+                            showTopNotice(context,
+                                ok ? '「${info.name}」${josa(info.name, '을/를').substring(info.name.length)} 배웠어요' : '살 수 없어요',
                                 icon: ok ? Icons.menu_book_rounded : Icons.info_outline_rounded);
                           },
                   ),
+          ),
+        ]),
+        if (has)
+          Positioned(
+            right: -2,
+            top: 22,
+            child: Transform.rotate(
+              angle: -0.2,
+              child: Container(
+                key: Key('bookStamp_${s.name}'),
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 0),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0A2A1C),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: const Color(0xFF7FD6A4), width: 2),
                 ),
-            ]),
-          );
-        }),
-    ]);
+                child: const Text('배움',
+                    style: TextStyle(color: Color(0xFF7FD6A4), fontSize: 12, fontWeight: FontWeight.w900)),
+              ),
+            ),
+          ),
+      ]),
+    );
   }
 }
 

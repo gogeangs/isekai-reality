@@ -127,10 +127,28 @@ extension TavernOps on AppController {
 
   String get todayRumor => TavernRules.rumorOf(_tavernDay);
 
+  /// 묶음 90 #449: 이번 주(월요일부터) 들은 소문 — 오늘 것 맨 위
+  List<String> get weekRumors => [
+        for (final d in [..._tavern.rumorDays]..sort((a, b) => b.compareTo(a)))
+          if (_weekOf(d) == _weekOf(_tavernDay)) TavernRules.rumorOf(d),
+      ];
+
+  /// 그 날이 든 주의 월요일 ('yyyy-mm-dd')
+  static String _weekOf(String day) {
+    final d = DateTime.tryParse(day);
+    if (d == null) return '';
+    return DailyRecord.dayKeyOf(d.subtract(Duration(days: d.weekday - 1)));
+  }
+
   /// 오늘 소문을 듣는다 (하루 한 번, 들르기와 따로 시설 쓰기로 셈)
   Future<String> hearRumor() => _serial(() async {
         if (!rumorHeardToday) {
-          _tavern = _tavern.copyWith(rumorDay: _tavernDay);
+          final keep = [
+            _tavernDay,
+            for (final d in _tavern.rumorDays)
+              if (d != _tavernDay && _weekOf(d) == _weekOf(_tavernDay)) d,
+          ];
+          _tavern = _tavern.copyWith(rumorDay: _tavernDay, rumorDays: keep.take(7).toList());
           await _saveTavern();
           await _npcUse(Npc.lian);
           await _smallTrigger(Npc.lian);

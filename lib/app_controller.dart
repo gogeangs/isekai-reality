@@ -682,6 +682,7 @@ class AppController extends ChangeNotifier {
     _armory = await _load(_armoryKey, Armory.fromJson, const Armory());
     final feel = await _load(_feelKey, (j) => j, const <String, dynamic>{});
     _vibrate = feel['vibrate'] != false;
+    _shake = feel['shake'] != false;
     _sound = feel['sound'] != false;
     _fastBattle = feel['fast'] == true;
     _poisonTipSeen = feel['poisonTip'] == true;
@@ -1338,6 +1339,9 @@ class AppController extends ChangeNotifier {
 
   static const _feelKey = 'feel';
   bool _vibrate = true;
+
+  /// 묶음 90 #448: 화면 흔들림 (설정, 기본 켬)
+  bool _shake = true;
   bool _sound = true;
   bool _fastBattle = false;
   bool _poisonTipSeen = false;

@@ -85,6 +85,9 @@ extension JobOps on AppController {
   /// 길드 「곧 열릴 것 같은 직업」 (#192): 아직 없는 기본·복합 직업 중 가까운 2~3개
   List<JobId> get nearJobs => JobRules.nearJobs(masteryOf, _jobs.ownedJobs);
 
+  /// 묶음 90 #450: 아직 없는 직업이 열리기까지 (0~1)
+  double jobProgress(JobId j) => JobRules.progressOf(masteryOf, j);
+
   /// 지금 조건을 채운 직업
   /// 묶음 85 #416: 돋보기를 끄면 감정 직업은 이미 가진 사람만
   Set<JobId> get unlockedJobs => {

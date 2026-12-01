@@ -220,8 +220,10 @@ class _PartyTabState extends State<PartyTab> {
 
   // ───────────── 파티
 
+  /// 묶음 90 #449: 파티 한 카드 (이름 · 파티원 얼굴 · 이번 주 함께 걷기 · 보스 도전 · 파티 상점) +
+  /// 초대 코드 · 꾸미기 · 나가기는 카드 오른쪽 위 「…」 안으로
   Widget _party(PartyView v) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _header(v),
+        _card(v),
         if (!v.stepsCounted) ...[
           const SizedBox(height: 6),
           const KText(PartyRules.stepsElsewhere,
@@ -233,9 +235,102 @@ class _PartyTabState extends State<PartyTab> {
         const SizedBox(height: 10),
         if (v.boss != null) ...[_boss(v), const SizedBox(height: 10)],
         if (v.lastBoss != null) ...[_lastBoss(v), const SizedBox(height: 10)],
+        _header(v),
+        const SizedBox(height: 10),
         _together(),
+      ]);
+
+  Widget _card(PartyView v) {
+    final goals = v.walkGoals;
+    final goal = goals.isEmpty ? 1 : goals.firstWhere((g) => g > v.walkTotal, orElse: () => goals.last);
+    final b = v.boss;
+    return OrnatePanel(
+      key: const Key('partyCard'),
+      ornament: true,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          PartyFlag(emblem: v.emblem, color: v.color, size: 48),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(v.name, key: const Key('partyCardName'), style: AppText.title(18)),
+              Text('파티원 ${v.members.length} / ${PartyRules.maxMembers}',
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+            ]),
+          ),
+          PopupMenuButton<String>(
+            key: const Key('partyMore'),
+            color: AppColors.night,
+            icon: const Icon(Icons.more_horiz_rounded, color: AppColors.goldBright),
+            onSelected: (k) {
+              switch (k) {
+                case 'copy':
+                  Clipboard.setData(ClipboardData(text: v.code));
+                  showTopNotice(context, '초대 코드를 복사했어요', icon: Icons.copy_rounded);
+                case 'share':
+                  SharePlus.instance.share(ShareParams(text: PartyRules.inviteText(v.name, v.code)));
+                case 'style':
+                  _style(v);
+                case 'leave':
+                  _leave(v);
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                  key: const Key('partyCopy'),
+                  value: 'copy',
+                  child: Text('초대 코드 ${v.code} 복사', style: const TextStyle(color: AppColors.text))),
+              const PopupMenuItem(
+                  key: Key('partyShare'), value: 'share', child: Text('초대 코드 보내기', style: TextStyle(color: AppColors.text))),
+              if (v.owner)
+                const PopupMenuItem(
+                    key: Key('partyStyleOpen'), value: 'style', child: Text('꾸미기', style: TextStyle(color: AppColors.text))),
+              const PopupMenuItem(
+                  key: Key('partyLeave'), value: 'leave', child: Text('파티 나가기', style: TextStyle(color: AppColors.textMuted))),
+            ],
+          ),
+        ]),
+        const SizedBox(height: 8),
+        Row(children: [
+          for (final m in v.members.take(PartyRules.maxMembers)) ...[
+            SocialFace(key: Key('partyCardFace_${m.uid}'), face: m.me ? c.avatarFace : m.face),
+            const SizedBox(width: 4),
+          ],
+        ]),
         const SizedBox(height: 10),
         Row(children: [
+          const Text('이번 주 함께 걷기', style: TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w700)),
+          const Spacer(),
+          Text('${comma(v.walkTotal)} / ${comma(goal)}보',
+              key: const Key('partyCardWalk'),
+              style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w800)),
+        ]),
+        const SizedBox(height: 4),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: (v.walkTotal / goal).clamp(0.0, 1.0),
+            minHeight: 10,
+            backgroundColor: const Color(0x33FFFFFF),
+            color: const Color(0xFFFFB85C),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+            child: GoldButton(
+              key: const Key('partyCardBoss'),
+              label: b == null
+                  ? '이번 주 보스 준비 중'
+                  : b.defeated
+                      ? '보스를 쓰러뜨렸어요'
+                      : '보스 도전 · 도전권 ${b.tickets}',
+              height: 44,
+              fontSize: 14,
+              onPressed: b != null && !b.defeated && b.tickets > 0 && !c.partyBusy ? _fight : null,
+            ),
+          ),
+          const SizedBox(width: 8),
           Expanded(
             child: FrameButton(
               key: const Key('partyShopOpen'),
@@ -244,69 +339,16 @@ class _PartyTabState extends State<PartyTab> {
               onPressed: () => showPartyShop(context, c),
             ),
           ),
-          if (v.owner) ...[
-            const SizedBox(width: 8),
-            Expanded(
-              child: FrameButton(
-                key: const Key('partyStyleOpen'),
-                label: '꾸미기',
-                height: 44,
-                onPressed: () => _style(v),
-              ),
-            ),
-          ],
         ]),
-        const SizedBox(height: 8),
-        TextButton(
-          key: const Key('partyLeave'),
-          onPressed: () => _leave(v),
-          child: const Text('파티 나가기', style: TextStyle(color: AppColors.textMuted)),
-        ),
-      ]);
+      ]),
+    );
+  }
 
+  /// 파티원 (응원 · 내보내기) — 묶음 90 #449: 이름 · 초대 코드는 위 카드로
   Widget _header(PartyView v) => OrnatePanel(
         key: const Key('partyHeader'),
-        ornament: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            PartyFlag(emblem: v.emblem, color: v.color, size: 64),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(v.name, key: const Key('partyName'), style: AppText.title(19)),
-                const SizedBox(height: 2),
-                Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  const Text('초대 코드 ', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-                  Text(v.code,
-                      key: const Key('partyCode'),
-                      style: const TextStyle(
-                          color: AppColors.goldBright,
-                          fontSize: 16,
-                          letterSpacing: 2,
-                          fontWeight: FontWeight.w900)),
-                  const SizedBox(width: 4),
-                  InkWell(
-                    key: const Key('partyCopy'),
-                    onTap: () {
-                      Clipboard.setData(ClipboardData(text: v.code));
-                      showTopNotice(context, '초대 코드를 복사했어요', icon: Icons.copy_rounded);
-                    },
-                    child: const Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(Icons.copy_rounded, size: 16, color: AppColors.textMuted)),
-                  ),
-                  InkWell(
-                    key: const Key('partyShare'),
-                    onTap: () => SharePlus.instance
-                        .share(ShareParams(text: PartyRules.inviteText(v.name, v.code))),
-                    child: const Padding(
-                        padding: EdgeInsets.all(4),
-                        child: Icon(Icons.ios_share_rounded, size: 16, color: AppColors.textMuted)),
-                  ),
-                ]),
-              ]),
-            ),
-          ]),
+          Text('파티원', key: const Key('partyName'), style: AppText.title(16)),
           const SizedBox(height: 10),
           for (final m in v.members) _member(v, m),
           if (v.members.length < PartyRules.maxMembers)

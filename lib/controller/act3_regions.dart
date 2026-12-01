@@ -87,7 +87,7 @@ extension Act3RegionsOps on AppController {
     _act3 = _act3.copyWith(allies: [
       ..._act3.allies,
       AllyData(id: a.name, story: a.name, name: info.name, stats: info.stats, level: lv, joinLevel: lv),
-    ]);
+    ], flags: {..._act3.flags, 'new:${a.name}'});
   }
 
   bool storyJoined(StoryAlly a) => _act3.ally(a.name) != null;
@@ -651,8 +651,7 @@ extension Act3RegionsOps on AppController {
       case A3Kind.lamp:
         final first = !_rh(r, 'lamp');
         final pieces = first ? RegionRules.pieceFirst : RegionRules.pieceAgain;
-        await _grant(0, 0, {r.weaponMat: pieces},
-            over: BagOver.mail, title: Materials.info(r.weaponMat).name);
+        await _grant(0, 0, {r.weaponMat: pieces}, title: Materials.info(r.weaponMat).name);
         lines.add('${Materials.info(r.weaponMat).name} $pieces개를 얻었어요');
         if (!_rh(r, 'dungeon')) {
           _act3 = _act3.flag(_rk(r, 'dungeon'));

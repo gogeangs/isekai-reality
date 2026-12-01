@@ -6,6 +6,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Element;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:isekai_reality/core/models/bag_state.dart';
 import 'package:isekai_reality/app_controller.dart';
 import 'package:isekai_reality/core/models/building_state.dart';
 import 'package:isekai_reality/core/models/daily_record.dart';
@@ -34,6 +35,8 @@ InMemoryRecordStore rich({Map<String, int> stars = const {}, bool king = true, b
           m.name: 30,
   }));
   if (stars.isNotEmpty) s.saveJson('buildings', BuildingState(stars: stars).toJson());
+  // 묶음 91 #454: 재료가 많아도 칸을 넘지 않게 (넘치면 우편함으로 가므로) 가방을 넉넉히
+  s.saveJson('bag', const BagState(extraSlots: 80).toJson());
   return s;
 }
 

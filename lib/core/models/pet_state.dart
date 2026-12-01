@@ -153,6 +153,7 @@ class PetState {
     this.heroMiss = 0,
     this.legendMiss = 0,
     this.legendTalk = const [],
+    this.mareFinds = const {},
     this.heroDay,
     this.heroLat,
     this.heroLng,
@@ -169,6 +170,9 @@ class PetState {
   /// 묶음 57 #244: 전설 펫이 안 나온 알 수 · 첫 만남 한마디를 한 마을 사람
   final int legendMiss;
   final List<String> legendTalk;
+
+  /// 묶음 91 #455: 마레가 물가에서 주워 와 「팔까요?」 창을 기다리는 것 (재료 이름 → 개수)
+  final Map<String, int> mareFinds;
 
   /// 영웅 펫 동행 효과의 그날 기준 자리 (그날 처음 위치) · 그날 센 이른 아침 걸음
   final String? heroDay;
@@ -274,6 +278,7 @@ class PetState {
     int? heroMiss,
     int? legendMiss,
     List<String>? legendTalk,
+    Map<String, int>? mareFinds,
     String? heroDay,
     double? heroLat,
     double? heroLng,
@@ -285,6 +290,7 @@ class PetState {
         heroMiss: heroMiss ?? this.heroMiss,
         legendMiss: legendMiss ?? this.legendMiss,
         legendTalk: legendTalk ?? this.legendTalk,
+        mareFinds: mareFinds ?? this.mareFinds,
         heroDay: heroDay ?? this.heroDay,
         heroLat: heroLat ?? this.heroLat,
         heroLng: heroLng ?? this.heroLng,
@@ -340,6 +346,7 @@ class PetState {
         if (heroMiss > 0) 'heroMiss': heroMiss,
         if (legendMiss > 0) 'legendMiss': legendMiss,
         if (legendTalk.isNotEmpty) 'legendTalk': legendTalk,
+        if (mareFinds.isNotEmpty) 'mareFinds': mareFinds,
         if (heroDay != null) 'heroDay': heroDay,
         if (heroLat != null) 'heroLat': heroLat,
         if (heroLng != null) 'heroLng': heroLng,
@@ -384,6 +391,10 @@ class PetState {
       heroMiss: (j['heroMiss'] as num?)?.toInt() ?? 0,
       legendMiss: (j['legendMiss'] as num?)?.toInt() ?? 0,
       legendTalk: [for (final x in (j['legendTalk'] as List?) ?? const []) '$x'],
+      mareFinds: {
+        for (final e in ((j['mareFinds'] as Map?) ?? const {}).entries)
+          if (e.value is num && (e.value as num) > 0) '${e.key}': (e.value as num).toInt(),
+      },
       heroDay: j['heroDay'] as String?,
       heroLat: (j['heroLat'] as num?)?.toDouble(),
       heroLng: (j['heroLng'] as num?)?.toDouble(),

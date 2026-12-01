@@ -13,11 +13,8 @@ import 'package:isekai_reality/app_controller.dart';
 import 'package:isekai_reality/core/rules/rules.dart';
 
 import 'package:isekai_reality/core/models/board_state.dart';
-import 'package:isekai_reality/core/models/bag_state.dart';
 import 'package:isekai_reality/core/models/mail_state.dart';
 import 'package:isekai_reality/features/mail/mail_screen.dart';
-import 'package:isekai_reality/features/town/bag_hold_sheet.dart';
-import 'package:isekai_reality/features/town/bag_tab.dart';
 import 'package:isekai_reality/features/village/board_screen.dart';
 import 'package:isekai_reality/theme/top_notice.dart';
 
@@ -117,55 +114,6 @@ void main() {
   for (final d in _devices) {
     final n = d.$1;
 
-    testWidgets('b47 $n: 가방이 가득 찼어요 창 · 가방 탭 띠', (tester) async {
-      _device(tester, d);
-      late AppController c;
-      await tester.runAsync(() async => c = await startNpc(level: 8, mats: _full99, json: {
-            'bag': const BagState(hold: {
-              'herb': 3,
-              'item:healSmall': 2,
-              'ironShard': 12,
-              'springPetal': 1,
-            }).toJson(),
-          }));
-      await _page(tester, Scaffold(body: BagTab(key: ValueKey('bag$n'), controller: c)));
-      await _shot(tester, '${n}_01_가방_받지못한것_띠');
-      await tester.tap(find.byKey(const Key('bagHoldView')));
-      await _settle(tester);
-      await _shot(tester, '${n}_02_가방이_가득_찼어요_창');
-      await tester.tap(find.byKey(const Key('bagHoldSell_herb')));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
-      await _settle(tester);
-      await _shot(tester, '${n}_03_하나_판매한_뒤');
-      await tester.tap(find.byKey(const Key('bagHoldDropAll')));
-      await _settle(tester);
-      await _shot(tester, '${n}_04_모두_버리기_확인');
-      await tester.pump(const Duration(seconds: 9));
-    });
-
-    testWidgets('b47 $n: 홈에서 뜨는 창 (가방 열기)', (tester) async {
-      _device(tester, d);
-      late AppController c;
-      await tester.runAsync(() async {
-        c = await startNpc(level: 8, mats: _full99);
-        await c.admitBagForTest(const {'herb': 2, 'item:spareKey': 1, 'slimeJelly': 5});
-      });
-      await _page(tester, Builder(
-          builder: (context) => Scaffold(
-                body: Center(
-                  child: TextButton(
-                    key: const Key('open'),
-                    onPressed: () => showBagHoldSheet(context, c, onOpenBag: () {}),
-                    child: const Text('열기'),
-                  ),
-                ),
-              )));
-      await tester.tap(find.byKey(const Key('open')));
-      await _settle(tester);
-      await _shot(tester, '${n}_05_새로_얻은_것_창');
-      await tester.pump(const Duration(seconds: 9));
-    });
-
     testWidgets('b47 $n: 게시판 상세 — 인장은 이름 옆 · 포기 버튼 · 확인 창', (tester) async {
       _device(tester, d);
       late AppController c;
@@ -210,7 +158,7 @@ void main() {
             ),
           ], sent: const ['m1']).toJson(),
         });
-        await c.admitBagForTest(const {'herb': 2, 'egg': 1}, toMail: true);
+        await c.admitBagForTest(const {'herb': 2, 'egg': 1});
         await c.claimMail('m1');
       });
       await _page(tester, MailScreen(key: ValueKey('mail$n'), controller: c));

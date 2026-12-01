@@ -218,11 +218,11 @@ extension PetsOps on AppController {
     final (grade, rolled) = _rollEgg(_pets);
     // 묶음 84 #397: 이별 전 숨은 알은 결과 창 · 띠에도 안 보임 (이별 장면에서 처음)
     if (_pets.farewellDone) _battleEgg = grade;
-    // 묶음 75 #327: 정령이 떠난 뒤 가방이 가득하면 다른 아이템처럼 「가방이 가득 찼어요」 창으로
-    // (버리기 · 바로 판매). 떠나기 전 숨은 알은 그대로 (보이지 않아서)
+    // 묶음 91 #454: 정령이 떠난 뒤 가방이 가득하면 다른 아이템처럼 우편함으로.
+    // 떠나기 전 숨은 알은 그대로 (보이지 않아서)
     if (_pets.farewellDone && bagFree <= 0) {
       await _savePets(rolled.copyWith(firstEggFound: true));
-      await _bagOverflowTo({grade.key: 1}, over: BagOver.hold);
+      await _bagOverflowTo({grade.key: 1});
       return true;
     }
     final p = rolled;

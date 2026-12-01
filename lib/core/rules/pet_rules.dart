@@ -137,7 +137,7 @@ enum EggGrade {
 
   String get asset => 'assets/images/$image.webp';
 
-  /// 우편 · 「가방이 가득 찼어요」 창의 키 ('egg' · 'egg:rare' …)
+  /// 우편 선물 키 ('egg' · 'egg:rare' …)
   String get key => this == common ? 'egg' : 'egg:$name';
 
   static EggGrade? ofKey(String k) {

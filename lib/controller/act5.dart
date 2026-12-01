@@ -770,7 +770,7 @@ extension Act5Ops on AppController {
       await _saveAct4();
       lines.add('등불 인장 ${ErbardRules.wildClearSeals}');
     }
-    if (gifts.isNotEmpty) lines.insertAll(0, await _applyGifts(gifts, over: BagOver.mail));
+    if (gifts.isNotEmpty) lines.insertAll(0, await _applyGifts(gifts));
     await gainMastery(Mastery.combat, TrainingRules.dailyMastery);
     _notify();
     return ErbardFightResult(won: won, captured: captured, full: full, lines: lines);
@@ -831,7 +831,7 @@ extension Act5Ops on AppController {
     final extra = (Act3Rules.fieldExp * ErbardRules.ownedHuntBonus).round();
     final gifts = <String, int>{Wallet.exp: math.max(1, extra)};
     if (_random.nextDouble() < 0.3) gifts[ErbardRules.provinceMat(e.province!).name] = 1;
-    final got = await _applyGifts(gifts, over: BagOver.mail);
+    final got = await _applyGifts(gifts);
     return Act3FightResult(
       won: true,
       exp: r.exp,

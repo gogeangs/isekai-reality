@@ -93,6 +93,20 @@ extension Act3Ops on AppController {
 
   bool get act3Open => act3Available && _act3.opened;
 
+  /// 묶음 91 #453: 새로 온 동료인지 (모집으로 온 모험가 · 지역에서 합류한 이야기 동료)
+  bool allyIsNew(String id) => _act3.flags.contains('new:$id');
+
+  /// 새로 온 동료가 있는지 (주점 「동료」 탭 · 마을 주점 빨간 점)
+  bool get hasNewAllies => act3Open && _act3.allies.any((a) => allyIsNew(a.id));
+
+  /// 동료 탭을 열면 모두 본 것으로
+  Future<void> seeNewAllies() async {
+    if (!_act3.flags.any((f) => f.startsWith('new:'))) return;
+    _act3 = _act3.copyWith(flags: {for (final f in _act3.flags) if (!f.startsWith('new:')) f});
+    await _saveAct3();
+    _notify();
+  }
+
   // ───────────── 걸음 (3막이 열린 뒤만): 다음 지역 길 · 여정 기력 · 모집권
 
   Future<void> _act3Walk() async {
@@ -230,6 +244,8 @@ extension Act3Ops on AppController {
           tickets: _act3.tickets - 1,
           allies: [..._act3.allies, a],
           nextId: _act3.nextId + 1,
+          // 묶음 91 #453: 새로 온 동료 (동료 탭을 열면 사라짐)
+          flags: {..._act3.flags, 'new:${a.id}'},
         );
         await _saveAct3();
         await _npcUse(Npc.lian);
@@ -801,8 +817,7 @@ extension Act3Ops on AppController {
           case A3Kind.lamp:
             final plates =
                 _act3.has('lamp') ? BaldrinRules.plateAgain : BaldrinRules.plateFirst;
-            await _grant(0, 0, {MaterialId.hollowPlate: plates},
-                over: BagOver.mail, title: '잿빛 빈 갑주 조각');
+            await _grant(0, 0, {MaterialId.hollowPlate: plates}, title: '잿빛 빈 갑주 조각');
             lines.add('빈 갑주 조각 $plates개를 얻었어요');
             if (!_act3.has('dungeon')) {
               _act3 = _act3.flag('dungeon');

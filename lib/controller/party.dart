@@ -272,7 +272,7 @@ extension PartyOps on AppController {
       _ => n('partyChest') > 0 ? '파티 상자를 열었어요' : null,
     };
     if (chest != null) got.add(chest);
-    if (gifts.isNotEmpty) got.addAll(await _applyGifts(gifts, over: BagOver.mail, title: '파티 보상'));
+    if (gifts.isNotEmpty) got.addAll(await _applyGifts(gifts, title: '파티 보상'));
     var local = _partyLocal;
     if (tickets > 0) {
       local = local.copyWith(tickets: local.tickets + tickets);

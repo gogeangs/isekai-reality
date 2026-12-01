@@ -15,7 +15,7 @@ class InnRules {
   /// 마르타 단짝: 회복 속도 (★2와 곱함)
   static const double martaSpeed = 1.1;
 
-  /// 광고 보고 바로 회복: 한 번에 최대치의 20% (1시간치), 한 번 체크인에 두 번까지
+  /// 「광고 보고 1시간 쉬기」: 한 번에 최대치의 20% (1시간치), 한 번 체크인에 두 번까지
   static const double adGain = 0.2;
   static const int adsPerRest = 2;
 

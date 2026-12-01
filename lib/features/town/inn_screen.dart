@@ -84,19 +84,32 @@ class InnScreen extends StatelessWidget {
                     label: '쉬는 중',
                     onPressed: null,
                   ),
-                  // 묶음 81 #373: 광고 보고 바로 회복 (1시간치, 한 번 체크인에 두 번까지)
-                  if (c.canInnAd) ...[
+                  // 묶음 81 #373 · 묶음 91 #457: 광고 보고 1시간 쉬기 (한 번 체크인에 두 번까지, 다 쓰면 흐리게)
+                  if (c.showInnAd) ...[
                     const SizedBox(height: 8),
-                    AdButton(
-                      key: const Key('innAd'),
-                      label: '광고 보고 바로 회복',
-                      onPressed: () async {
-                        final ok = await c.innAd();
-                        if (!ok && context.mounted) {
-                          showTopNotice(context, '광고를 불러오지 못했어요.');
-                        }
-                      },
+                    Opacity(
+                      opacity: c.canInnAd ? 1 : 0.45,
+                      child: AdButton(
+                        key: const Key('innAd'),
+                        label: '광고 보고 1시간 쉬기',
+                        onPressed: c.canInnAd
+                            ? () async {
+                                final ok = await c.innAd();
+                                if (!ok && context.mounted) {
+                                  showTopNotice(context, '광고를 불러오지 못했어요.');
+                                }
+                              }
+                            : null,
+                      ),
                     ),
+                    const SizedBox(height: 4),
+                    KText(
+                        c.innAdsLeft > 0
+                            ? '1시간 쉰 만큼 바로 채워요 · 남은 횟수 ${c.innAdsLeft}/${InnRules.adsPerRest}'
+                            : '이번 휴식에서는 다 썼어요',
+                        key: const Key('innAdNote'),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
                   ],
                   const SizedBox(height: 8),
                   // 묶음 15 #107: 일어나도 그때까지 찬 HP·기력은 그대로

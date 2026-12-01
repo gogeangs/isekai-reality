@@ -496,7 +496,7 @@ class Vitals {
   /// 여관 회복 소수 (HP · 기력 · 직업 MP)
   final List<double> restCarry;
 
-  /// 이번 체크인에 본 「광고 보고 바로 회복」 수
+  /// 이번 체크인에 본 「광고 보고 1시간 쉬기」 수
   final int restAds;
 
   /// 이번 체크인에 실제로 회복한 시간(초, 원정으로 멈춘 시간 뺌)

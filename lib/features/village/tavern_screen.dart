@@ -50,7 +50,7 @@ class _TavernScreenState extends State<TavernScreen> {
   /// 묶음 90 #449: 얇은 탭 「주점 · 동료(3막) · 파티」 (예전 열쇠 그대로)
   List<(int, String, String, bool)> get _tabs => [
         (0, 'tavernTab_0', '주점', c.todayMeal == null || !c.rumorHeardToday),
-        if (c.act3Open) (2, 'tavernTab_1', '동료', false),
+        if (c.act3Open) (2, 'tavernTab_1', '동료', c.hasNewAllies),
         (1, 'tavernTab_party', '파티', _partyDot),
       ];
 

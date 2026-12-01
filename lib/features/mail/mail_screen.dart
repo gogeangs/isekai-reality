@@ -538,6 +538,7 @@ String giftItemName(AppController c, String key) => switch (key) {
       Wallet.exp => '경험치',
       'note' => '레시피 쪽지',
       'tools' => '채집 도구',
+      'pouch' => '걸음 주머니',
       final k when EggGrade.ofKey(k) != null => EggGrade.ofKey(k)!.label,
       final k when k.startsWith('alc:') => c.potionName(k.substring(4)),
       final k when k.startsWith('item:') => () {
@@ -568,6 +569,7 @@ Widget giftArt(AppController c, GiftCellData g, {double size = 56}) {
     Wallet.exp => img('icon_exp'),
     'note' => img('item_recipe_note'),
     'tools' => img('tool_axe_stone'),
+    'pouch' => img('item_pouch'),
     _ when EggGrade.ofKey(k) != null =>
       EggArt(size: size, grade: EggGrade.ofKey(k)!),
     _ when k.startsWith('alc:') => PotionIcon(

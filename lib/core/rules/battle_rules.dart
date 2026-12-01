@@ -498,7 +498,7 @@ class Battle {
   int bashes = 0;
 
   /// 묶음 90 #448: 3막 무대 누르기 추가 일격 (보통 공격의 약 1/5 · 콤보 히트마다 +2%, 최대 +30%)
-  static const double tapPower = 0.2;
+  static const double tapPower = 0.025; // 묶음 91 #452: 보통 공격의 1/40 (묶음 90은 1/5)
   static const double tapComboStep = 0.02;
   static const double tapComboMax = 0.3;
   int taps = 0;

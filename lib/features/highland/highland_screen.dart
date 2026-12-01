@@ -56,6 +56,9 @@ class _HighlandScreenState extends State<HighlandScreen> {
   int _walkNo = 0;
   Timer? _watch;
 
+  /// 묶음 91 #458: 이어하기 창을 띄운 중
+  bool _asking = false;
+
   /// 들어올 때 섬 (그사이 섬이 사라져도 그림·이름은 그대로)
   late final IsleInfo? _info = widget.controller.skyIsland?.info;
 
@@ -149,7 +152,22 @@ class _HighlandScreenState extends State<HighlandScreen> {
   // ───────────── 끝
 
   Future<void> _endClimb(SkyEnd why) async {
-    if (_stage == _Stage.result) return;
+    if (_stage == _Stage.result || _asking) return;
+    // 묶음 91 #458: 바람이 다한 순간(결과 창 전) 이어하기 창
+    if (why == SkyEnd.noWind && _c.canContinueSky) {
+      _asking = true;
+      final go = await showSkyContinueDialog(context, _c);
+      _asking = false;
+      if (!mounted) return;
+      if (go && !_c.skyStuck) {
+        setState(() {
+          _walkNews = '바람이 다시 불어와요';
+          _walkNo++;
+        });
+        return;
+      }
+      if (_stage == _Stage.result) return;
+    }
     final sum = await _c.endSkyClimb();
     if (!mounted) return;
     setState(() {
@@ -709,5 +727,62 @@ class _HighlandSceneScreenState extends State<HighlandSceneScreen> {
         ),
       ),
     );
+  }
+}
+
+/// 묶음 91 #458: 바람이 다했을 때 이어하기 — 깃털(있을 때만) · 광고(섬이 한 번 뜰 때 3번) · 내려가기.
+/// 이어하면 true (같은 판 · 같은 층 · 걷은 칸 그대로, 바람 = 그 층 바람)
+Future<bool> showSkyContinueDialog(BuildContext context, AppController c) async {
+  final pick = await showDialog<String>(
+    context: context,
+    barrierDismissible: false,
+    builder: (d) => StatefulBuilder(builder: (d, set) {
+      final feathers = c.skyFeathers;
+      final ads = c.skyContinueAdsLeft;
+      Widget btn(Key k, String label, ButtonStyle st, VoidCallback? on) => TextButtonTheme(
+          data: TextButtonThemeData(style: st),
+          child: TextButton(key: k, onPressed: on, child: Text(label, maxLines: 1)));
+      // 기본 행동(금빛)은 깃털 · 없으면 광고, 「내려가기」는 아래 작은 글자
+      return GameAlert(
+        key: const Key('skyContinue'),
+        title: Text('바람이 다했어요', style: AppText.title(19)),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          const KText('같은 층에서 걷은 칸 그대로 이어서 오를 수 있어요.',
+              key: Key('skyContinueText'),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.text, fontSize: 14)),
+          const SizedBox(height: 14),
+          if (feathers > 0) ...[
+            btn(const Key('skyContFeather'), '깃털로 이어하기 · 깃털 1 (가진 깃털 $feathers)', gameButtonStyle(gold: true),
+                () => Navigator.of(d).pop('feather')),
+            const SizedBox(height: 8),
+          ],
+          Opacity(
+            opacity: ads > 0 ? 1 : 0.45,
+            child: btn(
+                const Key('skyContAd'),
+                '광고 보고 이어하기 · 남은 $ads/${HighlandOps.skyContinueAds}',
+                gameButtonStyle(gold: feathers <= 0 && ads > 0),
+                ads > 0 ? () => Navigator.of(d).pop('ad') : null),
+          ),
+          const SizedBox(height: 4),
+          Center(
+              child: btn(const Key('skyContDown'), '내려가기', smallButtonStyle(), () => Navigator.of(d).pop('down'))),
+        ]),
+      );
+    }),
+  );
+  switch (pick) {
+    case 'feather':
+      return c.continueSkyWithFeather();
+    case 'ad':
+      final ok = await c.continueSkyWithAd();
+      if (!ok && context.mounted && c.canContinueSky) {
+        // 광고를 끝까지 못 보면 횟수 그대로 — 다시 고르기
+        return showSkyContinueDialog(context, c);
+      }
+      return ok;
+    default:
+      return false;
   }
 }

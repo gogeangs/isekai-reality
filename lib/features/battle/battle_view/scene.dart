@@ -23,6 +23,7 @@ class _Scene extends StatefulWidget {
     this.stance = false,
     this.aura,
     this.crit = false,
+    this.knock = false,
     this.superHit = false,
     this.heals = 0,
     this.healed = 0,
@@ -60,6 +61,9 @@ class _Scene extends StatefulWidget {
   final WeaponKind? weapon;
   final Color? aura;
   final bool crit;
+
+  /// 묶음 90 #448: 스킬 · 큰 일격에 몬스터가 뒤로 밀렸다 돌아옴 (3막)
+  final bool knock;
   final bool superHit;
 
   /// 회복할 때마다 늘어난다 (초록 숫자)
@@ -303,7 +307,9 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                 if (f == 3 && p != null) allyShake += math.sin(p * math.pi * 6) * (1 - p) * 4;
               }
               final monSize = w * (party ? 0.34 : 0.38);
-              final monLeft = w - monSize - w * 0.02 + shake + allyShake - counter * w * 0.07;
+              // 묶음 90 #448: 밀려남
+              final knockX = widget.knock && hitting ? math.sin(hit * math.pi) * w * 0.07 : 0.0;
+              final monLeft = w - monSize - w * 0.02 + shake + allyShake - counter * w * 0.07 + knockX;
               // 묶음 85 #415: 머리 위 HP 칸 자리를 남김 (층 표 · 경고 띠 아래)
               final monTop = widget.foeHud == null
                   ? h * 0.24

@@ -7,7 +7,11 @@ class TavernState {
     this.walkDay,
     this.walkSteps = 0,
     this.meals = 0,
+    this.rumorDays = const [],
   });
+
+  /// 묶음 90 #449: 소문을 들은 날들 (최근 7일만 남김 · 「이번 주 들은 소문」)
+  final List<String> rumorDays;
 
   /// 한 끼 먹은 날 ('yyyy-mm-dd') · 고른 식사 (Meal 이름)
   final String? mealDay;
@@ -30,6 +34,7 @@ class TavernState {
     String? walkDay,
     int? walkSteps,
     int? meals,
+    List<String>? rumorDays,
   }) =>
       TavernState(
         mealDay: mealDay ?? this.mealDay,
@@ -38,6 +43,7 @@ class TavernState {
         walkDay: walkDay ?? this.walkDay,
         walkSteps: walkSteps ?? this.walkSteps,
         meals: meals ?? this.meals,
+        rumorDays: rumorDays ?? this.rumorDays,
       );
 
   Map<String, dynamic> toJson() => {
@@ -48,6 +54,7 @@ class TavernState {
         if (walkDay != null) 'walkDay': walkDay,
         if (walkSteps > 0) 'walkSteps': walkSteps,
         if (meals > 0) 'meals': meals,
+        if (rumorDays.isNotEmpty) 'rumorDays': rumorDays,
       };
 
   static TavernState fromJson(Map<String, dynamic> j) => TavernState(
@@ -57,5 +64,6 @@ class TavernState {
         walkDay: j['walkDay'] as String?,
         walkSteps: ((j['walkSteps'] as num?) ?? 0).toInt(),
         meals: ((j['meals'] as num?) ?? 0).toInt(),
+        rumorDays: [for (final d in (j['rumorDays'] as List?) ?? const []) if (d is String) d],
       );
 }

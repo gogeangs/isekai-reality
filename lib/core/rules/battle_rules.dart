@@ -496,6 +496,13 @@ class Battle {
 
   /// 쓴 횟수 (훈련장 부탁: 강타 · 방어 태세 · 스킬)
   int bashes = 0;
+
+  /// 묶음 90 #448: 3막 무대 누르기 추가 일격 (보통 공격의 약 1/5 · 콤보 히트마다 +2%, 최대 +30%)
+  static const double tapPower = 0.2;
+  static const double tapComboStep = 0.02;
+  static const double tapComboMax = 0.3;
+  int taps = 0;
+  int tapDealt = 0;
   int stances = 0;
   int skillsUsed = 0;
 

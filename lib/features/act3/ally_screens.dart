@@ -10,17 +10,31 @@ import '../../theme/ornaments.dart';
 import '../../theme/top_notice.dart';
 import '../smithy/equipment_view.dart';
 import 'act3_screen.dart' show AllyFace;
+import '../profile/profile_screen.dart' show SocialFace;
 
 const List<String> _statNames = ['힘', '체력', '민첩', '지능'];
 
 /// 주점 「동료」 탭 (묶음 52 #243): 데려가는 동료 둘 · 이야기 동료 · 이름 없는 동료 · 모집
-class AllyTab extends StatelessWidget {
+/// 묶음 90 #449: 주점 「동료」 탭 — 맨 위 「나 + 데려갈 둘」 · 칩 · 2열 카드 · 모집권 띠
+class AllyTab extends StatefulWidget {
   const AllyTab({super.key, required this.controller});
 
   final AppController controller;
 
+  @override
+  State<AllyTab> createState() => _AllyTabState();
+}
+
+enum _AllyFilter { all, story, adv }
+
+class _AllyTabState extends State<AllyTab> {
+  AppController get c => widget.controller;
+
+  /// 고른 자리 (0 · 1) — 아래 카드를 누르면 여기에 끼움
+  int? _pick;
+  _AllyFilter _filter = _AllyFilter.all;
+
   Future<void> _recruit(BuildContext context) async {
-    final c = controller;
     if (c.rosterFull) {
       showTopNotice(context, '동료 자리가 꽉 찼어요 · 리안과 친해지면 늘어요',
           icon: Icons.info_outline_rounded);
@@ -78,236 +92,321 @@ class AllyTab extends StatelessWidget {
         ),
       );
 
-  @override
-  Widget build(BuildContext context) {
-    final c = controller;
-    final party = c.act3.party;
-    final story = [for (final a in c.allies) if (a.isStory) a];
-    return Column(
-      key: const Key('allyTab'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        OrnatePanel(
-          key: const Key('allyParty'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('데려가는 동료 (2명)', style: AppText.title(16)),
-              const SizedBox(height: 4),
-              const KText('다리 너머에서 함께 싸워요. 동료를 눌러 넣거나 빼요.',
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-              const SizedBox(height: 8),
-              Row(children: [
-                for (var i = 0; i < 2; i++) ...[
-                  if (i > 0) const SizedBox(width: 8),
-                  Expanded(
-                    child: i < c.partyAllies.length
-                        ? _PartySlot(controller: c, ally: c.partyAllies[i])
-                        : Container(
-                            height: 60,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: AppColors.gold.withValues(alpha: 0.4)),
-                            ),
-                            child: const Text('빈 자리',
-                                style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-                          ),
-                  ),
-                ],
-              ]),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text('이야기 동료', style: AppText.title(15, color: AppColors.goldBright)),
-        const SizedBox(height: 6),
-        for (final a in story) ...[
-          _AllyRow(controller: c, ally: a, inParty: party.contains(a.id)),
-          const SizedBox(height: 6),
-        ],
-        const SizedBox(height: 8),
-        Row(children: [
-          Expanded(
-            child: Text('모험가 ${c.nameless.length} / ${c.rosterLimit}',
-                style: AppText.title(15, color: AppColors.goldBright)),
-          ),
-          TextButton(
-            key: const Key('oddsButton'),
-            onPressed: () => _odds(context),
-            child: const Text('확률 보기'),
-          ),
-        ]),
-        const SizedBox(height: 4),
-        for (final a in c.nameless) ...[
-          _AllyRow(controller: c, ally: a, inParty: party.contains(a.id)),
-          const SizedBox(height: 6),
-        ],
-        if (c.nameless.isEmpty)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 6),
-            child: KText('아직 함께하는 모험가가 없어요. 모집권으로 불러 보세요.',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-          ),
-        const SizedBox(height: 6),
-        OrnatePanel(
-          key: const Key('allyRecruit'),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(children: [
-                Image.asset(Act3Rules.ticketImage,
-                    width: 40,
-                    height: 40,
-                    errorBuilder: (_, __, ___) => const Icon(Icons.confirmation_number_rounded,
-                        color: AppColors.goldBright, size: 32)),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text('모집권 ${c.recruitTickets}장',
-                      key: const Key('ticketCount'), style: AppText.title(16)),
-                ),
-              ]),
-              const SizedBox(height: 4),
-              KText(
-                  '다리 너머에서 ${comma(Act3Rules.ticketSteps)}보 걸을 때마다 1장 (하루 ${Act3Rules.ticketStepsPerDay}장까지)',
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-              const SizedBox(height: 8),
-              GoldButton(
-                key: const Key('recruitButton'),
-                label: '모험가 부르기 · 모집권 1장',
-                height: 46,
-                onPressed: c.recruitTickets > 0 ? () => _recruit(context) : null,
-              ),
-              if (c.canAdTicket) ...[
-                const SizedBox(height: 8),
-                AdButton(
-                  key: const Key('adTicket'),
-                  label: '광고 보고 모집권 1장 (하루 1번)',
-                  onPressed: () async {
-                    final ok = await c.adTicket();
-                    if (!ok && context.mounted) showTopNotice(context, '광고를 불러오지 못했어요.');
-                  },
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
+  void _detail(AllyData a) => Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => AllyDetailScreen(controller: c, allyId: a.id)));
 
-class _PartySlot extends StatelessWidget {
-  const _PartySlot({required this.controller, required this.ally});
-
-  final AppController controller;
-  final AllyData ally;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        key: Key('partySlot_${ally.id}'),
-        height: 60,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: const Color(0x33E8C77A),
-          border: Border.all(color: AppColors.goldBright, width: 1.2),
-        ),
-        child: Row(children: [
-          AllyFace(look: controller.allyLook(ally), size: 40),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(ally.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        color: AppColors.text, fontSize: 13.5, fontWeight: FontWeight.w800)),
-                Text('Lv.${ally.level}',
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
-              ],
-            ),
-          ),
-        ]),
-      );
-}
-
-/// 동료 한 줄 (누르면 자세히 · 오른쪽 버튼으로 데려가기)
-class _AllyRow extends StatelessWidget {
-  const _AllyRow({required this.controller, required this.ally, required this.inParty});
-
-  final AppController controller;
-  final AllyData ally;
-  final bool inParty;
-
-  Future<void> _toggle(BuildContext context) async {
-    final c = controller;
+  /// 카드를 누르면: 데려가는 중이면 뺌, 아니면 고른 자리(없으면 빈 자리)에 끼움
+  Future<void> _tapCard(AllyData a) async {
     final p = [...c.act3.party];
-    if (inParty) {
-      p.remove(ally.id);
-    } else {
-      if (p.length >= 2) {
-        showTopNotice(context, '두 명까지 데려갈 수 있어요 · 한 명을 먼저 빼 주세요',
-            icon: Icons.info_outline_rounded);
-        return;
-      }
-      p.add(ally.id);
+    if (p.contains(a.id)) {
+      p.remove(a.id);
+      setState(() => _pick = null);
+      await c.setParty(p);
+      return;
     }
+    final at = _pick;
+    if (at != null && at < p.length) {
+      p[at] = a.id;
+    } else if (p.length < 2) {
+      p.add(a.id);
+    } else {
+      showTopNotice(context, '자리를 먼저 눌러 고르거나 한 명을 빼 주세요', icon: Icons.info_outline_rounded);
+      return;
+    }
+    setState(() => _pick = null);
     await c.setParty(p);
   }
 
   @override
   Widget build(BuildContext context) {
-    final c = controller;
-    return OrnatePanel(
-      key: Key('allyRow_${ally.id}'),
-      highlight: inParty,
-      padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
-      child: InkWell(
-        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => AllyDetailScreen(controller: c, allyId: ally.id))),
-        child: Row(children: [
-          AllyFace(look: c.allyLook(ally), size: 44),
-          const SizedBox(width: 8),
+    final party = c.act3.party;
+    final mates = c.partyAllies;
+    final story = [for (final a in c.allies) if (a.isStory) a];
+    final adv = c.nameless;
+    final list = switch (_filter) {
+      _AllyFilter.story => story,
+      _AllyFilter.adv => adv,
+      _ => [...story, ...adv],
+    };
+    Widget slot(int i) {
+      final a = i < mates.length ? mates[i] : null;
+      final picked = _pick == i;
+      return Expanded(
+        child: GestureDetector(
+          key: a == null ? Key('partySlotEmpty_$i') : Key('partySlot_${a.id}'),
+          onTap: () => setState(() => _pick = picked ? null : i),
+          child: Container(
+            height: 104,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xCC2E2440),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                  color: picked ? const Color(0xFFFFB85C) : AppColors.gold.withValues(alpha: a == null ? 0.35 : 0.7),
+                  width: picked ? 2.2 : 1.2),
+            ),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              a == null
+                  ? Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle, border: Border.all(color: AppColors.textMuted)),
+                      child: const Icon(Icons.add_rounded, color: AppColors.textMuted))
+                  : AllyFace(look: c.allyLook(a), size: 46),
+              const SizedBox(height: 3),
+              Text(a?.name ?? '빈 자리',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w800)),
+              Text(a == null ? (picked ? '아래에서 고르기' : '눌러서 고르기') : 'Lv.${a.level} · ${c.allyJobName(a)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
+            ]),
+          ),
+        ),
+      );
+    }
+
+    Widget chip(_AllyFilter f, String label) => Padding(
+          padding: const EdgeInsets.only(right: 6),
+          child: ChoiceChip(
+            key: Key('allyChip_${f.name}'),
+            label: Text(label),
+            selected: _filter == f,
+            onSelected: (_) => setState(() => _filter = f),
+            selectedColor: AppColors.gold,
+            backgroundColor: AppColors.chipBg,
+            showCheckmark: false,
+            labelStyle: TextStyle(
+                color: _filter == f ? AppColors.night : AppColors.text, fontWeight: FontWeight.w700, fontSize: 12.5),
+          ),
+        );
+
+    return Column(
+      key: const Key('allyTab'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(children: [
+          Expanded(child: Text('데려가는 동료', style: AppText.title(15, color: AppColors.goldBright))),
+          Text(_pick != null ? '아래에서 동료를 눌러 넣어요' : '자리를 누르고 동료를 골라요',
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+        ]),
+        const SizedBox(height: 6),
+        Row(key: const Key('allyParty'), children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('${ally.name}  Lv.${ally.level}',
-                    style: const TextStyle(
-                        color: AppColors.text, fontSize: 14.5, fontWeight: FontWeight.w800)),
-                Text(c.allyJobName(ally),
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-                const SizedBox(height: 2),
-                _Stats(ally: ally, small: true),
-              ],
+            child: Container(
+              key: const Key('partySlotMe'),
+              height: 104,
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xCC2E2440),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.goldBright, width: 1.4),
+              ),
+              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                ClipOval(
+                  child: SizedBox(
+                      width: 46, height: 46, child: SocialFace(face: c.avatarFace, size: 46)),
+                ),
+                const SizedBox(height: 3),
+                Text(c.profile.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                Text('Lv.${c.player.level.level} · ${c.pairName ?? c.mainJobLabel ?? '각성자'}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
+              ]),
             ),
           ),
-          TextButton(
-            key: Key('partyToggle_${ally.id}'),
-            style: gameButtonStyle(gold: !inParty),
-            onPressed: () => _toggle(context),
-            child: Text(inParty ? '빼기' : '데려가기'),
-          ),
+          const SizedBox(width: 6),
+          slot(0),
+          const SizedBox(width: 6),
+          slot(1),
         ]),
+        const SizedBox(height: 10),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: [
+            chip(_AllyFilter.all, '전체 ${story.length + adv.length}'),
+            chip(_AllyFilter.story, '이야기 ${story.length}'),
+            chip(_AllyFilter.adv, '모험가 ${adv.length}/${c.rosterLimit}'),
+          ]),
+        ),
+        const SizedBox(height: 8),
+        if (list.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 10),
+            child: KText('아직 함께하는 모험가가 없어요. 모집권으로 불러 보세요.',
+                style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+          ),
+        for (var k = 0; k < list.length; k += 2) ...[
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: _AllyCard(c: c, ally: list[k], inParty: party.contains(list[k].id), onTap: _tapCard, onDetail: _detail)),
+            const SizedBox(width: 8),
+            Expanded(
+                child: k + 1 < list.length
+                    ? _AllyCard(c: c, ally: list[k + 1], inParty: party.contains(list[k + 1].id), onTap: _tapCard, onDetail: _detail)
+                    : const SizedBox.shrink()),
+          ]),
+          const SizedBox(height: 8),
+        ],
+        const SizedBox(height: 4),
+        // 모집권 띠 한 줄
+        Container(
+          key: const Key('allyRecruit'),
+          padding: const EdgeInsets.fromLTRB(10, 8, 8, 8),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFF4A2C18), Color(0xFF2D1D14)]),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.gold, width: 1.4),
+          ),
+          child: Row(children: [
+            Image.asset(Act3Rules.ticketImage,
+                width: 40,
+                height: 40,
+                errorBuilder: (_, __, ___) =>
+                    const Icon(Icons.confirmation_number_rounded, color: AppColors.goldBright, size: 32)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('모험가 부르기',
+                    style: TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w800)),
+                Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: [
+                  Text('모집권 ${c.recruitTickets}장',
+                      key: const Key('ticketCount'),
+                      style: const TextStyle(color: AppColors.goldBright, fontSize: 11.5, fontWeight: FontWeight.w700)),
+                  if (c.canAdTicket)
+                    GestureDetector(
+                      key: const Key('adTicket'),
+                      onTap: () async {
+                        final ok = await c.adTicket();
+                        if (!ok && context.mounted) showTopNotice(context, '광고를 불러오지 못했어요.');
+                      },
+                      child: const Text(' · 광고로 하루 1장',
+                          style: TextStyle(
+                              color: AppColors.text,
+                              fontSize: 11.5,
+                              decoration: TextDecoration.underline,
+                              decorationColor: AppColors.text)),
+                    ),
+                  GestureDetector(
+                    key: const Key('oddsButton'),
+                    onTap: () => _odds(context),
+                    child: const Text(' · 확률 보기',
+                        style: TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 11.5,
+                            decoration: TextDecoration.underline,
+                            decorationColor: AppColors.textMuted)),
+                  ),
+                ]),
+              ]),
+            ),
+            SizedBox(
+              width: 100,
+              child: GoldButton(
+                key: const Key('recruitButton'),
+                label: '1장 쓰기',
+                height: 40,
+                fontSize: 14,
+                onPressed: c.recruitTickets > 0 ? () => _recruit(context) : null,
+              ),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 4),
+        KText('다리 너머에서 ${comma(Act3Rules.ticketSteps)}보 걸을 때마다 1장 (하루 ${Act3Rules.ticketStepsPerDay}장까지)',
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+      ],
+    );
+  }
+}
+
+/// 동료 카드 (얼굴 · 이름 · Lv · 역할 · 특성). 누르면 끼우기 · 빼기, 길게 누르거나 「상세」로 자세히
+class _AllyCard extends StatelessWidget {
+  const _AllyCard({required this.c, required this.ally, required this.inParty, required this.onTap, required this.onDetail});
+
+  final AppController c;
+  final AllyData ally;
+  final bool inParty;
+  final void Function(AllyData) onTap;
+  final void Function(AllyData) onDetail;
+
+  @override
+  Widget build(BuildContext context) {
+    final traits = [for (final t in ally.traits) if (Act3Rules.trait(t) case final x?) x.name];
+    return GestureDetector(
+      key: Key('allyRow_${ally.id}'),
+      onLongPress: () => onDetail(ally),
+      child: InkWell(
+        key: Key('partyToggle_${ally.id}'),
+        onTap: () => onTap(ally),
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(8, 8, 6, 6),
+          decoration: BoxDecoration(
+            color: const Color(0xE6231C33),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+                color: inParty ? const Color(0xFFFFB85C) : AppColors.gold.withValues(alpha: 0.3),
+                width: inParty ? 2 : 1),
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            AllyFace(look: c.allyLook(ally), size: 40),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(ally.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
+                Text('Lv.${ally.level} · ${c.allyJobName(ally)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
+                if (traits.isNotEmpty)
+                  Text(traits.join(' · '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: AppColors.goldBright, fontSize: 10.5)),
+                if (inParty)
+                  const Text('함께 가는 중',
+                      style: TextStyle(color: Color(0xFFFFB85C), fontSize: 10.5, fontWeight: FontWeight.w800)),
+              ]),
+            ),
+            GestureDetector(
+              key: Key('allyDetail_${ally.id}'),
+              onTap: () => onDetail(ally),
+              child: const Padding(
+                padding: EdgeInsets.only(left: 2, top: 2),
+                child: Text('상세',
+                    style: TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 11,
+                        decoration: TextDecoration.underline,
+                        decorationColor: AppColors.textMuted)),
+              ),
+            ),
+          ]),
+        ),
       ),
     );
   }
 }
 
 class _Stats extends StatelessWidget {
-  const _Stats({required this.ally, this.small = false});
+  const _Stats({required this.ally});
 
   final AllyData ally;
-  final bool small;
 
   @override
   Widget build(BuildContext context) => Text(
         [for (var i = 0; i < 4; i++) '${_statNames[i]} ${ally.stats[i]}'].join(' · '),
-        style: TextStyle(color: AppColors.goldBright, fontSize: small ? 11.5 : 13),
+        style: const TextStyle(color: AppColors.goldBright, fontSize: 13),
       );
 }
 

@@ -176,6 +176,10 @@ void main() {
       await _shot(tester, '${n}_05_파티상점');
       await tester.tapAt(const Offset(10, 60));
       await _settle(tester, 4);
+      await tester.ensureVisible(find.byKey(const Key('partyMore')));
+      await _settle(tester, 2);
+      await tester.tap(find.byKey(const Key('partyMore'))); // 묶음 90 #449: 「…」 안
+      await _settle(tester, 3);
       await tester.tap(find.byKey(const Key('partyStyleOpen')));
       await _settle(tester, 4);
       await _shot(tester, '${n}_06_깃발꾸미기');

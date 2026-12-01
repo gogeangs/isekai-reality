@@ -122,6 +122,18 @@ class SettingsScreen extends StatelessWidget {
                         style: TextStyle(
                             color: AppColors.textMuted, fontSize: 12)),
                   ),
+                  // 묶음 90 #448: 화면 흔들림 (기기 「동작 줄이기」면 늘 없음)
+                  SwitchListTile(
+                    key: const Key('feelShake'),
+                    contentPadding: EdgeInsets.zero,
+                    value: controller.screenShake,
+                    onChanged: controller.setScreenShake,
+                    title: const Text('화면 흔들림',
+                        style: TextStyle(color: AppColors.text, fontSize: 14)),
+                    subtitle: const Text('세게 맞거나 큰 일격이 들어갈 때 화면이 흔들려요',
+                        style: TextStyle(
+                            color: AppColors.textMuted, fontSize: 12)),
+                  ),
                   // 묶음 15 #103: 맞춤형 광고 (광고가 켜진 빌드만)
                   if (controller.adsReady)
                     SwitchListTile(

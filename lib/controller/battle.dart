@@ -385,6 +385,7 @@ extension BattleOps on AppController {
   }
 
   bool get vibrate => _vibrate;
+  bool get screenShake => _shake;
   bool get sound => _sound;
   bool get fastBattle => _fastBattle;
 
@@ -394,6 +395,7 @@ extension BattleOps on AppController {
   Future<void> _saveFeel() async {
     await _saveJson(AppController._feelKey, {
       'vibrate': _vibrate,
+      'shake': _shake,
       'sound': _sound,
       'fast': _fastBattle,
       'poisonTip': _poisonTipSeen,
@@ -415,6 +417,11 @@ extension BattleOps on AppController {
 
   Future<void> setVibrate(bool on) async {
     _vibrate = on;
+    await _saveFeel();
+  }
+
+  Future<void> setScreenShake(bool on) async {
+    _shake = on;
     await _saveFeel();
   }
 

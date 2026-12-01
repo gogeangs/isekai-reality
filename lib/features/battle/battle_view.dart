@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Element;
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show HapticFeedback;
 
 import '../../core/format.dart';
@@ -81,7 +82,15 @@ class BattleView extends StatefulWidget {
     this.allyArts = const [],
     this.practiceHud = false,
     this.elementHints = false,
+    this.tapFeel = false,
+    this.shake = true,
   });
+
+  /// 묶음 90 #448: 3막 실시간 싸움 타격감 — 무대 누르기 추가 일격 · 콤보 · 치명 · 밀려남 · 붉은 테 · 막았다 · 마지막 일격
+  final bool tapFeel;
+
+  /// 설정 「화면 흔들림」 (기기 「동작 줄이기」면 늘 없음)
+  final bool shake;
 
   /// 묶음 75 #324: 훈련장 연습 — 허수아비 HP 대신 「끝없는 허수아비 ∞」 + 「연습 기록」 한 줄
   final bool practiceHud;
@@ -172,7 +181,7 @@ class BattleView extends StatefulWidget {
   State<BattleView> createState() => _BattleViewState();
 }
 
-class _BattleViewState extends State<BattleView> {
+class _BattleViewState extends State<BattleView> with SingleTickerProviderStateMixin {
   Timer? _timer;
   bool _reported = false;
 
@@ -208,6 +217,107 @@ class _BattleViewState extends State<BattleView> {
   /// 강한 타격 뒤 잠깐 멈춤 (손맛)
   static const _hitStop = Duration(milliseconds: 120);
 
+  // ───────────── 묶음 90 #448: 3막 타격감
+  int _combo = 0;
+  int _lastTapMs = -100000;
+  final List<int> _tapTimes = [];
+  Timer? _comboTimer;
+  final List<_FeelFloat> _feelFloats = [];
+  int _feelId = 0;
+
+  /// 잠깐 뜨는 큰 글 (연타! · 치명! · 막았다!)
+  ({String text, Color color, int id})? _flash;
+
+  /// 화면 가장자리 (붉은 테 · 파란 번쩍)
+  Color? _edge;
+  late final AnimationController _shakeCtl =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 380));
+  double _shakeAmp = 0;
+
+  /// 스킬 · 큰 일격으로 몬스터가 밀림 (beat 마다 한 번)
+  int _knockBeat = -1;
+
+  /// 마지막 일격 느린 화면
+  bool _slow = false;
+
+  void _slowBlow() {
+    setState(() => _slow = true);
+    _shakeNow(6);
+  }
+
+  bool get _shakeOk => widget.shake && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+
+  void _shakeNow(double amp) {
+    if (!_shakeOk) return;
+    _shakeAmp = amp;
+    _shakeCtl.forward(from: 0);
+  }
+
+  void _flashText(String text, Color color, {int ms = 700}) {
+    final id = _feelId++;
+    _flash = (text: text, color: color, id: id);
+    Future<void>.delayed(Duration(milliseconds: ms), () {
+      if (mounted && _flash?.id == id) setState(() => _flash = null);
+    });
+  }
+
+  void _edgeNow(Color c, {int ms = 450}) {
+    _edge = c;
+    Future<void>.delayed(Duration(milliseconds: ms), () {
+      if (mounted && _edge == c) setState(() => _edge = null);
+    });
+  }
+
+  /// 무대(몬스터 쪽)를 누르면 추가 일격. 1.2초 안에 이어 누르면 콤보 · 1초에 6번까지
+  void _onStageTap(PointerDownEvent e) {
+    if (!widget.tapFeel || _b.isOver || _paused || _tipOpen) return;
+    if (_warning) return; // 예고 동안은 막기 (콤보는 끊지 않음)
+    if (_b.phase != BattlePhase.fighting) return;
+    // 프레임 시각 (시험의 가짜 시계와도 맞음)
+    final now = SchedulerBinding.instance.currentSystemFrameTimeStamp.inMilliseconds;
+    _tapTimes.removeWhere((t) => now - t >= 1000);
+    if (_tapTimes.length >= 6) return;
+    _tapTimes.add(now);
+    _combo = now - _lastTapMs <= 1200 ? _combo + 1 : 1;
+    _lastTapMs = now;
+    final dmg = _b.tapStrike(_combo);
+    if (dmg <= 0) return;
+    final id = _feelId++;
+    setState(() {
+      _feelFloats.add(_FeelFloat(id, '$dmg', e.localPosition));
+      if (_combo % 10 == 0) {
+        _flashText('연타!', AppColors.goldBright);
+        _shakeNow(3);
+      }
+    });
+    Future<void>.delayed(const Duration(milliseconds: 650), () {
+      if (mounted) setState(() => _feelFloats.removeWhere((f) => f.id == id));
+    });
+    _comboTimer?.cancel();
+    _comboTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (mounted) setState(() => _combo = 0);
+    });
+    if (widget.sound) Sfx.play(SfxKind.hit);
+    if (widget.vibrate) HapticFeedback.lightImpact();
+    if (_b.phase != BattlePhase.fighting) {
+      setState(() {});
+      _checkEnd();
+    }
+  }
+
+  /// 내 큰 일격 · 치명타 연출 (틱 · 강타 · 스킬 뒤)
+  void _feelHit() {
+    if (!widget.tapFeel) return;
+    if (_b.lastCrit && _b.lastDealt > 0) {
+      _flashText('치명!', const Color(0xFFFFE14A));
+      _shakeNow(3);
+    }
+    if ((_b.lastWasSkill || _b.lastBash || _b.lastSuper) && _b.lastDealt > 0) {
+      _knockBeat = _beat;
+      _shakeNow(5);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -218,6 +328,8 @@ class _BattleViewState extends State<BattleView> {
   @override
   void dispose() {
     _timer?.cancel();
+    _comboTimer?.cancel();
+    _shakeCtl.dispose();
     SkillMasteryHook.count(_b);
     super.dispose();
   }
@@ -225,9 +337,22 @@ class _BattleViewState extends State<BattleView> {
   void _step() {
     if (!mounted || _b.isOver || _tipOpen || _paused) return;
     final floorBefore = _b.floor;
+    final wasStrong = _b.strongNext;
     setState(() {
       final before = _b.ticks;
       _b.tick();
+      // 묶음 90 #448: 막기 성공 · 큰 공격을 그대로 맞음
+      if (widget.tapFeel && wasStrong) {
+        if (_b.lastGuard != null) {
+          _flashText('막았다!', const Color(0xFF8FD3FF));
+          _edgeNow(const Color(0xFF4FA8FF));
+        } else if (_b.lastTaken > 0) {
+          _edgeNow(const Color(0xFFE0403A), ms: 600);
+          _shakeNow(9);
+          if (widget.vibrate) HapticFeedback.heavyImpact();
+        }
+      }
+      _feelHit();
       if (_b.ticks != before) {
         _beat++; // 층이 바뀌는 틱은 연출하지 않는다
         for (var i = 0; i < _b.allies.length; i++) {
@@ -371,6 +496,7 @@ class _BattleViewState extends State<BattleView> {
       if (_b.useSkill()) {
         _beat++;
         _record();
+        _feelHit();
         if (widget.sound) Sfx.play(SfxKind.crit);
       }
     });
@@ -460,6 +586,7 @@ class _BattleViewState extends State<BattleView> {
       if (_b.useBash()) {
         _beat++;
         _record();
+        _feelHit();
         if (widget.sound) Sfx.play(SfxKind.crit);
       }
     });
@@ -494,7 +621,10 @@ class _BattleViewState extends State<BattleView> {
     var ok = false;
     setState(() {
       ok = _b.useJobSkill(s, power: power);
-      if (ok) _record();
+      if (ok) {
+        _record();
+        _feelHit();
+      }
     });
     if (!ok) return;
     await widget.onJobSkill?.call(s);
@@ -528,6 +658,106 @@ class _BattleViewState extends State<BattleView> {
 
   int _shownFloor = -1;
 
+  /// 묶음 90 #448: 무대 누르기 · 흔들림 · 콤보 · 큰 글 · 가장자리 · 느린 화면 (tapFeel 일 때만)
+  Widget _feelWrap(Widget scene) {
+    if (!widget.tapFeel) return scene;
+    return Listener(
+      key: const Key('battleStage'),
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: _onStageTap,
+      child: AnimatedBuilder(
+        animation: _shakeCtl,
+        builder: (context, child) {
+          final v = _shakeCtl.isAnimating ? 1 - _shakeCtl.value : 0.0;
+          final dx = math.sin(_shakeCtl.value * math.pi * 9) * _shakeAmp * v;
+          return Transform.translate(offset: Offset(dx, dx * 0.35), child: child);
+        },
+        child: Stack(fit: StackFit.passthrough, children: [
+          AnimatedScale(
+            scale: _slow ? 1.06 : 1,
+            duration: const Duration(milliseconds: 400),
+            curve: Curves.easeOut,
+            child: scene,
+          ),
+          if (_slow)
+            const Positioned.fill(
+              child: IgnorePointer(child: ColoredBox(key: Key('feelSlow'), color: Color(0x33000000))),
+            ),
+          for (final f in _feelFloats)
+            Positioned(
+              key: ValueKey('feel${f.id}'),
+              left: f.at.dx - 20,
+              top: f.at.dy - 30,
+              child: IgnorePointer(
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: 1),
+                  duration: const Duration(milliseconds: 600),
+                  builder: (context, t, child) => Opacity(
+                    opacity: (1 - t).clamp(0.0, 1.0),
+                    child: Transform.translate(offset: Offset(0, -28 * t), child: child),
+                  ),
+                  child: Text(f.text,
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w900,
+                          shadows: [Shadow(color: Colors.black, offset: Offset(0, 1.5), blurRadius: 2)])),
+                ),
+              ),
+            ),
+          if (_combo >= 2)
+            Positioned(
+              left: 12,
+              top: 96,
+              child: IgnorePointer(
+                child: Text('$_combo히트',
+                    key: const Key('feelCombo'),
+                    style: AppText.title(_combo >= 10 ? 24 : 20, color: AppColors.goldBright).copyWith(
+                        shadows: const [Shadow(color: Colors.black, offset: Offset(0, 2), blurRadius: 3)])),
+              ),
+            ),
+          if (_flash case final f?)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: Align(
+                  alignment: const Alignment(0.35, -0.35),
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey('flash${f.id}'),
+                    tween: Tween(begin: 0.6, end: 1),
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutBack,
+                    builder: (context, k, child) => Transform.scale(scale: k, child: child),
+                    child: Text(f.text,
+                        key: Key('feelFlash_${f.text}'),
+                        style: AppText.title(30, color: f.color).copyWith(shadows: [
+                          const Shadow(color: Colors.black, offset: Offset(0, 2), blurRadius: 4),
+                          Shadow(color: f.color.withValues(alpha: 0.8), blurRadius: 14),
+                        ])),
+                  ),
+                ),
+              ),
+            ),
+          if (_edge case final c?)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  key: Key(c == const Color(0xFFE0403A) ? 'feelRedEdge' : 'feelBlueEdge'),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: RadialGradient(
+                      radius: 0.95,
+                      colors: [c.withValues(alpha: 0), c.withValues(alpha: 0.8)],
+                      stops: const [0.5, 1],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final foe = _b.foe;
@@ -550,7 +780,8 @@ class _BattleViewState extends State<BattleView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: widget.fit ? MainAxisSize.max : MainAxisSize.min,
             children: [
-              _fitScene(_Scene(
+              _fitScene(_feelWrap(_Scene(
+                knock: widget.tapFeel && _knockBeat == _beat,
                 height: widget.fit ? null : 380,
                 foe: foe,
                 cleared: cleared,
@@ -617,7 +848,7 @@ class _BattleViewState extends State<BattleView> {
                       now: _allySwing[i]?.now ?? false,
                     ),
                 ],
-              )),
+              ))),
               const SizedBox(height: 8),
               OrnatePanel(
                 padding: const EdgeInsets.fromLTRB(8, 8, 10, 8),
@@ -976,3 +1207,11 @@ class _BattleViewState extends State<BattleView> {
 }
 
 // ───────────────────────────────────────────── 전투 장면
+
+/// 묶음 90 #448: 무대를 눌러 준 피해 숫자 (누른 자리에서 위로)
+class _FeelFloat {
+  _FeelFloat(this.id, this.text, this.at);
+  final int id;
+  final String text;
+  final Offset at;
+}

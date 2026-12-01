@@ -2,7 +2,7 @@ part of '../app_controller.dart';
 
 /// 3막 싸움 종류 (묶음 53)
 enum A3Kind {
-  /// 지역 지도 필드 사냥 (여정 기력 5)
+  /// 지역 지도 필드 사냥 (여정 기력 Act3Rules.energyField)
   field,
 
   /// 지하 요새 층 싸움 · 갈림길 싸움 (층에 들어갈 때 기력을 씀)
@@ -96,7 +96,7 @@ extension Act3RegionOps on AppController {
   bool get choicePending => _act3.has('wallFought') && _act3.choice == null;
 
   A3Enc get wallFight => const A3Enc(
-      kind: A3Kind.wall, foes: BaldrinRules.wallFoes, place: 'baldrin_wallroad', energy: 5,
+      kind: A3Kind.wall, foes: BaldrinRules.wallFoes, place: 'baldrin_wallroad', energy: Act3Rules.energyField,
       background: 'assets/images/bg_baldrin_wallroad.webp');
 
   /// 큰 고르기 「테오의 편지」 (한 번 고르면 바꿀 수 없음)
@@ -236,7 +236,7 @@ extension Act3RegionOps on AppController {
       sideState(SideQuest.child) == 1 && sideProg(SideQuest.child) < 1;
 
   A3Enc get nestFight => const A3Enc(
-      kind: A3Kind.nest, foes: BaldrinRules.nestFoes, place: 'baldrin_wolfhill', energy: 5,
+      kind: A3Kind.nest, foes: BaldrinRules.nestFoes, place: 'baldrin_wolfhill', energy: Act3Rules.energyField,
       background: 'assets/images/bg_baldrin_wolfhill.webp');
 
   /// 천막 여관: 쉬면 HP · MP 가득, 하루 한 번 여정 기력 +30
@@ -268,7 +268,7 @@ extension Act3RegionOps on AppController {
   int get floorNow => _act3.floorNow;
   int get floorBest => _act3.floorBest;
 
-  /// 층에 들어간다 (여정 기력 10). 싸울 차례 목록 (보스 층은 하나)
+  /// 층에 들어간다 (여정 기력 Act3Rules.energyFloor). 싸울 차례 목록 (보스 층은 하나)
   List<A3Enc>? enterFloor() {
     if (!dungeonOpen || hp <= 0 || _act3.energy < Act3Rules.energyFloor) return null;
     final f = BaldrinRules.floors[_act3.floorNow - 1];
@@ -383,7 +383,7 @@ extension Act3RegionOps on AppController {
   bool get hasWindPet => _pets.pets.any((p) => p.species == PetSpecies.wolf);
 
   A3Enc get denFight => const A3Enc(
-      kind: A3Kind.den, foes: [MonsterId.ashWolfAlpha], place: 'baldrin_windden', energy: 10,
+      kind: A3Kind.den, foes: [MonsterId.ashWolfAlpha], place: 'baldrin_windden', energy: Act3Rules.energyFloor,
       background: BaldrinRules.denBg);
 
   /// 등불을 켰는지 (현실 지도 몬스터 · 지역 무기 · 다음 길)

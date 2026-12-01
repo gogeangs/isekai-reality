@@ -5,6 +5,18 @@ extension BattleSkills on Battle {
 
   double get stanceRatio => (stanceCharge / stanceNeed).clamp(0, 1).toDouble();
 
+  /// 묶음 90 #448: 무대를 눌러 추가 일격 ([combo] 번째 히트). 준 피해 (못 치면 0)
+  int tapStrike(int combo) {
+    if (phase != BattlePhase.fighting || practice) return 0;
+    final bonus = math.min(Battle.tapComboMax, Battle.tapComboStep * math.max(0, combo - 1));
+    var dmg = math.max(1, (_vary(playerAttack) * Battle.tapPower * (1 + bonus) * dealMult).round());
+    if (foe.defense != 1) dmg = math.max(1, (dmg / foe.defense).round());
+    taps++;
+    tapDealt += dmg;
+    _hitFoe(dmg);
+    return dmg;
+  }
+
   /// 강타
   bool useBash() {
     if (!bashReady) return false;

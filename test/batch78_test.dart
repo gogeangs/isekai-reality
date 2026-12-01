@@ -161,8 +161,11 @@ void main() {
       await tester.pumpWidget(_host(GuildScreen(controller: c)));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byKey(const Key('guildSeraLine')), findsOneWidget);
+      // 묶음 90 #450: 칸을 골라야 아래 판
+      await tester.tap(find.byKey(const Key('guildJob_warrior')));
+      await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const Key('guildMine')), findsOneWidget);
-      expect(find.byKey(const Key('jobAsMain')), findsNothing);
+      // 묶음 90 #450: 내 직업이면 버튼은 흐리게
       await tester.tap(find.byKey(const Key('guildJob_mage')));
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const Key('jobAsMain')), findsOneWidget);

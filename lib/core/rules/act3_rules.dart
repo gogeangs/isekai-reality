@@ -159,8 +159,8 @@ class Act3Rules {
   static const int energyMax = 100;
   static const int energyPerStep = 10; // 1,000보마다
   static const int energyStepUnit = 1000;
-  static const int energyField = 5; // 필드 사냥 1번
-  static const int energyFloor = 10; // 던전 한 층
+  static const int energyField = 10; // 필드 사냥 1번 (묶음 90 #447: 5 → 10)
+  static const int energyFloor = 20; // 던전 한 층 · 숨은 보스 (묶음 90 #447: 10 → 20)
 
   /// 모집권: 5,000보마다 1장 (하루 2장까지) · 광고 하루 1장 · 던전 끝 1 · 서브 1 · 등불 5
   static const int ticketSteps = 5000;

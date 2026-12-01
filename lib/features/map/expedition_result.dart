@@ -348,16 +348,24 @@ class _AdRewardsState extends State<_AdRewards> {
     final c = widget.controller;
     final ex = widget.ex;
     final canDouble = !_doubled && c.canDoubleExpedition(ex);
-    if (!canDouble && !_doubled) return const SizedBox.shrink();
+    // 묶음 90 #446: 하루 5번까지 — 다 쓰면 흐리게 + 「오늘 두 배는 다 썼어요」
+    final usedUp = !_doubled && !canDouble && c.adsReady && c.expeditionDoublesLeft <= 0 &&
+        ex.cleared == true && ex.baseReward.isNotEmpty && !ex.adUsed.contains('double');
+    if (!canDouble && !_doubled && !usedUp) return const SizedBox.shrink();
+    final per = AppController.expeditionDoublePerDay;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(children: [
         Expanded(
             child: AdButton(
               key: const Key('adDouble'),
-              label: _doubled ? '두 배 받았어요' : '광고 보고 두 배',
+              label: _doubled
+                  ? '두 배 받았어요'
+                  : usedUp
+                      ? '오늘 두 배는 다 썼어요'
+                      : '광고 보고 두 배 · 오늘 ${c.expeditionDoublesToday}/$per',
               height: 42,
-              onPressed: _doubled
+              onPressed: _doubled || usedUp
                   ? null
                   : () async {
                       final ok = await c.adDoubleExpedition(ex);

@@ -634,3 +634,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-01 | pet_crow_evoWind, pet_crow_evoDark (.webp) | 펫 진화(#459) 까마귀 두 갈래 512×512 투명 · 오른쪽 보기, 넓은 빛 번짐 지움 |
 | 2026-12-01 | fx_pet_evolve.webp | 펫 진화(#459) 진화 빛 연출 512×512 투명 webp (빛 기둥은 반투명 그대로, 아주 옅은 번짐 · 빨간 테두리만 지움) |
 | 2026-12-01 | pet_blackCat_evoDark, pet_blackCat_evoIce (.webp) | 펫 진화(#459) 검은 고양이 두 갈래 512×512 투명 · 오른쪽 보기 (몸과 떨어진 눈송이 3개는 지움) |
+| 2026-12-01 | pet_toad_evoPoison, pet_toad_evoWater (.webp) | 펫 진화(#459) 두꺼비 두 갈래 512×512 투명 · 오른쪽 보기 (몸과 떨어진 작은 물방울은 지움) |

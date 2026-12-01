@@ -622,3 +622,10 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-11-29 | fx_armorHarden, fx_armorCrack, fx_lightSteal (.webp) | 3막 보스 턴제(#439) 효과 — 굳은 갑옷 · 갑옷 금 감 · 빛을 빼앗아요 512×512 투명 webp, 빨간 테두리 지움 |
 | 2026-11-29 | fx_rootBind.webp | 3막 보스 턴제(#439) 뿌리 묶기 효과 512×384 투명 webp, 그린 구도 그대로 바닥 380 |
 | 2026-11-30 | mat_hollowPlate, mat_cartWheel, mat_elderBark, mat_captainCrest, mat_undyingEmber (.webp) | 3막 등불 보스 재료 5종(#444) 512×512 투명 webp (기존 mat_boss…는 192×192) |
+| 2026-12-01 | bg_guild_desk.webp | 조합 개선 — 조합 접수대 바탕 1536×768 불투명 webp |
+| 2026-12-01 | npc_sera_desk, npc_sera_advise (.webp) | 조합 개선 — 세라 허리까지 2포즈 768×768 투명 webp, 같은 비율 · 허리선이 아래 끝(768)에 닿게 |
+| 2026-12-01 | deco_guild_shelf.webp | 조합 개선 — 빈 스킬북 책장 1024×1024 투명 webp (가로로 넓은 그림, 가운데) |
+| 2026-12-01 | bg_tavern_counter.webp | 주점 개선 — 주점 카운터 바탕 1536×768 불투명 webp |
+| 2026-12-01 | npc_lian_counter, npc_lian_rumor (.webp) | 주점 개선 — 리안 허리까지 2포즈 768×768 투명 webp, 같은 비율 · 허리선이 아래 끝(768)에 닿게 |
+| 2026-12-01 | deco_guild_shelf.webp (다시) | 조합 개선 — 스킬북 책장 세로형 4단 768×1280 투명 webp (가로형을 바꿈) |
+| 2026-12-01 | deco_tavern_menu.webp | 주점 개선 — 빈 메뉴판 768×1024 투명 webp |

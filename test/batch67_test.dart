@@ -47,8 +47,7 @@ void main() {
         ('lib/features/town/inn_screen.dart', 'inn'),
         ('lib/features/alchemy/alchemy_screen.dart', 'alchemy'),
         ('lib/features/town/shop_screen.dart', 'shop'),
-        ('lib/features/village/tavern_screen.dart', 'tavern'),
-        ('lib/features/jobs/guild_screen.dart', 'guild'),
+        // 묶음 90 #449 · #450: 주점 · 조합은 위 장면 그림(bg_tavern_counter · bg_guild_desk)으로
       ]) {
         expect(File(f).readAsStringSync(), contains("interior: '$k'"), reason: f);
       }

@@ -366,7 +366,7 @@ void main() {
           builder: (context, child) => TopNoticeHost(child: child!),
           home: TavernScreen(controller: c)));
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.byKey(const Key('npc_lian')), findsOneWidget);
+      expect(find.byKey(const Key('tavernScene')), findsOneWidget); // 묶음 90 #449: 리안은 위 장면에
       // 묶음 56: 「파티 · 준비 중」 칸 → 「파티」 탭
       expect(find.byKey(const Key('tavernTab_party')), findsOneWidget);
       await tester.tap(find.byKey(const Key('tavernHear')));

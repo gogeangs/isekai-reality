@@ -278,7 +278,12 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const Key('partyHeader')), findsOneWidget);
-      expect(find.text('ABC234'), findsOneWidget);
+      // 묶음 90 #449: 초대 코드는 카드 「…」 안
+      await tester.tap(find.byKey(const Key('partyMore')));
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.textContaining('ABC234'), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const Key('partyWalk')), findsOneWidget);
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -600));
       await tester.pump(const Duration(milliseconds: 300));

@@ -299,8 +299,11 @@ class _PartyTabState extends State<PartyTab> {
         ]),
         const SizedBox(height: 10),
         Row(children: [
-          const Text('이번 주 함께 걷기', style: TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w700)),
-          const Spacer(),
+          const Expanded(
+              child: Text('이번 주 함께 걷기',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w700))),
           Text('${comma(v.walkTotal)} / ${comma(goal)}보',
               key: const Key('partyCardWalk'),
               style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w800)),

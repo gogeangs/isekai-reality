@@ -100,8 +100,8 @@ void main() {
       expect([for (final l in Act3Rules.bridgeScene) l.$1], ['lian', 'garen', 'pet', 'lian']);
       expect(Act3Rules.roadSteps, 50000);
       expect(Act3Rules.energyMax, 100);
-      expect(Act3Rules.energyField, 5);
-      expect(Act3Rules.energyFloor, 10);
+      expect(Act3Rules.energyField, 10);
+      expect(Act3Rules.energyFloor, 20);
       expect(Act3Rules.ticketSteps, 5000);
       expect(Act3Rules.ticketStepsPerDay, 2);
       expect(Act3Rules.regions, hasLength(5));
@@ -186,10 +186,10 @@ void main() {
       expect(b, isNotNull);
       expect(b!.allies, hasLength(2));
       expect(b.floors, hasLength(2));
-      expect(c.journeyEnergy, 95);
+      expect(c.journeyEnergy, 90);
       runOut(b);
       await c.finishAct3Fight(b);
-      expect(c.journeyEnergy, 95);
+      expect(c.journeyEnergy, 90);
       h.stepsByDay[todayKey] = 13500;
       await c.sync();
       await c.refreshVitals();
@@ -346,7 +346,7 @@ void main() {
       expect(find.byKey(const Key('battleAlly_0')), findsOneWidget);
       expect(find.byKey(const Key('battleAlly_1')), findsOneWidget);
       expect(find.byKey(const Key('allyHp_lian')), findsOneWidget);
-      expect(c.journeyEnergy, 95);
+      expect(c.journeyEnergy, 90);
       await tester.pump(const Duration(seconds: 9));
     });
 

@@ -169,7 +169,7 @@ void main() {
       final c = await atFort();
       expect(c.floorNow, 1);
       final fights = c.enterFloor()!;
-      expect(c.journeyEnergy, 90);
+      expect(c.journeyEnergy, 80);
       expect(fights.first.foes, [MonsterId.ogre]);
       for (final e in fights) {
         await fight(c, e);

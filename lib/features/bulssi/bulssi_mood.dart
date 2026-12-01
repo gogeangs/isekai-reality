@@ -46,8 +46,12 @@ class BulssiScope extends InheritedWidget {
     this.kind = SpiritKind.fire,
     this.petSpecies,
     this.petAdult = false,
+    this.petEvo,
     required super.child,
   });
+
+  /// 묶음 92 #459: 진화한 동행 펫
+  final PetEvo? petEvo;
 
   /// 정령이 떠난 뒤 데리고 다니는 펫 (11-11 #38). 있으면 그림·빛이 펫으로 바뀐다.
   final PetSpecies? petSpecies;
@@ -75,7 +79,8 @@ class BulssiScope extends InheritedWidget {
       spiritName != oldWidget.spiritName ||
       kind != oldWidget.kind ||
       petSpecies != oldWidget.petSpecies ||
-      petAdult != oldWidget.petAdult;
+      petAdult != oldWidget.petAdult ||
+      petEvo != oldWidget.petEvo;
 }
 
 /// 지금 함께하는 동료 그림: 정령, 또는 정령이 떠난 뒤의 펫
@@ -98,7 +103,7 @@ class CompanionArt extends StatelessWidget {
           width: size,
           height: size * 1.1,
           child: Center(
-              child: PetArt(species: pet, adult: scope!.petAdult, size: size)));
+              child: PetArt(species: pet, adult: scope!.petAdult, evo: scope.petEvo, size: size)));
     }
     return SpiritArt(
         kind: kind ?? scope?.kind ?? SpiritKind.fire,
@@ -119,7 +124,7 @@ class BattleCompanion extends StatelessWidget {
     final scope = BulssiScope.maybeOf(context);
     final pet = scope?.petSpecies;
     if (pet != null) {
-      return PetBattleArt(species: pet, adult: scope!.petAdult, size: size);
+      return PetBattleArt(species: pet, adult: scope!.petAdult, evo: scope.petEvo, size: size);
     }
     final kind = scope?.kind ?? SpiritKind.fire;
     return Image.asset('assets/images/spirit_${kind.name}_battle.webp',
@@ -137,6 +142,7 @@ String mpLabel(BuildContext context) => '기력';
 
 /// 던전 스킬 이름: 정령의 일격, 또는 동행 펫의 스킬
 String skillLabel(BuildContext context) {
-  final pet = BulssiScope.maybeOf(context)?.petSpecies;
-  return pet == null ? '정령의 일격!' : '${PetRules.info(pet).skillName}!';
+  final scope = BulssiScope.maybeOf(context);
+  final pet = scope?.petSpecies;
+  return pet == null ? '정령의 일격!' : '${scope!.petEvo?.skillName ?? PetRules.info(pet).skillName}!';
 }

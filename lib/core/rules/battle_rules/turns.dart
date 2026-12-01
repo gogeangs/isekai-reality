@@ -245,7 +245,7 @@ extension BattleTurns on Battle {
     } else {
       var dmg = _jobHit(_vary(playerAttack));
       if (insightTurns > 0) {
-        dmg = (dmg * (1 + PetRules.insightBonus(adult: petAdult))).round();
+        dmg = (dmg * (1 + (insightBoost > 0 ? insightBoost : PetRules.insightBonus(adult: petAdult)))).round();
         insightTurns--;
       }
       final crit = playerCrit + (firstStrike && floorTicks <= 1 ? 0.15 : 0);
@@ -504,6 +504,11 @@ extension BattleTurns on Battle {
       shieldHits--;
       lastEvent ??= '보호막!';
     }
+    // 묶음 92 #459: 저주 쪼기 — 몬스터 공격이 잠시 약해짐
+    if (foeWeakHits > 0) {
+      atk *= PetRules.curseTaken;
+      foeWeakHits--;
+    }
     // 문지기 세트 6개: 돌 피부 (11-11 #82, 숨김)
     if (setAbilities.contains(BossSetAbility.stoneSkin) &&
         _rng.nextDouble() < BossGearRules.stoneSkinChance) {
@@ -534,6 +539,12 @@ extension BattleTurns on Battle {
     final taken = _vary(math.max(1, atk.round()));
     lastTaken += taken;
     playerHp = math.max(0, playerHp - taken);
+    // 묶음 92 #459: 강철 방벽 — 받은 피해 일부를 돌려줌
+    if (thornHits > 0) {
+      thornHits--;
+      _hitFoe(math.max(1, (taken * PetRules.bulwarkThorns).round()));
+      if (phase != BattlePhase.fighting) return;
+    }
     // 반격 베기: 받은 공격 일부를 돌려줌
     if (reflectNext) {
       reflectNext = false;
@@ -723,6 +734,60 @@ extension BattleTurns on Battle {
             playerHp + math.max(1, (playerMaxHp * PetRules.hornHeal).round()));
         _healed(playerHp - before);
         lastEvent = '성스러운 뿔!';
+      // 묶음 92 #459 진화 스킬
+      case PetSkill.cursePeck:
+        foeWeakHits = PetRules.curseHits;
+        lastEvent = '저주 쪼기!';
+      case PetSkill.frostClaw:
+        dmg = (dmg * StatRules.critMultiplier).round();
+        _foeFrozen = true;
+        foeFreezes++;
+        lastEvent = '서리 할퀴기!';
+      case PetSkill.whirlTongue:
+        foeBindTurns = math.max(foeBindTurns, PetRules.whirlBind);
+        lastEvent = '소용돌이 혀!';
+      case PetSkill.moonInsight:
+        insightTurns = PetRules.moonInsightTurns;
+        insightBoost = PetRules.moonInsightBonus;
+        lastEvent = '달빛 간파!';
+      case PetSkill.emberArmor:
+        foeBurnTurns = 3;
+        shieldHits = math.max(shieldHits, PetRules.emberArmorHits);
+        lastEvent = '불씨 갑옷!';
+      case PetSkill.steelShield:
+        shieldHits = math.max(shieldHits, PetRules.steelShieldHits);
+        lastEvent = '강철 방패!';
+      case PetSkill.stormClaw:
+        if (_rng.nextDouble() < PetRules.stormStun) {
+          _foeBound = true;
+          lastEvent = '폭풍 발톱! 멈칫!';
+        } else {
+          lastEvent = '폭풍 발톱!';
+        }
+      case PetSkill.moonBite:
+        _foeFrozen = true;
+        foeFreezes++;
+        foeBindTurns = math.max(foeBindTurns, PetRules.moonBiteBind);
+        lastEvent = '달빛 물기!';
+      case PetSkill.lavaBreath:
+        foeBurnTurns = PetRules.lavaTurns;
+        lastEvent = '용암 숨결!';
+      case PetSkill.glacierWrap:
+        _foeBound = true;
+        final before = playerHp;
+        playerHp = math.min(playerMaxHp,
+            playerHp + math.max(1, (playerMaxHp * PetRules.glacierHeal).round()));
+        _healed(playerHp - before);
+        lastEvent = '빙하 휘감기!';
+      case PetSkill.abyssBite:
+        if (_rng.nextDouble() < PetRules.abyssChance) {
+          dmg = (dmg * PetRules.abyssMultiplier).round();
+          lastEvent = '심연 물기!';
+        }
+      case PetSkill.steelBulwark:
+        shieldHits = math.max(shieldHits, PetRules.bulwarkHits);
+        thornHits = PetRules.bulwarkHits;
+        lastEvent = '강철 방벽!';
       case PetSkill.peck || null:
         break;
     }

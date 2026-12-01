@@ -46,8 +46,19 @@ class CompanionPetPanel extends StatelessWidget {
                 border: Border.all(color: AppColors.gold.withValues(alpha: 0.35)),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text('내 펫 ${all.length}마리',
-                    key: const Key('statusPetsTitle'), style: AppText.title(14, color: AppColors.goldBright)),
+                Row(children: [
+                  Text('내 펫 ${all.length}마리',
+                      key: const Key('statusPetsTitle'), style: AppText.title(14, color: AppColors.goldBright)),
+                  // 묶음 92 #459: 진화할 수 있는 펫
+                  if (c.evoDot) ...[
+                    const SizedBox(width: 5),
+                    Container(
+                        key: const Key('statusPetsEvoDot'),
+                        width: 8,
+                        height: 8,
+                        decoration: const BoxDecoration(color: Color(0xFFE0574F), shape: BoxShape.circle)),
+                  ],
+                ]),
                 const SizedBox(height: 6),
                 if (all.isEmpty)
                   const KText('함께할 펫을 골라 보세요',
@@ -74,6 +85,7 @@ class CompanionPetPanel extends StatelessWidget {
                                   ? '훈련 중'
                                   : null,
                           onTap: () => open(p.uid),
+                          dot: c.evoDot && c.canEvolveNow(p),
                         ),
                     ],
                   ),
@@ -95,7 +107,10 @@ class CompanionPetPanel extends StatelessWidget {
 }
 
 class _PetTile extends StatelessWidget {
-  const _PetTile({required this.pet, required this.together, this.badge, required this.onTap});
+  const _PetTile({required this.pet, required this.together, this.badge, required this.onTap, this.dot = false});
+
+  /// 묶음 92 #459: 진화할 수 있음
+  final bool dot;
 
   final Pet pet;
   final bool together;
@@ -122,6 +137,19 @@ class _PetTile extends StatelessWidget {
               style: const TextStyle(color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w800)),
           Text('Lv.${pet.level}', style: AppText.level(11.5)),
         ]),
+        if (dot)
+          Positioned(
+            right: -3,
+            top: -4,
+            child: Container(
+                key: Key('statusPetEvoDot_${pet.uid}'),
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                    color: const Color(0xFFE0574F),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.night, width: 1.5))),
+          ),
         if (together)
           Positioned(
             left: -4,

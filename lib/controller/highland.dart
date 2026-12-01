@@ -593,6 +593,8 @@ extension HighlandOps on AppController {
         final mats = {
           MaterialId.skyStone: stones,
           if (crystals > 0) i.crystal: crystals,
+          // 묶음 92 #459: 수호자는 진화의 돌 1개
+          MaterialId.evoStone: 1,
         };
         final beaten = first ? [..._highland.beaten, isle.index] : _highland.beaten;
         final titles = <TitleId>[

@@ -605,7 +605,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
   Widget _victoryBuddy(bool cleared) {
     final pet = _c.companionPet;
     if (_c.farewellDone && pet != null) {
-      return PetArt(species: pet.species, adult: pet.adult, size: 70);
+      return PetArt.of(pet, size: 70);
     }
     if (_c.farewellDone) return const SizedBox.shrink();
     final kind = _c.profile.spiritKind;

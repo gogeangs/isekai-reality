@@ -545,7 +545,7 @@ extension TutorialOps on AppController {
       gear: gear,
       // 묶음 27 #176: 그 무기·그 몬스터 전투 숙련도 (숨김)
       power: combatPower(monster: spawn.monster) * jobPower,
-      petSkill: companionPet?.info.skill,
+      petSkill: companionPet?.skill,
       petAdult: companionPet?.adult ?? false,
       petResonant: companionPet != null && petResonant(companionPet!),
       potions: battlePotions,

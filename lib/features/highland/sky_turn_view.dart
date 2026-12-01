@@ -494,7 +494,7 @@ class _SkyTurnViewState extends State<SkyTurnView> {
             icon: pet == null
                 ? const Icon(Icons.pets_rounded, color: AppColors.textMuted)
                 : PetArt.of(pet, size: 30),
-            label: pet == null ? '펫 스킬' : pet.info.skillName,
+            label: pet == null ? '펫 스킬' : pet.skillName,
             sub: pet == null
                 ? '함께하는 펫이 없어요'
                 : t.petWait > 0

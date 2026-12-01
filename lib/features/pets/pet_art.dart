@@ -76,15 +76,20 @@ class PetArt extends StatelessWidget {
       required this.species,
       this.adult = false,
       this.awake = false,
-      this.size = 64});
+      this.size = 64,
+      this.evo});
 
   PetArt.of(Pet pet, {super.key, this.size = 64})
       : species = pet.species,
         adult = pet.adult,
-        awake = pet.awake;
+        awake = pet.awake,
+        evo = pet.evo;
 
   final PetSpecies species;
   final bool adult;
+
+  /// 묶음 92 #459: 진화한 펫 (그림이 없으면 성체 그림)
+  final PetEvo? evo;
 
   /// 묶음 49 #235: 영웅 펫 단짝 「각성 모습」
   final bool awake;
@@ -93,6 +98,15 @@ class PetArt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final info = PetRules.info(species);
+    if (evo case final e?) {
+      return Image.asset(e.asset,
+          key: Key('petEvoArt_${species.name}_${e.code}'),
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          semanticLabel: e.name,
+          errorBuilder: (_, __, ___) => PetArt(species: species, adult: true, size: size));
+    }
     return Image.asset(
       info.asset(adult: adult, awake: awake),
       width: size,
@@ -124,15 +138,23 @@ class PetArt extends StatelessWidget {
 /// 묶음 72 더하기: 전투 무대의 펫 (전투용 그림 · 왼쪽을 보는 그림은 뒤집어 몬스터 쪽으로)
 class PetBattleArt extends StatelessWidget {
   const PetBattleArt(
-      {super.key, required this.species, this.adult = false, this.awake = false, this.size = 64});
+      {super.key, required this.species, this.adult = false, this.awake = false, this.size = 64, this.evo});
 
   final PetSpecies species;
   final bool adult;
   final bool awake;
   final double size;
 
+  /// 묶음 92 #459: 진화 그림은 모두 몬스터 쪽(오른쪽) · 정면이라 뒤집지 않음
+  final PetEvo? evo;
+
   @override
   Widget build(BuildContext context) {
+    if (evo != null) {
+      return KeyedSubtree(
+          key: Key('petBattle_${species.name}_evo'),
+          child: PetArt(species: species, adult: true, evo: evo, size: size));
+    }
     final flip = PetRules.flipInBattle(species, adult: adult, awake: awake);
     return Transform.flip(
       key: Key('petBattle_${species.name}${flip ? '_flip' : ''}'),

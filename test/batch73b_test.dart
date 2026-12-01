@@ -107,7 +107,7 @@ void main() {
   group('묶음 72 더하기: 전투 무대의 펫 · 정령 그림', () {
     test('전투용 그림 5종(성체·각성), 아기는 그대로 · 왼쪽을 보는 성체 15종은 뒤집기', () {
       expect(PetRules.battleArt.length, 5);
-      expect(PetRules.facesLeft.length, 15);
+      expect(PetRules.facesLeft.length, 18);
       for (final s in PetRules.battleArt) {
         final a = PetRules.battleAsset(s, adult: true);
         expect(a, 'assets/images/pet_${s.name}_battle.webp');
@@ -115,7 +115,7 @@ void main() {
         expect(PetRules.battleAsset(s, adult: false), 'assets/images/pet_${s.name}_baby.webp');
       }
       expect(PetRules.flipInBattle(PetSpecies.dragon, adult: true), isTrue);
-      expect(PetRules.flipInBattle(PetSpecies.dragon, adult: false), isFalse);
+      expect(PetRules.flipInBattle(PetSpecies.dragon, adult: false), isTrue); // 묶음 92 #461: 아기도 뒤집음
       expect(PetRules.flipInBattle(PetSpecies.golem, adult: true), isFalse);
       expect(PetRules.flipInBattle(PetSpecies.turtle, adult: true), isFalse);
       for (final k in SpiritKind.values) {

@@ -138,7 +138,7 @@ extension Act2Ops on AppController {
       skillChargeTicks: _skillTicks(p),
       gear: gear,
       power: combatPower() * jobPower,
-      petSkill: companionPet?.info.skill,
+      petSkill: companionPet?.skill,
       petAdult: companionPet?.adult ?? false,
       petResonant: companionPet != null && petResonant(companionPet!),
       potions: battlePotions,

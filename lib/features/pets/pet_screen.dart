@@ -9,6 +9,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../town/material_view.dart';
 import 'pet_art.dart';
+import 'pet_evolve.dart';
 import '../battle/element_view.dart';
 import '../../theme/top_notice.dart';
 
@@ -40,6 +41,8 @@ class _PetScreenState extends State<PetScreen> {
   @override
   void initState() {
     super.initState();
+    // 묶음 92 #459: 펫 화면을 열면 그날 「진화할 수 있어요」 점은 사라짐
+    WidgetsBinding.instance.addPostFrameCallback((_) => controller.seeEvoDot());
     if (widget.focus != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final ctx = _focusKey.currentContext;
@@ -252,10 +255,24 @@ class _PetCard extends StatelessWidget {
                     ),
                   ]),
                   Text(
-                      '${info.name}${petGradeTag(info.grade)} · Lv.${pet.level} · ${pet.adult ? '성체' : '아기'}'
+                      '${pet.kindName}${petGradeTag(info.grade)} · Lv.${pet.level} · ${pet.evolved ? '진화' : pet.adult ? '성체' : '아기'}'
                       '${companion ? ' · 동행' : ''}${away ? ' · 원정 중' : ''}$trainText',
+                      key: Key('petKind_${pet.uid}'),
                       style: const TextStyle(
                           color: AppColors.goldBright, fontSize: 12)),
+                  // 묶음 92 #459: 진화한 펫 작은 표 「진화 · 바람」
+                  if (pet.evo case final e?)
+                    Container(
+                      key: Key('petEvoTag_${pet.uid}'),
+                      margin: const EdgeInsets.only(top: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: AppColors.goldBright.withValues(alpha: 0.7)),
+                      ),
+                      child: Text('진화 · ${evoTag(e)}',
+                          style: const TextStyle(color: AppColors.goldBright, fontSize: 10.5, fontWeight: FontWeight.w800)),
+                    ),
                   const SizedBox(height: 4),
                   GlowBar(
                       ratio: maxed ? 1 : (into / need).clamp(0.0, 1.0),
@@ -274,12 +291,45 @@ class _PetCard extends StatelessWidget {
           ]),
           const SizedBox(height: 8),
           KText(
-              '원정 특기 · ${pet.adult ? info.specialAdult : info.special}\n'
-              '던전 스킬 · ${info.skillName}: ${pet.adult ? info.skillTextAdult : info.skillText}'
+              '원정 특기 · ${pet.specialText}\n'
+              '던전 스킬 · ${pet.skillName}: ${pet.skillText}'
               '${info.walk == null ? '' : '\n함께 걸을 때 · ${info.walk}'}'
               '${pet.adult ? '' : '\nLv.${PetRules.adultLevel}에 성체가 돼요. 자라면 더 좋아져요.'}'
               '${pet.hero && !pet.awake ? '\n단짝이 되면 각성 모습을 보여 줘요.' : ''}',
               style: const TextStyle(color: AppColors.text, fontSize: 12)),
+          // 묶음 92 #459: Lv.10~19 성체 안내 · Lv.20 「진화하기」
+          if (pet.adult && !pet.evolved && !pet.canEvolve && PetRules.canEvolve(pet.species))
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: KText('Lv.${PetRules.evoLevel}에 한 번 더 진화해요',
+                  key: Key('petEvoSoon_${pet.uid}'),
+                  style: const TextStyle(color: Color(0xFFB9A6FF), fontSize: 12, fontWeight: FontWeight.w700)),
+            ),
+          if (pet.canEvolve) ...[
+            const SizedBox(height: 6),
+            Builder(builder: (context) {
+              final stone = c.player.materialExact(MaterialId.evoStone) >= PetRules.evoStones;
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Opacity(
+                  opacity: stone ? 1 : 0.45,
+                  child: GoldButton(
+                    key: Key('petEvolve_${pet.uid}'),
+                    label: '진화하기',
+                    height: 42,
+                    onPressed: stone ? () => showPetEvolveSheet(context, c, pet) : null,
+                  ),
+                ),
+                if (!stone)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 4),
+                    child: KText('진화의 돌이 필요해요 · 3막 보스 · 하이랜드 수호자',
+                        key: Key('petEvolveNeed'),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                  ),
+              ]);
+            }),
+          ],
           // 묶음 70 #294: 나는 펫
           if (info.flies)
             Padding(

@@ -102,6 +102,12 @@ extension ExpeditionOps on AppController {
   });
   }
 
+  /// 묶음 92 #459: 거암 골렘(진화 · 대지 갈래)이 원정을 함께 가 있는지
+  bool get _golemAlong => _pets.pets.any((p) =>
+      p.species == PetSpecies.golem &&
+      p.evoBoost &&
+      _vitals.expeditions.any((e) => e.petUid == p.uid));
+
   /// 저장된 지금 원정 (화면이 들고 있던 것은 오래됐을 수 있다)
   Expedition _latestExpedition(Expedition ex) {
     for (final e in _vitals.expeditions) {
@@ -441,12 +447,17 @@ extension ExpeditionOps on AppController {
                       adult: pet.adult,
                       bond: pet.bond,
                       waterside: water,
-                      resonant: res))
+                      resonant: res,
+                      evo: pet.evoBoost))
               .round());
       final t = PetRules.travelTimeFactor(pet.species,
-              adult: pet.adult, bond: pet.bond, resonant: res) *
+              adult: pet.adult,
+              bond: pet.bond,
+              resonant: res,
+              evo: pet.evoBoost,
+              night: FieldMonsterRules.isNight(_clock())) *
           PetRules.waterTimeFactor(pet.species,
-              adult: pet.adult, bond: pet.bond, waterside: water, resonant: res) *
+              adult: pet.adult, bond: pet.bond, waterside: water, resonant: res, evo: pet.evoBoost) *
           _wolfTravel(pet); // 묶음 49 #235: 바람과 함께면 다른 펫이 조금 빨리
       base = Duration(seconds: (base.inSeconds * t).round());
     }
@@ -661,7 +672,8 @@ extension ExpeditionOps on AppController {
             adult: pet.adult,
             bond: pet.bond,
             night: FieldMonsterRules.isNight(at),
-            resonant: petResonant(pet));
+            resonant: petResonant(pet),
+            evo: pet.evoBoost);
     final homun = pet?.species == PetSpecies.homunculus;
     return _withJob(Battle.forPlayer(
       level: p.level.level,
@@ -670,7 +682,7 @@ extension ExpeditionOps on AppController {
       rng: rng ?? math.Random(spawnId.hashCode),
       gear: gear,
       power: power,
-      petSkill: pet?.info.skill,
+      petSkill: pet?.skill,
       petAdult: pet?.adult ?? false,
       potions: battlePotions,
       autoHp: _alc.autoHp,
@@ -684,7 +696,7 @@ extension ExpeditionOps on AppController {
     ))
       // 묶음 32 #190: 호문쿨루스 원정은 상성 약점 없음 + 속성 몬스터 피해 덜
       ..noWeakness = homun
-      ..elementGuard = homun ? PetRules.homunculusGuard(adult: pet?.adult ?? false) : 0;
+      ..elementGuard = homun ? PetRules.homunculusGuard(adult: pet?.adult ?? false, evo: pet?.evoBoost ?? false) : 0;
   }
 
   /// 묶음 82 #381: 원정 창 「상대 어려움」 — 지금 HP · MP로 몇 번 미리 싸워 본 숨은 셈.
@@ -775,8 +787,12 @@ extension ExpeditionOps on AppController {
     final base = r; // 광고 두 배는 기본 보상만 (펫이 더 가져온 것 제외)
     if (cleared && pet != null) {
       // 호문쿨루스: 재료를 더 가져온다
+      final spawnNow = todaySpawns.where((x) => x.id == ex.spawnId).firstOrNull;
       final extra = PetRules.extraMaterials(pet.species, _random,
-          adult: pet.adult, bond: pet.bond);
+          adult: pet.adult,
+          bond: pet.bond,
+          evo: pet.evoBoost,
+          waterside: spawnNow != null && _waterside(routeFor(spawnNow)));
       if (extra > 0 && r.exp > 0) {
         final more = <MaterialId, int>{};
         for (var i = 0; i < extra; i++) {
@@ -790,7 +806,7 @@ extension ExpeditionOps on AppController {
             exp: r.exp, manaStones: r.manaStones, gold: r.gold, materials: mats);
       }
       // 묶음 32 #190: 호문쿨루스 → 가끔 귀한 연금술 재료 (정제 에센스 계열)
-      if (homun && _random.nextDouble() < PetRules.homunculusEssence) {
+      if (homun && _random.nextDouble() < PetRules.homunculusEssence * (pet.evoBoost ? PetRules.evoSpecial : 1)) {
         const rare = [MaterialId.essence];
         final m = rare[_random.nextInt(rare.length)];
         await _grant(0, 0, {m: 1});
@@ -803,7 +819,7 @@ extension ExpeditionOps on AppController {
       if (pet.species == PetSpecies.mimic &&
           r.exp > 0 &&
           _random.nextDouble() <
-              PetRules.mimicChance(adult: pet.adult, bond: pet.bond)) {
+              PetRules.mimicChance(adult: pet.adult, bond: pet.bond, evo: pet.evoBoost)) {
         if (_random.nextBool()) {
           final g = PetRules.mimicGoldMin +
               _random.nextInt(PetRules.mimicGoldMax - PetRules.mimicGoldMin + 1);
@@ -839,7 +855,9 @@ extension ExpeditionOps on AppController {
                 ? NpcSmallRules.whistleTired
                 : PetRules.tiredFor) *
             // 묶음 54: 펫 쉼터 ★2 → 지친 펫이 더 빨리 회복 (숨김)
-            (_star(Building.shelter, 2) ? BuildingRules.shelterTired : 1)),
+            (_star(Building.shelter, 2) ? BuildingRules.shelterTired : 1) *
+            // 묶음 92 #459: 거암 골렘이 함께 원정 중이면 덜 지침
+            (_golemAlong ? PetRules.evoGolemTired : 1)),
       }));
       // 묶음 45 #231: 루미 — 펫이 원정에서 졌을 때
       await _smallTrigger(Npc.lumi);

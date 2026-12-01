@@ -42,7 +42,7 @@ extension BattleOps on AppController {
       gear: gear,
       // 묶음 27 #176: 그 무기 전투 숙련도 (숨김)
       power: combatPower() * jobPower,
-      petSkill: companionPet?.info.skill,
+      petSkill: companionPet?.skill,
       petAdult: companionPet?.adult ?? false,
       petResonant: companionPet != null && petResonant(companionPet!),
       potions: battlePotions,
@@ -122,6 +122,15 @@ extension BattleOps on AppController {
         loot[k] = loot[k]! + 1;
       }
     }
+    // 묶음 92 #459: 2막 이후 던전 보스 → 가끔 진화의 돌 (하루 1개까지)
+    var evoDungeon = false;
+    if (run.cleared &&
+        _act2Ready &&
+        (today.counters[PetEvoRules.dungeonKey] ?? 0) < PetEvoRules.dungeonPerDay &&
+        _random.nextDouble() < PetEvoRules.dungeonChance) {
+      loot[MaterialId.evoStone] = (loot[MaterialId.evoStone] ?? 0) + 1;
+      evoDungeon = true;
+    }
     final mats = await _fitBag(loot);
     await _save(today.copyWith(
       dungeonRuns: [...today.dungeonRuns, run],
@@ -135,6 +144,7 @@ extension BattleOps on AppController {
         ..._elementCounters(battle.purified),
         if (tiredExp > 0) TownRules.tiredExpKey: tiredExp,
         if (tiredMana > 0) TownRules.tiredManaKey: tiredMana,
+        if (evoDungeon) PetEvoRules.dungeonKey: 1,
       }),
     ));
     if (!run.cleared) await _defeated();

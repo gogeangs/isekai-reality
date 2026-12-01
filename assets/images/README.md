@@ -629,3 +629,17 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-01 | npc_lian_counter, npc_lian_rumor (.webp) | 주점 개선 — 리안 허리까지 2포즈 768×768 투명 webp, 같은 비율 · 허리선이 아래 끝(768)에 닿게 |
 | 2026-12-01 | deco_guild_shelf.webp (다시) | 조합 개선 — 스킬북 책장 세로형 4단 768×1280 투명 webp (가로형을 바꿈) |
 | 2026-12-01 | deco_tavern_menu.webp | 주점 개선 — 빈 메뉴판 768×1024 투명 webp |
+| 2026-12-01 | mat_evoStone.webp | 펫 진화(#459) 진화의 돌 192×192 투명 webp, 넓은 갈색 빛 번짐을 가는 갈색 테두리로 |
+| 2026-12-01 | pet_crow_evoWind, pet_crow_evoDark (.webp) | 펫 진화(#459) 까마귀 두 갈래 512×512 투명 · 오른쪽 보기, 넓은 빛 번짐 지움 |
+| 2026-12-01 | fx_pet_evolve.webp | 펫 진화(#459) 진화 빛 연출 512×512 투명 webp (빛 기둥은 반투명 그대로, 아주 옅은 번짐 · 빨간 테두리만 지움) |
+| 2026-12-01 | pet_blackCat_evoDark, pet_blackCat_evoIce (.webp) | 펫 진화(#459) 검은 고양이 두 갈래 512×512 투명 · 오른쪽 보기 (몸과 떨어진 눈송이 3개는 지움) |
+| 2026-12-01 | pet_toad_evoPoison, pet_toad_evoWater (.webp) | 펫 진화(#459) 두꺼비 두 갈래 512×512 투명 · 오른쪽 보기 (몸과 떨어진 작은 물방울은 지움) |
+| 2026-12-01 | pet_owl_evoLight, pet_owl_evoDark (.webp) | 펫 진화(#459) 부엉이 두 갈래 512×512 투명 · 오른쪽 보기 |
+| 2026-12-01 | pet_lizard_evoFire, pet_lizard_evoEarth | 꼬마 도마뱀 진화 두 갈래(불 살라만더 · 땅 바위 도마뱀) 512 투명 · 오른쪽 보기, 떨어진 불씨 조각 뺌 |
+| 2026-12-01 | pet_homunculus_evoSage, pet_homunculus_evoMetal | 호문쿨루스 진화 두 갈래(현자 · 강철) 512 투명 · 오른쪽 보기, 책 옆 떨어진 반짝이 뺌 |
+| 2026-12-01 | pet_griffin_evoThunder, pet_griffin_evoWind | 그리핀 진화 두 갈래(번개 · 바람) 512 투명 · 오른쪽 보기, 몸에서 떨어진 번개 줄기 뺌 |
+| 2026-12-01 | pet_direwolf_evoIce, pet_direwolf_evoDark | 다이어울프 진화 두 갈래(얼음 · 어둠) 512 투명 · 오른쪽 보기, 떨어진 눈송이 · 수정 조각 뺌 |
+| 2026-12-01 | pet_drake_evoFire, pet_drake_evoEarth | 드레이크 진화 두 갈래(불 · 땅 용암) 512 투명 · 오른쪽 보기, 떨어진 불씨 뺌 |
+| 2026-12-02 | pet_kelpie_evoWater, pet_kelpie_evoIce | 켈피 진화 두 갈래(물 · 얼음) 512 투명 · 오른쪽 보기, 검은 배경을 지워 투명 처리 · 떨어진 눈송이 · 물방울 뺌 |
+| 2026-12-02 | pet_mimic_evoMetal, pet_mimic_evoDark | 미믹 진화 두 갈래(황금 왕관 상자 · 어둠 상자) 512 투명, 떨어진 반짝이 · 보라 불꽃 뺌 |
+| 2026-12-02 | pet_golem_evoEarth, pet_golem_evoMetal | 골렘 진화 두 갈래(땅 이끼 · 강철 갑옷) 512 투명 |

@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Element;
 
+import '../battle/bag_rest_block.dart';
+
 import '../../app_controller.dart';
 import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';
@@ -146,6 +148,9 @@ class _HighlandScreenState extends State<HighlandScreen> {
       _walkNews = '석상 병사가 길을 비켜 줬어요 · 하늘 돌 조각 $n';
       _walkNo++;
     });
+    // 묶음 95 #479: 가방이 가득해 남은 것 — 팔기 / 버리기
+    await showBattleRestDialog(context, _c);
+    if (!mounted) return;
     if (_c.skyStuck) await _endClimb(SkyEnd.noWind);
   }
 

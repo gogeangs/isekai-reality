@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'element_rules.dart';
 import 'equipment_rules.dart';
+import 'job_rules.dart' show josaOf;
 import 'monsters.dart';
 import 'rule_constants.dart';
 import 'battle_rules.dart';
@@ -17,8 +18,7 @@ enum Region { baldrin, selenia, elowin, morval, aurel }
 enum SpotKind { town, field, dungeon, hidden }
 
 class PlaceInfo {
-  const PlaceInfo(this.id, this.name, this.kind, this.x, this.y,
-      {this.monster, this.background});
+  const PlaceInfo(this.id, this.name, this.kind, this.x, this.y, {this.monster, this.background});
 
   final String id;
   final String name;
@@ -100,8 +100,7 @@ enum AllySkillKind {
 }
 
 class AllySkillInfo {
-  const AllySkillInfo(this.name, this.text, this.kind,
-      {this.power = 1, this.hits = 1, this.turns = 3});
+  const AllySkillInfo(this.name, this.text, this.kind, {this.power = 1, this.hits = 1, this.turns = 3});
 
   final String name;
 
@@ -117,8 +116,7 @@ class AllySkillInfo {
 
 class AllyTraitInfo {
   const AllyTraitInfo(this.id, this.name,
-      {this.attack = 0, this.hp = 0, this.crit = 0, this.charge = 0, this.heal = 0,
-      this.ash = 0, this.element});
+      {this.attack = 0, this.hp = 0, this.crit = 0, this.charge = 0, this.heal = 0, this.ash = 0, this.element});
 
   final String id;
   final String name;
@@ -155,6 +153,12 @@ class Act3Rules {
   /// 다음 지역으로 가는 길 (3막이 열린 뒤 걸은 걸음)
   static const int roadSteps = 50000;
 
+  /// 묶음 95 #482: 함께 싸운 동료 장비가 닳는 만큼 (필드 싸움 = 내 필드 사냥, 요새 층 · 보스 = 내 던전과 같게)
+  static int allyWear(bool dungeon) => dungeon ? EquipmentRules.dungeonWear : EquipmentRules.fieldWear;
+
+  /// 동료 장비가 망가졌을 때 위 알림
+  static String allyBrokenLine(String ally, String item) => '${ally}의 ${josaOf(item, '이/가')} 망가졌어요 · 대장간에서 고쳐요';
+
   /// 여정 기력 (원정 기력과 따로)
   static const int energyMax = 100;
   static const int energyPerStep = 10; // 1,000보마다
@@ -182,78 +186,61 @@ class Act3Rules {
       places: [
         PlaceInfo('baldrin_town', '피난민 야영지', SpotKind.town, 0.48, 0.60),
         PlaceInfo('baldrin_ashplain', '잿빛 들판', SpotKind.field, 0.17, 0.50,
-            monster: MonsterId.goblinRaider,
-            background: 'assets/images/bg_field_mountain.webp'),
+            monster: MonsterId.goblinRaider, background: 'assets/images/bg_field_mountain.webp'),
         PlaceInfo('baldrin_wallroad', '무너진 성벽길', SpotKind.field, 0.80, 0.48,
-            monster: MonsterId.skeletonGuard,
-            background: 'assets/images/bg_gate.webp'),
+            monster: MonsterId.skeletonGuard, background: 'assets/images/bg_gate.webp'),
         PlaceInfo('baldrin_wolfhill', '은빛 늑대의 언덕', SpotKind.field, 0.14, 0.16,
-            monster: MonsterId.harpy,
-            background: 'assets/images/bg_field_forest.webp'),
+            monster: MonsterId.harpy, background: 'assets/images/bg_field_forest.webp'),
         PlaceInfo('baldrin_fort', '문지기 지하 요새', SpotKind.dungeon, 0.56, 0.17),
         PlaceInfo('baldrin_windden', '???', SpotKind.hidden, 0.89, 0.16),
       ],
     ),
-    RegionInfo(
-        id: Region.selenia, name: '셀레니아 대장터', level: 23, element: Element.metal,
-        blurb: '불 꺼진 큰 장터',
-        places: [
-          PlaceInfo('selenia_town', '불 꺼진 대장터', SpotKind.town, 0.45, 0.45),
-          PlaceInfo('selenia_caravan', '대상의 길', SpotKind.field, 0.18, 0.70,
-              monster: MonsterId.orcMerc, background: 'assets/images/bg_selenia_caravan.webp'),
-          PlaceInfo('selenia_mine', '버려진 광산', SpotKind.field, 0.82, 0.12,
-              monster: MonsterId.koboldMiner, background: 'assets/images/bg_selenia_mine.webp'),
-          PlaceInfo('selenia_stardust', '별가루 골짜기', SpotKind.field, 0.15, 0.38,
-              monster: MonsterId.gargoyle, background: 'assets/images/bg_selenia_stardust.webp'),
-          PlaceInfo('selenia_vault', '흑등 상회 지하 금고', SpotKind.dungeon, 0.50, 0.18),
-          PlaceInfo('selenia_vein', '???', SpotKind.hidden, 0.88, 0.50,
-              background: 'assets/images/bg_selenia_vein.webp'),
-        ]),
-    RegionInfo(
-        id: Region.elowin, name: '엘로윈 숲', level: 25, element: Element.earth,
-        blurb: '잠든 고목의 숲',
-        places: [
-          PlaceInfo('elowin_town', '잎사귀 마을', SpotKind.town, 0.52, 0.45),
-          PlaceInfo('elowin_vinepath', '잿빛 덩굴 숲길', SpotKind.field, 0.30, 0.78,
-              monster: MonsterId.treant, background: 'assets/images/bg_elowin_vinepath.webp'),
-          PlaceInfo('elowin_spring', '멈춘 샘물 연못', SpotKind.field, 0.75, 0.68,
-              monster: MonsterId.dryad, background: 'assets/images/bg_elowin_spring.webp'),
-          PlaceInfo('elowin_mushroom', '버섯 안개 언덕', SpotKind.field, 0.15, 0.15,
-              monster: MonsterId.giantSpider, background: 'assets/images/bg_elowin_mushroom.webp'),
-          PlaceInfo('elowin_roots', '고목의 뿌리 미궁', SpotKind.dungeon, 0.52, 0.12),
-          PlaceInfo('elowin_mosspond', '???', SpotKind.hidden, 0.12, 0.60,
-              background: 'assets/images/bg_elowin_mosspond.webp'),
-        ]),
-    RegionInfo(
-        id: Region.morval, name: '모르발 왕도', level: 27, element: Element.dark,
-        blurb: '다시 일어서는 왕도',
-        places: [
-          PlaceInfo('morval_town', '왕도 아랫마을', SpotKind.town, 0.55, 0.55),
-          PlaceInfo('morval_ruins', '무너진 성벽 밖 폐허', SpotKind.field, 0.18, 0.80,
-              monster: MonsterId.vampireBat, background: 'assets/images/bg_morval_ruins.webp'),
-          PlaceInfo('morval_crypt', '왕실 지하 묘지', SpotKind.field, 0.85, 0.42,
-              monster: MonsterId.wraith, background: 'assets/images/bg_morval_crypt.webp'),
-          PlaceInfo('morval_lake', '잿빛 안개 호수', SpotKind.field, 0.12, 0.32,
-              monster: MonsterId.ghoul, background: 'assets/images/bg_morval_lake.webp'),
-          PlaceInfo('morval_tower', '잿빛 왕좌의 탑', SpotKind.dungeon, 0.62, 0.08),
-          PlaceInfo('morval_stable', '???', SpotKind.hidden, 0.78, 0.22,
-              background: 'assets/images/bg_morval_stable.webp'),
-        ]),
-    RegionInfo(
-        id: Region.aurel, name: '아우렐 성소', level: 29, element: Element.fire,
-        blurb: '모든 등불의 불이 시작된 곳',
-        places: [
-          PlaceInfo('aurel_town', '순례자 천막촌', SpotKind.town, 0.62, 0.72),
-          PlaceInfo('aurel_pilgrim', '재가 내리는 순례길', SpotKind.field, 0.25, 0.62,
-              monster: MonsterId.salamander, background: 'assets/images/bg_aurel_pilgrim.webp'),
-          PlaceInfo('aurel_lava', '용암 협곡', SpotKind.field, 0.88, 0.48,
-              monster: MonsterId.ifrit, background: 'assets/images/bg_aurel_lava.webp'),
-          PlaceInfo('aurel_altar', '꺼져 가는 불꽃 제단', SpotKind.field, 0.15, 0.20,
-              monster: MonsterId.koboldrake, background: 'assets/images/bg_aurel_altar.webp'),
-          PlaceInfo('aurel_source', '여명의 근원', SpotKind.dungeon, 0.62, 0.10),
-          PlaceInfo('aurel_nest', '???', SpotKind.hidden, 0.90, 0.15,
-              background: 'assets/images/bg_aurel_phoenixnest.webp'),
-        ]),
+    RegionInfo(id: Region.selenia, name: '셀레니아 대장터', level: 23, element: Element.metal, blurb: '불 꺼진 큰 장터', places: [
+      PlaceInfo('selenia_town', '불 꺼진 대장터', SpotKind.town, 0.45, 0.45),
+      PlaceInfo('selenia_caravan', '대상의 길', SpotKind.field, 0.18, 0.70,
+          monster: MonsterId.orcMerc, background: 'assets/images/bg_selenia_caravan.webp'),
+      PlaceInfo('selenia_mine', '버려진 광산', SpotKind.field, 0.82, 0.12,
+          monster: MonsterId.koboldMiner, background: 'assets/images/bg_selenia_mine.webp'),
+      PlaceInfo('selenia_stardust', '별가루 골짜기', SpotKind.field, 0.15, 0.38,
+          monster: MonsterId.gargoyle, background: 'assets/images/bg_selenia_stardust.webp'),
+      PlaceInfo('selenia_vault', '흑등 상회 지하 금고', SpotKind.dungeon, 0.50, 0.18),
+      PlaceInfo('selenia_vein', '???', SpotKind.hidden, 0.88, 0.50, background: 'assets/images/bg_selenia_vein.webp'),
+    ]),
+    RegionInfo(id: Region.elowin, name: '엘로윈 숲', level: 25, element: Element.earth, blurb: '잠든 고목의 숲', places: [
+      PlaceInfo('elowin_town', '잎사귀 마을', SpotKind.town, 0.52, 0.45),
+      PlaceInfo('elowin_vinepath', '잿빛 덩굴 숲길', SpotKind.field, 0.30, 0.78,
+          monster: MonsterId.treant, background: 'assets/images/bg_elowin_vinepath.webp'),
+      PlaceInfo('elowin_spring', '멈춘 샘물 연못', SpotKind.field, 0.75, 0.68,
+          monster: MonsterId.dryad, background: 'assets/images/bg_elowin_spring.webp'),
+      PlaceInfo('elowin_mushroom', '버섯 안개 언덕', SpotKind.field, 0.15, 0.15,
+          monster: MonsterId.giantSpider, background: 'assets/images/bg_elowin_mushroom.webp'),
+      PlaceInfo('elowin_roots', '고목의 뿌리 미궁', SpotKind.dungeon, 0.52, 0.12),
+      PlaceInfo('elowin_mosspond', '???', SpotKind.hidden, 0.12, 0.60,
+          background: 'assets/images/bg_elowin_mosspond.webp'),
+    ]),
+    RegionInfo(id: Region.morval, name: '모르발 왕도', level: 27, element: Element.dark, blurb: '다시 일어서는 왕도', places: [
+      PlaceInfo('morval_town', '왕도 아랫마을', SpotKind.town, 0.55, 0.55),
+      PlaceInfo('morval_ruins', '무너진 성벽 밖 폐허', SpotKind.field, 0.18, 0.80,
+          monster: MonsterId.vampireBat, background: 'assets/images/bg_morval_ruins.webp'),
+      PlaceInfo('morval_crypt', '왕실 지하 묘지', SpotKind.field, 0.85, 0.42,
+          monster: MonsterId.wraith, background: 'assets/images/bg_morval_crypt.webp'),
+      PlaceInfo('morval_lake', '잿빛 안개 호수', SpotKind.field, 0.12, 0.32,
+          monster: MonsterId.ghoul, background: 'assets/images/bg_morval_lake.webp'),
+      PlaceInfo('morval_tower', '잿빛 왕좌의 탑', SpotKind.dungeon, 0.62, 0.08),
+      PlaceInfo('morval_stable', '???', SpotKind.hidden, 0.78, 0.22, background: 'assets/images/bg_morval_stable.webp'),
+    ]),
+    RegionInfo(id: Region.aurel, name: '아우렐 성소', level: 29, element: Element.fire, blurb: '모든 등불의 불이 시작된 곳', places: [
+      PlaceInfo('aurel_town', '순례자 천막촌', SpotKind.town, 0.62, 0.72),
+      PlaceInfo('aurel_pilgrim', '재가 내리는 순례길', SpotKind.field, 0.25, 0.62,
+          monster: MonsterId.salamander, background: 'assets/images/bg_aurel_pilgrim.webp'),
+      PlaceInfo('aurel_lava', '용암 협곡', SpotKind.field, 0.88, 0.48,
+          monster: MonsterId.ifrit, background: 'assets/images/bg_aurel_lava.webp'),
+      PlaceInfo('aurel_altar', '꺼져 가는 불꽃 제단', SpotKind.field, 0.15, 0.20,
+          monster: MonsterId.koboldrake, background: 'assets/images/bg_aurel_altar.webp'),
+      PlaceInfo('aurel_source', '여명의 근원', SpotKind.dungeon, 0.62, 0.10),
+      PlaceInfo('aurel_nest', '???', SpotKind.hidden, 0.90, 0.15,
+          background: 'assets/images/bg_aurel_phoenixnest.webp'),
+    ]),
   ];
 
   static RegionInfo region(Region r) => regions[r.index];
@@ -282,8 +269,7 @@ class Act3Rules {
 
   /// 묶음 88 #440: 3막 적 레벨은 내 레벨을 따라오되 지역 레벨 + 5까지만
   static const int foeLevelCap = 5;
-  static int foeLevel(int level, int regionLevel) =>
-      math.min(math.max(level, regionLevel), regionLevel + foeLevelCap);
+  static int foeLevel(int level, int regionLevel) => math.min(math.max(level, regionLevel), regionLevel + foeLevelCap);
 
   static const double fieldHp = 1.8;
   static const double fieldAttack = 1.3;
@@ -344,13 +330,24 @@ class Act3Rules {
   /// 스킬 포인트: 합류 뒤 동료 레벨 2마다 1 · ②·③ 1씩 · ④ 2
   static const int levelsPerPoint = 2;
 
-  static int skillCost(int slot) => slot == 3 ? 2 : slot == 0 ? 0 : 1;
+  static int skillCost(int slot) => slot == 3
+      ? 2
+      : slot == 0
+          ? 0
+          : 1;
 
   // ───────────── 이야기 동료
 
-  static ({String name, String image, String face, AllyJob role, String roleName, Element? element,
-          List<int> stats, List<AllySkillInfo> skills}) story(StoryAlly a) =>
-      switch (a) {
+  static ({
+    String name,
+    String image,
+    String face,
+    AllyJob role,
+    String roleName,
+    Element? element,
+    List<int> stats,
+    List<AllySkillInfo> skills
+  }) story(StoryAlly a) => switch (a) {
         StoryAlly.lian => (
             name: '리안',
             image: 'assets/images/ally_lian.webp',
@@ -361,12 +358,9 @@ class Act3Rules {
             stats: const [12, 12, 12, 12],
             skills: const [
               AllySkillInfo('각성자의 일격', '큰 피해를 줘요', AllySkillKind.hit, power: 3.0),
-              AllySkillInfo('함께 걷는 발걸음', '아군 모두 다음 공격이 세져요', AllySkillKind.partyNext,
-                  power: 1.6),
-              AllySkillInfo('등불 들기', '잠시 빗나가지 않고, 잿빛·어둠 몬스터에게 피해가 더 들어가요',
-                  AllySkillKind.lamp, power: 1.3),
-              AllySkillInfo('혼자가 아닌 검', '함께한 동료 수만큼 연달아 베어요',
-                  AllySkillKind.partyCount, power: 1.4),
+              AllySkillInfo('함께 걷는 발걸음', '아군 모두 다음 공격이 세져요', AllySkillKind.partyNext, power: 1.6),
+              AllySkillInfo('등불 들기', '잠시 빗나가지 않고, 잿빛·어둠 몬스터에게 피해가 더 들어가요', AllySkillKind.lamp, power: 1.3),
+              AllySkillInfo('혼자가 아닌 검', '함께한 동료 수만큼 연달아 베어요', AllySkillKind.partyCount, power: 1.4),
             ],
           ),
         StoryAlly.garen => (
@@ -378,14 +372,10 @@ class Act3Rules {
             element: null,
             stats: const [11, 14, 9, 12],
             skills: const [
-              AllySkillInfo('교관의 호령', '잠시 아군 공격이 세져요', AllySkillKind.partyAtk,
-                  power: 1.3),
-              AllySkillInfo('자세 교정', '잠시 아군이 받는 피해가 줄어요', AllySkillKind.partyDef,
-                  power: 0.7),
-              AllySkillInfo('지팡이 후려치기', '피해를 주고 적을 한 턴 멈춰요', AllySkillKind.stun,
-                  power: 1.6),
-              AllySkillInfo('신병 다섯의 함성', '아군 모두 공격·방어가 크게 오르고 강타가 바로 차요',
-                  AllySkillKind.rally, power: 1.5),
+              AllySkillInfo('교관의 호령', '잠시 아군 공격이 세져요', AllySkillKind.partyAtk, power: 1.3),
+              AllySkillInfo('자세 교정', '잠시 아군이 받는 피해가 줄어요', AllySkillKind.partyDef, power: 0.7),
+              AllySkillInfo('지팡이 후려치기', '피해를 주고 적을 한 턴 멈춰요', AllySkillKind.stun, power: 1.6),
+              AllySkillInfo('신병 다섯의 함성', '아군 모두 공격·방어가 크게 오르고 강타가 바로 차요', AllySkillKind.rally, power: 1.5),
             ],
           ),
         // 묶음 57 #243 지역 2~5 이야기 동료
@@ -536,30 +526,25 @@ class Act3Rules {
             AllySkillInfo('내려베기', '큰 피해를 줘요', AllySkillKind.hit, power: 2.8),
             AllySkillInfo('함성', '잠시 자기 공격이 세져요', AllySkillKind.selfAtk, power: 1.5),
             AllySkillInfo('휩쓸기', '크게 휩쓸어 베어요', AllySkillKind.hit, power: 2.4),
-            AllySkillInfo('결사의 일격', '체력이 낮을수록 아주 큰 피해를 줘요', AllySkillKind.lowHp,
-                power: 2.5),
+            AllySkillInfo('결사의 일격', '체력이 낮을수록 아주 큰 피해를 줘요', AllySkillKind.lowHp, power: 2.5),
           ],
         AllyJob.archer => const [
             AllySkillInfo('조준 사격', '꼭 치명타로 맞혀요', AllySkillKind.crit, power: 1.6),
             AllySkillInfo('속사', '빠르게 두 번 쏴요', AllySkillKind.hits, power: 1.3, hits: 2),
             AllySkillInfo('덫 화살', '적을 한 턴 멈춰요', AllySkillKind.stun, power: 1.0),
-            AllySkillInfo('별똥별 화살', '다치지 않은 적에게 아주 큰 피해를 줘요', AllySkillKind.fullHp,
-                power: 4.0),
+            AllySkillInfo('별똥별 화살', '다치지 않은 적에게 아주 큰 피해를 줘요', AllySkillKind.fullHp, power: 4.0),
           ],
         AllyJob.mage => const [
             AllySkillInfo('속성 화살', '속성 피해를 줘요', AllySkillKind.element, power: 2.2),
             AllySkillInfo('마력 보호막', '다음 공격 한 번을 막아요', AllySkillKind.barrier),
-            AllySkillInfo('속성 폭발', '그 속성에 약한 적에게 크게 터져요', AllySkillKind.weak,
-                power: 3.5),
+            AllySkillInfo('속성 폭발', '그 속성에 약한 적에게 크게 터져요', AllySkillKind.weak, power: 3.5),
             AllySkillInfo('대마법', '큰 속성 피해를 줘요', AllySkillKind.element, power: 3.6),
           ],
         AllyJob.priest => const [
             AllySkillInfo('치유', '아군 하나를 회복해요', AllySkillKind.healOne, power: 0.30),
-            AllySkillInfo('가호', '잠시 아군 모두 받는 피해가 줄어요', AllySkillKind.partyDef,
-                power: 0.7),
+            AllySkillInfo('가호', '잠시 아군 모두 받는 피해가 줄어요', AllySkillKind.partyDef, power: 0.7),
             AllySkillInfo('정화', '나쁜 효과를 지워요', AllySkillKind.cleanse),
-            AllySkillInfo('기적', '아군 모두 크게 회복하고 쓰러진 동료를 한 번 일으켜요',
-                AllySkillKind.miracle, power: 0.40),
+            AllySkillInfo('기적', '아군 모두 크게 회복하고 쓰러진 동료를 한 번 일으켜요', AllySkillKind.miracle, power: 0.40),
           ],
         AllyJob.rogue => const [
             AllySkillInfo('기습', '연달아 두 번 찔러요', AllySkillKind.hits, power: 1.3, hits: 2),
@@ -568,11 +553,9 @@ class Act3Rules {
             AllySkillInfo('그림자 연격', '빠르게 다섯 번 베어요', AllySkillKind.hits, power: 0.8, hits: 5),
           ],
         AllyJob.knight => const [
-            AllySkillInfo('방패 치기', '피해를 주고 적을 잠시 약하게 해요', AllySkillKind.breakDef,
-                power: 1.5),
+            AllySkillInfo('방패 치기', '피해를 주고 적을 잠시 약하게 해요', AllySkillKind.breakDef, power: 1.5),
             AllySkillInfo('수호', '잠시 대신 맞아요', AllySkillKind.taunt),
-            AllySkillInfo('도발', '잠시 받는 피해가 크게 줄고, 맞을 때마다 되받아쳐요', AllySkillKind.guardSelf,
-                power: 0.4),
+            AllySkillInfo('도발', '잠시 받는 피해가 크게 줄고, 맞을 때마다 되받아쳐요', AllySkillKind.guardSelf, power: 0.4),
             AllySkillInfo('성기사의 맹세', '아군 모두 보호막을 두르고 잠시 되받아쳐요', AllySkillKind.oath),
           ],
       };
@@ -610,9 +593,36 @@ class Act3Rules {
 
   /// 무작위 이름 (바꿀 수 있음)
   static const List<String> names = [
-    '라엘', '도린', '미르샤', '케인', '실바', '토르', '엘리나', '바스', '루카', '세린',
-    '오웬', '나린', '피오', '하젤', '로웬', '카야', '테스', '유리엘', '보른', '시아',
-    '레온', '아델', '밀로', '이브', '단테', '노아', '페른', '루나', '그렌', '에코',
+    '라엘',
+    '도린',
+    '미르샤',
+    '케인',
+    '실바',
+    '토르',
+    '엘리나',
+    '바스',
+    '루카',
+    '세린',
+    '오웬',
+    '나린',
+    '피오',
+    '하젤',
+    '로웬',
+    '카야',
+    '테스',
+    '유리엘',
+    '보른',
+    '시아',
+    '레온',
+    '아델',
+    '밀로',
+    '이브',
+    '단테',
+    '노아',
+    '페른',
+    '루나',
+    '그렌',
+    '에코',
   ];
 
   // ───────────── 「발드린 문지기」 장비 (지역 1 일반 장비 6부위)
@@ -628,23 +638,47 @@ class Act3Rules {
 
   static const List<EquipBaseInfo> gearInfos = [
     EquipBaseInfo(
-        id: EquipBase.baldrinWeapon, name: '발드린 문지기 장검', slot: EquipSlot.weapon,
-        recipe: {}, attack: 0.13, asset: 'equip_baldrinWeapon'),
+        id: EquipBase.baldrinWeapon,
+        name: '발드린 문지기 장검',
+        slot: EquipSlot.weapon,
+        recipe: {},
+        attack: 0.13,
+        asset: 'equip_baldrinWeapon'),
     EquipBaseInfo(
-        id: EquipBase.baldrinHead, name: '발드린 문지기 투구', slot: EquipSlot.head,
-        recipe: {}, reduce: 0.04, asset: 'equip_baldrinHead'),
+        id: EquipBase.baldrinHead,
+        name: '발드린 문지기 투구',
+        slot: EquipSlot.head,
+        recipe: {},
+        reduce: 0.04,
+        asset: 'equip_baldrinHead'),
     EquipBaseInfo(
-        id: EquipBase.baldrinBody, name: '발드린 문지기 사슬 갑옷', slot: EquipSlot.body,
-        recipe: {}, reduce: 0.085, asset: 'equip_baldrinBody'),
+        id: EquipBase.baldrinBody,
+        name: '발드린 문지기 사슬 갑옷',
+        slot: EquipSlot.body,
+        recipe: {},
+        reduce: 0.085,
+        asset: 'equip_baldrinBody'),
     EquipBaseInfo(
-        id: EquipBase.baldrinHands, name: '발드린 문지기 건틀릿', slot: EquipSlot.hands,
-        recipe: {}, reduce: 0.03, asset: 'equip_baldrinHands'),
+        id: EquipBase.baldrinHands,
+        name: '발드린 문지기 건틀릿',
+        slot: EquipSlot.hands,
+        recipe: {},
+        reduce: 0.03,
+        asset: 'equip_baldrinHands'),
     EquipBaseInfo(
-        id: EquipBase.baldrinFeet, name: '발드린 문지기 장화', slot: EquipSlot.feet,
-        recipe: {}, reduce: 0.03, asset: 'equip_baldrinFeet'),
+        id: EquipBase.baldrinFeet,
+        name: '발드린 문지기 장화',
+        slot: EquipSlot.feet,
+        recipe: {},
+        reduce: 0.03,
+        asset: 'equip_baldrinFeet'),
     EquipBaseInfo(
-        id: EquipBase.baldrinAcc, name: '발드린 문지기 휘장', slot: EquipSlot.accessory,
-        recipe: {}, maxHp: 0.10, asset: 'equip_baldrinAcc'),
+        id: EquipBase.baldrinAcc,
+        name: '발드린 문지기 휘장',
+        slot: EquipSlot.accessory,
+        recipe: {},
+        maxHp: 0.10,
+        asset: 'equip_baldrinAcc'),
   ];
 
   static const String ticketImage = 'assets/images/item_recruitTicket.webp';

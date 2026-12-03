@@ -41,7 +41,10 @@ class _AllyTabState extends State<AllyTab> {
   bool _seeing = false;
 
   void _noteFresh() {
-    final now = [for (final a in c.act3.allies) if (c.allyIsNew(a.id)) a.id];
+    final now = [
+      for (final a in c.act3.allies)
+        if (c.allyIsNew(a.id)) a.id
+    ];
     if (now.isEmpty || _seeing) return;
     _fresh.addAll(now);
     _seeing = true;
@@ -53,8 +56,7 @@ class _AllyTabState extends State<AllyTab> {
 
   Future<void> _recruit(BuildContext context) async {
     if (c.rosterFull) {
-      showTopNotice(context, '동료 자리가 꽉 찼어요 · 리안과 친해지면 늘어요',
-          icon: Icons.info_outline_rounded);
+      showTopNotice(context, '동료 자리가 꽉 찼어요 · 리안과 친해지면 늘어요', icon: Icons.info_outline_rounded);
       return;
     }
     final a = await c.recruit();
@@ -88,8 +90,7 @@ class _AllyTabState extends State<AllyTab> {
               for (final l in Act3Rules.odds())
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
-                  child: KText('· $l',
-                      style: const TextStyle(color: AppColors.text, fontSize: 13, height: 1.4)),
+                  child: KText('· $l', style: const TextStyle(color: AppColors.text, fontSize: 13, height: 1.4)),
                 ),
             ],
           ),
@@ -101,7 +102,10 @@ class _AllyTabState extends State<AllyTab> {
 
   /// 지금 보이는 목록 (고른 칩 · 보이는 순서) — 상세에서 ‹ › 로 넘길 때 같은 순서
   List<AllyData> get _list {
-    final story = [for (final a in c.allies) if (a.isStory) a];
+    final story = [
+      for (final a in c.allies)
+        if (a.isStory) a
+    ];
     final adv = c.nameless;
     return switch (_filter) {
       _AllyFilter.story => story,
@@ -140,7 +144,10 @@ class _AllyTabState extends State<AllyTab> {
     _noteFresh();
     final party = c.act3.party;
     final mates = c.partyAllies;
-    final story = [for (final a in c.allies) if (a.isStory) a];
+    final story = [
+      for (final a in c.allies)
+        if (a.isStory) a
+    ];
     final adv = c.nameless;
     final list = switch (_filter) {
       _AllyFilter.story => story,
@@ -169,8 +176,7 @@ class _AllyTabState extends State<AllyTab> {
                   ? Container(
                       width: 46,
                       height: 46,
-                      decoration: BoxDecoration(
-                          shape: BoxShape.circle, border: Border.all(color: AppColors.textMuted)),
+                      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppColors.textMuted)),
                       child: const Icon(Icons.add_rounded, color: AppColors.textMuted))
                   : AllyFace(look: c.allyLook(a), size: 46),
               const SizedBox(height: 3),
@@ -226,8 +232,7 @@ class _AllyTabState extends State<AllyTab> {
               ),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 ClipOval(
-                  child: SizedBox(
-                      width: 46, height: 46, child: SocialFace(face: c.avatarFace, size: 46)),
+                  child: SizedBox(width: 46, height: 46, child: SocialFace(face: c.avatarFace, size: 46)),
                 ),
                 const SizedBox(height: 3),
                 Text(c.profile.name,
@@ -259,16 +264,29 @@ class _AllyTabState extends State<AllyTab> {
         if (list.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 10),
-            child: KText('아직 함께하는 모험가가 없어요. 모집권으로 불러 보세요.',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+            child:
+                KText('아직 함께하는 모험가가 없어요. 모집권으로 불러 보세요.', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
           ),
         for (var k = 0; k < list.length; k += 2) ...[
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _AllyCard(c: c, ally: list[k], inParty: party.contains(list[k].id), fresh: _fresh.contains(list[k].id), onTap: _tapCard, onDetail: _detail)),
+            Expanded(
+                child: _AllyCard(
+                    c: c,
+                    ally: list[k],
+                    inParty: party.contains(list[k].id),
+                    fresh: _fresh.contains(list[k].id),
+                    onTap: _tapCard,
+                    onDetail: _detail)),
             const SizedBox(width: 8),
             Expanded(
                 child: k + 1 < list.length
-                    ? _AllyCard(c: c, ally: list[k + 1], inParty: party.contains(list[k + 1].id), fresh: _fresh.contains(list[k + 1].id), onTap: _tapCard, onDetail: _detail)
+                    ? _AllyCard(
+                        c: c,
+                        ally: list[k + 1],
+                        inParty: party.contains(list[k + 1].id),
+                        fresh: _fresh.contains(list[k + 1].id),
+                        onTap: _tapCard,
+                        onDetail: _detail)
                     : const SizedBox.shrink()),
           ]),
           const SizedBox(height: 8),
@@ -384,7 +402,10 @@ class _AllyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final traits = [for (final t in ally.traits) if (Act3Rules.trait(t) case final x?) x.name];
+    final traits = [
+      for (final t in ally.traits)
+        if (Act3Rules.trait(t) case final x?) x.name
+    ];
     return Stack(clipBehavior: Clip.none, children: [
       Material(
         color: Colors.transparent,
@@ -450,7 +471,8 @@ class _AllyCard extends StatelessWidget {
                         color: inParty ? const Color(0xFF272A58) : const Color(0x332A1A08),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                            color: inParty ? const Color(0xFF3B3F7A) : AppColors.goldBright, width: inParty ? 1.2 : 1.6),
+                            color: inParty ? const Color(0xFF3B3F7A) : AppColors.goldBright,
+                            width: inParty ? 1.2 : 1.6),
                       ),
                       child: Text(inParty ? '빼기' : '데려가기',
                           style: TextStyle(
@@ -552,7 +574,10 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
   }
 
   /// 지금 있는 동료만 (내보낸 동료는 빠짐)
-  List<String> get _ids => [for (final id in _order) if (controller.act3.ally(id) != null) id];
+  List<String> get _ids => [
+        for (final id in _order)
+          if (controller.act3.ally(id) != null) id
+      ];
 
   /// [d] 칸 옆 동료로 (끝에서 처음으로)
   void _go(int d) {
@@ -591,15 +616,12 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
           context: context,
           builder: (d) => GameAlert(
             title: Text('${a.name} 내보내기'),
-            content: KText(
-                '${josa(a.name, '은/는')} 떠나요. '
+            content: KText('${josa(a.name, '은/는')} 떠나요. '
                 '금화 ${Act3Rules.releaseGold}을 받고, 입던 장비는 가방으로 돌아와요.'),
             actions: [
               TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('그만둘래요')),
               TextButton(
-                  key: const Key('releaseYes'),
-                  onPressed: () => Navigator.pop(d, true),
-                  child: const Text('내보내기')),
+                  key: const Key('releaseYes'), onPressed: () => Navigator.pop(d, true), child: const Text('내보내기')),
             ],
           ),
         ) ??
@@ -621,14 +643,18 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
 
   Future<void> _pickGear(BuildContext context, AllyData a, EquipSlot slot) async {
     final c = controller;
-    final worn = [for (final g in a.gear) if (g.slot == slot) g];
-    final choices = c.allyGearChoices(slot);
+    final worn = [
+      for (final g in a.gear)
+        if (g.slot == slot) g
+    ].firstOrNull;
+    // 묶음 95 #483: 좋은 것부터 (▲ 먼저)
+    final choices = [...c.allyGearChoices(slot)]
+      ..sort((x, y) => (c.allyGearBetter(a, y) ? 1 : 0) - (c.allyGearBetter(a, x) ? 1 : 0));
     await showModalBottomSheet<void>(
       context: context,
       backgroundColor: AppColors.night,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (sheet) => SafeArea(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
@@ -641,29 +667,58 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
               const SizedBox(height: 4),
               const KText('가방에 있는 장비를 건네요. 동료가 입은 장비는 내가 입을 수 없어요.',
                   style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-              const SizedBox(height: 8),
-              if (worn.isNotEmpty)
-                TextButton(
-                  key: const Key('allyUnequip'),
-                  onPressed: () async {
-                    Navigator.pop(sheet);
-                    await c.unequipAlly(a.id, slot);
-                  },
-                  child: const Text('벗겨서 가방으로'),
+              const SizedBox(height: 10),
+              // 묶음 95 #483: 맨 위 「지금 입은 것」 한 줄 + 「벗겨서 가방으로」
+              if (worn != null) ...[
+                Container(
+                  key: const Key('allyGearWorn'),
+                  padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF15133A),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppColors.goldBright.withValues(alpha: 0.7)),
+                  ),
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    EquipIcon(base: worn.base, grade: worn.grade, size: 44),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Row(children: [
+                          const Text('지금 입은 것 ',
+                              style: TextStyle(color: AppColors.goldBright, fontSize: 12, fontWeight: FontWeight.w800)),
+                          Flexible(child: EquipName(worn, size: 14)),
+                        ]),
+                        ItemStats(worn, fontSize: 11.5),
+                        const SizedBox(height: 4),
+                        DurabilityBar(value: worn.durability),
+                      ]),
+                    ),
+                  ]),
                 ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    key: const Key('allyUnequip'),
+                    onPressed: () async {
+                      Navigator.pop(sheet);
+                      await c.unequipAlly(a.id, slot);
+                    },
+                    child: const Text('벗겨서 가방으로'),
+                  ),
+                ),
+              ],
               if (choices.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
-                  child: KText('가방에 이 칸 장비가 없어요.',
-                      style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                  child: KText('가방에 이 칸 장비가 없어요.', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
                 ),
               for (final it in choices)
-                ListTile(
+                AllyGearChoice(
                   key: Key('allyGear_${it.uid}'),
-                  contentPadding: EdgeInsets.zero,
-                  leading: EquipIcon(base: it.base, grade: it.grade, size: 44),
-                  title: EquipName(it, size: 14),
-                  subtitle: ItemStats(it, fontSize: 11.5),
+                  item: it,
+                  lines: c.allyGearLines(a, it),
+                  better: c.allyGearBetter(a, it),
+                  fits: slot == EquipSlot.weapon && c.allyWeaponFitsBase(a, it.base),
                   onTap: () async {
                     Navigator.pop(sheet);
                     await c.equipAlly(a.id, it.uid);
@@ -712,180 +767,176 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
                     }
                   : null,
               child: ListView(
-              key: const Key('allyDetailList'),
-              controller: _scroll,
-              padding: EdgeInsets.fromLTRB(14, top + 6, 14, 28),
-              children: [
-                SizedBox(
-                  height: 52,
-                  child: Row(children: [
-                    DecoratedBox(
-                      decoration: const BoxDecoration(color: Color(0x990B0D26), shape: BoxShape.circle),
-                      child: IconButton(
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.goldBright),
-                        tooltip: '뒤로',
+                key: const Key('allyDetailList'),
+                controller: _scroll,
+                padding: EdgeInsets.fromLTRB(14, top + 6, 14, 28),
+                children: [
+                  SizedBox(
+                    height: 52,
+                    child: Row(children: [
+                      DecoratedBox(
+                        decoration: const BoxDecoration(color: Color(0x990B0D26), shape: BoxShape.circle),
+                        child: IconButton(
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.goldBright),
+                          tooltip: '뒤로',
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 4),
-                    if (paging) arrow('allyPrev', Icons.chevron_left_rounded, -1) else const SizedBox(width: 44),
-                    Expanded(child: RibbonHeading(a.name, size: 21)),
-                    if (paging) arrow('allyNext', Icons.chevron_right_rounded, 1) else const SizedBox(width: 44),
-                    const SizedBox(width: 44),
-                  ]),
-                ),
-                const SizedBox(height: 8),
-                OrnatePanel(
-                  ornament: true,
-                  child: Column(children: [
-                    Row(children: [
-                      a.isStory && c.allyLook(a).art != null
-                          ? Image.asset(c.allyLook(a).art!,
-                              width: 96,
-                              height: 120,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) =>
-                                  AllyFace(look: c.allyLook(a), size: 80))
-                          : AllyFace(look: c.allyLook(a), size: 80),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(width: 4),
+                      if (paging) arrow('allyPrev', Icons.chevron_left_rounded, -1) else const SizedBox(width: 44),
+                      Expanded(child: RibbonHeading(a.name, size: 21)),
+                      if (paging) arrow('allyNext', Icons.chevron_right_rounded, 1) else const SizedBox(width: 44),
+                      const SizedBox(width: 44),
+                    ]),
+                  ),
+                  const SizedBox(height: 8),
+                  OrnatePanel(
+                    ornament: true,
+                    child: Column(children: [
+                      Row(children: [
+                        a.isStory && c.allyLook(a).art != null
+                            ? Image.asset(c.allyLook(a).art!,
+                                width: 96,
+                                height: 120,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => AllyFace(look: c.allyLook(a), size: 80))
+                            : AllyFace(look: c.allyLook(a), size: 80),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(a.name, style: AppText.title(20)),
+                              Text(c.allyJobName(a), style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                              if (c.allyElement(a) case final e?)
+                                Text('${e.label} 속성 마법',
+                                    style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5)),
+                              const SizedBox(height: 4),
+                              Text('Lv.${a.level} · 경험치 ${a.exp} / ${c.allyExpToNext(a)}',
+                                  key: const Key('allyLevel'),
+                                  style: const TextStyle(color: AppColors.text, fontSize: 13)),
+                              const SizedBox(height: 3),
+                              GlowBar(ratio: a.exp / c.allyExpToNext(a), colors: BarColors.exp, height: 6),
+                            ],
+                          ),
+                        ),
+                      ]),
+                      const SizedBox(height: 10),
+                      _Stats(ally: a),
+                      const SizedBox(height: 6),
+                      _Traits(ally: a),
+                      const SizedBox(height: 4),
+                      const KText('동료 레벨은 함께 싸우면 오르고, 내 레벨을 넘지 않아요.',
+                          style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+                    ]),
+                  ),
+                  const SizedBox(height: 10),
+                  GoldButton(
+                    key: const Key('allyPartyToggle'),
+                    label: inParty ? '데려가는 동료에서 빼기' : '데려가기',
+                    height: 44,
+                    onPressed: () async {
+                      final p = [...c.act3.party];
+                      if (inParty) {
+                        p.remove(a.id);
+                      } else if (p.length >= 2) {
+                        showTopNotice(context, '두 명까지 데려갈 수 있어요 · 한 명을 먼저 빼 주세요', icon: Icons.info_outline_rounded);
+                        return;
+                      } else {
+                        p.add(a.id);
+                      }
+                      await c.setParty(p);
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                  OrnatePanel(
+                    key: const Key('allyGear'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text('장비', style: AppText.title(16)),
+                        const SizedBox(height: 8),
+                        GridView.count(
+                          crossAxisCount: 3,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          mainAxisSpacing: 8,
+                          crossAxisSpacing: 8,
+                          // 묶음 95 #482: 내구도 줄이 들어가도 넘치지 않게
+                          childAspectRatio: 0.8,
                           children: [
-                            Text(a.name, style: AppText.title(20)),
-                            Text(c.allyJobName(a),
-                                style: const TextStyle(
-                                    color: AppColors.textMuted, fontSize: 13)),
-                            if (c.allyElement(a) case final e?)
-                              Text('${e.label} 속성 마법',
-                                  style: const TextStyle(
-                                      color: AppColors.goldBright, fontSize: 12.5)),
-                            const SizedBox(height: 4),
-                            Text('Lv.${a.level} · 경험치 ${a.exp} / ${c.allyExpToNext(a)}',
-                                key: const Key('allyLevel'),
-                                style: const TextStyle(color: AppColors.text, fontSize: 13)),
-                            const SizedBox(height: 3),
-                            GlowBar(
-                                ratio: a.exp / c.allyExpToNext(a),
-                                colors: BarColors.exp,
-                                height: 6),
+                            for (final s in EquipSlot.values)
+                              _GearSlot(
+                                slot: s,
+                                item: [
+                                  for (final g in a.gear)
+                                    if (g.slot == s) g
+                                ].firstOrNull,
+                                fits: s == EquipSlot.weapon && c.allyWeaponFits(a),
+                                onTap: () => _pickGear(context, a, s),
+                              ),
                           ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  OrnatePanel(
+                    key: const Key('allySkills'),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(children: [
+                          Expanded(child: Text('스킬', style: AppText.title(16))),
+                          Text('동료 포인트 $points',
+                              key: const Key('allyPoints'),
+                              style: const TextStyle(color: AppColors.goldBright, fontSize: 13)),
+                        ]),
+                        const SizedBox(height: 2),
+                        const KText(
+                            '동료 레벨 ${Act3Rules.levelsPerPoint}마다 동료 포인트 1. 1번 → 2·3번 → 4번 순서로 열어요. 싸움 버튼에는 하나를 끼워요.',
+                            style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+                        for (final (i, s) in skills.indexed)
+                          _SkillRow(
+                            index: i,
+                            info: s,
+                            open: a.skills.contains(i),
+                            equipped: a.slot == i,
+                            quest: a.isStory &&
+                                Act3Rules.lockedByQuest(StoryAlly.values.byName(a.story!), i) &&
+                                !c.allyQuestDone(StoryAlly.values.byName(a.story!)),
+                            canUnlock: c.canUnlockSkill(a, i),
+                            cost: Act3Rules.skillCost(i),
+                            onUnlock: () => c.unlockAllySkill(a.id, i),
+                            onEquip: () => c.setAllySkill(a.id, i),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (!a.isStory) ...[
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      Expanded(
+                        child: TextButton(
+                          key: const Key('allyRename'),
+                          style: gameButtonStyle(gold: false),
+                          onPressed: () => _rename(context, a),
+                          child: const Text('이름 바꾸기'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextButton(
+                          key: const Key('allyRelease'),
+                          style: gameButtonStyle(gold: false),
+                          onPressed: () => _release(context, a),
+                          child: const Text('내보내기'),
                         ),
                       ),
                     ]),
-                    const SizedBox(height: 10),
-                    _Stats(ally: a),
-                    const SizedBox(height: 6),
-                    _Traits(ally: a),
-                    const SizedBox(height: 4),
-                    const KText('동료 레벨은 함께 싸우면 오르고, 내 레벨을 넘지 않아요.',
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
-                  ]),
-                ),
-                const SizedBox(height: 10),
-                GoldButton(
-                  key: const Key('allyPartyToggle'),
-                  label: inParty ? '데려가는 동료에서 빼기' : '데려가기',
-                  height: 44,
-                  onPressed: () async {
-                    final p = [...c.act3.party];
-                    if (inParty) {
-                      p.remove(a.id);
-                    } else if (p.length >= 2) {
-                      showTopNotice(context, '두 명까지 데려갈 수 있어요 · 한 명을 먼저 빼 주세요',
-                          icon: Icons.info_outline_rounded);
-                      return;
-                    } else {
-                      p.add(a.id);
-                    }
-                    await c.setParty(p);
-                  },
-                ),
-                const SizedBox(height: 10),
-                OrnatePanel(
-                  key: const Key('allyGear'),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text('장비', style: AppText.title(16)),
-                      const SizedBox(height: 8),
-                      GridView.count(
-                        crossAxisCount: 3,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        mainAxisSpacing: 8,
-                        crossAxisSpacing: 8,
-                        childAspectRatio: 0.95,
-                        children: [
-                          for (final s in EquipSlot.values)
-                            _GearSlot(
-                              slot: s,
-                              item: [for (final g in a.gear) if (g.slot == s) g].firstOrNull,
-                              fits: s == EquipSlot.weapon && c.allyWeaponFits(a),
-                              onTap: () => _pickGear(context, a, s),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 10),
-                OrnatePanel(
-                  key: const Key('allySkills'),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(children: [
-                        Expanded(child: Text('스킬', style: AppText.title(16))),
-                        Text('동료 포인트 $points',
-                            key: const Key('allyPoints'),
-                            style: const TextStyle(color: AppColors.goldBright, fontSize: 13)),
-                      ]),
-                      const SizedBox(height: 2),
-                      const KText(
-                          '동료 레벨 ${Act3Rules.levelsPerPoint}마다 동료 포인트 1. 1번 → 2·3번 → 4번 순서로 열어요. 싸움 버튼에는 하나를 끼워요.',
-                          style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
-                      for (final (i, s) in skills.indexed)
-                        _SkillRow(
-                          index: i,
-                          info: s,
-                          open: a.skills.contains(i),
-                          equipped: a.slot == i,
-                          quest: a.isStory &&
-                              Act3Rules.lockedByQuest(StoryAlly.values.byName(a.story!), i) &&
-                              !c.allyQuestDone(StoryAlly.values.byName(a.story!)),
-                          canUnlock: c.canUnlockSkill(a, i),
-                          cost: Act3Rules.skillCost(i),
-                          onUnlock: () => c.unlockAllySkill(a.id, i),
-                          onEquip: () => c.setAllySkill(a.id, i),
-                        ),
-                    ],
-                  ),
-                ),
-                if (!a.isStory) ...[
-                  const SizedBox(height: 10),
-                  Row(children: [
-                    Expanded(
-                      child: TextButton(
-                        key: const Key('allyRename'),
-                        style: gameButtonStyle(gold: false),
-                        onPressed: () => _rename(context, a),
-                        child: const Text('이름 바꾸기'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextButton(
-                        key: const Key('allyRelease'),
-                        style: gameButtonStyle(gold: false),
-                        onPressed: () => _release(context, a),
-                        child: const Text('내보내기'),
-                      ),
-                    ),
-                  ]),
+                  ],
                 ],
-              ],
-            ),
+              ),
             );
           },
         ),
@@ -922,17 +973,18 @@ class _GearSlot extends StatelessWidget {
                   ? const Icon(Icons.add_rounded, color: AppColors.textMuted, size: 30)
                   : EquipIcon(base: item!.base, grade: item!.grade, size: 44),
               const SizedBox(height: 4),
-              Text(
-                  item == null
-                      ? EquipmentRules.slotLabel(slot)
-                      : EquipmentRules.info(item!.base).name,
+              Text(item == null ? EquipmentRules.slotLabel(slot) : EquipmentRules.info(item!.base).name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: AppColors.text, fontSize: 11)),
               if (fits)
                 const Text('잘 맞아요',
-                    key: Key('weaponFits'),
-                    style: TextStyle(color: AppColors.goldBright, fontSize: 10.5)),
+                    key: Key('weaponFits'), style: TextStyle(color: AppColors.goldBright, fontSize: 10.5)),
+              // 묶음 95 #482: 내 장비와 같은 내구도 (낮으면 빨강)
+              if (item case final it?) ...[
+                const SizedBox(height: 3),
+                AllyDurability(key: Key('allyDur_${slot.name}'), value: it.durability),
+              ],
             ],
           ),
         ),
@@ -974,9 +1026,8 @@ class _SkillRow extends StatelessWidget {
                 color: equipped ? AppColors.goldBright : const Color(0x33E8C77A),
               ),
               child: Text('${index + 1}',
-                  style: TextStyle(
-                      color: equipped ? AppColors.deepNight : AppColors.text,
-                      fontWeight: FontWeight.w800)),
+                  style:
+                      TextStyle(color: equipped ? AppColors.deepNight : AppColors.text, fontWeight: FontWeight.w800)),
             ),
             const SizedBox(width: 8),
             Expanded(
@@ -984,8 +1035,7 @@ class _SkillRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(info.name,
-                      style: const TextStyle(
-                          color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w800)),
+                      style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w800)),
                   KText(quest && !open ? '가렌의 부탁을 끝내면 열려요.' : info.text,
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
                 ],
@@ -1167,11 +1217,14 @@ class _RecruitResultDialogState extends State<RecruitResultDialog> {
               borderRadius: BorderRadius.circular(20),
               color: _arming ? const Color(0x33C0473C) : null,
               border: Border.all(
-                  color: _arming ? const Color(0xFFE0574F) : AppColors.gold.withValues(alpha: 0.6), width: _arming ? 2 : 1.2),
+                  color: _arming ? const Color(0xFFE0574F) : AppColors.gold.withValues(alpha: 0.6),
+                  width: _arming ? 2 : 1.2),
             ),
             child: Text(_arming ? '정말 내보낼까요? 한 번 더' : '바로 내보내기 · 금화 ${Act3Rules.releaseGold}',
                 style: TextStyle(
-                    color: _arming ? const Color(0xFFFF8A80) : AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
+                    color: _arming ? const Color(0xFFFF8A80) : AppColors.text,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800)),
           ),
         ),
       ];
@@ -1212,4 +1265,112 @@ class _RecruitResultDialogState extends State<RecruitResultDialog> {
       ]),
     );
   }
+}
+
+/// 묶음 95 #482: 동료 장비 칸 내구도 (작은 막대 · 숫자, 낮으면 빨강 · 0이면 「능력 절반」)
+class AllyDurability extends StatelessWidget {
+  const AllyDurability({super.key, required this.value});
+
+  final int value;
+
+  @override
+  Widget build(BuildContext context) {
+    final r = value / EquipmentRules.maxDurability;
+    final color = value <= 0
+        ? AppColors.danger
+        : r < 0.3
+            ? const Color(0xFFF0B04B)
+            : const Color(0xFF7BE08A);
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      ClipRRect(
+        borderRadius: BorderRadius.circular(3),
+        child: LinearProgressIndicator(
+          value: r.clamp(0, 1).toDouble(),
+          minHeight: 4,
+          color: color,
+          backgroundColor: const Color(0x33FFFFFF),
+        ),
+      ),
+      const SizedBox(height: 1),
+      Text(value <= 0 ? '0 · 능력 절반' : '내구도 $value',
+          maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontSize: 10.5)),
+    ]);
+  }
+}
+
+/// 묶음 95 #483: 동료 장비 고르기 한 줄 — 아이콘(더 좋으면 ▲) · 이름 · 「잘 맞아요」 · 비교 ↑ ↓
+class AllyGearChoice extends StatelessWidget {
+  const AllyGearChoice({
+    super.key,
+    required this.item,
+    required this.lines,
+    required this.better,
+    required this.fits,
+    required this.onTap,
+  });
+
+  final EquipItem item;
+  final List<(bool, String)> lines;
+  final bool better;
+  final bool fits;
+  final VoidCallback onTap;
+
+  static const Color up = Color(0xFF6BD97A);
+  static const Color down = Color(0xFFFF7B72);
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Stack(clipBehavior: Clip.none, children: [
+              EquipIcon(base: item.base, grade: item.grade, size: 44),
+              if (better)
+                Positioned(
+                  right: -4,
+                  top: -4,
+                  child: Container(
+                    key: Key('allyGearUp_${item.uid}'),
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                    decoration: BoxDecoration(
+                      color: up,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: AppColors.night, width: 1.2),
+                    ),
+                    child: const Text('▲',
+                        style: TextStyle(color: AppColors.night, fontSize: 10, fontWeight: FontWeight.w900)),
+                  ),
+                ),
+            ]),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Flexible(child: EquipName(item, size: 14)),
+                  if (fits) ...[
+                    const SizedBox(width: 6),
+                    Text('잘 맞아요',
+                        key: Key('allyGearFits_${item.uid}'),
+                        style:
+                            const TextStyle(color: AppColors.goldBright, fontSize: 11.5, fontWeight: FontWeight.w800)),
+                  ],
+                ]),
+                const SizedBox(height: 2),
+                if (lines.isEmpty)
+                  Text('지금 입은 것과 같아요',
+                      key: Key('allyGearSame_${item.uid}'),
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 12))
+                else
+                  Wrap(spacing: 8, runSpacing: 1, children: [
+                    for (final (u, t) in lines)
+                      Text('${u ? '↑' : '↓'} $t',
+                          style: TextStyle(color: u ? up : down, fontSize: 12, fontWeight: FontWeight.w700)),
+                  ]),
+              ]),
+            ),
+          ]),
+        ),
+      );
 }

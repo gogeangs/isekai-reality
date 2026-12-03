@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../battle/bag_rest_block.dart' show BagRestBlock;
+
 import '../../app_controller.dart';
 import '../../core/format.dart';
 import '../../core/models/vitals.dart';
@@ -44,8 +46,7 @@ HuntReward _huntOf(Map<String, int> r) => HuntReward(
     );
 
 /// 원정 결과 금테 카드 (11-11 #51)
-Future<void> showExpeditionResult(
-        BuildContext context, Expedition ex, String spiritName,
+Future<void> showExpeditionResult(BuildContext context, Expedition ex, String spiritName,
         {String? more, AppController? controller}) =>
     showDialog<void>(
       context: context,
@@ -53,18 +54,12 @@ Future<void> showExpeditionResult(
       builder: (_) => Dialog(
         backgroundColor: Colors.transparent,
         insetPadding: const EdgeInsets.symmetric(horizontal: 22),
-        child: ExpeditionResultCard(
-            ex: ex, spiritName: spiritName, more: more, controller: controller),
+        child: ExpeditionResultCard(ex: ex, spiritName: spiritName, more: more, controller: controller),
       ),
     );
 
 class ExpeditionResultCard extends StatefulWidget {
-  const ExpeditionResultCard(
-      {super.key,
-      required this.ex,
-      required this.spiritName,
-      this.more,
-      this.controller});
+  const ExpeditionResultCard({super.key, required this.ex, required this.spiritName, this.more, this.controller});
 
   /// 광고 보상 버튼용 (없으면 버튼 없음)
   final AppController? controller;
@@ -146,8 +141,7 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
     final name = id == null ? '몬스터' : Monsters.info(id).name;
     final reward = rewardOf(ex);
     final line = switch (o) {
-      ExpeditionOutcome.success =>
-        '${josa(spiritName, '이/가')} ${josa(name, '을/를')} 사냥했어요!',
+      ExpeditionOutcome.success => '${josa(spiritName, '이/가')} ${josa(name, '을/를')} 사냥했어요!',
       ExpeditionOutcome.fail => '${josa(name, '이/가')} 너무 강했어요. '
           '${josa(spiritName, '은/는')} 기력만 쓰고 무사히 돌아왔어요.',
       ExpeditionOutcome.missed => '${josa(name, '이/가')} 재빨리 도망쳤어요. '
@@ -189,8 +183,7 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
                   final bandH = box.maxHeight * (b1 - b0);
                   final text = ExpeditionResultCard.ribbonText(o);
                   final size = (bandH * 0.62).clamp(12.0, 26.0);
-                  final style = AppText.title(size, color: AppColors.text)
-                      .copyWith(height: 1.0);
+                  final style = AppText.title(size, color: AppColors.text).copyWith(height: 1.0);
                   return Stack(children: [
                     Positioned.fill(
                       child: Image.asset(
@@ -206,8 +199,7 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
                               decoration: BoxDecoration(
                                 color: ribbonColor,
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                    color: AppColors.goldBright, width: 1.5),
+                                border: Border.all(color: AppColors.goldBright, width: 1.5),
                               ),
                             ),
                           ),
@@ -237,10 +229,8 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
                                       ..strokeWidth = 3
                                       ..color = const Color(0xCC1A1030))),
                             Text(text,
-                                style: style.copyWith(shadows: const [
-                                  Shadow(
-                                      color: Color(0xCC000000), blurRadius: 4)
-                                ])),
+                                style:
+                                    style.copyWith(shadows: const [Shadow(color: Color(0xCC000000), blurRadius: 4)])),
                           ]),
                         ),
                       ),
@@ -255,7 +245,9 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
             child: Opacity(
               opacity: o == ExpeditionOutcome.success ? 1 : 0.55,
               child: MonsterPicture(
-                  monster: id ?? MonsterId.ashSlime, size: 120),
+                  monster: id ?? MonsterId.ashSlime,
+                  // 묶음 95 #479: 넘친 것 덩어리가 있으면 그림을 조금 작게 (SE에서도 한 화면)
+                  size: controller?.expeditionRest(ex) != null ? 84 : 120),
             ),
           ),
           if (ex.newSpecies)
@@ -268,17 +260,12 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Text('도감에 새로 올랐어요!',
-                    style: TextStyle(
-                        color: AppColors.night,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w800)),
+                    style: TextStyle(color: AppColors.night, fontSize: 12, fontWeight: FontWeight.w800)),
               ),
             ),
           const SizedBox(height: 10),
           KText(line,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  color: AppColors.text, fontSize: 14, height: 1.4)),
+              textAlign: TextAlign.center, style: const TextStyle(color: AppColors.text, fontSize: 14, height: 1.4)),
           // 묶음 82 #381: 따라간 주인공이 줄어든 HP · MP
           if (ex.hpLost > 0 || ex.mpLost > 0) ...[
             const SizedBox(height: 6),
@@ -300,23 +287,27 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
             else
               RewardItems(reward: reward, showExp: true),
           ],
+          // 묶음 95 #479: 가방이 가득해 남은 것 — 팔기 / 버리기 (고르지 않고 넘기면 팔기)
+          if (controller case final c? when c.expeditionRest(ex) != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: BagRestBlock(
+                rest: c.expeditionRest(ex)!,
+                onSell: () => c.settleExpeditionRest(ex),
+                onDiscard: () => c.settleExpeditionRest(ex, sell: false),
+              ),
+            ),
           const SizedBox(height: 14),
           if (more != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Text(more!,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: AppColors.textMuted, fontSize: 12)),
+                  textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
             ),
           // 묶음 15 #103: 광고 보고 기본 보상 두 배 · 한 번 더 보내기
-          if (controller case final c?)
-            _AdRewards(controller: c, ex: ex, onDoubled: _doubled),
+          if (controller case final c?) _AdRewards(controller: c, ex: ex, onDoubled: _doubled),
           GoldButton(
-            label: more != null &&
-                    more!.split(' / ').first != more!.split(' / ').last
-                ? '다음'
-                : '좋아요',
+            label: more != null && more!.split(' / ').first != more!.split(' / ').last ? '다음' : '좋아요',
             height: 46,
             onPressed: () => Navigator.of(context).pop(),
           ),
@@ -325,7 +316,6 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
     );
   }
 }
-
 
 class _AdRewards extends StatefulWidget {
   const _AdRewards({required this.controller, required this.ex, this.onDoubled});
@@ -349,36 +339,41 @@ class _AdRewardsState extends State<_AdRewards> {
     final ex = widget.ex;
     final canDouble = !_doubled && c.canDoubleExpedition(ex);
     // 묶음 90 #446: 하루 5번까지 — 다 쓰면 흐리게 + 「오늘 두 배는 다 썼어요」
-    final usedUp = !_doubled && !canDouble && c.adsReady && c.expeditionDoublesLeft <= 0 &&
-        ex.cleared == true && ex.baseReward.isNotEmpty && !ex.adUsed.contains('double');
+    final usedUp = !_doubled &&
+        !canDouble &&
+        c.adsReady &&
+        c.expeditionDoublesLeft <= 0 &&
+        ex.cleared == true &&
+        ex.baseReward.isNotEmpty &&
+        !ex.adUsed.contains('double');
     if (!canDouble && !_doubled && !usedUp) return const SizedBox.shrink();
     final per = AppController.expeditionDoublePerDay;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(children: [
         Expanded(
-            child: AdButton(
-              key: const Key('adDouble'),
-              label: _doubled
-                  ? '두 배 받았어요'
-                  : usedUp
-                      ? '오늘 두 배는 다 썼어요'
-                      : '광고 보고 두 배 · 오늘 ${c.expeditionDoublesToday}/$per',
-              height: 42,
-              onPressed: _doubled || usedUp
-                  ? null
-                  : () async {
-                      final ok = await c.adDoubleExpedition(ex);
-                      if (!mounted) return;
-                      if (ok) {
-                        setState(() => _doubled = true);
-                        widget.onDoubled?.call();
-                      } else {
-                        showTopNotice(this.context, '광고를 불러오지 못했어요.');
-                      }
-                    },
-            ),
+          child: AdButton(
+            key: const Key('adDouble'),
+            label: _doubled
+                ? '두 배 받았어요'
+                : usedUp
+                    ? '오늘 두 배는 다 썼어요'
+                    : '광고 보고 두 배 · 오늘 ${c.expeditionDoublesToday}/$per',
+            height: 42,
+            onPressed: _doubled || usedUp
+                ? null
+                : () async {
+                    final ok = await c.adDoubleExpedition(ex);
+                    if (!mounted) return;
+                    if (ok) {
+                      setState(() => _doubled = true);
+                      widget.onDoubled?.call();
+                    } else {
+                      showTopNotice(this.context, '광고를 불러오지 못했어요.');
+                    }
+                  },
           ),
+        ),
       ]),
     );
   }

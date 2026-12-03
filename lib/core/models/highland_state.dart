@@ -121,6 +121,7 @@ class HighlandState {
     this.cleared = false,
     this.amDay,
     this.amIsle,
+    this.amFresh = false,
     this.featherDay,
     this.featherGot = 0,
     this.climb,
@@ -170,6 +171,9 @@ class HighlandState {
   final String? amDay;
   final int? amIsle;
 
+  /// 묶음 95 #475: 그날 아침 섬이 아직 수호자를 못 쓰러뜨린 섬이었는지 (아니면 저녁은 못 깬 섬)
+  final bool amFresh;
+
   /// 걸어서 받은 깃털 (그날 · 개수)
   final String? featherDay;
   final int featherGot;
@@ -191,6 +195,7 @@ class HighlandState {
     bool? cleared,
     String? amDay,
     int? amIsle,
+    bool? amFresh,
     String? featherDay,
     int? featherGot,
     SkyClimb? Function()? climb,
@@ -212,6 +217,7 @@ class HighlandState {
         cleared: cleared ?? this.cleared,
         amDay: amDay ?? this.amDay,
         amIsle: amIsle ?? this.amIsle,
+        amFresh: amFresh ?? this.amFresh,
         featherDay: featherDay ?? this.featherDay,
         featherGot: featherGot ?? this.featherGot,
         climb: climb != null ? climb() : this.climb,
@@ -235,6 +241,7 @@ class HighlandState {
         if (cleared) 'cleared': true,
         if (amDay != null) 'amDay': amDay,
         if (amIsle != null) 'amIsle': amIsle,
+        if (amFresh) 'amFresh': true,
         if (featherDay != null) 'featherDay': featherDay,
         if (featherGot > 0) 'featherGot': featherGot,
         if (climb != null) 'climb': climb!.toJson(),
@@ -260,6 +267,7 @@ class HighlandState {
         cleared: j['cleared'] == true,
         amDay: j['amDay'] as String?,
         amIsle: (j['amIsle'] as num?)?.toInt(),
+        amFresh: j['amFresh'] == true,
         featherDay: j['featherDay'] as String?,
         featherGot: ((j['featherGot'] as num?) ?? 0).toInt(),
         climb: SkyClimb.fromJson(j['climb']),

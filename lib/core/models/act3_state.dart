@@ -146,6 +146,7 @@ class Act3State {
     this.choice,
     this.lunch = 0,
     this.innDay,
+    this.lunchDay,
     this.found = const {},
   });
 
@@ -171,6 +172,9 @@ class Act3State {
 
   /// 천막 여관에서 여정 기력을 받은 날
   final String? innDay;
+
+  /// 묶음 95 #476: 아르카 여관 마르타에게 도시락을 다시 받은 날
+  final String? lunchDay;
 
   /// 한 번이라도 얻은 이름 있는 장비 (모음)
   final Set<String> found;
@@ -247,6 +251,7 @@ class Act3State {
     String? choice,
     int? lunch,
     String? innDay,
+    String? lunchDay,
     Set<String>? found,
   }) =>
       Act3State(
@@ -276,6 +281,7 @@ class Act3State {
         choice: choice ?? this.choice,
         lunch: lunch ?? this.lunch,
         innDay: innDay ?? this.innDay,
+        lunchDay: lunchDay ?? this.lunchDay,
         found: found ?? this.found,
       );
 
@@ -312,6 +318,7 @@ class Act3State {
         if (choice != null) 'choice': choice,
         if (lunch > 0) 'lunch': lunch,
         if (innDay != null) 'innDay': innDay,
+        if (lunchDay != null) 'lunchDay': lunchDay,
         if (found.isNotEmpty) 'found': found.toList(),
       };
 
@@ -345,6 +352,7 @@ class Act3State {
         choice: j['choice'] as String?,
         lunch: ((j['lunch'] as num?) ?? 0).toInt(),
         innDay: j['innDay'] as String?,
+        lunchDay: j['lunchDay'] as String?,
         found: {for (final f in (j['found'] as List?) ?? const []) '$f'},
       );
 

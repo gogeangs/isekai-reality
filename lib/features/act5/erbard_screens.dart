@@ -10,6 +10,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../../theme/top_notice.dart';
 import '../act4/act4_screens.dart' show showAct4Pending;
+import '../battle/bag_rest_block.dart' show BattleRestBlock;
 import '../battle/battle_view.dart';
 import '../battle/hero_rig.dart' show weaponKindOf;
 import '../party/party_flag.dart';

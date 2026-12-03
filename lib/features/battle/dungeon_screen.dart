@@ -1,6 +1,8 @@
 import '../pets/egg_news.dart';
 import 'package:flutter/material.dart';
 
+import 'bag_rest_block.dart';
+
 import '../../app_controller.dart';
 import '../../core/format.dart';
 import '../../core/rules/rules.dart';
@@ -530,6 +532,8 @@ class _DungeonScreenState extends State<DungeonScreen> {
               // 얻은 것 한 줄 (넘치면 옆으로 넘김, 누르면 이름)
               Expanded(child: RewardStrip(reward: _c.lastReward)),
             ]),
+            // 묶음 95 #479: 도중에 끝난 판에서 가방이 가득해 남은 것
+            BattleRestBlock(controller: _c),
           ],
         ),
       ),

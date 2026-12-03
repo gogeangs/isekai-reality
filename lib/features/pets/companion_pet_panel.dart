@@ -33,8 +33,8 @@ class CompanionPetPanel extends StatelessWidget {
             for (final e in c.activeExpeditions)
               if (e.petUid != null) e.petUid!,
           };
-          void open([String? uid]) => Navigator.of(context)
-              .push(MaterialPageRoute<void>(builder: (_) => PetScreen(controller: c, focus: uid)));
+          void open([String? uid]) =>
+              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PetScreen(controller: c, focus: uid)));
           return Padding(
             padding: const EdgeInsets.only(top: 10),
             child: Container(
@@ -65,30 +65,36 @@ class CompanionPetPanel extends StatelessWidget {
                       key: Key('statusPetNone'),
                       style: TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w700))
                 else
-                  GridView.count(
-                    key: const Key('statusPetGrid'),
-                    crossAxisCount: 3,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    padding: EdgeInsets.zero,
-                    mainAxisSpacing: 6,
-                    crossAxisSpacing: 6,
-                    childAspectRatio: 0.86,
-                    children: [
-                      for (final p in all.take(shown))
-                        _PetTile(
-                          pet: p,
-                          together: p.uid == comp?.uid,
-                          badge: away.contains(p.uid)
-                              ? '원정 중'
-                              : c.petInTraining(p.uid)
-                                  ? '훈련 중'
-                                  : null,
-                          onTap: () => open(p.uid),
-                          dot: c.evoDot && c.canEvolveNow(p),
-                        ),
-                    ],
-                  ),
+                  // 묶음 95 #481: 그림을 칸 폭의 약 85%로 (이름 · Lv · 「함께」 · 빨간 점이 가리지 않게 칸을 늘림)
+                  LayoutBuilder(builder: (context, box) {
+                    final tileW = (box.maxWidth - 12) / 3;
+                    final art = (tileW * petTileArtRatio).floorToDouble();
+                    return GridView.count(
+                      key: const Key('statusPetGrid'),
+                      crossAxisCount: 3,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.zero,
+                      mainAxisSpacing: 6,
+                      crossAxisSpacing: 6,
+                      childAspectRatio: tileW / (art + petTileTextH),
+                      children: [
+                        for (final p in all.take(shown))
+                          _PetTile(
+                            pet: p,
+                            art: art,
+                            together: p.uid == comp?.uid,
+                            badge: away.contains(p.uid)
+                                ? '원정 중'
+                                : c.petInTraining(p.uid)
+                                    ? '훈련 중'
+                                    : null,
+                            onTap: () => open(p.uid),
+                            dot: c.evoDot && c.canEvolveNow(p),
+                          ),
+                      ],
+                    );
+                  }),
                 if (all.length > shown) ...[
                   const SizedBox(height: 8),
                   FrameButton(
@@ -106,8 +112,16 @@ class CompanionPetPanel extends StatelessWidget {
       );
 }
 
+/// 묶음 95 #481: 상태 「내 펫」 그림 = 칸 폭의 85% · 그림 아래 이름 · Lv 줄과 위아래 여백 몫
+const double petTileArtRatio = 0.85;
+const double petTileTextH = 46;
+
 class _PetTile extends StatelessWidget {
-  const _PetTile({required this.pet, required this.together, this.badge, required this.onTap, this.dot = false});
+  const _PetTile(
+      {required this.pet, required this.together, this.badge, required this.onTap, this.dot = false, this.art = 56});
+
+  /// 그림 크기
+  final double art;
 
   /// 묶음 92 #459: 진화할 수 있음
   final bool dot;
@@ -130,7 +144,9 @@ class _PetTile extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 6, 4, 4),
       child: Stack(clipBehavior: Clip.none, children: [
         Column(children: [
-          Expanded(child: Center(child: PetArt.of(pet, size: 56))),
+          Expanded(
+              child:
+                  Center(child: KeyedSubtree(key: Key('statusPetArt_${pet.uid}'), child: PetArt.of(pet, size: art)))),
           Text(pet.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -158,7 +174,8 @@ class _PetTile extends StatelessWidget {
               key: const Key('statusPetTogether'),
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
               decoration: BoxDecoration(color: AppColors.goldBright, borderRadius: BorderRadius.circular(8)),
-              child: const Text('함께', style: TextStyle(color: AppColors.night, fontSize: 10.5, fontWeight: FontWeight.w900)),
+              child: const Text('함께',
+                  style: TextStyle(color: AppColors.night, fontSize: 10.5, fontWeight: FontWeight.w900)),
             ),
           ),
         if (badge != null)
@@ -170,7 +187,8 @@ class _PetTile extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
                 decoration: BoxDecoration(color: const Color(0xCC0B0D26), borderRadius: BorderRadius.circular(8)),
-                child: Text(badge!, style: const TextStyle(color: AppColors.text, fontSize: 10.5, fontWeight: FontWeight.w800)),
+                child: Text(badge!,
+                    style: const TextStyle(color: AppColors.text, fontSize: 10.5, fontWeight: FontWeight.w800)),
               ),
             ),
           ),

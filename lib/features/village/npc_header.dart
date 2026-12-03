@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../app_controller.dart';
@@ -23,6 +24,7 @@ class NpcHeader extends StatefulWidget {
     this.guide,
     this.situation,
     this.tabLine,
+    this.say,
   });
 
   final AppController controller;
@@ -30,6 +32,9 @@ class NpcHeader extends StatefulWidget {
   final String? guide;
   final String? situation;
   final String? tabLine;
+
+  /// 묶음 95: 화면에서 마을 사람이 바로 할 말 (값이 바뀌면 말풍선으로)
+  final ValueListenable<String?>? say;
 
   @override
   State<NpcHeader> createState() => _NpcHeaderState();
@@ -67,10 +72,20 @@ class _NpcHeaderState extends State<NpcHeader> {
         : widget.tabLine ?? TalkTurns.next(_who, _talk.lines.isEmpty ? [_talk.first] : _talk.lines);
     _open = true;
     _autoClose();
+    widget.say?.addListener(_onSay);
+  }
+
+  void _onSay() {
+    final l = widget.say?.value;
+    if (l != null && mounted) {
+      _dismissed = false;
+      _say(l);
+    }
   }
 
   @override
   void dispose() {
+    widget.say?.removeListener(_onSay);
     _close?.cancel();
     super.dispose();
   }
@@ -140,7 +155,8 @@ class _NpcHeaderState extends State<NpcHeader> {
                       Flexible(
                         child: Text(info.role,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Color(0xFFE6DCC4), fontSize: 12, fontWeight: FontWeight.w600)),
+                            style:
+                                const TextStyle(color: Color(0xFFE6DCC4), fontSize: 12, fontWeight: FontWeight.w600)),
                       ),
                     ]),
                   ),
@@ -171,7 +187,10 @@ class _NpcHeaderState extends State<NpcHeader> {
                             child: KText(line,
                                 key: Key('npcLine_${widget.npc.name}'),
                                 style: const TextStyle(
-                                    color: Color(0xFF3A2614), fontSize: 13.5, height: 1.35, fontWeight: FontWeight.w600)),
+                                    color: Color(0xFF3A2614),
+                                    fontSize: 13.5,
+                                    height: 1.35,
+                                    fontWeight: FontWeight.w600)),
                           ),
                         ),
                       ),
@@ -205,17 +224,13 @@ class NpcFace extends StatelessWidget {
           color: AppColors.abyss,
           border: Border.all(color: AppColors.goldBright, width: 2),
           boxShadow: [
-            BoxShadow(
-                color: AppColors.gold.withValues(alpha: 0.35), blurRadius: 8),
+            BoxShadow(color: AppColors.gold.withValues(alpha: 0.35), blurRadius: 8),
           ],
         ),
         child: ClipOval(
           child: Image.asset(VillageRules.npc(npc).asset,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const Icon(Icons.person_rounded,
-                  color: AppColors.goldBright)),
+              errorBuilder: (_, __, ___) => const Icon(Icons.person_rounded, color: AppColors.goldBright)),
         ),
       );
 }
-
-

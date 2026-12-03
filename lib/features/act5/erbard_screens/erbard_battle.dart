@@ -44,7 +44,12 @@ class _ErbardBattleScreenState extends State<ErbardBattleScreen> {
     _done = true;
     if (widget.hunt) {
       final h = await c.finishErbardHunt(widget.battle);
-      if (mounted) setState(() => _h = h);
+      if (!mounted) return;
+      setState(() => _h = h);
+      // 묶음 95 #482: 동료 장비가 망가졌으면 위 알림
+      for (final line in c.takeAllyBroken()) {
+        showTopNoticeQueued(context, line, icon: Icons.build_rounded);
+      }
     } else {
       final r = await c.finishErbardFight(widget.battle);
       if (mounted) setState(() => _r = r);
@@ -145,6 +150,8 @@ class _ErbardBattleScreenState extends State<ErbardBattleScreen> {
             const SizedBox(height: 6),
             Text('남은 공성권 ${c.siegeTickets}장', style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
           ],
+          // 묶음 95 #479: 사냥에서 가방이 가득해 남은 것
+          if (widget.hunt) BattleRestBlock(controller: c),
         ],
       ]),
     );

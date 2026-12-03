@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'armory.dart';
+
 /// 정령·펫 원정 하나 (11-11 #38: 펫마다 하나씩 동시에)
 class Expedition {
   const Expedition({
@@ -27,8 +29,14 @@ class Expedition {
     this.sky = false,
     this.hpLost = 0,
     this.mpLost = 0,
+    this.over = const {},
+    this.overEquips = const [],
     bool? back,
   }) : back = back ?? cleared != null;
+
+  /// 묶음 95 #479: 가방이 가득해 들어가지 못한 것 (결과 창 팔기 / 버리기, 넘기면 팔기)
+  final Map<String, int> over;
+  final List<EquipItem> overEquips;
 
   /// 묶음 82 #381: 따라간 주인공이 이 원정에서 줄어든 HP · 직업 MP
   final int hpLost;
@@ -65,6 +73,9 @@ class Expedition {
     DateTime? returnAt,
     Set<String>? adUsed,
     bool? back,
+    Map<String, int>? over,
+    List<EquipItem>? overEquips,
+    bool clearOver = false,
   }) =>
       Expedition(
         spawnId: spawnId,
@@ -91,6 +102,8 @@ class Expedition {
         sky: sky,
         hpLost: hpLost,
         mpLost: mpLost,
+        over: clearOver ? const {} : over ?? this.over,
+        overEquips: clearOver ? const [] : overEquips ?? this.overEquips,
         back: back ?? this.back,
       );
 
@@ -172,13 +185,11 @@ class Expedition {
   double tAt(DateTime now) {
     if (now.isBefore(arriveAt)) {
       final total = arriveAt.difference(startedAt).inMilliseconds;
-      return (total <= 0 ? 1.0 : now.difference(startedAt).inMilliseconds / total)
-          .clamp(0.0, 1.0);
+      return (total <= 0 ? 1.0 : now.difference(startedAt).inMilliseconds / total).clamp(0.0, 1.0);
     }
     if (now.isBefore(returnAt)) {
       final total = returnAt.difference(arriveAt).inMilliseconds;
-      return (1 - (total <= 0 ? 1.0 : now.difference(arriveAt).inMilliseconds / total))
-          .clamp(0.0, 1.0);
+      return (1 - (total <= 0 ? 1.0 : now.difference(arriveAt).inMilliseconds / total)).clamp(0.0, 1.0);
     }
     return 0;
   }
@@ -196,8 +207,7 @@ class Expedition {
   }
 
   /// 길의 [a]~[b] 구간 (b < a 면 거꾸로)
-  static List<(double, double)> subPath(
-      List<(double, double)> pts, double a, double b) {
+  static List<(double, double)> subPath(List<(double, double)> pts, double a, double b) {
     if (a > b) return subPath(pts, b, a).reversed.toList();
     if (pts.length < 2) return pts;
     final lens = <double>[0];
@@ -254,7 +264,9 @@ class Expedition {
           Map<String, int>? baseReward,
           bool newSpecies = false,
           int hpLost = 0,
-          int mpLost = 0}) =>
+          int mpLost = 0,
+          Map<String, int> over = const {},
+          List<EquipItem> overEquips = const []}) =>
       Expedition(
         spawnId: spawnId,
         monster: monster,
@@ -280,6 +292,8 @@ class Expedition {
         sky: sky,
         hpLost: hpLost,
         mpLost: mpLost,
+        over: over,
+        overEquips: overEquips,
         back: false,
       );
 
@@ -300,7 +314,10 @@ class Expedition {
         'escaped': escaped,
         'reward': reward,
         'newSpecies': newSpecies,
-        if (route.isNotEmpty) 'route': [for (final p in route) [p.$1, p.$2]],
+        if (route.isNotEmpty)
+          'route': [
+            for (final p in route) [p.$1, p.$2]
+          ],
         if (petUid != null) 'petUid': petUid,
         if (petName != null) 'petName': petName,
         if (baseReward.isNotEmpty) 'baseReward': baseReward,
@@ -308,6 +325,8 @@ class Expedition {
         if (sky) 'sky': true,
         if (hpLost > 0) 'hpLost': hpLost,
         if (mpLost > 0) 'mpLost': mpLost,
+        if (over.isNotEmpty) 'over': over,
+        if (overEquips.isNotEmpty) 'overEquips': [for (final e in overEquips) e.toJson()],
         'back': back,
       };
 
@@ -327,8 +346,7 @@ class Expedition {
         cleared: j['cleared'] as bool?,
         escaped: j['escaped'] as bool? ?? false,
         reward: {
-          for (final e in ((j['reward'] as Map?) ?? const {}).entries)
-            e.key as String: (e.value as num).toInt(),
+          for (final e in ((j['reward'] as Map?) ?? const {}).entries) e.key as String: (e.value as num).toInt(),
         },
         newSpecies: j['newSpecies'] as bool? ?? false,
         petUid: j['petUid'] as String?,
@@ -336,9 +354,17 @@ class Expedition {
         sky: j['sky'] == true,
         hpLost: (j['hpLost'] as num?)?.toInt() ?? 0,
         mpLost: (j['mpLost'] as num?)?.toInt() ?? 0,
+        over: {
+          for (final e in ((j['over'] as Map?) ?? const {}).entries)
+            if (e.value is num) e.key as String: (e.value as num).toInt(),
+        },
+        overEquips: [
+          for (final raw in (j['overEquips'] as List?) ?? const [])
+            if (raw is Map)
+              if (EquipItem.fromJson(Map<String, dynamic>.from(raw)) case final it?) it,
+        ],
         baseReward: {
-          for (final e in ((j['baseReward'] as Map?) ?? const {}).entries)
-            e.key as String: (e.value as num).toInt(),
+          for (final e in ((j['baseReward'] as Map?) ?? const {}).entries) e.key as String: (e.value as num).toInt(),
         },
         adUsed: {
           for (final a in (j['adUsed'] as List?) ?? const []) a as String,
@@ -402,8 +428,7 @@ class SpotTrip {
   DateTime get returnAt => (foughtAt ?? waitUntil).add(oneWay);
 
   /// 그 자리에서 기다리는 중 (싸울 수 있음)
-  bool waiting(DateTime now) =>
-      foughtAt == null && !now.isBefore(arriveAt) && now.isBefore(waitUntil);
+  bool waiting(DateTime now) => foughtAt == null && !now.isBefore(arriveAt) && now.isBefore(waitUntil);
 
   bool going(DateTime now) => now.isBefore(arriveAt);
   bool done(DateTime now) => !now.isBefore(returnAt);
@@ -607,9 +632,7 @@ class Vitals {
         mpAt: j['mpAt'] == null ? null : DateTime.parse(j['mpAt'] as String),
         stepsDay: j['stepsDay'] as String?,
         stepsCounted: (j['stepsCounted'] as num?)?.toInt() ?? 0,
-        restStartedAt: j['restStartedAt'] == null
-            ? null
-            : DateTime.parse(j['restStartedAt'] as String),
+        restStartedAt: j['restStartedAt'] == null ? null : DateTime.parse(j['restStartedAt'] as String),
         restAt: j['restAt'] is String ? DateTime.tryParse(j['restAt'] as String) : null,
         restCarry: [
           for (final x in (j['restCarry'] as List?) ?? const [0, 0, 0]) (x as num).toDouble(),
@@ -620,8 +643,7 @@ class Vitals {
         restFullSeen: j['restFullSeen'] as bool? ?? false,
         // 예전 저장본은 원정 하나 ('expedition')
         expeditions: [
-          for (final e in (j['expeditions'] as List?) ??
-              [if (j['expedition'] != null) j['expedition']])
+          for (final e in (j['expeditions'] as List?) ?? [if (j['expedition'] != null) j['expedition']])
             Expedition.fromJson(Map<String, dynamic>.from(e as Map)),
         ],
         compassReady: j['compassReady'] as bool? ?? false,

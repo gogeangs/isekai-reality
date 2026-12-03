@@ -86,7 +86,8 @@ extension ExpeditionOps on AppController {
       for (final e in b.entries)
         if (Materials.byName(e.key) case final m?) m: e.value,
     };
-    await _grant(b[Wallet.gold] ?? 0, b[Wallet.manaStone] ?? 0, mats);
+    final rest = await _expeditionLoot(() => _grant(b[Wallet.gold] ?? 0, b[Wallet.manaStone] ?? 0, mats));
+    if (rest != null) await _addExpeditionRest(ex, rest);
     final exp = b['exp'] ?? 0;
     if (exp > 0) {
       final today = await _todayRecord();
@@ -622,6 +623,12 @@ extension ExpeditionOps on AppController {
         if (!drop(e)) e,
     ];
     if (keep.length == _vitals.expeditions.length) return;
+    // 묶음 95 #479: 팔기 / 버리기를 고르지 않고 넘긴 넘친 것은 팔기 (위 알림)
+    for (final e in _vitals.expeditions) {
+      if (!drop(e)) continue;
+      final r = _restOf(e.over, e.overEquips);
+      if (r != null) await _creditRest(r, auto: true);
+    }
     _vitals = _vitals.copyWith(expeditions: keep);
     await store.saveVitals(_vitals);
     _notify();
@@ -633,10 +640,29 @@ extension ExpeditionOps on AppController {
   Future<void> _resolveExpedition(Expedition ex) async {
     _resolving = true;
     try {
-      await _resolveExpeditionInner(ex);
+      // 묶음 95 #479: 가방이 가득해 넘친 것은 원정 결과 창에서 팔기 / 버리기 (우편함 아님)
+      final rest = await _expeditionLoot(() => _resolveExpeditionInner(ex));
+      if (rest != null) await _addExpeditionRest(ex, rest);
     } finally {
       _resolving = false;
     }
+  }
+
+  Future<void> _addExpeditionRest(Expedition ex, BagRest rest) async {
+    _vitals = _vitals.copyWith(expeditions: [
+      for (final e in _vitals.expeditions)
+        if (e.spawnId == ex.spawnId && e.petUid == ex.petUid)
+          e.copy(
+            over: {
+              ...e.over,
+              for (final r in rest.mats.entries) r.key: (e.over[r.key] ?? 0) + r.value,
+            },
+            overEquips: [...e.overEquips, ...rest.equips],
+          )
+        else
+          e,
+    ]);
+    await store.saveVitals(_vitals);
   }
 
   /// 묶음 82 #381: 따라간 주인공 — 전투 칸 직업 스킬을 MP로 자동 (모자라면 보통 공격 · 정령 일격만)

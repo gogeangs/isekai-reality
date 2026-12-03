@@ -24,9 +24,8 @@ extension _ShellPopups on _HomeShellState {
           from: pending.from,
           to: pending.to,
           healedFrom: before,
-          title: widget.controller.equippedTitle == null
-              ? null
-              : TitleRules.info(widget.controller.equippedTitle!).name,
+          title:
+              widget.controller.equippedTitle == null ? null : TitleRules.info(widget.controller.equippedTitle!).name,
         ),
       );
       await widget.controller.acknowledgeLevelUp();
@@ -87,16 +86,8 @@ extension _ShellPopups on _HomeShellState {
               spiritName: c.firstSpiritName,
               line: line,
               actions: [
-                (
-                  const Key('keepRecordLogin'),
-                  '로그인',
-                  () => Navigator.pop(d, true)
-                ),
-                (
-                  const Key('keepRecordLater'),
-                  '나중에',
-                  () => Navigator.pop(d, false)
-                ),
+                (const Key('keepRecordLogin'), '로그인', () => Navigator.pop(d, true)),
+                (const Key('keepRecordLater'), '나중에', () => Navigator.pop(d, false)),
               ],
             )
           : GameAlert(
@@ -127,16 +118,12 @@ extension _ShellPopups on _HomeShellState {
       builder: (s) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-          child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final p in c.loginProviders) ...[
-                  LoginButton(
-                      provider: p, onPressed: () => Navigator.pop(s, p)),
-                  const SizedBox(height: 8),
-                ],
-              ]),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            for (final p in c.loginProviders) ...[
+              LoginButton(provider: p, onPressed: () => Navigator.pop(s, p)),
+              const SizedBox(height: 8),
+            ],
+          ]),
         ),
       ),
     );
@@ -160,22 +147,19 @@ extension _ShellPopups on _HomeShellState {
     }
     final done = c.finishedExpeditions;
     // 묶음 20 #160: 튜토리얼 중에는 튜토리얼 원정 결과만 (나머지는 끝난 뒤)
-    if (c.inTutorial &&
-        !done.any((e) => AppController.isTutorialSpawn(e.spawnId))) {
+    if (c.inTutorial && !done.any((e) => AppController.isTutorialSpawn(e.spawnId))) {
       return;
     }
     // 지도에서는 원정 띠가 반짝이고, 눌러야 결과 카드를 연다 (11-11 #78)
     // 튜토리얼 원정은 지도에 있어도 바로 결과 카드 (#151)
-    final onMap = _tab == _HomeShellState.tMap &&
-        !done.any((e) => AppController.isTutorialSpawn(e.spawnId));
+    final onMap = _tab == _HomeShellState.tMap && !done.any((e) => AppController.isTutorialSpawn(e.spawnId));
     if (!c.justRested && (done.isEmpty || onMap)) return;
     _noticeShowing = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       if (c.justRested) {
         // 가벼운 알림은 위쪽 띠로만 (#131)
-        showTopNoticeQueued(context,
-            c.jobsOpen ? 'HP · MP · 기력이 가득 찼어요' : 'HP · 기력이 가득 찼어요'); // 묶음 81 #373
+        showTopNoticeQueued(context, c.jobsOpen ? 'HP · MP · 기력이 가득 찼어요' : 'HP · 기력이 가득 찼어요'); // 묶음 81 #373
         c.clearJustRested();
       } else {
         await _showExpeditionResults(done);
@@ -208,18 +192,12 @@ extension _ShellPopups on _HomeShellState {
         actions: ios
             ? [
                 TextButton(
-                    key: const Key('adConsentYes'),
-                    onPressed: () => Navigator.pop(d, true),
-                    child: const Text('알겠어')),
+                    key: const Key('adConsentYes'), onPressed: () => Navigator.pop(d, true), child: const Text('알겠어')),
               ]
             : [
+                TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('허용 안 함')),
                 TextButton(
-                    onPressed: () => Navigator.pop(d, false),
-                    child: const Text('허용 안 함')),
-                TextButton(
-                    key: const Key('adConsentYes'),
-                    onPressed: () => Navigator.pop(d, true),
-                    child: const Text('허용')),
+                    key: const Key('adConsentYes'), onPressed: () => Navigator.pop(d, true), child: const Text('허용')),
               ],
       ),
     );
@@ -232,13 +210,16 @@ extension _ShellPopups on _HomeShellState {
   /// 원정 결과 금테 카드 (11-11 #51). 여러 마리가 함께 돌아오면 차례로
   Future<void> _showExpeditionResults(List<Expedition> done) async {
     final c = widget.controller;
+    // 묶음 95 #479: 여러 원정이 한꺼번에 돌아오면 가방에 못 들어간 것은 팔기 + 위 알림
+    if (done.length > 1) {
+      for (final ex in done) {
+        await c.settleExpeditionRest(ex, auto: true);
+      }
+    }
     for (final ex in done) {
       if (!mounted) break;
       await showExpeditionResult(context, ex, ex.petName ?? c.firstSpiritName,
-          controller: c,
-          more: done.length > 1
-              ? '${done.indexOf(ex) + 1} / ${done.length}'
-              : null);
+          controller: c, more: done.length > 1 ? '${done.indexOf(ex) + 1} / ${done.length}' : null);
       await c.acknowledgeExpedition(ex);
     }
   }
@@ -247,19 +228,14 @@ extension _ShellPopups on _HomeShellState {
   /// 칭호·원정·편지 같은 다른 창은 그 뒤로.
   void _maybeShowFarewell() {
     final c = widget.controller;
-    if (!c.farewellPending ||
-        _popupBusy ||
-        c.pendingLevelUp != null ||
-        c.holdNotices ||
-        c.inTutorial) {
+    if (!c.farewellPending || _popupBusy || c.pendingLevelUp != null || c.holdNotices || c.inTutorial) {
       return;
     }
     _farewellShowing = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-          fullscreenDialog: true,
-          builder: (_) => FarewellScreen(controller: c)));
+      await Navigator.of(context)
+          .push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => FarewellScreen(controller: c)));
       _farewellShowing = false;
       _kick();
     });
@@ -268,18 +244,14 @@ extension _ShellPopups on _HomeShellState {
   /// Lv.15 직업 각성 (묶음 30 #55): 레벨업 창(·이별 컷신) 바로 다음
   void _maybeShowJobAwaken() {
     final c = widget.controller;
-    if (!c.jobAwakenPending ||
-        _popupBusy ||
-        c.pendingLevelUp != null ||
-        c.holdNotices) {
+    if (!c.jobAwakenPending || _popupBusy || c.pendingLevelUp != null || c.holdNotices) {
       return;
     }
     _jobShowing = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-          fullscreenDialog: true,
-          builder: (_) => JobAwakenScreen(controller: c)));
+      await Navigator.of(context)
+          .push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => JobAwakenScreen(controller: c)));
       _jobShowing = false;
       _kick();
     });
@@ -288,19 +260,15 @@ extension _ShellPopups on _HomeShellState {
   /// 묶음 34: 결말을 보다 앱을 껐으면 다음에 켤 때 다시 · 결말 뒤 Lv.21이 되면 한 줄
   void _maybeShowAct2() {
     final c = widget.controller;
-    if (_popupBusy ||
-        c.pendingLevelUp != null ||
-        c.holdNotices ||
-        c.inTutorial) {
+    if (_popupBusy || c.pendingLevelUp != null || c.holdNotices || c.inTutorial) {
       return;
     }
     if (c.endingPending) {
       _endingShowing = true;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
-        await Navigator.of(context).push(MaterialPageRoute<void>(
-            fullscreenDialog: true,
-            builder: (_) => EndingScreen(controller: c)));
+        await Navigator.of(context)
+            .push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => EndingScreen(controller: c)));
         _endingShowing = false;
         _kick();
       });
@@ -310,8 +278,7 @@ extension _ShellPopups on _HomeShellState {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted || !c.bridgePending) return;
         unawaited(c.markBridgeShown());
-        showTopNoticeQueued(context, Act2Rules.bridgeLine,
-            icon: Icons.auto_awesome);
+        showTopNoticeQueued(context, Act2Rules.bridgeLine, icon: Icons.auto_awesome);
       });
       return;
     }
@@ -320,9 +287,8 @@ extension _ShellPopups on _HomeShellState {
       _endingShowing = true;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
-        await Navigator.of(context).push(MaterialPageRoute<void>(
-            fullscreenDialog: true,
-            builder: (_) => HighlandSceneScreen(controller: c)));
+        await Navigator.of(context)
+            .push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => HighlandSceneScreen(controller: c)));
         _endingShowing = false;
         _kick();
       });
@@ -337,9 +303,7 @@ extension _ShellPopups on _HomeShellState {
         if (!mounted) return;
         if ((act == 4 ? c.pendingAct4Scene : c.pendingAct5Scene)?.id == a4.id) {
           await Navigator.of(context).push(MaterialPageRoute<void>(
-              fullscreenDialog: true,
-              builder: (_) =>
-                  Act4SceneScreen(controller: c, scene: a4, act: act)));
+              fullscreenDialog: true, builder: (_) => Act4SceneScreen(controller: c, scene: a4, act: act)));
         }
         _endingShowing = false;
         _kick();
@@ -355,8 +319,7 @@ extension _ShellPopups on _HomeShellState {
     if (c.takeMockBanner()) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          showTopNoticeQueued(context, FairOps.mockLine,
-              icon: Icons.location_off_rounded);
+          showTopNoticeQueued(context, FairOps.mockLine, icon: Icons.location_off_rounded);
         }
       });
     }
@@ -368,8 +331,7 @@ extension _ShellPopups on _HomeShellState {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (note != null) {
-        showTopNoticeQueued(context, note,
-            icon: Icons.workspace_premium_rounded, image: art);
+        showTopNoticeQueued(context, note, icon: Icons.workspace_premium_rounded, image: art);
       }
       if (find) showTopNoticeQueued(context, '길에서 숨은 물건을 찾았어요!');
     });
@@ -398,12 +360,10 @@ extension _ShellPopups on _HomeShellState {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         if (stage != null) {
-          showTopNoticeQueued(
-              context, '${VillageRules.npc(stage.$1).name} · 「${stage.$2}」');
+          showTopNoticeQueued(context, '${VillageRules.npc(stage.$1).name} · 「${stage.$2}」');
         }
         if (small != null) {
-          showTopNoticeQueued(context,
-              '${josa(VillageRules.npc(small).name, '이/가')} 작은 부탁이 있대요');
+          showTopNoticeQueued(context, '${josa(VillageRules.npc(small).name, '이/가')} 작은 부탁이 있대요');
         }
       });
     }
@@ -439,26 +399,22 @@ extension _ShellPopups on _HomeShellState {
         await showDialog<void>(
           context: context,
           builder: (d) => GameAlert(
-            title: Text('${c.firstSpiritName}의 편지 · ${letter.title}',
-                style: AppText.title(19)),
+            title: Text('${c.firstSpiritName}의 편지 · ${letter.title}', style: AppText.title(19)),
             content: Column(mainAxisSize: MainAxisSize.min, children: [
               // 정령의 편지 그림 (없으면 글만)
               Image.asset('assets/images/letter_spirit.webp',
-                  height: 120,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                  height: 120, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
               KText(
                   '${letter.body}\n\n함께 온 선물: ${letter.giftLabel}\n'
                   '선물은 우편함에서 받아요. 편지는 우편함 「편지」에 남아요.',
                   style: const TextStyle(color: AppColors.text, height: 1.45)),
             ]),
             actions: [
-              TextButton(
-                  onPressed: () => Navigator.pop(d), child: const Text('나중에')),
+              TextButton(onPressed: () => Navigator.pop(d), child: const Text('나중에')),
               TextButton(
                   onPressed: () {
                     Navigator.pop(d);
-                    Navigator.of(context).push(MaterialPageRoute<void>(
-                        builder: (_) => MailScreen(controller: c)));
+                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MailScreen(controller: c)));
                   },
                   child: const Text('우편함 열기')),
             ],
@@ -490,33 +446,22 @@ extension _ShellPopups on _HomeShellState {
         builder: (d) => GameAlert(
           key: const Key('inviteJoin'),
           title: Text('파티에 들어갈까요?', style: AppText.title(19)),
-          content: KText(
-              c.cloud.signedIn
-                  ? '초대 코드 $code 파티에 들어가요.'
-                  : '초대 코드 $code 파티에 들어가려면 로그인이 필요해요. 주점 파티 탭으로 갈게요.',
+          content: KText(c.cloud.signedIn ? '초대 코드 $code 파티에 들어가요.' : '초대 코드 $code 파티에 들어가려면 로그인이 필요해요. 주점 파티 탭으로 갈게요.',
               style: const TextStyle(color: AppColors.text)),
           actions: [
+            TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('나중에')),
             TextButton(
-                onPressed: () => Navigator.pop(d, false),
-                child: const Text('나중에')),
-            TextButton(
-                key: const Key('inviteJoinYes'),
-                onPressed: () => Navigator.pop(d, true),
-                child: const Text('들어가기')),
+                key: const Key('inviteJoinYes'), onPressed: () => Navigator.pop(d, true), child: const Text('들어가기')),
           ],
         ),
       );
       if (yes == true && mounted) {
-        if (c.cloud.signedIn &&
-            c.party == null &&
-            await c.joinParty(code) &&
-            mounted) {
+        if (c.cloud.signedIn && c.party == null && await c.joinParty(code) && mounted) {
           showTopNoticeQueued(context, '파티에 들어갔어요!');
         }
         if (mounted) {
-          await Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => TavernScreen(
-                  controller: c, partyTab: true, inviteCode: code)));
+          await Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => TavernScreen(controller: c, partyTab: true, inviteCode: code)));
         }
       }
       _walkShowing = false;
@@ -545,28 +490,20 @@ extension _ShellPopups on _HomeShellState {
                       : '초대 코드 $code 길드에 들어가려면 로그인이 필요해요. 길드 회관으로 갈게요.',
               style: const TextStyle(color: AppColors.text)),
           actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(d, false),
-                child: Text(open ? '나중에' : '확인')),
+            TextButton(onPressed: () => Navigator.pop(d, false), child: Text(open ? '나중에' : '확인')),
             if (open)
               TextButton(
-                  key: const Key('guildInviteYes'),
-                  onPressed: () => Navigator.pop(d, true),
-                  child: const Text('들어가기')),
+                  key: const Key('guildInviteYes'), onPressed: () => Navigator.pop(d, true), child: const Text('들어가기')),
           ],
         ),
       );
       if (yes == true && mounted) {
-        if (c.cloud.signedIn &&
-            !(c.guild?.inGuild ?? false) &&
-            await c.joinGuild(code: code) &&
-            mounted) {
+        if (c.cloud.signedIn && !(c.guild?.inGuild ?? false) && await c.joinGuild(code: code) && mounted) {
           showTopNoticeQueued(context, '길드에 들어갔어요!');
         }
         if (mounted) {
-          await Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) =>
-                  GuildHallScreen(controller: c, inviteCode: code)));
+          await Navigator.of(context)
+              .push(MaterialPageRoute<void>(builder: (_) => GuildHallScreen(controller: c, inviteCode: code)));
         }
       }
       _walkShowing = false;
@@ -594,15 +531,10 @@ extension _ShellPopups on _HomeShellState {
           context: context,
           builder: (d) => GameAlert(
             title: Text('길가에서 반짝이는 것을 발견했어!', style: AppText.title(19)),
-            content: const KText('30분 안에 열어 보면 받을 수 있어요.',
-                style: TextStyle(color: AppColors.text)),
+            content: const KText('30분 안에 열어 보면 받을 수 있어요.', style: TextStyle(color: AppColors.text)),
             actions: [
-              TextButton(
-                  onPressed: () => Navigator.pop(d, false),
-                  child: const Text('나중에')),
-              TextButton(
-                  onPressed: () => Navigator.pop(d, true),
-                  child: const Text('열어 보기')),
+              TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('나중에')),
+              TextButton(onPressed: () => Navigator.pop(d, true), child: const Text('열어 보기')),
             ],
           ),
         );
@@ -624,8 +556,7 @@ extension _ShellPopups on _HomeShellState {
         if (!mounted) return;
         c.markPetCodexAnnounced();
         showTopNoticeQueued(context, '새 도감이 열렸어요',
-            icon: Icons.menu_book_rounded,
-            onTap: () => CodexPage.open(context, c));
+            icon: Icons.menu_book_rounded, onTap: () => CodexPage.open(context, c));
       });
     }
     // 묶음 70 #293: 처음 발견하면 위쪽 띠 「도감에 새로 올랐어요 · ○○」
@@ -638,8 +569,7 @@ extension _ShellPopups on _HomeShellState {
         for (final n in news) {
           if (!mounted) break;
           showTopNoticeQueued(context, '도감에 새로 올랐어요 · $n',
-              icon: Icons.menu_book_rounded,
-              onTap: () => CodexPage.open(context, c));
+              icon: Icons.menu_book_rounded, onTap: () => CodexPage.open(context, c));
         }
         _codexNoticing = false;
       });
@@ -664,8 +594,8 @@ extension _ShellPopups on _HomeShellState {
       _shownMerchant = merchant;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        showTopNoticeQueued(context, '떠돌이 상인이 왔어요 · ${c.merchantMinutesLeft}분',
-            icon: Icons.storefront_rounded, onTap: () {
+        showTopNoticeQueued(context, '떠돌이 상인이 왔어요 · ${c.merchantMinutesLeft}분', icon: Icons.storefront_rounded,
+            onTap: () {
           final at = c.merchantPoint;
           if (at == null) return;
           _set(() => _openTab(_HomeShellState.tMap));
@@ -681,8 +611,7 @@ extension _ShellPopups on _HomeShellState {
     if (c.holdNotices || !c.takeHpTip()) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showTopNoticeQueued(context, 'HP가 절반 아래야. 여관에서 쉬거나 물약을 마셔 봐!',
-          icon: Icons.favorite_rounded);
+      showTopNoticeQueued(context, 'HP가 절반 아래야. 여관에서 쉬거나 물약을 마셔 봐!', icon: Icons.favorite_rounded);
     });
   }
 
@@ -701,8 +630,7 @@ extension _ShellPopups on _HomeShellState {
       }
       // 묶음 27 #176: 예전 기록 시작 값으로 얻은 숙련도 칭호도 조용히 띠로
       if (c.titleIsQuiet(t)) {
-        showTopNoticeQueued(context, '새 칭호 「${TitleRules.info(t).name}」',
-            icon: Icons.military_tech_rounded);
+        showTopNoticeQueued(context, '새 칭호 「${TitleRules.info(t).name}」', icon: Icons.military_tech_rounded);
       } else {
         await showTitleCelebration(context, c, t);
       }
@@ -717,12 +645,16 @@ extension _ShellPopups on _HomeShellState {
   /// 홈 화면이 맨 위로 돌아왔을 때 한 번에 — 싸움 한 판에 여러 번 맡겨도 합쳐서 한 번
   void _maybeShowBagFull() {
     final c = widget.controller;
-    if (c.pendingBagMailed <= 0 && c.pendingBagShrunk <= 0) return;
+    if (c.pendingBagMailed <= 0 && c.pendingBagShrunk <= 0 && c.pendingBagSold <= 0) return;
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
       final full = c.takeBagMailed();
       final shrunk = c.takeBagShrunk();
+      final sold = c.takeBagSold();
+      if (sold.count > 0) {
+        showTopNoticeQueued(context, BagRest.soldNotice(sold.count, sold.gold), icon: Icons.sell_rounded);
+      }
       if (shrunk > 0) {
         showTopNoticeQueued(context, '가방 칸이 줄어 $shrunk개를 우편함에 넣었어요', icon: Icons.mail_rounded);
       }
@@ -764,8 +696,7 @@ extension _ShellPopups on _HomeShellState {
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
     if (!mounted || !c.ready || c.needsAwakening) return;
-    void push(Widget page) => Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => page));
+    void push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
     Navigator.of(context).popUntil((r) => r.isFirst);
     switch (NotifyId.targetOf(id)) {
       case NotifyTarget.expedition:

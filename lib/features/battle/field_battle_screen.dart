@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'bag_rest_block.dart';
+
 import '../pets/egg_news.dart';
 import '../smithy/equipment_view.dart' show MonGearGotBanner;
 import '../../core/models/armory.dart';
@@ -259,6 +261,8 @@ class _FieldBattleScreenState extends State<FieldBattleScreen> {
                       const SizedBox(height: 8),
                       RewardItems(reward: widget.controller.lastReward),
                     ],
+                    // 묶음 95 #479: 가방이 가득해 남은 것 — 팔기 / 버리기
+                    BattleRestBlock(controller: widget.controller),
                   ]),
                 ),
             ],

@@ -587,8 +587,9 @@ extension TutorialOps on AppController {
       return 0;
     }
     if (battle.phase != BattlePhase.cleared) return 0;
-    final exp = await _recordFieldPurify(spawn.id, spawn.monster, spawn.point,
-        mods: spawn.modifiers, count: battle.floors.length);
+    // 묶음 95 #479: 가방이 가득하면 넘친 것은 결과 창에서 팔기 / 버리기
+    final exp = await _battleLoot(() => _recordFieldPurify(spawn.id, spawn.monster, spawn.point,
+        mods: spawn.modifiers, count: battle.floors.length));
     // 묶음 27 #176: 직접 사냥해서 이기면 전투 숙련도 (그때 든 무기 · 그 몬스터)
     final w = _weaponKind;
     await gainMastery(

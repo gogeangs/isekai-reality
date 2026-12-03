@@ -102,7 +102,10 @@ extension Act3Ops on AppController {
   /// 동료 탭을 열면 모두 본 것으로
   Future<void> seeNewAllies() async {
     if (!_act3.flags.any((f) => f.startsWith('new:'))) return;
-    _act3 = _act3.copyWith(flags: {for (final f in _act3.flags) if (!f.startsWith('new:')) f});
+    _act3 = _act3.copyWith(flags: {
+      for (final f in _act3.flags)
+        if (!f.startsWith('new:')) f
+    });
     await _saveAct3();
     _notify();
   }
@@ -126,8 +129,7 @@ extension Act3Ops on AppController {
       // 묶음 59: 길드 Lv.5 → 함께 걸으면 조금 더 (숨김)
       if (add > 0 && guildEnergyBonus > 0) add += (add * guildEnergyBonus).ceil();
       // 묶음 58: 나오미의 순례 지팡이를 들고 걸으면 조금 더 (숨김)
-      if (add > 0 &&
-          _armory.items.any((i) => i.base == EquipBase.uniqNaomiStaff && _armory.isWorn(i))) {
+      if (add > 0 && _armory.items.any((i) => i.base == EquipBase.uniqNaomiStaff && _armory.isWorn(i))) {
         add += (add * RegionRules.naomiStaffEnergy).ceil();
       }
       _act3 = s;
@@ -147,8 +149,7 @@ extension Act3Ops on AppController {
     final tDay = s.ticketDay == day;
     final base = tDay ? s.ticketSteps : 0;
     final got = tDay ? s.ticketGot : 0;
-    final want = math.min(Act3Rules.ticketStepsPerDay,
-        math.max(0, today.steps - base) ~/ Act3Rules.ticketSteps);
+    final want = math.min(Act3Rules.ticketStepsPerDay, math.max(0, today.steps - base) ~/ Act3Rules.ticketSteps);
     if (!tDay) s = s.copyWith(ticketDay: day, ticketSteps: 0, ticketGot: 0);
     if (want > got) {
       s = s.copyWith(tickets: s.tickets + want - got, ticketGot: want);
@@ -196,7 +197,10 @@ extension Act3Ops on AppController {
   // ───────────── 동료 (주점 「동료」 탭)
 
   List<AllyData> get allies => _act3.allies;
-  List<AllyData> get nameless => [for (final a in _act3.allies) if (!a.isStory) a];
+  List<AllyData> get nameless => [
+        for (final a in _act3.allies)
+          if (!a.isStory) a
+      ];
 
   /// 데려가는 동료 (2명까지)
   List<AllyData> get partyAllies => [
@@ -275,10 +279,19 @@ extension Act3Ops on AppController {
           await _giveEquipOrMail(g, title: '동료가 맡겨 둔 장비');
         }
         _act3 = _act3.copyWith(
-          allies: [for (final x in _act3.allies) if (x.id != id) x],
-          party: [for (final p in _act3.party) if (p != id) p],
+          allies: [
+            for (final x in _act3.allies)
+              if (x.id != id) x
+          ],
+          party: [
+            for (final p in _act3.party)
+              if (p != id) p
+          ],
           // 묶음 93 #463: 내보낸 동료의 NEW 표시도 지움
-          flags: {for (final f in _act3.flags) if (f != 'new:$id') f},
+          flags: {
+            for (final f in _act3.flags)
+              if (f != 'new:$id') f
+          },
         );
         await _saveAct3();
         await _grant(Act3Rules.releaseGold, 0, const {});
@@ -309,13 +322,18 @@ extension Act3Ops on AppController {
         final a = _act3.ally(allyId);
         final item = _armory.byUid(uid);
         if (a == null || item == null || _armory.isWorn(item)) return false;
-        final old = [for (final g in a.gear) if (g.slot == item.slot) g];
+        final old = [
+          for (final g in a.gear)
+            if (g.slot == item.slot) g
+        ];
         await _saveArmory(_armory.copyWith(items: [
-          for (final i in _armory.items) if (i.uid != uid) i,
+          for (final i in _armory.items)
+            if (i.uid != uid) i,
           ...old,
         ]));
         _act3 = _act3.replaceAlly(a.copyWith(gear: [
-          for (final g in a.gear) if (g.slot != item.slot) g,
+          for (final g in a.gear)
+            if (g.slot != item.slot) g,
           item,
         ]));
         await _saveAct3();
@@ -323,16 +341,124 @@ extension Act3Ops on AppController {
         return true;
       });
 
+  // ───────────── 묶음 95 #482: 동료 장비도 닳고 대장간에서 고침
+
+  /// 묶음 95 #483: 동료 장비 고르기 — 그 동료가 지금 입은 것과 비교 (내 장비와 같은 계산 + 무기 「잘 맞아요」)
+  /// 입은 게 없으면 모두 ↑. 같은 장비면 빈 목록
+  List<(bool, String)> allyGearLines(AllyData a, EquipItem it) {
+    final worn = [
+      for (final g in a.gear)
+        if (g.slot == it.slot) g
+    ].firstOrNull;
+    final lines = worn == null
+        ? <(bool, String)>[
+            for (final t in EquipmentRules.itemStatLabel(it).split(' · '))
+              if (t.isNotEmpty) (true, t),
+          ]
+        : EquipmentRules.compareItems(it, worn);
+    if (it.slot == EquipSlot.weapon) {
+      final now = allyWeaponFitsBase(a, it.base);
+      final before = worn != null && allyWeaponFitsBase(a, worn.base);
+      if (now != before) lines.add(now ? (true, '잘 맞아요') : (false, '잘 맞는 무기가 아니에요'));
+    }
+    return lines;
+  }
+
+  /// ▲(전체로 더 좋음)인지
+  bool allyGearBetter(AllyData a, EquipItem it) => EquipmentRules.markOf(allyGearLines(a, it)) == CompareMark.up;
+
+  /// 함께 싸운 동료 장비가 닳는다 (대장장이 「튼튼한 손」은 내 장비에만). 망가진 것은 위 알림으로
+  Future<void> _wearAllies(int n, {int take = 99}) async {
+    if (n <= 0) return;
+    var s = _act3;
+    var changed = false;
+    for (final a in partyAllies.take(take)) {
+      if (a.gear.isEmpty) continue;
+      final gear = <EquipItem>[];
+      for (final g in a.gear) {
+        final d = math.max(0, g.durability - n);
+        if (d == 0 && g.durability > 0)
+          _allyBroken.add(Act3Rules.allyBrokenLine(a.name, EquipmentRules.info(g.base).name));
+        gear.add(d == g.durability ? g : g.copyWith(durability: d));
+        if (d != g.durability) changed = true;
+      }
+      s = s.replaceAlly(a.copyWith(gear: gear));
+    }
+    if (!changed) return;
+    _act3 = s;
+    await _saveAct3();
+  }
+
+  /// 방금 망가진 동료 장비 알림 (띄우고 비움)
+  List<String> takeAllyBroken() {
+    final l = [..._allyBroken];
+    _allyBroken.clear();
+    return l;
+  }
+
+  /// 대장간 「동료 장비」: 동료마다 고칠 장비 (내구도가 깎인 것)
+  List<({AllyData ally, List<EquipItem> gear})> get allyRepairs => [
+        for (final a in _act3.allies)
+          if (a.gear.any((g) => g.durability < EquipmentRules.maxDurability))
+            (
+              ally: a,
+              gear: [
+                for (final g in a.gear)
+                  if (g.durability < EquipmentRules.maxDurability) g
+              ]
+            ),
+      ];
+
+  /// 동료 장비 하나를 다 고친다 (내 장비와 같은 값)
+  Future<bool> repairAllyGear(String allyId, String uid) => _serial(() => _repairAlly(allyId, uid));
+
+  Future<bool> _repairAlly(String allyId, String uid) async {
+    final a = _act3.ally(allyId);
+    final item = a?.gear.where((g) => g.uid == uid).firstOrNull;
+    if (a == null || item == null) return false;
+    final cost = masteryRepairCost(item);
+    if (cost <= 0 || player.gold < cost) return false;
+    final today = await _todayRecord();
+    await _save(today.copyWith(spends: DailyRecord.addCounts(today.spends, {Wallet.gold: cost})));
+    _act3 = _act3.replaceAlly(a.copyWith(gear: [
+      for (final g in a.gear) g.uid == uid ? g.copyWith(durability: EquipmentRules.maxDurability) : g,
+    ]));
+    await _saveAct3();
+    await gainMastery(Mastery.smith, MasteryRules.repair,
+        details: [MasteryRules.smithKey(MasteryRules.smithKind(item.base))]);
+    await _npcUse(Npc.dorgun);
+    _notify();
+    return true;
+  }
+
+  /// 「모두 수리」 동료 몫 (내 장비를 먼저 고친 뒤, 금화가 남는 만큼). 고친 수
+  Future<int> repairAllAllies() => _serial(_repairAllAllies);
+
+  Future<int> _repairAllAllies() async {
+    var n = 0;
+    for (final r in allyRepairs) {
+      for (final g in r.gear) {
+        if (await _repairAlly(r.ally.id, g.uid)) n++;
+      }
+    }
+    return n;
+  }
+
   Future<bool> unequipAlly(String allyId, EquipSlot slot) => _serial(() async {
         final a = _act3.ally(allyId);
         if (a == null) return false;
-        final old = [for (final g in a.gear) if (g.slot == slot) g];
+        final old = [
+          for (final g in a.gear)
+            if (g.slot == slot) g
+        ];
         if (old.isEmpty) return false;
         for (final g in old) {
           await _giveEquipOrMail(g, title: '동료가 맡겨 둔 장비');
         }
-        _act3 = _act3.replaceAlly(
-            a.copyWith(gear: [for (final g in a.gear) if (g.slot != slot) g]));
+        _act3 = _act3.replaceAlly(a.copyWith(gear: [
+          for (final g in a.gear)
+            if (g.slot != slot) g
+        ]));
         await _saveAct3();
         _notify();
         return true;
@@ -407,16 +533,20 @@ extension Act3Ops on AppController {
   }
 
   /// 동료가 든 무기가 직업에 잘 맞는지 (숨은 값 공격 +10%)
-  bool allyWeaponFits(AllyData a) {
-    final w = [for (final g in a.gear) if (g.slot == EquipSlot.weapon) g].firstOrNull;
-    final kind = MasteryRules.weaponKind(w?.base);
+  bool allyWeaponFits(AllyData a) => allyWeaponFitsBase(
+      a,
+      [
+        for (final g in a.gear)
+          if (g.slot == EquipSlot.weapon) g
+      ].firstOrNull?.base);
+
+  /// 묶음 95 #483: 이 무기가 그 동료에게 잘 맞는지
+  bool allyWeaponFitsBase(AllyData a, EquipBase? base) {
+    final kind = MasteryRules.weaponKind(base);
     if (kind == null) return false;
-    final role = a.isStory
-        ? Act3Rules.story(StoryAlly.values.byName(a.story!)).role
-        : AllyJob.values.byName(a.job!);
-    final fit = a.story == StoryAlly.garen.name
-        ? const {'staff', 'spear'}
-        : Act3Rules.jobWeapons[role] ?? const <String>{};
+    final role = a.isStory ? Act3Rules.story(StoryAlly.values.byName(a.story!)).role : AllyJob.values.byName(a.job!);
+    final fit =
+        a.story == StoryAlly.garen.name ? const {'staff', 'spear'} : Act3Rules.jobWeapons[role] ?? const <String>{};
     return fit.contains(kind);
   }
 
@@ -430,7 +560,10 @@ extension Act3Ops on AppController {
   BattleAlly battleAlly(AllyData a) {
     final lv = a.level;
     final g = EquipmentRules.bonusOf(a.gear);
-    final traits = [for (final t in a.traits) if (Act3Rules.trait(t) case final x?) x];
+    final traits = [
+      for (final t in a.traits)
+        if (Act3Rules.trait(t) case final x?) x
+    ];
     double sum(double Function(AllyTraitInfo) f) => traits.fold(0.0, (t, x) => t + f(x));
     final job = a.isStory ? null : AllyJob.values.byName(a.job!);
     final magic = job == AllyJob.mage || job == AllyJob.priest;
@@ -445,16 +578,18 @@ extension Act3Ops on AppController {
     return BattleAlly(
       id: a.id,
       name: a.name,
-      maxHp: math.max(1, (BattleRules.baselineMaxHp(lv) * Act3Rules.allyHp * hpStat *
-              (1 + g.maxHp + sum((t) => t.hp)))
-          .round()),
-      attack: math.max(1, (BattleRules.baselineAttack(lv) * Act3Rules.allyAttack * atkStat *
-              (1 + g.attack + sum((t) => t.attack) + (allyWeaponFits(a) ? Act3Rules.fitBonus : 0)))
-          .round()),
+      maxHp: math.max(
+          1, (BattleRules.baselineMaxHp(lv) * Act3Rules.allyHp * hpStat * (1 + g.maxHp + sum((t) => t.hp))).round()),
+      attack: math.max(
+          1,
+          (BattleRules.baselineAttack(lv) *
+                  Act3Rules.allyAttack *
+                  atkStat *
+                  (1 + g.attack + sum((t) => t.attack) + (allyWeaponFits(a) ? Act3Rules.fitBonus : 0)))
+              .round()),
       skill: skill,
       chargeTicks: math.max(3, Act3Rules.allyCharge - sum((t) => t.charge.toDouble()).round()),
-      crit: (0.05 + (a.stats[2] - Act3Rules.baseStat) * 0.01 + sum((t) => t.crit))
-          .clamp(0.0, 0.5),
+      crit: (0.05 + (a.stats[2] - Act3Rules.baseStat) * 0.01 + sum((t) => t.crit)).clamp(0.0, 0.5),
       element: allyElement(a),
       heal: sum((t) => t.heal),
       ash: sum((t) => t.ash),
@@ -465,10 +600,7 @@ extension Act3Ops on AppController {
   // ───────────── 싸움 (필드 · 요새 층 · 보스 · 이야기 싸움): 묶음 53에서 [A3Enc] 로 묶음
 
   bool canFieldFight(String placeId) =>
-      act3Open &&
-      _act3.energy >= Act3Rules.energyField &&
-      hp > 0 &&
-      Act3Rules.place(placeId)?.monster != null;
+      act3Open && _act3.energy >= Act3Rules.energyField && hp > 0 && Act3Rules.place(placeId)?.monster != null;
 
   /// 지역 지도의 필드 사냥 (여정 기력 Act3Rules.energyField). 잿빛 들판 고블린은 무리로 (둘)
   Battle? startAct3Fight(String placeId) {
@@ -553,7 +685,10 @@ extension Act3Ops on AppController {
       ],
       hasPet: pet != null,
       petAdult: pet?.adult ?? false,
-      potions: [for (final p in battlePotions) if (p.hpRatio > 0) p],
+      potions: [
+        for (final p in battlePotions)
+          if (p.hpRatio > 0) p
+      ],
       hints: first,
       rng: _random,
     );
@@ -569,6 +704,8 @@ extension Act3Ops on AppController {
         await store.saveVitals(_vitals);
         if (_jobs.awakened) await _setJobMp(t.mp);
         await _spendBattleBuffs();
+        // 묶음 95 #482: 함께 싸운 동료(둘) 장비가 닳음
+        await _wearAllies(Act3Rules.allyWear(true) + (t.won ? 0 : RuleConstants.defeatExtraWear), take: 2);
         if (!t.won) {
           await _defeated();
           _notify();
@@ -665,8 +802,7 @@ extension Act3Ops on AppController {
     );
     await _saveArmory(a.copyWith(nextId: a.nextId + 1));
     await _giveEquipOrMail(item, title: '저쪽 세계 전리품');
-    if (BaldrinRules.uniques.contains(base) ||
-        RegionRules.all.any((r) => r.uniques.contains(base))) {
+    if (BaldrinRules.uniques.contains(base) || RegionRules.all.any((r) => r.uniques.contains(base))) {
       _act3 = _act3.copyWith(found: {..._act3.found, base.name});
     }
     return item;
@@ -679,11 +815,13 @@ extension Act3Ops on AppController {
 
   /// 이름 있는 장비 하나 (아직 없는 것 먼저)
   Future<EquipItem> _a3Unique(List<EquipBase> from) {
-    final fresh = [for (final b in from) if (!_act3.found.contains(b.name)) b];
+    final fresh = [
+      for (final b in from)
+        if (!_act3.found.contains(b.name)) b
+    ];
     final pool = fresh.isEmpty ? from : fresh;
     final base = pool[_random.nextInt(pool.length)];
-    return _a3Gear(base,
-        rare: true, element: base == EquipBase.uniqTeoSpear ? Element.light : null);
+    return _a3Gear(base, rare: true, element: base == EquipBase.uniqTeoSpear ? Element.light : null);
   }
 
   /// 싸움이 끝났을 때: 이기면 경험치 · 금화 · 장비 · 동료 경험치 · 퀘스트 진행.
@@ -694,204 +832,205 @@ extension Act3Ops on AppController {
         if (!battle.isOver) return const Act3FightResult(won: false);
         await keepBattleHp(battle);
         await _spendBattleBuffs();
+        // 묶음 95 #482: 함께 싸운 동료 장비가 닳음 (지면 더)
+        await _wearAllies(Act3Rules.allyWear(e.kind.boss || e.kind == A3Kind.floor) +
+            (battle.phase != BattlePhase.cleared ? RuleConstants.defeatExtraWear : 0));
         if (battle.phase != BattlePhase.cleared) {
           await _defeated();
           _notify();
           return const Act3FightResult(won: false);
         }
-        return _a3Win(e, count: battle.floors.length, extraLoot: battle.extraLoot, first: battle.floors.first.monster);
+        // 묶음 95 #479: 보통 싸움은 넘친 것을 결과 창 팔기 / 버리기로, 보스(중간 · 등불 · 숨은)는 우편함 그대로
+        Future<Act3FightResult> win() =>
+            _a3Win(e, count: battle.floors.length, extraLoot: battle.extraLoot, first: battle.floors.first.monster);
+        return e.kind.boss ? win() : _battleLoot(win);
       });
 
   /// 이긴 뒤: 경험치 · 금화 · 장비 · 동료 경험치 · 퀘스트 진행 (실시간 · 턴제 같이)
-  Future<Act3FightResult> _a3Win(A3Enc e, {required int count, required bool extraLoot, required MonsterId first}) async {
-        final reg = RegionRules.byPlace(e.place ?? '');
-        final boss = e.kind == A3Kind.mid || e.kind == A3Kind.lamp || e.kind == A3Kind.den;
-        final exp0 = switch (e.kind) {
-          A3Kind.mid => RuleConstants.fieldMonsterExp * BaldrinRules.midExp,
-          A3Kind.lamp => RuleConstants.fieldMonsterExp * BaldrinRules.lampExp,
-          A3Kind.den => RuleConstants.fieldMonsterExp * BaldrinRules.denExp,
-          _ => Act3Rules.fieldExp * count,
-        };
-        // 묶음 66 #265: 잡는 순간의 레벨만큼 (숨김)
-        final exp = (exp0 * WalkRewardRules.huntMult(player.level.level)).round();
-        var gold = boss
-            ? BaldrinRules.bossGoldMin +
-                _random.nextInt(BaldrinRules.bossGoldMax - BaldrinRules.bossGoldMin + 1)
-            : Act3Rules.fieldGoldMin +
-                _random.nextInt(Act3Rules.fieldGoldMax - Act3Rules.fieldGoldMin + 1);
-        // 묶음 57: 흑등 상회의 빛 등불 — 이기면 금화 조금 더 (숨김)
-        if (_armory.items.any((i) => i.base == EquipBase.uniqBlackLantern && _armory.isWorn(i))) {
-          gold = (gold * (1 + RegionRules.blackLanternGold)).round();
-        }
-        final today = await _todayRecord();
-        await _save(today.copyWith(
-          gains: DailyRecord.addCounts(today.gains, {'exp': exp, Wallet.gold: gold}),
-          counters: DailyRecord.addCounts(
-              today.counters, {'act3Fight': 1, 'a3fight:${reg?.prefix ?? 'baldrin'}': 1}),
-        ));
-        final items = <EquipItem>[];
-        final lines = <String>[];
-        var tickets = 0;
-        // 장비: 보통 싸움은 가끔 하나 (훔치기면 한 번 더), 보스는 더 자주
-        final gearChance = switch (e.kind) {
-          A3Kind.mid => 0.6,
-          A3Kind.lamp || A3Kind.den => 1.0,
-          _ => Act3Rules.gearDrop,
-        };
-        for (var k = 0; k < (extraLoot ? 2 : 1); k++) {
-          if (_random.nextDouble() < gearChance) items.add(await _a3Normal(reg));
-        }
-        // 이름 있는 장비 (아주 드물게, 숨은 보스는 처음 한 번 꼭)
-        final firstDen = e.kind == A3Kind.den &&
-            !_act3.has(reg == null ? 'denBoss' : '${reg.prefix}:hiddenBoss');
-        final uChance = reg != null
-            ? switch (e.kind) {
-                A3Kind.lamp => RegionRules.uniqLamp,
-                A3Kind.mid => RegionRules.uniqMid,
-                A3Kind.den => firstDen ? 1.0 : RegionRules.uniqHidden,
-                _ => 0.0,
-              }
-            : switch (e.kind) {
-          A3Kind.lamp => BaldrinRules.uniqLamp,
-          A3Kind.mid => BaldrinRules.uniqMid,
-          A3Kind.den => firstDen ? 1.0 : BaldrinRules.uniqDen,
-          _ => 0.0,
-        };
-        if (reg != null && _random.nextDouble() < uChance) {
-          items.add(await _a3Unique(reg.uniques));
-        } else if (reg == null && _random.nextDouble() < uChance) {
-          items.add(await _a3Unique(switch (e.kind) {
-            A3Kind.den => const [EquipBase.uniqWindPendant],
-            A3Kind.lamp => const [EquipBase.uniqVolkHelm, EquipBase.uniqTeoSpear],
-            _ => const [EquipBase.uniqVolkHelm],
-          }));
-        }
-        // 동료 경험치 (내 레벨을 넘지 못함)
-        final ups = <String, int>{};
-        var s = _act3;
-        for (final id in s.party) {
-          final a = s.ally(id);
-          if (a == null) continue;
-          var lv = a.level, xp = a.exp + Act3Rules.allyExpField * (boss ? 3 : 1);
-          while (lv < player.level.level && xp >= Act3Rules.allyExpToNext(lv)) {
-            xp -= Act3Rules.allyExpToNext(lv);
-            lv++;
+  Future<Act3FightResult> _a3Win(A3Enc e,
+      {required int count, required bool extraLoot, required MonsterId first}) async {
+    final reg = RegionRules.byPlace(e.place ?? '');
+    final boss = e.kind == A3Kind.mid || e.kind == A3Kind.lamp || e.kind == A3Kind.den;
+    final exp0 = switch (e.kind) {
+      A3Kind.mid => RuleConstants.fieldMonsterExp * BaldrinRules.midExp,
+      A3Kind.lamp => RuleConstants.fieldMonsterExp * BaldrinRules.lampExp,
+      A3Kind.den => RuleConstants.fieldMonsterExp * BaldrinRules.denExp,
+      _ => Act3Rules.fieldExp * count,
+    };
+    // 묶음 66 #265: 잡는 순간의 레벨만큼 (숨김)
+    final exp = (exp0 * WalkRewardRules.huntMult(player.level.level)).round();
+    var gold = boss
+        ? BaldrinRules.bossGoldMin + _random.nextInt(BaldrinRules.bossGoldMax - BaldrinRules.bossGoldMin + 1)
+        : Act3Rules.fieldGoldMin + _random.nextInt(Act3Rules.fieldGoldMax - Act3Rules.fieldGoldMin + 1);
+    // 묶음 57: 흑등 상회의 빛 등불 — 이기면 금화 조금 더 (숨김)
+    if (_armory.items.any((i) => i.base == EquipBase.uniqBlackLantern && _armory.isWorn(i))) {
+      gold = (gold * (1 + RegionRules.blackLanternGold)).round();
+    }
+    final today = await _todayRecord();
+    await _save(today.copyWith(
+      gains: DailyRecord.addCounts(today.gains, {'exp': exp, Wallet.gold: gold}),
+      counters: DailyRecord.addCounts(today.counters, {'act3Fight': 1, 'a3fight:${reg?.prefix ?? 'baldrin'}': 1}),
+    ));
+    final items = <EquipItem>[];
+    final lines = <String>[];
+    var tickets = 0;
+    // 장비: 보통 싸움은 가끔 하나 (훔치기면 한 번 더), 보스는 더 자주
+    final gearChance = switch (e.kind) {
+      A3Kind.mid => 0.6,
+      A3Kind.lamp || A3Kind.den => 1.0,
+      _ => Act3Rules.gearDrop,
+    };
+    for (var k = 0; k < (extraLoot ? 2 : 1); k++) {
+      if (_random.nextDouble() < gearChance) items.add(await _a3Normal(reg));
+    }
+    // 이름 있는 장비 (아주 드물게, 숨은 보스는 처음 한 번 꼭)
+    final firstDen = e.kind == A3Kind.den && !_act3.has(reg == null ? 'denBoss' : '${reg.prefix}:hiddenBoss');
+    final uChance = reg != null
+        ? switch (e.kind) {
+            A3Kind.lamp => RegionRules.uniqLamp,
+            A3Kind.mid => RegionRules.uniqMid,
+            A3Kind.den => firstDen ? 1.0 : RegionRules.uniqHidden,
+            _ => 0.0,
           }
-          if (lv >= player.level.level) xp = 0;
-          if (lv != a.level) ups[a.name] = lv;
-          s = s.replaceAlly(a.copyWith(level: lv, exp: xp));
-          // 마을 사람 동료는 함께 싸우면 친해지기 점수 (하루 쓰기 한도 안)
-          if (a.story == StoryAlly.lian.name) await _npcUse(Npc.lian);
-          if (a.story == StoryAlly.garen.name) await _npcUse(Npc.garen);
-          // 묶음 57: 바르칸 · 포포 · 세라도 마을 사람 친해지기와 이어짐
-          if (a.story == StoryAlly.barkan.name) await _npcUse(Npc.barkan);
-          if (a.story == StoryAlly.popo.name) await _npcUse(Npc.popo);
-          if (a.story == StoryAlly.sera.name) await _npcUse(Npc.sera);
-        }
-        final firstFight = !s.firstFight && first == MonsterId.goblinRaider && e.kind == A3Kind.field;
-        _act3 = s.copyWith(firstFight: s.firstFight || firstFight, wins: s.wins + 1);
-        // 묶음 57: 지역 2~5
-        var lampNow = false;
-        if (reg != null) {
-          final (t, l) = await _regionAfterWin(reg, e, lines);
-          tickets += t;
-          lampNow = l;
-        }
-        // 장소·퀘스트 진행 (발드린)
-        if (reg == null) {
-          switch (e.kind) {
-          case A3Kind.field:
-            if (e.place == 'baldrin_ashplain') _sideStep(SideQuest.beacon, lines, '봉화대에 다시 불을 붙였어요');
-            if (e.place == 'baldrin_wallroad') _sideStep(SideQuest.roster, lines, '무너진 돌 틈에서 신병 이름표를 찾았어요');
-            if (e.place == 'baldrin_wolfhill' &&
-                !_act3.has('fur') &&
-                _random.nextDouble() < BaldrinRules.furChance) {
-              _act3 = _act3.flag('fur');
-              lines.add(BaldrinRules.furLine);
-            }
-          case A3Kind.nest:
-            _sideStep(SideQuest.child, lines, '하피 둥지에서 울고 있던 아이를 구했어요');
-          case A3Kind.wall:
-            _act3 = _act3.flag('wallFought');
-            lines.add(BaldrinRules.letterLine);
-          case A3Kind.mid:
-            if (_act3.quests[SideQuest.dew.name] == 1 && !_act3.has('dew')) {
-              _act3 = _act3.flag('dew');
-              _sideStep(SideQuest.dew, lines, '사냥개 우리 뒤 숨은 샘에서 빛 이슬을 떠 왔어요');
-            }
-          case A3Kind.lamp:
-            final plates =
-                _act3.has('lamp') ? BaldrinRules.plateAgain : BaldrinRules.plateFirst;
-            await _grant(0, 0, {MaterialId.hollowPlate: plates}, title: '잿빛 빈 갑주 조각');
-            lines.add('빈 갑주 조각 $plates개를 얻었어요');
-            if (!_act3.has('dungeon')) {
-              _act3 = _act3.flag('dungeon');
-              tickets += BaldrinRules.dungeonTicket;
-            }
-            if (!_act3.has('lamp')) {
-              _act3 = _act3.flag('lamp');
-              tickets += BaldrinRules.lampTickets;
-              final t = await _todayRecord();
-              await _save(t.copyWith(
-                  counters: DailyRecord.addCounts(
-                      t.counters, {TitleRules.skyCounter(TitleId.baldrinLamp): 1})));
-            }
-          case A3Kind.den:
-            if (firstDen) {
-              _act3 = _act3.flag('denBoss');
-              final t = await _todayRecord();
-              await _save(t.copyWith(
-                  counters: DailyRecord.addCounts(
-                      t.counters, {TitleRules.skyCounter(TitleId.windMemory): 1})));
-            }
-          case A3Kind.floor || A3Kind.event:
-            break;
-        }
-        }
-        // 묶음 92 #459 · 묶음 93 #467: 3막 등불 보스 · 숨은 보스 — 처음 쓰러뜨리면 진화의 돌 1개, 다시면 가끔
-        if (e.kind == A3Kind.lamp || e.kind == A3Kind.den) {
-          final k = '${e.kind == A3Kind.lamp ? 'evoLamp' : 'evoDen'}:${reg?.prefix ?? 'baldrin'}';
-          final first = !_act3.has(k);
-          // 묶음 93 #466: 등불 보스는 쓰러뜨릴 때마다 그 지역 속성 보석 (처음 3개 · 다시 1~2개)
-          if (e.kind == A3Kind.lamp) {
-            final gem = Materials.elementGem(PetEvoRules.lampGemElement(reg?.weaponElement));
-            final n = first ? PetEvoRules.lampGemFirst : PetEvoRules.lampGemMin + _random.nextInt(PetEvoRules.lampGemMax - PetEvoRules.lampGemMin + 1);
-            await _grant(0, 0, {gem: n}, title: Materials.info(gem).name);
-            lines.add('${Materials.info(gem).name} $n개를 얻었어요');
+        : switch (e.kind) {
+            A3Kind.lamp => BaldrinRules.uniqLamp,
+            A3Kind.mid => BaldrinRules.uniqMid,
+            A3Kind.den => firstDen ? 1.0 : BaldrinRules.uniqDen,
+            _ => 0.0,
+          };
+    if (reg != null && _random.nextDouble() < uChance) {
+      items.add(await _a3Unique(reg.uniques));
+    } else if (reg == null && _random.nextDouble() < uChance) {
+      items.add(await _a3Unique(switch (e.kind) {
+        A3Kind.den => const [EquipBase.uniqWindPendant],
+        A3Kind.lamp => const [EquipBase.uniqVolkHelm, EquipBase.uniqTeoSpear],
+        _ => const [EquipBase.uniqVolkHelm],
+      }));
+    }
+    // 동료 경험치 (내 레벨을 넘지 못함)
+    final ups = <String, int>{};
+    var s = _act3;
+    for (final id in s.party) {
+      final a = s.ally(id);
+      if (a == null) continue;
+      var lv = a.level, xp = a.exp + Act3Rules.allyExpField * (boss ? 3 : 1);
+      while (lv < player.level.level && xp >= Act3Rules.allyExpToNext(lv)) {
+        xp -= Act3Rules.allyExpToNext(lv);
+        lv++;
+      }
+      if (lv >= player.level.level) xp = 0;
+      if (lv != a.level) ups[a.name] = lv;
+      s = s.replaceAlly(a.copyWith(level: lv, exp: xp));
+      // 마을 사람 동료는 함께 싸우면 친해지기 점수 (하루 쓰기 한도 안)
+      if (a.story == StoryAlly.lian.name) await _npcUse(Npc.lian);
+      if (a.story == StoryAlly.garen.name) await _npcUse(Npc.garen);
+      // 묶음 57: 바르칸 · 포포 · 세라도 마을 사람 친해지기와 이어짐
+      if (a.story == StoryAlly.barkan.name) await _npcUse(Npc.barkan);
+      if (a.story == StoryAlly.popo.name) await _npcUse(Npc.popo);
+      if (a.story == StoryAlly.sera.name) await _npcUse(Npc.sera);
+    }
+    final firstFight = !s.firstFight && first == MonsterId.goblinRaider && e.kind == A3Kind.field;
+    _act3 = s.copyWith(firstFight: s.firstFight || firstFight, wins: s.wins + 1);
+    // 묶음 57: 지역 2~5
+    var lampNow = false;
+    if (reg != null) {
+      final (t, l) = await _regionAfterWin(reg, e, lines);
+      tickets += t;
+      lampNow = l;
+    }
+    // 장소·퀘스트 진행 (발드린)
+    if (reg == null) {
+      switch (e.kind) {
+        case A3Kind.field:
+          if (e.place == 'baldrin_ashplain') _sideStep(SideQuest.beacon, lines, '봉화대에 다시 불을 붙였어요');
+          if (e.place == 'baldrin_wallroad') _sideStep(SideQuest.roster, lines, '무너진 돌 틈에서 신병 이름표를 찾았어요');
+          if (e.place == 'baldrin_wolfhill' && !_act3.has('fur') && _random.nextDouble() < BaldrinRules.furChance) {
+            _act3 = _act3.flag('fur');
+            lines.add(BaldrinRules.furLine);
           }
-          // 묶음 94 #474: 숨은 보스는 독 보석 (처음 3개 · 다시 1~2개)
-          if (e.kind == A3Kind.den) {
-            final gem = Materials.elementGem(PetEvoRules.denGemElement);
-            final n = first ? PetEvoRules.denGemFirst : PetEvoRules.denGemMin + _random.nextInt(PetEvoRules.denGemMax - PetEvoRules.denGemMin + 1);
-            await _grant(0, 0, {gem: n}, title: Materials.info(gem).name);
-            lines.add('${Materials.info(gem).name} $n개를 얻었어요');
+        case A3Kind.nest:
+          _sideStep(SideQuest.child, lines, '하피 둥지에서 울고 있던 아이를 구했어요');
+        case A3Kind.wall:
+          _act3 = _act3.flag('wallFought');
+          lines.add(BaldrinRules.letterLine);
+        case A3Kind.mid:
+          if (_act3.quests[SideQuest.dew.name] == 1 && !_act3.has('dew')) {
+            _act3 = _act3.flag('dew');
+            _sideStep(SideQuest.dew, lines, '사냥개 우리 뒤 숨은 샘에서 빛 이슬을 떠 왔어요');
           }
-          if (first || _random.nextDouble() < PetEvoRules.lampAgain) {
-            if (first) _act3 = _act3.flag(k);
-            await _giveEvoStone('진화의 돌');
-            lines.add('진화의 돌을 얻었어요');
+        case A3Kind.lamp:
+          final plates = _act3.has('lamp') ? BaldrinRules.plateAgain : BaldrinRules.plateFirst;
+          await _grant(0, 0, {MaterialId.hollowPlate: plates}, title: '잿빛 빈 갑주 조각');
+          lines.add('빈 갑주 조각 $plates개를 얻었어요');
+          if (!_act3.has('dungeon')) {
+            _act3 = _act3.flag('dungeon');
+            tickets += BaldrinRules.dungeonTicket;
           }
-        }
-        if (tickets > 0) _act3 = _act3.copyWith(tickets: _act3.tickets + tickets);
-        await _saveAct3();
-        await gainMastery(Mastery.combat, MasteryRules.fieldWin);
-        _notify();
-        return Act3FightResult(
-          won: true,
-          exp: exp,
-          gold: gold,
-          items: items,
-          allyLevels: ups,
-          firstFight: firstFight,
-          lines: lines,
-          tickets: tickets,
-          lamp: lampNow || (reg == null && e.kind == A3Kind.lamp && tickets >= BaldrinRules.lampTickets),
-        );
+          if (!_act3.has('lamp')) {
+            _act3 = _act3.flag('lamp');
+            tickets += BaldrinRules.lampTickets;
+            final t = await _todayRecord();
+            await _save(t.copyWith(
+                counters: DailyRecord.addCounts(t.counters, {TitleRules.skyCounter(TitleId.baldrinLamp): 1})));
+          }
+        case A3Kind.den:
+          if (firstDen) {
+            _act3 = _act3.flag('denBoss');
+            final t = await _todayRecord();
+            await _save(t.copyWith(
+                counters: DailyRecord.addCounts(t.counters, {TitleRules.skyCounter(TitleId.windMemory): 1})));
+          }
+        case A3Kind.floor || A3Kind.event:
+          break;
+      }
+    }
+    // 묶음 92 #459 · 묶음 93 #467: 3막 등불 보스 · 숨은 보스 — 처음 쓰러뜨리면 진화의 돌 1개, 다시면 가끔
+    if (e.kind == A3Kind.lamp || e.kind == A3Kind.den) {
+      final k = '${e.kind == A3Kind.lamp ? 'evoLamp' : 'evoDen'}:${reg?.prefix ?? 'baldrin'}';
+      final first = !_act3.has(k);
+      // 묶음 93 #466: 등불 보스는 쓰러뜨릴 때마다 그 지역 속성 보석 (처음 3개 · 다시 1~2개)
+      if (e.kind == A3Kind.lamp) {
+        final gem = Materials.elementGem(PetEvoRules.lampGemElement(reg?.weaponElement));
+        final n = first
+            ? PetEvoRules.lampGemFirst
+            : PetEvoRules.lampGemMin + _random.nextInt(PetEvoRules.lampGemMax - PetEvoRules.lampGemMin + 1);
+        await _grant(0, 0, {gem: n}, title: Materials.info(gem).name);
+        lines.add('${Materials.info(gem).name} $n개를 얻었어요');
+      }
+      // 묶음 94 #474: 숨은 보스는 독 보석 (처음 3개 · 다시 1~2개)
+      if (e.kind == A3Kind.den) {
+        final gem = Materials.elementGem(PetEvoRules.denGemElement);
+        final n = first
+            ? PetEvoRules.denGemFirst
+            : PetEvoRules.denGemMin + _random.nextInt(PetEvoRules.denGemMax - PetEvoRules.denGemMin + 1);
+        await _grant(0, 0, {gem: n}, title: Materials.info(gem).name);
+        lines.add('${Materials.info(gem).name} $n개를 얻었어요');
+      }
+      if (first || _random.nextDouble() < PetEvoRules.lampAgain) {
+        if (first) _act3 = _act3.flag(k);
+        await _giveEvoStone('진화의 돌');
+        lines.add('진화의 돌을 얻었어요');
+      }
+    }
+    if (tickets > 0) _act3 = _act3.copyWith(tickets: _act3.tickets + tickets);
+    await _saveAct3();
+    await gainMastery(Mastery.combat, MasteryRules.fieldWin);
+    _notify();
+    return Act3FightResult(
+      won: true,
+      exp: exp,
+      gold: gold,
+      items: items,
+      allyLevels: ups,
+      firstFight: firstFight,
+      lines: lines,
+      tickets: tickets,
+      lamp: lampNow || (reg == null && e.kind == A3Kind.lamp && tickets >= BaldrinRules.lampTickets),
+    );
   }
 
   /// 동료 다음 레벨까지 경험치
   int allyExpToNext(AllyData a) => Act3Rules.allyExpToNext(a.level);
 
-  Future<void> _saveAct3() =>
-      _saveJson(AppController._act3Key, _act3.toJson());
+  Future<void> _saveAct3() => _saveJson(AppController._act3Key, _act3.toJson());
 }

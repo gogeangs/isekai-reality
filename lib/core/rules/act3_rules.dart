@@ -153,8 +153,20 @@ class Act3Rules {
   /// 다음 지역으로 가는 길 (3막이 열린 뒤 걸은 걸음)
   static const int roadSteps = 50000;
 
-  /// 묶음 95 #482: 함께 싸운 동료 장비가 닳는 만큼 (필드 싸움 = 내 필드 사냥, 요새 층 · 보스 = 내 던전과 같게)
-  static int allyWear(bool dungeon) => dungeon ? EquipmentRules.dungeonWear : EquipmentRules.fieldWear;
+  /// 묶음 95 #482 · 96 #484: 3막 싸움 한 번에 내 장비가 닳는 만큼
+  /// (필드 · 성벽길 · 둥지 · 사건 = 내 필드 사냥 1, 요새 층 · 보스 = 내 던전 2). 지면 내 장비 +2는 따로(_defeated)
+  static int fightWear(bool dungeon) => dungeon ? EquipmentRules.dungeonWear : EquipmentRules.fieldWear;
+
+  /// 묶음 96 #484: 동료 장비는 내 장비의 절반만 닳음
+  static const double allyWearRate = 0.5;
+
+  /// 동료 장비 하나가 [n](내 장비가 닳는 값)만큼 싸운 뒤: (새 내구도, 남은 몫)
+  static (int, double) allyWearStep(int durability, double carry, int n) {
+    final total = carry + n * allyWearRate;
+    final whole = total.floor();
+    final d = durability - whole < 0 ? 0 : durability - whole;
+    return (d, d == 0 ? 0.0 : total - whole);
+  }
 
   /// 동료 장비가 망가졌을 때 위 알림
   static String allyBrokenLine(String ally, String item) => '${ally}의 ${josaOf(item, '이/가')} 망가졌어요 · 대장간에서 고쳐요';

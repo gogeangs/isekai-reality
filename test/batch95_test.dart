@@ -424,6 +424,9 @@ void main() {
 
     test('함께 싸우면 동료 장비도 닳음 · 0이 되면 「리안의 ○○이 망가졌어요」 · 효과 절반', () async {
       final (c, a) = await withAllyGear(durability: 1);
+      // 묶음 96 #484: 동료는 절반 → 필드 두 번에 1
+      await fieldWin(c);
+      expect(c.takeAllyBroken(), isEmpty);
       await fieldWin(c);
       final g = c.act3.ally(a.id)!.gear.firstWhere((g) => g.uid == 'ag1');
       expect(g.durability, 0);
@@ -435,11 +438,12 @@ void main() {
           reason: '0이면 효과 절반');
     });
 
-    test('필드 1 · 요새 층 2 (내 장비의 필드 · 던전과 같게)', () async {
+    test('필드 1 · 요새 층 2 (내 장비의 필드 · 던전과 같게) · 동료는 그 절반', () async {
       final (c, a) = await withAllyGear();
       await fieldWin(c);
+      await fieldWin(c);
       expect(c.act3.ally(a.id)!.gear.first.durability, 100 - EquipmentRules.fieldWear);
-      expect(Act3Rules.allyWear(true), EquipmentRules.dungeonWear);
+      expect(Act3Rules.fightWear(true), EquipmentRules.dungeonWear);
     });
 
     test('대장간: 동료 장비 수리 (같은 값) · 벗기면 내구도 그대로 가방으로', () async {
@@ -456,6 +460,7 @@ void main() {
       expect(c.act3.ally(a.id)!.gear.first.durability, EquipmentRules.maxDurability);
       expect(c.allyRepairs, isEmpty);
       // 다시 닳게 한 뒤 벗기기
+      await fieldWin(c);
       await fieldWin(c);
       await c.unequipAlly(a.id, EquipSlot.body);
       expect(c.armory.byUid('ag1')!.durability, EquipmentRules.maxDurability - EquipmentRules.fieldWear);

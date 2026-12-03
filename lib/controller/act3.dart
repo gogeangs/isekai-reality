@@ -376,11 +376,17 @@ extension Act3Ops on AppController {
       if (a.gear.isEmpty) continue;
       final gear = <EquipItem>[];
       for (final g in a.gear) {
-        final d = math.max(0, g.durability - n);
-        if (d == 0 && g.durability > 0)
+        // 묶음 96 #484: 내 장비의 절반 (반으로 떨어지는 몫은 쌓아 두었다가 1이 되면 1)
+        final (d, carry) = Act3Rules.allyWearStep(g.durability, g.wearCarry, n);
+        if (d == 0 && g.durability > 0) {
           _allyBroken.add(Act3Rules.allyBrokenLine(a.name, EquipmentRules.info(g.base).name));
-        gear.add(d == g.durability ? g : g.copyWith(durability: d));
-        if (d != g.durability) changed = true;
+        }
+        if (d != g.durability || carry != g.wearCarry) {
+          gear.add(g.copyWith(durability: d, wearCarry: carry));
+          changed = true;
+        } else {
+          gear.add(g);
+        }
       }
       s = s.replaceAlly(a.copyWith(gear: gear));
     }
@@ -421,7 +427,7 @@ extension Act3Ops on AppController {
     final today = await _todayRecord();
     await _save(today.copyWith(spends: DailyRecord.addCounts(today.spends, {Wallet.gold: cost})));
     _act3 = _act3.replaceAlly(a.copyWith(gear: [
-      for (final g in a.gear) g.uid == uid ? g.copyWith(durability: EquipmentRules.maxDurability) : g,
+      for (final g in a.gear) g.uid == uid ? g.copyWith(durability: EquipmentRules.maxDurability, wearCarry: 0) : g,
     ]));
     await _saveAct3();
     await gainMastery(Mastery.smith, MasteryRules.repair,
@@ -705,7 +711,9 @@ extension Act3Ops on AppController {
         if (_jobs.awakened) await _setJobMp(t.mp);
         await _spendBattleBuffs();
         // 묶음 95 #482: 함께 싸운 동료(둘) 장비가 닳음
-        await _wearAllies(Act3Rules.allyWear(true) + (t.won ? 0 : RuleConstants.defeatExtraWear), take: 2);
+        // 묶음 96 #484: 내 장비도 닳음 (보스 2 · 지면 +2는 아래 _defeated) · 동료 둘은 그 절반
+        await _wear(Act3Rules.fightWear(true));
+        await _wearAllies(Act3Rules.fightWear(true) + (t.won ? 0 : RuleConstants.defeatExtraWear), take: 2);
         if (!t.won) {
           await _defeated();
           _notify();
@@ -833,8 +841,10 @@ extension Act3Ops on AppController {
         await keepBattleHp(battle);
         await _spendBattleBuffs();
         // 묶음 95 #482: 함께 싸운 동료 장비가 닳음 (지면 더)
-        await _wearAllies(Act3Rules.allyWear(e.kind.boss || e.kind == A3Kind.floor) +
-            (battle.phase != BattlePhase.cleared ? RuleConstants.defeatExtraWear : 0));
+        // 묶음 96 #484: 내 장비도 같은 표로 (지면 +2는 아래 _defeated에서 한 번만) · 동료는 그 절반
+        final wear = Act3Rules.fightWear(e.kind.boss || e.kind == A3Kind.floor);
+        await _wear(wear);
+        await _wearAllies(wear + (battle.phase != BattlePhase.cleared ? RuleConstants.defeatExtraWear : 0));
         if (battle.phase != BattlePhase.cleared) {
           await _defeated();
           _notify();

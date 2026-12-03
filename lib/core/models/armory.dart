@@ -17,7 +17,11 @@ class EquipItem {
     this.element,
     this.elementLevel = 0,
     this.gift = false,
+    this.wearCarry = 0,
   });
+
+  /// 묶음 96 #484: 동료 장비는 절반만 닳음 — 1이 안 되게 남은 몫 (0 ~ 1 미만, 1이 되면 1 닳음)
+  final double wearCarry;
 
   /// 묶음 59: 받은 선물(첫 무기 · 우편 선물 등) — 거래소에 못 올림
   final bool gift;
@@ -70,6 +74,7 @@ class EquipItem {
     bool clearElement = false,
     Map<String, int>? extras,
     bool? gift,
+    double? wearCarry,
   }) =>
       EquipItem(
         uid: uid,
@@ -85,6 +90,7 @@ class EquipItem {
         element: clearElement ? null : (element ?? this.element),
         elementLevel: clearElement ? 0 : (elementLevel ?? this.elementLevel),
         gift: gift ?? this.gift,
+        wearCarry: wearCarry ?? this.wearCarry,
       );
 
   Map<String, dynamic> toJson() => {
@@ -101,6 +107,7 @@ class EquipItem {
         if (element != null) 'element': element!.name,
         if (elementLevel > 0) 'elementLevel': elementLevel,
         if (gift) 'gift': true,
+        if (wearCarry > 0) 'wc': wearCarry,
       };
 
   static EquipItem? fromJson(Map<String, dynamic> j) {
@@ -129,6 +136,7 @@ class EquipItem {
       element: ElementRules.parse(j['element'] as String?),
       elementLevel: (j['elementLevel'] as num?)?.toInt() ?? 0,
       gift: j['gift'] == true,
+      wearCarry: ((j['wc'] as num?) ?? 0).toDouble().clamp(0.0, 0.999),
     );
   }
 }

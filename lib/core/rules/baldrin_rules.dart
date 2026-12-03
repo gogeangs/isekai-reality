@@ -190,6 +190,12 @@ class BaldrinRules {
   static const int lunchEnergy = 40;
   static const String lunchImage = 'assets/images/item_martaLunch.webp';
 
+  /// 묶음 95 #476: 마르타를 고른 사람은 아르카 여관 마르타에게 하루 한 번 1개 (가진 수 [lunchMax]까지)
+  static const int lunchRefill = 1;
+  static const int lunchMax = 3;
+  static const String lunchFullLine = '아직 남았잖니? 다 먹으면 와.';
+  static const String lunchGotNotice = '마르타의 도시락을 받았어요';
+
   // ───────────── 지하 요새 5층
 
   static const List<FloorInfo> floors = [

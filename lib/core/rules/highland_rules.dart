@@ -244,15 +244,24 @@ class HighlandRules {
   /// 아직 수호자를 못 쓰러뜨린 섬이 이만큼 더 잘 나온다 (숨은 값)
   static const int unbeatenWeight = 3;
 
-  /// 첫 섬은 바람 고정. 그 뒤엔 무작위 (못 쓰러뜨린 섬이 더 잘), 같은 날 아침·저녁은 서로 다른 섬
+  /// 첫 섬은 바람 고정. 그 뒤엔 무작위 (못 쓰러뜨린 섬이 더 잘), 같은 날 아침·저녁은 서로 다른 섬.
+  /// 묶음 95 #475: [mustUnbeaten]이면 아직 수호자를 못 쓰러뜨린 섬 중에서만 (없으면 지금처럼)
   static Isle pickIsle({
     required String slot,
     required bool first,
     required Set<Isle> beaten,
     Isle? avoid,
+    bool mustUnbeaten = false,
   }) {
     if (first) return Isle.wind;
     final rng = math.Random(_hash('$slot|isle'));
+    if (mustUnbeaten) {
+      final fresh = [
+        for (final i in Isle.values)
+          if (i != avoid && !beaten.contains(i)) i,
+      ];
+      if (fresh.isNotEmpty) return fresh[rng.nextInt(fresh.length)];
+    }
     final pool = [
       for (final i in Isle.values)
         if (i != avoid)
@@ -260,6 +269,14 @@ class HighlandRules {
     ];
     return pool[rng.nextInt(pool.length)];
   }
+
+  /// 묶음 95 #475: 저녁 섬은 그날 아침 섬이 못 깬 섬이 아니었으면 (아침을 못 봤어도) 못 깬 섬으로
+  static bool eveningMustUnbeaten({
+    required bool evening,
+    required bool amSameDay,
+    required bool amFresh,
+  }) =>
+      evening && !(amSameDay && amFresh);
 
   // ───────────── 섬 자리 (떠오를 때 내 둘레 300~800m)
 

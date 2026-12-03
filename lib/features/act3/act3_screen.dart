@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart' hide Element;
 
+import '../battle/bag_rest_block.dart';
+
 import '../../app_controller.dart';
 import '../../core/format.dart';
 import '../../core/rules/rules.dart';
@@ -21,21 +23,16 @@ import 'region_screens.dart';
 /// 3막에 들어간다 (마을의 다리 · 지도 「여정」): 처음이면 다리 장면부터
 Future<void> openJourney(BuildContext context, AppController c) async {
   if (c.bridgeScenePending) {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-        fullscreenDialog: true, builder: (_) => BridgeSceneScreen(controller: c)));
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => BridgeSceneScreen(controller: c)));
     if (!context.mounted || !c.act3Open) return;
   }
   if (!c.act3Open) {
-    showTopNotice(
-        context,
-        c.act2.kingDone
-            ? 'Lv.${Act3Rules.openLevel}에 다리를 건널 수 있어요'
-            : '아직 다리가 놓이지 않았어요',
+    showTopNotice(context, c.act2.kingDone ? 'Lv.${Act3Rules.openLevel}에 다리를 건널 수 있어요' : '아직 다리가 놓이지 않았어요',
         icon: Icons.lock_rounded);
     return;
   }
-  await Navigator.of(context)
-      .push(MaterialPageRoute<void>(builder: (_) => Act3Screen(controller: c)));
+  await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Act3Screen(controller: c)));
 }
 
 /// 처음 다리를 건너는 장면 (묶음 52 #243): 리안 · 가렌 · 첫 펫. 끝나면 3막이 열림
@@ -137,8 +134,8 @@ class _Act3ScreenState extends State<Act3Screen> {
     if (r != null && c.regionChoicePending(r) && r.choice.afterLamp) {
       await afterRegionLamp(context, c, r);
     } else if (c.act3EndPending) {
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-          fullscreenDialog: true, builder: (_) => Act3EndScreen(controller: c)));
+      await Navigator.of(context)
+          .push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => Act3EndScreen(controller: c)));
     }
   }
 
@@ -156,9 +153,7 @@ class _Act3ScreenState extends State<Act3Screen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                OrnateTopBar(
-                    title: c.currentRegion.name,
-                    onBack: () => Navigator.of(context).maybePop()),
+                OrnateTopBar(title: c.currentRegion.name, onBack: () => Navigator.of(context).maybePop()),
                 const SizedBox(height: 6),
                 _topBar(),
                 const SizedBox(height: 8),
@@ -168,9 +163,7 @@ class _Act3ScreenState extends State<Act3Screen> {
                     Expanded(
                       child: ChoiceChip(
                         key: Key('act3Tab_$i'),
-                        label: SizedBox(
-                            width: double.infinity,
-                            child: Text(t, textAlign: TextAlign.center)),
+                        label: SizedBox(width: double.infinity, child: Text(t, textAlign: TextAlign.center)),
                         selected: _tab == i,
                         onSelected: (_) => setState(() => _tab = i),
                       ),
@@ -181,10 +174,12 @@ class _Act3ScreenState extends State<Act3Screen> {
                 Expanded(
                   child: switch (_tab) {
                     0 => _RegionMap(controller: c),
-                    1 => _Journal(controller: c, onGo: (id) {
-                        setState(() => _tab = 0);
-                        showPlaceSheet(context, c, id);
-                      }),
+                    1 => _Journal(
+                        controller: c,
+                        onGo: (id) {
+                          setState(() => _tab = 0);
+                          showPlaceSheet(context, c, id);
+                        }),
                     _ => _WorldMap(controller: c),
                   },
                 ),
@@ -200,27 +195,34 @@ class _Act3ScreenState extends State<Act3Screen> {
 
   Widget _topBar() {
     final e = c.journeyEnergy;
+    // 묶음 95 #477: 램프 아이콘 · 막대를 누르면 채우는 법 · 쓰는 곳 안내
     return Row(children: [
-      Image.asset(Act3Rules.energyImage,
-          width: 30,
-          height: 30,
-          errorBuilder: (_, __, ___) =>
-              const Icon(Icons.local_fire_department_rounded, color: AppColors.goldBright)),
-      const SizedBox(width: 6),
       Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('여정 기력 $e / ${Act3Rules.energyMax}',
-                key: const Key('act3Energy'),
-                style: const TextStyle(
-                    color: AppColors.text, fontSize: 12, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 3),
-            GlowBar(
-                ratio: e / Act3Rules.energyMax,
-                colors: const [Color(0xFF7FD6FF), Color(0xFF3B8DD6)],
-                height: 8),
-          ],
+        child: GestureDetector(
+          key: const Key('act3EnergyTap'),
+          behavior: HitTestBehavior.opaque,
+          onTap: _energyInfo,
+          child: Row(children: [
+            Image.asset(Act3Rules.energyImage,
+                width: 30,
+                height: 30,
+                errorBuilder: (_, __, ___) =>
+                    const Icon(Icons.local_fire_department_rounded, color: AppColors.goldBright)),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('여정 기력 $e / ${Act3Rules.energyMax}',
+                      key: const Key('act3Energy'),
+                      style: const TextStyle(color: AppColors.text, fontSize: 12, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 3),
+                  GlowBar(
+                      ratio: e / Act3Rules.energyMax, colors: const [Color(0xFF7FD6FF), Color(0xFF3B8DD6)], height: 8),
+                ],
+              ),
+            ),
+          ]),
         ),
       ),
       if (c.lunchCount > 0) ...[
@@ -230,24 +232,18 @@ class _Act3ScreenState extends State<Act3Screen> {
           onTap: () async {
             final ok = await c.eatLunch();
             if (!mounted) return;
-            showTopNotice(
-                context,
-                ok
-                    ? '마르타의 도시락을 먹었어요 · 여정 기력 +${BaldrinRules.lunchEnergy}'
-                    : '여정 기력이 가득해요');
+            showTopNotice(context, ok ? '마르타의 도시락을 먹었어요 · 여정 기력 +${BaldrinRules.lunchEnergy}' : '여정 기력이 가득해요');
           },
           child: Stack(clipBehavior: Clip.none, children: [
             Image.asset(BaldrinRules.lunchImage,
                 width: 34,
                 height: 34,
-                errorBuilder: (_, __, ___) =>
-                    const Icon(Icons.lunch_dining_rounded, color: AppColors.goldBright)),
+                errorBuilder: (_, __, ___) => const Icon(Icons.lunch_dining_rounded, color: AppColors.goldBright)),
             Positioned(
               right: -4,
               bottom: -4,
               child: Text('${c.lunchCount}',
-                  style: const TextStyle(
-                      color: AppColors.goldBright, fontSize: 11, fontWeight: FontWeight.w900)),
+                  style: const TextStyle(color: AppColors.goldBright, fontSize: 11, fontWeight: FontWeight.w900)),
             ),
           ]),
         ),
@@ -266,21 +262,62 @@ class _Act3ScreenState extends State<Act3Screen> {
     ]);
   }
 
+  /// 묶음 95 #477: 여정 기력 안내 (아스트라 · 길드 · 지팡이 보너스는 숨김)
+  Future<void> _energyInfo() => showDialog<void>(
+        context: context,
+        builder: (d) => GameAlert(
+          key: const Key('act3EnergyInfo'),
+          title: Text('여정 기력 ${c.journeyEnergy} / ${Act3Rules.energyMax}',
+              key: const Key('act3EnergyInfoTitle'), style: AppText.title(18)),
+          content: ListenableBuilder(
+            listenable: c,
+            builder: (_, __) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('채우는 법', style: AppText.title(15, color: AppColors.goldBright)),
+                const SizedBox(height: 4),
+                EnergyInfoLine(
+                    key: const Key('energyInfoSteps'),
+                    text: '${comma(Act3Rules.energyStepUnit)}보 걸으면 +${Act3Rules.energyPerStep}'),
+                EnergyInfoLine(
+                    key: const Key('energyInfoInn'),
+                    text: '피난민 야영지 천막 여관 · 하루 한 번 +${BaldrinRules.innEnergy}',
+                    tag: c.innEnergyToday ? '아직' : '오늘 받음',
+                    tagOn: c.innEnergyToday),
+                if (c.martaChosen)
+                  EnergyInfoLine(
+                      key: const Key('energyInfoLunch'),
+                      text: '마르타의 도시락 +${BaldrinRules.lunchEnergy} · 가진 수 ${c.lunchCount}'),
+                const SizedBox(height: 10),
+                Text('쓰는 곳', style: AppText.title(15, color: AppColors.goldBright)),
+                const SizedBox(height: 4),
+                EnergyInfoLine(
+                    key: const Key('energyInfoUse'),
+                    text: '필드 사냥 ${Act3Rules.energyField} · 던전 한 층 · 숨은 보스 ${Act3Rules.energyFloor}'),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(d), child: const Text('닫기')),
+          ],
+        ),
+      );
+
   Future<void> _partyDialog() => showDialog<void>(
         context: context,
         builder: (d) => GameAlert(
           key: const Key('act3PartyDialog'),
           title: Text('데려가는 동료', style: AppText.title(18)),
-          content: const KText('동료는 아르카 마을 주점에서 바꿀 수 있어요.',
-              style: TextStyle(color: AppColors.text, height: 1.45)),
+          content: const KText('동료는 아르카 마을 주점에서 바꿀 수 있어요.', style: TextStyle(color: AppColors.text, height: 1.45)),
           actions: [
             TextButton(onPressed: () => Navigator.pop(d), child: const Text('닫기')),
             TextButton(
               key: const Key('act3GoTavern'),
               onPressed: () {
                 Navigator.pop(d);
-                Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => TavernScreen(controller: c, allyTab: true)));
+                Navigator.of(context)
+                    .push(MaterialPageRoute<void>(builder: (_) => TavernScreen(controller: c, allyTab: true)));
               },
               child: const Text('주점으로 가기'),
             ),
@@ -314,10 +351,8 @@ class _Act3ScreenState extends State<Act3Screen> {
             const Icon(Icons.directions_walk_rounded, color: AppColors.goldBright, size: 18),
             const SizedBox(width: 4),
             Expanded(
-              child: Text(
-                  '「${next.name}」 가는 길',
-                  style: const TextStyle(
-                      color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w700)),
+              child: Text('「${next.name}」 가는 길',
+                  style: const TextStyle(color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w700)),
             ),
             Text('${comma(r.steps.clamp(0, r.need))} / ${comma(r.need)}보',
                 style: const TextStyle(color: AppColors.goldBright, fontSize: 12)),
@@ -376,11 +411,8 @@ class AllyFace extends StatelessWidget {
             : Image.asset(look.face!,
                 fit: BoxFit.cover,
                 // 직업 그림(전신)은 얼굴 쪽만
-                alignment: look.face!.contains('ally_job_')
-                    ? const Alignment(0, -0.8)
-                    : Alignment.center,
-                errorBuilder: (_, __, ___) =>
-                    Icon(Icons.person_rounded, color: color, size: size * 0.7)),
+                alignment: look.face!.contains('ally_job_') ? const Alignment(0, -0.8) : Alignment.center,
+                errorBuilder: (_, __, ___) => Icon(Icons.person_rounded, color: color, size: size * 0.7)),
       ),
     );
   }
@@ -413,9 +445,7 @@ class _RegionMap extends StatelessWidget {
             child: Stack(children: [
               Positioned.fill(
                 child: Image.asset(r.map,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) =>
-                        const ColoredBox(color: Color(0xFF2A2C4A))),
+                    fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF2A2C4A))),
               ),
               for (final p in r.places)
                 Positioned(
@@ -467,8 +497,7 @@ bool _regionAlert(AppController c, String id) {
 }
 
 class _PlaceMark extends StatelessWidget {
-  const _PlaceMark(
-      {required this.place, required this.name, required this.onTap, this.alert = false});
+  const _PlaceMark({required this.place, required this.name, required this.onTap, this.alert = false});
 
   final PlaceInfo place;
   final String name;
@@ -507,11 +536,9 @@ class _PlaceMark extends StatelessWidget {
                   width: 16,
                   height: 16,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
-                      color: Color(0xFFE0533F), shape: BoxShape.circle),
-                  child: const Text('!',
-                      style: TextStyle(
-                          color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+                  decoration: const BoxDecoration(color: Color(0xFFE0533F), shape: BoxShape.circle),
+                  child:
+                      const Text('!', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
                 ),
               ),
           ]),
@@ -526,8 +553,7 @@ class _PlaceMark extends StatelessWidget {
           child: Text(name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                  color: AppColors.text, fontSize: 10.5, fontWeight: FontWeight.w800)),
+              style: const TextStyle(color: AppColors.text, fontSize: 10.5, fontWeight: FontWeight.w800)),
         ),
       ]),
     );
@@ -537,12 +563,15 @@ class _PlaceMark extends StatelessWidget {
 /// 3막 싸움 하나를 한다 (끝나면 결과). 지면 야영지로
 Future<Act3FightResult?> runEncounter(BuildContext context, AppController c, A3Enc e,
     {Duration tick = const Duration(milliseconds: 900)}) async {
-  final r = await Navigator.of(context).push<Act3FightResult>(MaterialPageRoute(
-      builder: (_) => Act3BattleScreen(controller: c, encounter: e, tickInterval: tick)));
-  if (r != null && !r.won && context.mounted && e.kind != A3Kind.floor &&
-      e.kind != A3Kind.mid && e.kind != A3Kind.lamp) {
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => townFor(c)));
+  final r = await Navigator.of(context).push<Act3FightResult>(
+      MaterialPageRoute(builder: (_) => Act3BattleScreen(controller: c, encounter: e, tickInterval: tick)));
+  if (r != null &&
+      !r.won &&
+      context.mounted &&
+      e.kind != A3Kind.floor &&
+      e.kind != A3Kind.mid &&
+      e.kind != A3Kind.lamp) {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => townFor(c)));
   }
   return r;
 }
@@ -566,8 +595,7 @@ Future<void> showPlaceSheet(BuildContext context, AppController c, String id) as
     return;
   }
   if (p.kind == SpotKind.dungeon && (reg == null ? c.dungeonOpen : c.regionDungeonOpen(reg))) {
-    await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => FortScreen(controller: c, region: reg)));
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FortScreen(controller: c, region: reg)));
     return;
   }
   if (!context.mounted) return;
@@ -575,8 +603,7 @@ Future<void> showPlaceSheet(BuildContext context, AppController c, String id) as
     context: context,
     backgroundColor: AppColors.night,
     isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (sheet) => SafeArea(
       child: SingleChildScrollView(
         key: Key('placeSheet_$id'),
@@ -615,9 +642,7 @@ List<Widget> _placeBody(BuildContext sheet, AppController c, PlaceInfo p) {
           height: 50,
           fontSize: 18,
           label: _energyLabel(c, e.energy, label),
-          onPressed: c.journeyEnergy >= e.energy && c.hp > 0
-              ? () => Navigator.of(sheet).pop(e)
-              : null,
+          onPressed: c.journeyEnergy >= e.energy && c.hp > 0 ? () => Navigator.of(sheet).pop(e) : null,
         ),
       );
   final out = <Widget>[
@@ -636,10 +661,8 @@ List<Widget> _placeBody(BuildContext sheet, AppController c, PlaceInfo p) {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(Monsters.info(m).name,
-                  style: const TextStyle(
-                      color: AppColors.text, fontSize: 15, fontWeight: FontWeight.w800)),
-              KText(Monsters.info(m).description,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                  style: const TextStyle(color: AppColors.text, fontSize: 15, fontWeight: FontWeight.w800)),
+              KText(Monsters.info(m).description, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
             ],
           ),
         ),
@@ -684,8 +707,7 @@ List<Widget> _placeBody(BuildContext sheet, AppController c, PlaceInfo p) {
     if (p.id == 'baldrin_wolfhill' && !c.hasSilverFur && !c.denOpen) {
       out.add(const Padding(
         padding: EdgeInsets.only(top: 8),
-        child: KText('언덕 어딘가에 은빛 털이 반짝인다는 소문이 있어요.',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+        child: KText('언덕 어딘가에 은빛 털이 반짝인다는 소문이 있어요.', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
       ));
     }
   } else if (p.kind == SpotKind.hidden) {
@@ -700,16 +722,12 @@ List<Widget> _placeBody(BuildContext sheet, AppController c, PlaceInfo p) {
           const Padding(
             padding: EdgeInsets.only(bottom: 6),
             child: KText(BaldrinRules.denWolfLine,
-                key: Key('denWolfLine'),
-                style: TextStyle(color: AppColors.goldBright, fontSize: 14, height: 1.45)),
+                key: Key('denWolfLine'), style: TextStyle(color: AppColors.goldBright, fontSize: 14, height: 1.45)),
           ),
         fight(const Key('denFight'), c.denCleared ? '다시 싸우기' : '잿빛 늑대 우두머리와 싸우기', c.denFight),
       ]);
     } else {
-      out.add(KText(
-          c.hasSilverFur
-              ? '은빛 털에서 바람 냄새가 나요. 아르카 마을 펫 쉼터의 루미에게 보여 주면 길을 알지도 몰라요.'
-              : '아직 길을 찾지 못한 곳이에요.',
+      out.add(KText(c.hasSilverFur ? '은빛 털에서 바람 냄새가 나요. 아르카 마을 펫 쉼터의 루미에게 보여 주면 길을 알지도 몰라요.' : '아직 길을 찾지 못한 곳이에요.',
           style: const TextStyle(color: AppColors.text, fontSize: 14, height: 1.45)));
     }
   } else {
@@ -720,8 +738,8 @@ List<Widget> _placeBody(BuildContext sheet, AppController c, PlaceInfo p) {
 }
 
 /// 묶음 57: 지역 2~5 장소 (필드 · 숨은 장소 · 던전)
-List<Widget> _regionPlaceBody(BuildContext sheet, AppController c, PlaceInfo p, RegionContent r,
-    Widget Function(Key, String, A3Enc) fight) {
+List<Widget> _regionPlaceBody(
+    BuildContext sheet, AppController c, PlaceInfo p, RegionContent r, Widget Function(Key, String, A3Enc) fight) {
   const style = TextStyle(color: AppColors.text, fontSize: 14, height: 1.45);
   final out = <Widget>[];
   if (p.monster case final m?) {
@@ -734,23 +752,14 @@ List<Widget> _regionPlaceBody(BuildContext sheet, AppController c, PlaceInfo p, 
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(Monsters.info(m).name,
-                  style: const TextStyle(
-                      color: AppColors.text, fontSize: 15, fontWeight: FontWeight.w800)),
-              KText(Monsters.info(m).description,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+                  style: const TextStyle(color: AppColors.text, fontSize: 15, fontWeight: FontWeight.w800)),
+              KText(Monsters.info(m).description, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
             ],
           ),
         ),
       ]),
-      fight(
-          const Key('placeFight'),
-          '싸우기',
-          A3Enc(
-              kind: A3Kind.field,
-              place: p.id,
-              foes: [m],
-              energy: Act3Rules.energyField,
-              background: p.background)),
+      fight(const Key('placeFight'), '싸우기',
+          A3Enc(kind: A3Kind.field, place: p.id, foes: [m], energy: Act3Rules.energyField, background: p.background)),
     ]);
     if (p.id == r.eventPlace && c.regionEventPending(r)) {
       out.add(fight(const Key('eventFight'), r.eventLabel, c.regionEventFight(r)));
@@ -791,19 +800,14 @@ List<Widget> _regionPlaceBody(BuildContext sheet, AppController c, PlaceInfo p, 
           ),
         fight(
             const Key('hiddenFight'),
-            c.regionHiddenCleared(r)
-                ? '다시 싸우기'
-                : '${Monsters.info(r.hidden.boss).name}와(과) 싸우기',
+            c.regionHiddenCleared(r) ? '다시 싸우기' : '${Monsters.info(r.hidden.boss).name}와(과) 싸우기',
             c.regionHiddenFight(r)),
       ]);
     } else {
       out.add(KText(r.hidden.locked, style: style));
     }
   } else {
-    out.add(KText(
-        r.choice.afterLamp
-            ? '「${r.eventLabel}」을 끝낸 뒤에 들어갈 수 있어요.'
-            : '「${r.choice.title}」을 고른 뒤에 들어갈 수 있어요.',
+    out.add(KText(r.choice.afterLamp ? '「${r.eventLabel}」을 끝낸 뒤에 들어갈 수 있어요.' : '「${r.choice.title}」을 고른 뒤에 들어갈 수 있어요.',
         style: style));
   }
   return out;
@@ -821,8 +825,14 @@ class _Journal extends StatelessWidget {
     final c = controller;
     if (c.regionNow case final r?) return _RegionJournal(controller: c, region: r, onGo: onGo);
     final main = c.journalMain;
-    final open = [for (final q in main) if (!q.done) q];
-    final done = [for (final q in main) if (q.done) q];
+    final open = [
+      for (final q in main)
+        if (!q.done) q
+    ];
+    final done = [
+      for (final q in main)
+        if (q.done) q
+    ];
     final sides = c.journalSides;
     Widget card({
       required Key key,
@@ -839,20 +849,16 @@ class _Journal extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(children: [
-                Icon(done ? Icons.check_circle_rounded : Icons.flag_rounded,
-                    size: 18, color: AppColors.goldBright),
+                Icon(done ? Icons.check_circle_rounded : Icons.flag_rounded, size: 18, color: AppColors.goldBright),
                 const SizedBox(width: 6),
                 Expanded(child: Text(title, style: AppText.title(16))),
-                Text(c.currentRegion.name,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+                Text(c.currentRegion.name, style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
               ]),
               const SizedBox(height: 4),
               KText(text, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-              if (extra != null)
-                Text(extra, style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5)),
+              if (extra != null) Text(extra, style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5)),
               if (reward != null)
-                Text('보상 · $reward',
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                Text('보상 · $reward', style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
               if (!done && place != null) ...[
                 Align(
                   alignment: Alignment.centerRight,
@@ -897,8 +903,7 @@ class _Journal extends StatelessWidget {
         const SizedBox(height: 8),
       ],
       if (sides.where((x) => !x.done).isEmpty)
-        const KText('피난민 야영지 사람들이 부탁할 일이 있을지도 몰라요.',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+        const KText('피난민 야영지 사람들이 부탁할 일이 있을지도 몰라요.', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
       if (done.isNotEmpty || sides.any((x) => x.done) || c.act3.choice != null) ...[
         const SizedBox(height: 14),
         Text('끝낸 것', style: AppText.title(15, color: AppColors.goldBright)),
@@ -938,29 +943,34 @@ class _RegionJournal extends StatelessWidget {
     final c = controller;
     final r = region;
     final main = c.regionJournal(r);
-    final open = [for (final q in main) if (!q.done) q];
-    final done = [for (final q in main) if (q.done) q];
-    final sides = [for (final q in r.quests) if (c.questState(q) > 0) q];
+    final open = [
+      for (final q in main)
+        if (!q.done) q
+    ];
+    final done = [
+      for (final q in main)
+        if (q.done) q
+    ];
+    final sides = [
+      for (final q in r.quests)
+        if (c.questState(q) > 0) q
+    ];
     final choice = c.regionChoice(r);
-    Widget card(Key key, String title, String text, bool isDone,
-            {String? place, String? extra, String? reward}) =>
+    Widget card(Key key, String title, String text, bool isDone, {String? place, String? extra, String? reward}) =>
         OrnatePanel(
           key: key,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(children: [
-                Icon(isDone ? Icons.check_circle_rounded : Icons.flag_rounded,
-                    size: 18, color: AppColors.goldBright),
+                Icon(isDone ? Icons.check_circle_rounded : Icons.flag_rounded, size: 18, color: AppColors.goldBright),
                 const SizedBox(width: 6),
                 Expanded(child: Text(title, style: AppText.title(16))),
-                Text(c.currentRegion.name,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+                Text(c.currentRegion.name, style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
               ]),
               const SizedBox(height: 4),
               KText(text, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-              if (extra != null)
-                Text(extra, style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5)),
+              if (extra != null) Text(extra, style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5)),
               if (reward != null)
                 Text('보상 · $reward', style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
               if (!isDone && place != null)
@@ -976,9 +986,8 @@ class _RegionJournal extends StatelessWidget {
           ),
         );
     const reward = '모집권 ${RegionRules.sideTickets} · 금화 ${RegionRules.sideGold}';
-    String who(RQuest q) => q.ally != null
-        ? '의뢰판에서 ${Act3Rules.story(q.ally!).name}에게'
-        : '${r.resident(q.giver!).name}에게';
+    String who(RQuest q) =>
+        q.ally != null ? '의뢰판에서 ${Act3Rules.story(q.ally!).name}에게' : '${r.resident(q.giver!).name}에게';
     return ListView(children: [
       Text('메인', style: AppText.title(15, color: AppColors.goldBright)),
       const SizedBox(height: 6),
@@ -1010,8 +1019,8 @@ class _RegionJournal extends StatelessWidget {
         Text('끝낸 것', style: AppText.title(15, color: AppColors.goldBright)),
         const SizedBox(height: 6),
         if (choice != null) ...[
-          card(const Key('doneChoice'), r.choice.title,
-              choice == r.choice.a.key ? r.choice.a.title : r.choice.b.title, true),
+          card(const Key('doneChoice'), r.choice.title, choice == r.choice.a.key ? r.choice.a.title : r.choice.b.title,
+              true),
           const SizedBox(height: 8),
         ],
         for (final q in done) ...[
@@ -1064,8 +1073,7 @@ class _WorldMap extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(c.regionReached(r.id) ? r.name : '안개 너머',
-                          style: AppText.title(16, color: AppColors.text)),
+                      Text(c.regionReached(r.id) ? r.name : '안개 너머', style: AppText.title(16, color: AppColors.text)),
                       Text(
                           c.regionReached(r.id)
                               ? (c.regionLit(r.id) ? '등불을 켰어요 · ${r.blurb}' : r.blurb)
@@ -1075,10 +1083,10 @@ class _WorldMap extends StatelessWidget {
                   ),
                 ),
                 if (i == cur)
-                  const Text('지금 여기',
-                      style: TextStyle(color: AppColors.goldBright, fontSize: 12))
+                  const Text('지금 여기', style: TextStyle(color: AppColors.goldBright, fontSize: 12))
                 else if (c.canTravelTo(r.id))
-                  Text('가기', key: Key('travel_${r.id.name}'),
+                  Text('가기',
+                      key: Key('travel_${r.id.name}'),
                       style: const TextStyle(color: AppColors.goldBright, fontSize: 12)),
               ]),
             ),
@@ -1089,8 +1097,8 @@ class _WorldMap extends StatelessWidget {
       FrameButton(
         key: const Key('uniqueBook'),
         label: '이름 있는 장비 모음',
-        onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-            builder: (_) => UniqueBookScreen(controller: controller))),
+        onPressed: () => Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => UniqueBookScreen(controller: controller))),
       ),
       const SizedBox(height: 10),
       const KText('파티 · 준비 중 — 같은 지역을 걷는 각성자는 서버가 열리면 보여요.',
@@ -1188,7 +1196,12 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
   Future<void> _finish() async {
     final l = _lamp;
     final r = l != null ? await c.finishLampTurn(l) : await c.finishAct3Fight(_battle!);
-    if (mounted) setState(() => _result = r);
+    if (!mounted) return;
+    setState(() => _result = r);
+    // 묶음 95 #482: 동료 장비가 망가졌으면 위 알림
+    for (final line in c.takeAllyBroken()) {
+      showTopNoticeQueued(context, line, icon: Icons.build_rounded);
+    }
   }
 
   @override
@@ -1210,9 +1223,7 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: FrameButton(
                   key: const Key('act3Back'),
-                  label: _result!.won
-                      ? (inFort ? '계속' : '지도로')
-                      : (_reg == null ? '피난민 야영지로' : '${_reg.townName}(으)로'),
+                  label: _result!.won ? (inFort ? '계속' : '지도로') : (_reg == null ? '피난민 야영지로' : '${_reg.townName}(으)로'),
                   onPressed: () => Navigator.of(context).pop(_result),
                 ),
               ),
@@ -1237,53 +1248,48 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
                             fast: c.fastBattle,
                             onFinished: _finish,
                           )
-                    : b == null
-                        ? const SizedBox()
-                        : BattleView(
-                            battle: b,
-                            fit: true,
-                            allyArts: _looks,
-                            jobSkills: c.battleBarJobSlots,
-                            bar: c.battleBar,
-                            emptySlots: c.skillPageOpen,
-                            jobMp: () => c.jobMp,
-                            onJobSkill: c.payBattleSkill,
-                            onMasterySkill: c.payMasterySkill,
-                            background: _enc?.background ??
-                                _place?.background ??
-                                Act3Rules.fallbackBackground,
-                            aura: switch (c.gear.sets.look) {
-                              final set? => Color(BossGearRules.info(set).aura),
-                              null => null,
-                            },
-                            onFinished: _finish,
-                            // 묶음 53: 위 띠 (요새 층 · 보스)
-                            floorLabelOf: (b) => switch (_enc?.kind) {
-                              A3Kind.mid || A3Kind.lamp || A3Kind.den => 'BOSS',
-                              A3Kind.floor => '$_floorNo층',
-                              _ => b.floors.length == 1
-                                  ? '필드 전투'
-                                  : '${b.floor + 1} / ${b.floors.length}마리',
-                            },
-                            tickInterval: widget.tickInterval,
-                            playerName: c.profile.name,
-                            look: c.profile.look,
-                            heroJob: c.heroJobArt, // 묶음 76 #307
-                            vibrate: c.vibrate,
-                            sound: c.sound,
-                            hour: c.now.hour,
-                            season: SeasonRules.of(c.now),
-                            weapon: weaponKindOf(c.armory.wornIn(EquipSlot.weapon)?.base),
-                            fast: c.fastBattle,
-                            onFastChanged: c.setFastBattle,
-                            onAutoChanged: (hp, cure) =>
-                                c.setAutoUse(hpPercent: hp, cure: cure),
-                            poisonTip: !c.poisonTipSeen,
-                            onPoisonTipShown: c.markPoisonTipSeen,
-                            // 묶음 90 #448: 3막 실시간 싸움 타격감
-                            tapFeel: true,
-                            shake: c.screenShake,
-                          ),
+                        : b == null
+                            ? const SizedBox()
+                            : BattleView(
+                                battle: b,
+                                fit: true,
+                                allyArts: _looks,
+                                jobSkills: c.battleBarJobSlots,
+                                bar: c.battleBar,
+                                emptySlots: c.skillPageOpen,
+                                jobMp: () => c.jobMp,
+                                onJobSkill: c.payBattleSkill,
+                                onMasterySkill: c.payMasterySkill,
+                                background: _enc?.background ?? _place?.background ?? Act3Rules.fallbackBackground,
+                                aura: switch (c.gear.sets.look) {
+                                  final set? => Color(BossGearRules.info(set).aura),
+                                  null => null,
+                                },
+                                onFinished: _finish,
+                                // 묶음 53: 위 띠 (요새 층 · 보스)
+                                floorLabelOf: (b) => switch (_enc?.kind) {
+                                  A3Kind.mid || A3Kind.lamp || A3Kind.den => 'BOSS',
+                                  A3Kind.floor => '$_floorNo층',
+                                  _ => b.floors.length == 1 ? '필드 전투' : '${b.floor + 1} / ${b.floors.length}마리',
+                                },
+                                tickInterval: widget.tickInterval,
+                                playerName: c.profile.name,
+                                look: c.profile.look,
+                                heroJob: c.heroJobArt, // 묶음 76 #307
+                                vibrate: c.vibrate,
+                                sound: c.sound,
+                                hour: c.now.hour,
+                                season: SeasonRules.of(c.now),
+                                weapon: weaponKindOf(c.armory.wornIn(EquipSlot.weapon)?.base),
+                                fast: c.fastBattle,
+                                onFastChanged: c.setFastBattle,
+                                onAutoChanged: (hp, cure) => c.setAutoUse(hpPercent: hp, cure: cure),
+                                poisonTip: !c.poisonTipSeen,
+                                onPoisonTipShown: c.markPoisonTipSeen,
+                                // 묶음 90 #448: 3막 실시간 싸움 타격감
+                                tapFeel: true,
+                                shake: c.screenShake,
+                              ),
               ),
             ],
           ),
@@ -1297,9 +1303,7 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
     return ListView(children: [
       BulssiLine(
           line: r.won
-              ? (r.firstFight
-                  ? '저쪽 세계에서의 첫 싸움, 해냈어! 리안이랑 가렌도 같이였어.'
-                  : Monsters.info(foe).huntLine)
+              ? (r.firstFight ? '저쪽 세계에서의 첫 싸움, 해냈어! 리안이랑 가렌도 같이였어.' : Monsters.info(foe).huntLine)
               : '이번엔 물러났어. 야영지에서 숨 좀 돌리자. 얻은 건 그대로야.',
           mood: r.won ? SpiritMood.cheer : SpiritMood.worried),
       const SizedBox(height: 10),
@@ -1310,12 +1314,10 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('경험치 +${r.exp} · 금화 +${r.gold}',
-                  textAlign: TextAlign.center, style: AppText.title(17)),
+              Text('경험치 +${r.exp} · 금화 +${r.gold}', textAlign: TextAlign.center, style: AppText.title(17)),
               if (r.tickets > 0)
                 Text('모집권 +${r.tickets}',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.goldBright, fontSize: 14)),
+                    textAlign: TextAlign.center, style: const TextStyle(color: AppColors.goldBright, fontSize: 14)),
               for (final it in r.items) ...[
                 const SizedBox(height: 8),
                 Row(children: [
@@ -1332,8 +1334,7 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
               for (final e in r.allyLevels.entries) ...[
                 const SizedBox(height: 6),
                 Text('${e.key} Lv.${e.value}!',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.goldBright, fontSize: 14)),
+                    textAlign: TextAlign.center, style: const TextStyle(color: AppColors.goldBright, fontSize: 14)),
               ],
               for (final l in r.lines) ...[
                 const SizedBox(height: 8),
@@ -1344,12 +1345,51 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
               if (r.firstFight) ...[
                 const SizedBox(height: 8),
                 const Text('일지 · 「잿빛 들판에서 첫 싸움」을 끝냈어요',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.text, fontSize: 13)),
+                    textAlign: TextAlign.center, style: TextStyle(color: AppColors.text, fontSize: 13)),
               ],
+              // 묶음 95 #479: 가방이 가득해 남은 것 (보통 싸움만)
+              BattleRestBlock(controller: c),
             ],
           ),
         ),
     ]);
   }
+}
+
+/// 묶음 95 #477: 여정 기력 안내 한 줄 (점 · 글 · 오른쪽 작은 표)
+class EnergyInfoLine extends StatelessWidget {
+  const EnergyInfoLine({super.key, required this.text, this.tag, this.tagOn = false});
+
+  final String text;
+  final String? tag;
+  final bool tagOn;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 7, right: 8),
+            child: Icon(Icons.circle, size: 6, color: AppColors.goldBright),
+          ),
+          Expanded(
+            child: KText(text, style: const TextStyle(color: AppColors.text, fontSize: 14, height: 1.4)),
+          ),
+          if (tag != null) ...[
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: tagOn ? const Color(0x3348C774) : const Color(0x22FFFFFF),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(tag!,
+                  style: TextStyle(
+                      color: tagOn ? const Color(0xFF7BE0A0) : AppColors.textMuted,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ]),
+      );
 }

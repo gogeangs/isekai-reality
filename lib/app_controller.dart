@@ -1195,6 +1195,20 @@ class AppController extends ChangeNotifier {
   // 묶음 47 #240: 가방이 가득 찼을 때 (창을 띄울 차례 · 우편함에 맡긴 수)
   int _bagMailed = 0;
 
+  /// 묶음 95 #482: 방금 망가진 동료 장비 알림
+  final List<String> _allyBroken = [];
+
+  /// 묶음 95 #479: 보통 전투 보상 중 가방에 못 들어간 것을 모으는 중 (null이면 우편함으로)
+  Map<String, int>? _sinkMats;
+  List<EquipItem>? _sinkEquips;
+
+  /// 결과 창이 팔기 / 버리기를 기다리는 넘친 것 (보통 사냥 · 던전 · 3막 필드 · 하이랜드 보통 칸)
+  BagRest? _battleRest;
+
+  /// 고르지 않고 넘겨서 저절로 판 것 (띠를 띄우고 0으로)
+  int _bagSoldN = 0;
+  int _bagSoldGold = 0;
+
   /// 묶음 92 #459: 방금 진화의 돌을 얻음 (결과 화면 한 줄)
   bool _evoStoneGot = false;
 

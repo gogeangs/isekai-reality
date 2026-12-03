@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../village/npc_header.dart';
 import 'equip_now_button.dart';
 import 'package:flutter/material.dart' hide Element;

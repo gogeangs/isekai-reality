@@ -18,7 +18,10 @@ enum A3Kind {
   nest,
 
   /// 묶음 57 지역 2~5: 메인 ③ 사건 싸움
-  event,
+  event;
+
+  /// 묶음 95 #479: 보스 싸움 (넘친 보상은 우편함 그대로)
+  bool get boss => this == mid || this == lamp || this == den;
 }
 
 /// 3막 싸움 하나
@@ -116,6 +119,25 @@ extension Act3RegionOps on AppController {
       });
 
   int get lunchCount => _act3.lunch;
+
+  /// 마르타를 골랐는지 (도시락을 다시 받을 수 있는 사람)
+  bool get martaChosen => _act3.choice == 'marta';
+
+  /// 묶음 95 #476: 오늘 아르카 여관 마르타에게 도시락을 아직 안 받았는지 (마르타 고른 사람만)
+  bool get lunchRefillReady => martaChosen && _act3.lunchDay != _a3Day;
+
+  /// 도시락 받기: 1 받음 · 0 가득(3개) · -1 받을 수 없음(오늘 받음 · 마르타 안 고름)
+  Future<int> takeLunch() => _serial(() async {
+        if (!lunchRefillReady) return -1;
+        if (_act3.lunch >= BaldrinRules.lunchMax) return 0;
+        _act3 = _act3.copyWith(
+          lunch: math.min(BaldrinRules.lunchMax, _act3.lunch + BaldrinRules.lunchRefill),
+          lunchDay: _a3Day,
+        );
+        await _saveAct3();
+        _notify();
+        return 1;
+      });
 
   /// 마르타의 도시락: 여정 기력 +40
   Future<bool> eatLunch() => _serial(() async {

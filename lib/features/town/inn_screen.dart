@@ -12,14 +12,13 @@ import '../../theme/top_notice.dart';
 
 /// 여관 (앱 안 시설): 체크인해 있는 동안 HP · MP · 기력이 조금씩 찬다 (묶음 80 #367 · 81 #373).
 /// 시간당 최대치의 20%(숨은 값), 상한 없음 · 「일어나기」 까지. 원정 나간 펫이 있으면 멈춤.
-class InnScreen extends StatelessWidget {
+class InnScreen extends StatefulWidget {
   const InnScreen({super.key, required this.controller});
 
   final AppController controller;
 
   /// 마르타 상황 안내 (가득 · 쉬는 중 · 오늘 이미 쉼). 없으면 null
-  static String? innSituation(
-      {required bool resting, required bool restedToday, bool full = false}) {
+  static String? innSituation({required bool resting, required bool restedToday, bool full = false}) {
     if (resting && full) return VillageRules.innFull;
     if (resting) return VillageRules.innResting;
     if (restedToday) return VillageRules.innRested;
@@ -27,12 +26,37 @@ class InnScreen extends StatelessWidget {
   }
 
   /// 판 설명 한 줄 (각성 전엔 MP 없음)
-  static String fillLine({required bool job}) => job
-      ? '여관에 있는 동안 HP · MP · 기력이 조금씩 차요'
-      : '여관에 있는 동안 HP · 기력이 조금씩 차요';
+  static String fillLine({required bool job}) => job ? '여관에 있는 동안 HP · MP · 기력이 조금씩 차요' : '여관에 있는 동안 HP · 기력이 조금씩 차요';
 
   /// 원정 중이라 멈춤
   static const String pausedLine = '원정 중이라 회복이 멈췄어요 · 펫이 돌아오면 다시 차요';
+
+  @override
+  State<InnScreen> createState() => _InnScreenState();
+}
+
+class _InnScreenState extends State<InnScreen> {
+  AppController get controller => widget.controller;
+
+  /// 묶음 95 #476: 마르타가 할 말 (도시락이 가득할 때)
+  final ValueNotifier<String?> _say = ValueNotifier(null);
+
+  @override
+  void dispose() {
+    _say.dispose();
+    super.dispose();
+  }
+
+  Future<void> _takeLunch(BuildContext context) async {
+    final r = await controller.takeLunch();
+    if (!context.mounted) return;
+    if (r == 1) {
+      showTopNotice(context, BaldrinRules.lunchGotNotice);
+    } else if (r == 0) {
+      _say.value = null;
+      _say.value = BaldrinRules.lunchFullLine;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,16 +89,24 @@ class InnScreen extends StatelessWidget {
                   controller: c,
                   npc: Npc.marta,
                   guide: VillageRules.innGuide,
-                  situation: innSituation(
-                      resting: resting, restedToday: today?.rested ?? false, full: full),
+                  say: _say,
+                  situation: InnScreen.innSituation(resting: resting, restedToday: today?.rested ?? false, full: full),
                 ),
+                // 묶음 95 #476: 마르타를 고른 사람은 하루 한 번 도시락 1개
+                if (c.lunchRefillReady)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 68, top: 4),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: LunchTakeChip(onTap: () => _takeLunch(context)),
+                    ),
+                  ),
                 const SizedBox(height: 4),
                 // 묶음 26 #175: 그림을 줄이고 체크인·쉬는 중 버튼을 바로 아래에
                 // (작은 iPhone에서도 들어오자마자 보이게)
                 Center(
                   child: Image.asset('assets/images/map_inn.webp',
-                      height: 80,
-                      errorBuilder: (_, __, ___) => const SizedBox()),
+                      height: 80, errorBuilder: (_, __, ___) => const SizedBox()),
                 ),
                 const SizedBox(height: 8),
                 if (resting) ...[
@@ -116,8 +148,7 @@ class InnScreen extends StatelessWidget {
                   TextButton(
                     key: const Key('innWake'),
                     onPressed: () => c.stopResting(),
-                    child: const KText('일어나기',
-                        style: TextStyle(color: AppColors.textMuted)),
+                    child: const KText('일어나기', style: TextStyle(color: AppColors.textMuted)),
                   ),
                 ] else
                   GoldButton(
@@ -165,19 +196,19 @@ class InnScreen extends StatelessWidget {
                             max: c.mpMax),
                         if (paused) ...[
                           const SizedBox(height: 4),
-                          const KText(pausedLine,
+                          const KText(InnScreen.pausedLine,
                               key: Key('innPaused'),
-                              style: TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                              style:
+                                  TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w700)),
                         ],
                         const SizedBox(height: 6),
                         Row(children: [
                           const GameIcon('moon', size: 22),
                           const SizedBox(width: 6),
                           Expanded(
-                            child: KText(fillLine(job: job),
+                            child: KText(InnScreen.fillLine(job: job),
                                 key: const Key('innFillLine'),
-                                style: const TextStyle(
-                                    color: AppColors.textMuted, fontSize: 12.5, height: 1.35)),
+                                style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, height: 1.35)),
                           ),
                         ]),
                       ],
@@ -221,8 +252,7 @@ class _Fill extends StatelessWidget {
         SizedBox(
           width: 34,
           child: Text(label,
-              maxLines: 1,
-              style: const TextStyle(color: AppColors.text, fontSize: 13.5, fontWeight: FontWeight.w700)),
+              maxLines: 1, style: const TextStyle(color: AppColors.text, fontSize: 13.5, fontWeight: FontWeight.w700)),
         ),
         Expanded(
           child: ClipRRect(
@@ -255,4 +285,39 @@ class _Fill extends StatelessWidget {
       ]),
     );
   }
+}
+
+/// 묶음 95 #476: 마르타 말풍선 아래 작은 「도시락 받기」
+class LunchTakeChip extends StatelessWidget {
+  const LunchTakeChip({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const Key('innLunchTake'),
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 40),
+            padding: const EdgeInsets.fromLTRB(8, 4, 12, 4),
+            decoration: BoxDecoration(
+              color: const Color(0xE61C1630),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.gold, width: 1.2),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Image.asset(BaldrinRules.lunchImage,
+                  width: 26,
+                  height: 26,
+                  errorBuilder: (_, __, ___) =>
+                      const Icon(Icons.lunch_dining_rounded, size: 22, color: AppColors.goldBright)),
+              const SizedBox(width: 6),
+              Text('도시락 받기', style: AppText.title(14, color: AppColors.goldBright)),
+            ]),
+          ),
+        ),
+      );
 }

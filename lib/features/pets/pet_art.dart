@@ -71,13 +71,7 @@ IconData petIcon(PetSpecies s) => switch (s) {
 
 /// 펫 그림 (pet_<종류>_baby/adult.png). 그림이 오기 전에는 아이콘으로.
 class PetArt extends StatelessWidget {
-  const PetArt(
-      {super.key,
-      required this.species,
-      this.adult = false,
-      this.awake = false,
-      this.size = 64,
-      this.evo});
+  const PetArt({super.key, required this.species, this.adult = false, this.awake = false, this.size = 64, this.evo});
 
   PetArt.of(Pet pet, {super.key, this.size = 64})
       : species = pet.species,
@@ -127,13 +121,56 @@ class PetArt extends StatelessWidget {
             color: AppColors.chipBg,
             border: Border.all(color: petColor(species), width: adult ? 2 : 1.2),
           ),
-          child: Icon(petIcon(species),
-              size: size * 0.56, color: petColor(species)),
+          child: Icon(petIcon(species), size: size * 0.56, color: petColor(species)),
         ),
       ),
     );
   }
 }
+
+/// 묶음 95 #480: 영웅 · 전설 펫 그림은 가운데로 다시 저장 → 그림 아래 빈 몫 (그림 높이 비율).
+/// 전투 무대에서는 이만큼 내려 발이 땅에 닿게 (예전처럼 아래 빈 몫 [battleFloorGap]만 남김)
+const Map<String, double> petArtBottom = {
+  'assets/images/pet_behemoth_adult.webp': 0.125,
+  'assets/images/pet_behemoth_awake.webp': 0.129,
+  'assets/images/pet_behemoth_baby.webp': 0.125,
+  'assets/images/pet_dragon_adult.webp': 0.123,
+  'assets/images/pet_dragon_awake.webp': 0.109,
+  'assets/images/pet_dragon_baby.webp': 0.115,
+  'assets/images/pet_leviathan_adult.webp': 0.061,
+  'assets/images/pet_leviathan_awake.webp': 0.057,
+  'assets/images/pet_leviathan_baby.webp': 0.064,
+  'assets/images/pet_nightmare_adult.webp': 0.062,
+  'assets/images/pet_nightmare_awake.webp': 0.053,
+  'assets/images/pet_nightmare_baby.webp': 0.062,
+  'assets/images/pet_panther_adult.webp': 0.107,
+  'assets/images/pet_panther_awake.webp': 0.123,
+  'assets/images/pet_panther_baby.webp': 0.109,
+  'assets/images/pet_pegasus_adult.webp': 0.051,
+  'assets/images/pet_pegasus_awake.webp': 0.051,
+  'assets/images/pet_pegasus_baby.webp': 0.094,
+  'assets/images/pet_phoenix_adult.webp': 0.115,
+  'assets/images/pet_phoenix_awake.webp': 0.051,
+  'assets/images/pet_phoenix_baby.webp': 0.094,
+  'assets/images/pet_stag_adult.webp': 0.051,
+  'assets/images/pet_stag_awake.webp': 0.051,
+  'assets/images/pet_stag_baby.webp': 0.051,
+  'assets/images/pet_turtle_adult.webp': 0.064,
+  'assets/images/pet_turtle_awake.webp': 0.051,
+  'assets/images/pet_turtle_baby.webp': 0.051,
+  'assets/images/pet_unicorn_adult.webp': 0.053,
+  'assets/images/pet_unicorn_awake.webp': 0.051,
+  'assets/images/pet_unicorn_baby.webp': 0.053,
+  'assets/images/pet_whale_adult.webp': 0.145,
+  'assets/images/pet_whale_awake.webp': 0.133,
+  'assets/images/pet_whale_baby.webp': 0.158,
+  'assets/images/pet_wolf_adult.webp': 0.125,
+  'assets/images/pet_wolf_awake.webp': 0.08,
+  'assets/images/pet_wolf_baby.webp': 0.123,
+};
+
+/// 전투 무대에서 그림 아래에 남기는 빈 몫 (예전 영웅 · 전설 그림과 같게)
+const double battleFloorGap = 0.031;
 
 /// 묶음 72 더하기: 전투 무대의 펫 (전투용 그림 · 왼쪽을 보는 그림은 뒤집어 몬스터 쪽으로)
 class PetBattleArt extends StatelessWidget {
@@ -156,17 +193,22 @@ class PetBattleArt extends StatelessWidget {
           child: PetArt(species: species, adult: true, evo: evo, size: size));
     }
     final flip = PetRules.flipInBattle(species, adult: adult, awake: awake);
-    return Transform.flip(
-      key: Key('petBattle_${species.name}${flip ? '_flip' : ''}'),
-      flipX: flip,
-      child: Image.asset(
-        PetRules.battleAsset(species, adult: adult, awake: awake),
-        width: size,
-        height: size,
-        fit: BoxFit.contain,
-        semanticLabel: PetRules.info(species).name,
-        errorBuilder: (_, __, ___) =>
-            PetArt(species: species, adult: adult, awake: awake, size: size),
+    final asset = PetRules.battleAsset(species, adult: adult, awake: awake);
+    final drop = ((petArtBottom[asset] ?? battleFloorGap) - battleFloorGap).clamp(0.0, 0.5) * size;
+    return Transform.translate(
+      key: Key('petBattleDrop_${species.name}'),
+      offset: Offset(0, drop),
+      child: Transform.flip(
+        key: Key('petBattle_${species.name}${flip ? '_flip' : ''}'),
+        flipX: flip,
+        child: Image.asset(
+          asset,
+          width: size,
+          height: size,
+          fit: BoxFit.contain,
+          semanticLabel: PetRules.info(species).name,
+          errorBuilder: (_, __, ___) => PetArt(species: species, adult: adult, awake: awake, size: size),
+        ),
       ),
     );
   }
@@ -190,8 +232,7 @@ class EggArt extends StatelessWidget {
           height: size,
           fit: BoxFit.contain,
           errorBuilder: (_, __, ___) => Icon(Icons.egg_rounded,
-              size: size * 0.9,
-              color: glowing ? AppColors.goldBright : const Color(0xFFF2E6CF)),
+              size: size * 0.9, color: glowing ? AppColors.goldBright : const Color(0xFFF2E6CF)),
         );
     if (grade == EggGrade.common) return plain();
     return Image.asset(grade.asset,

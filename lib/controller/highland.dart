@@ -124,8 +124,14 @@ extension HighlandOps on AppController {
     final avoid = evening && h.amDay == day && h.amIsle != null
         ? Isle.values[h.amIsle!.clamp(0, 4)]
         : null;
+    final beaten = _skyBeaten;
     final isle = HighlandRules.pickIsle(
-        slot: slot, first: h.firstIsle, beaten: _skyBeaten, avoid: avoid);
+        slot: slot,
+        first: h.firstIsle,
+        beaten: beaten,
+        avoid: avoid,
+        mustUnbeaten: HighlandRules.eveningMustUnbeaten(
+            evening: evening, amSameDay: h.amDay == day, amFresh: h.amFresh));
     final p = HighlandRules.spot(area,
         slot: slot,
         anchor: anchor,
@@ -141,6 +147,7 @@ extension HighlandOps on AppController {
       cleared: false,
       amDay: evening ? null : day,
       amIsle: evening ? null : isle.index,
+      amFresh: evening ? null : !beaten.contains(isle),
       contAds: 0,
     );
     unawaited(_saveHighland());
@@ -505,7 +512,8 @@ extension HighlandOps on AppController {
               climb: () => c.copyWith(soldier: () => null, stones: c.stones + n));
           await _saveHighland();
         }
-        await _grant(0, 0, mats);
+        // 묶음 95 #479: 보통 칸 돌 병사 → 넘친 것은 결과 창 팔기 / 버리기
+        await _battleLoot(() => _grant(0, 0, mats));
         _notify();
         return SkyResult(won: true, isle: skyIsland?.isle, mats: mats);
       });

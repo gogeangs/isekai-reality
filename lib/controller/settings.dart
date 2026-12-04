@@ -74,6 +74,24 @@ extension SettingsOps on AppController {
     return b.toString();
   }
 
+  /// 묶음 97 #486: 레벨 곡선을 바꾸기 전 계정 — 켤 때 한 번만, 예전 표의 레벨 · 그 레벨 안 진행 비율을 지키도록
+  /// 새 표와의 차이를 오늘 기록에 더해 둔다 (배율 없이). 레벨 · 스킬 포인트 · 3막 진행은 그대로
+  Future<void> _migrateLevel97() async {
+    final done = await _load(AppController._level97Key, (j) => j, null);
+    if (done != null) return;
+    if (_history.isNotEmpty && !inTutorial) {
+      final old = PlayerState.fromHistory(name: _profile.name, history: _history, legacyCurve: true).level;
+      if (old.level > LevelRules.steepFrom) {
+        final delta = LevelRules.carryOver(old) - player.totalExp;
+        if (delta != 0) {
+          final today = await _todayRecord();
+          await _save(today.copyWith(counters: DailyRecord.addCounts(today.counters, {LevelRules.fixKey: delta})));
+        }
+      }
+    }
+    await _saveJson(AppController._level97Key, const {'v': 97});
+  }
+
   /// 데이터 동의 철회: 기기에 저장한 모든 기록을 지우고 처음(각성)으로 돌아간다.
   /// 건강 앱·위치 권한 자체는 휴대폰 설정에서 끈다.
   Future<void> resetAll() async {

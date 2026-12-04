@@ -923,7 +923,9 @@ extension Act3Ops on AppController {
     for (final id in s.party) {
       final a = s.ally(id);
       if (a == null) continue;
-      var lv = a.level, xp = a.exp + Act3Rules.allyExpField * (boss ? 3 : 1);
+      // 묶음 97 #485: 뒤처진 동료는 배수 (보스 3배와 곱함)
+      var lv = a.level,
+          xp = a.exp + Act3Rules.allyExpField * (boss ? 3 : 1) * Act3Rules.allyCatchUp(a.level, player.level.level);
       while (lv < player.level.level && xp >= Act3Rules.allyExpToNext(lv)) {
         xp -= Act3Rules.allyExpToNext(lv);
         lv++;
@@ -1023,6 +1025,19 @@ extension Act3Ops on AppController {
       }
     }
     if (tickets > 0) _act3 = _act3.copyWith(tickets: _act3.tickets + tickets);
+    // 묶음 97 #488: 책장 · 조각 (보통 싸움 = 책장 · 밤 그림자 걸음, 보스 = 유성 베기, 요새 층 · 등불 = 수호의 맹세)
+    final book = <MaterialId, int>{};
+    if (e.kind.boss) {
+      _bossBookDrops(book);
+    } else {
+      _fieldBookDrops(book);
+    }
+    if (e.kind == A3Kind.floor) _addDrop(book, MaterialId.shardGuardOath, BookDropRules.floorGuard);
+    if (e.kind == A3Kind.lamp) _addDrop(book, MaterialId.shardGuardOath, BookDropRules.lampGuard);
+    if (book.isNotEmpty) {
+      await _grant(0, 0, book);
+      lines.addAll(_bookLines(book));
+    }
     await _saveAct3();
     await gainMastery(Mastery.combat, MasteryRules.fieldWin);
     _notify();

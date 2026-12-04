@@ -533,6 +533,11 @@ extension BattleSkills on Battle {
           immuneTurns = math.max(immuneTurns, g);
           freezeImmune = math.max(freezeImmune, g);
         }
+      // 묶음 97 #488: 유성 베기 (희귀 책 · 크게 벰)
+      case JobSkill.bookMeteor:
+        _startSkill('유성 베기!');
+        final lv = commonLevels[s] ?? 1;
+        _strike(1.0 * p / JobRules.levelPower(lv) * JobRules.meteorMult(lv));
       case JobSkill.bookAimCrit:
         _startSkill('급소 노리기!');
         final lv = commonLevels[s] ?? 1;

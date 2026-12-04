@@ -436,6 +436,14 @@ extension BattleTurns on Battle {
       lastEvent = '회피!';
       return;
     }
+    // 묶음 97 #488: 그림자 걸음 — 가끔 피하고 되받아침
+    final shadow = commonLevels[JobSkill.bookShadowStep] ?? 0;
+    if (shadow > 0 && _rng.nextDouble() < JobRules.shadowStepChance(shadow)) {
+      lastEvent = '그림자 걸음!';
+      _hitFoe(math.max(1, _vary((playerAttack * JobRules.shadowStepPower).round())));
+      _checkRage();
+      return;
+    }
     var atk = f.attack.toDouble();
     // 묶음 69 #281: 도플갱어 — 첫 공격은 내 공격을 따라 함 · 웨어울프 — 보름달 밤엔 더 셈
     if (f.trait == MonsterTrait.mirror && !_mirrored) {
@@ -487,6 +495,9 @@ extension BattleTurns on Battle {
     }
     if (damageTaken != 1) atk *= damageTaken;
     if (takenMult != 1) atk *= takenMult;
+    // 묶음 97 #488: 단단한 방패 — 받는 피해 조금 줄임
+    final shield = commonLevels[JobSkill.bookSturdyShield] ?? 0;
+    if (shield > 0) atk *= 1 - JobRules.sturdyShieldCut(shield);
     final element = f.element;
     if (element != null && (resist[element] ?? 0) > 0) {
       atk *= 1 - resist[element]!;
@@ -537,8 +548,25 @@ extension BattleTurns on Battle {
       if (guardFlash > 0) _maybeStun(guardFlash);
     }
     final taken = _vary(math.max(1, atk.round()));
+    // 묶음 97 #488: 수호의 맹세 — HP가 1/4 아래일 때 큰 피해(남은 HP 절반 넘게)를 한 번 막음
+    final oath = commonLevels[JobSkill.bookGuardOath] ?? 0;
+    if (oath > 0 && !oathUsed && playerHp <= playerMaxHp * JobRules.guardOathBelow && taken * 2 > playerHp) {
+      oathUsed = true;
+      lastEvent = '수호의 맹세!';
+      final heal = (playerMaxHp * JobRules.guardOathHeal(oath)).round();
+      if (heal > 0) playerHp = math.min(playerMaxHp, playerHp + heal);
+      return;
+    }
     lastTaken += taken;
     playerHp = math.max(0, playerHp - taken);
+    // 묶음 97 #488: 반격 본능 — 맞으면 가끔 되받아침
+    final counter = commonLevels[JobSkill.bookCounter] ?? 0;
+    if (counter > 0 && playerHp > 0 && _rng.nextDouble() < JobRules.counterChance(counter)) {
+      _hitFoe(math.max(1, _vary((playerAttack * JobRules.counterPower).round())));
+      lastEvent ??= '반격!';
+      _checkRage();
+      if (phase != BattlePhase.fighting) return;
+    }
     // 묶음 92 #459: 강철 방벽 — 받은 피해 일부를 돌려줌
     if (thornHits > 0) {
       thornHits--;

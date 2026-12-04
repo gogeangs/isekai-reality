@@ -68,7 +68,12 @@ extension WalkRewardOps on AppController {
         for (final (_, t) in chests) {
           if (t > best) best = t;
           final (lo, hi) = WalkRewardRules.chestGold[t];
-          gifts[Wallet.gold] = (gifts[Wallet.gold] ?? 0) + lo + _random.nextInt(hi - lo + 1);
+          // 묶음 97 #488: 큰 걸음 → 걸음 보상 조금 더
+          final ls = commonLevel(JobSkill.bookLongStride);
+          final g = lo + _random.nextInt(hi - lo + 1);
+          gifts[Wallet.gold] = (gifts[Wallet.gold] ?? 0) + (ls > 0 ? (g * (1 + JobRules.longStrideBonus(ls))).round() : g);
+          // 묶음 97 #488: 첫 걸음 상자에 낡은 책장
+          if (t == 0) gifts[MaterialId.oldPage.name] = (gifts[MaterialId.oldPage.name] ?? 0) + BookDropRules.stepPages;
           for (var i = 0; i < WalkRewardRules.chestMats[t]; i++) {
             final m = _chestMaterial();
             gifts[m.name] = (gifts[m.name] ?? 0) + 1;

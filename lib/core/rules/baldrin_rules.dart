@@ -395,7 +395,7 @@ class BaldrinRules {
     // 지역 무기: 대장간 「보스 장비」 탭 (등불을 켠 뒤)
     EquipBaseInfo(
         id: EquipBase.baldrinSpear, name: '관문의 빛 창', slot: EquipSlot.weapon,
-        recipe: {MaterialId.hollowPlate: 3, MaterialId.ironIngot: 2},
+        recipe: {MaterialId.hollowPlate: 3, MaterialId.darkIronIngot: 2},
         manaStones: 30, attack: 0.20, asset: 'equip_baldrinSpear'),
   ];
 

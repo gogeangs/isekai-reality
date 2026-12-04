@@ -99,6 +99,8 @@ extension HarvestOps on AppController {
           final k = pool[_random.nextInt(pool.length)];
           mats[k] = (mats[k] ?? 0) + 1;
         }
+        // 묶음 97 #488: 보물 상자 → 행운의 손 조각
+        _addDrop(mats, MaterialId.shardLuckyHand, BookDropRules.chestLucky);
         await _grant(gold, 0, mats);
         await _saveJobs(_jobs.copyWith(
             marks: {..._jobs.marks, 'pfChestOpened': key % 1000000000}));
@@ -241,12 +243,24 @@ extension HarvestOps on AppController {
         _harvest.copyWith(gamesSeen: [..._harvest.gamesSeen, k.name]));
   }
 
+  /// 묶음 97 #489: 광석 바위에서 나오는 광석의 막 (4막~ 미스릴 · 3막 흑철 · 2막(Lv.12~) 은 · 1막 철)
+  int get oreAct => act4Open || act5Open
+      ? 4
+      : act3Open
+          ? 3
+          : player.level.level >= 12
+              ? 2
+              : 1;
+
+  /// 광석 바위 단단함 (높은 광석 · 곡괭이가 모자랄수록)
+  int get oreHardness => HarvestRules.oreHardness(oreAct, _harvest.tierOf(HarvestTool.pickaxe));
+
   /// 채집가 직업 (#55 각성 뒤, 지금은 늘 false. 규칙만 준비)
   bool get gatherer => false;
 
   /// 도구를 다음 등급으로 (묶음 70: 모두 대장간)
   CraftCheck canUpgradeTool(HarvestTool t) {
-    final cost = HarvestRules.upgradeCost(_harvest.tierOf(t));
+    final cost = HarvestRules.upgradeCostFor(t, _harvest.tierOf(t));
     if (cost == null) return CraftCheck.maxed;
     final p = player;
     for (final e in cost.mats.entries) {
@@ -260,7 +274,7 @@ extension HarvestOps on AppController {
       _serial(() async {
     if (canUpgradeTool(t) != CraftCheck.ok) return false;
     final tier = _harvest.tierOf(t);
-    final cost = HarvestRules.upgradeCost(tier)!;
+    final cost = HarvestRules.upgradeCostFor(t, tier)!;
     final today = await _todayRecord();
     await _save(today.copyWith(
         spends: DailyRecord.addCounts(today.spends, {
@@ -354,7 +368,8 @@ extension HarvestOps on AppController {
         month: now.month,
         forceRare: minigame ? rare : null,
         land: lands?.kindAt(s.point),
-        night: HarvestRules.isNight(now));
+        night: HarvestRules.isNight(now),
+        oreAct: oreAct);
     // 묶음 27 #176: 그 종류(약초·광석·나무) 채집 숙련도 → 가끔 하나 더, 도구가 가끔 안 닳음 (숨김)
     final hk = MasteryRules.harvestKind(s.kind);
     final hf = hk == null ? 0.0 : _detailFrac(MasteryRules.harvestKey(hk));
@@ -411,6 +426,8 @@ extension HarvestOps on AppController {
       }
     }
     // 묶음 86 #425: 공용 스킬 「채집 요령」 → 가끔 하나 더
+    // 묶음 97 #488: 채집 → 대지의 숨결 조각 가끔
+    if (mats.isNotEmpty) _addDrop(mats, MaterialId.shardEarthBreath, BookDropRules.harvestEarth);
     final gk = commonLevel(JobSkill.bookGatherKnack);
     if (mats.isNotEmpty && gk > 0 && _random.nextDouble() < JobRules.gatherKnackChance(gk)) {
       final k = mats.keys.first;

@@ -153,7 +153,9 @@ extension ShopBagOps on AppController {
       extraSlots: _bag.extraSlots,
       singleSlots: _bag.singleSlots) +
       jobBagSlots +
-      npcBagSlots; // 묶음 42: 미나의 짐 주머니
+      npcBagSlots + // 묶음 42: 미나의 짐 주머니
+      // 묶음 97 #488: 짐 꾸리기 요령
+      (commonLevel(JobSkill.bookPacking) > 0 ? JobRules.packingSlots(commonLevel(JobSkill.bookPacking)) : 0);
 
   /// 쓰고 있는 칸 (예전 저장본은 칸보다 많을 수 있다. 그래도 다 남긴다)
   int get bagUsed => BagRules.usedSlots(

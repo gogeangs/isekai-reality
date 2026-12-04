@@ -563,6 +563,23 @@ class EquipmentRules {
   // ───────────── 묶음 82 #395: 강화 재료 (부위 · 등급마다)
 
   /// 부위별 가공 재료 (무기 철 주괴 · 방어구 무두질한 가죽 · 장신구 빛바랜 룬석)
+  /// 묶음 97 #489: 무기 강화 주괴는 등급(흰 · 초록 철 · 파랑 은 · 보라 흑철 · 주황 미스릴)에 맞게,
+  /// 단 지금 막에서 캘 수 있는 광석까지만 ([act] 1~4)
+  static MaterialId weaponIngot(EquipGrade g, int act) {
+    final tier = switch (g) {
+      EquipGrade.white || EquipGrade.green => 1,
+      EquipGrade.blue => 2,
+      EquipGrade.purple => 3,
+      EquipGrade.orange => 4,
+    };
+    return switch (math.min(tier, act.clamp(1, 4))) {
+      1 => MaterialId.ironIngot,
+      2 => MaterialId.silverIngot,
+      3 => MaterialId.darkIronIngot,
+      _ => MaterialId.mithrilIngot,
+    };
+  }
+
   static MaterialId enhanceMaterial(EquipSlot slot) => switch (slot) {
         EquipSlot.weapon => MaterialId.ironIngot,
         EquipSlot.accessory => MaterialId.runeStone,
@@ -587,12 +604,14 @@ class EquipmentRules {
       };
 
   /// +[to] 로 올릴 때 드는 것 전부 (마석 · 금화 · 재료). 실패하면 모두 사라짐
-  static ({int manaStones, int gold, Map<MaterialId, int> materials}) enhanceNeeds(EquipItem item, int to) {
+  static ({int manaStones, int gold, Map<MaterialId, int> materials}) enhanceNeeds(EquipItem item, int to,
+      {int act = 1}) {
     final m = enhanceGradeMult(item.grade);
     int up(num v) => (v * m - 1e-9).ceil();
     final base = enhanceCost(to);
     final mats = <MaterialId, int>{
-      enhanceMaterial(item.slot): up(enhanceMaterialCount(to)),
+      (item.slot == EquipSlot.weapon ? weaponIngot(item.grade, act) : enhanceMaterial(item.slot)):
+          up(enhanceMaterialCount(to)),
     };
     void add(MaterialId id, int n) => mats[id] = (mats[id] ?? 0) + n;
     // 보라 · 주황: 장비 속성과 같은 빛나는 코어 (속성 없으면 빛)

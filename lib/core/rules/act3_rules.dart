@@ -310,6 +310,15 @@ class Act3Rules {
 
   static int allyExpToNext(int level) => 40 + level * 4;
 
+  /// 묶음 97 #485: 뒤처진 동료는 더 빨리 — 주인공보다 5 이상 낮으면 ×2 · 10 이상 ×3 · 15 이상 ×4 (숨은 값)
+  static int allyCatchUp(int allyLevel, int heroLevel) {
+    final gap = heroLevel - allyLevel;
+    if (gap >= 15) return 4;
+    if (gap >= 10) return 3;
+    if (gap >= 5) return 2;
+    return 1;
+  }
+
   // ───────────── 동료 능력치 (숫자로 보여 줌)
 
   /// 이야기 동료 기준 능력치 (힘 · 체력 · 민첩 · 지능)

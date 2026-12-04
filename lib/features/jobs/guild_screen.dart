@@ -11,6 +11,8 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../../theme/top_notice.dart';
 import '../pets/pet_art.dart';
+import '../town/material_view.dart' show MaterialIcon;
+import '../village/board_parchment.dart' show EqualHeightRow;
 import 'job_skill_bar.dart';
 import 'job_picker.dart';
 
@@ -926,11 +928,23 @@ class _BookList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    final books = JobRules.books;
+    // 묶음 97 #488: 그 막이 열린 보통 책만
+    final books = c.shownBooks;
     final rows = (books.length / 2).ceil();
+    final pages = c.player.materialCount(MaterialId.oldPage);
     return Column(key: const Key('guildBooks'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const KText('스킬북을 사면 그 스킬을 Lv.1로 배워요. 스킬 포인트로 단계를 올리고, 직업을 바꿔도 남아요.',
           style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+      const SizedBox(height: 6),
+      // 묶음 97 #488: 낡은 책장 20장 = 보통 책 한 권
+      Row(key: const Key('guildPages'), children: [
+        const MaterialIcon(MaterialId.oldPage, size: 26),
+        const SizedBox(width: 6),
+        Expanded(
+          child: KText('낡은 책장 $pages장 · ${JobRules.pagesPerBook}장이면 보통 책 한 권',
+              style: const TextStyle(color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        ),
+      ]),
       const SizedBox(height: 8),
       AspectRatio(
         aspectRatio: 600 / 1000 * 4 / math.max(4, rows),
@@ -962,7 +976,111 @@ class _BookList extends StatelessWidget {
           ]),
         ),
       ),
+      // 묶음 97 #488: 희귀 책 (조합에서 팔지 않음 · 조각 10장)
+      const SizedBox(height: 14),
+      Text('희귀 책', key: const Key('guildRareBooks'), style: AppText.title(16, color: AppColors.goldBright)),
+      const SizedBox(height: 2),
+      const KText('책마다 조각 10장을 모으면 책으로 만들 수 있어요.',
+          style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+      const SizedBox(height: 8),
+      for (var r = 0; r < (JobRules.rareBooks.length / 2).ceil(); r++) ...[
+        EqualHeightRow(children: [
+          for (var k = 0; k < 2; k++)
+            r * 2 + k < JobRules.rareBooks.length
+                ? RareBookCard(c: c, book: JobRules.rareBooks[r * 2 + k])
+                : const SizedBox.shrink(),
+        ]),
+        const SizedBox(height: 8),
+      ],
     ]);
+  }
+}
+
+/// 묶음 97 #488: 희귀 책 칸 — 아이콘 · 이름 · 「조각 ○ / 10 · 얻는 곳」 · 다 모으면 「책으로 만들기」
+class RareBookCard extends StatelessWidget {
+  const RareBookCard({super.key, required this.c, required this.book});
+
+  final AppController c;
+  final (JobSkill, MaterialId, String) book;
+
+  @override
+  Widget build(BuildContext context) {
+    final (s, shard, where) = book;
+    final info = JobRules.skill(s);
+    final has = c.hasBook(s);
+    final n = c.player.materialCount(shard);
+    final ready = !has && n >= JobRules.shardsPerBook;
+    return Container(
+      key: Key('rareBook_${s.name}'),
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+      decoration: BoxDecoration(
+        color: const Color(0xE61C2140),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+            color: has
+                ? const Color(0xFF7FD6A4)
+                : ready
+                    ? AppColors.goldBright
+                    : const Color(0xFF47507E),
+            width: ready ? 1.8 : 1.2),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Opacity(opacity: has || n > 0 ? 1 : 0.55, child: SkillBookArt(s, size: 40)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(info.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 1),
+              _BookTag(info.isBattle ? '액티브' : '패시브', active: info.isBattle),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 4),
+        KText(info.text, style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, height: 1.3)),
+        const SizedBox(height: 4),
+        Row(children: [
+          MaterialIcon(shard, size: 20),
+          const SizedBox(width: 4),
+          Text(has ? '배움' : '조각 ${math.min(n, JobRules.shardsPerBook)} / ${JobRules.shardsPerBook}',
+              key: Key('rareBookCount_${s.name}'),
+              style: TextStyle(
+                  color: has ? const Color(0xFF7FD6A4) : ready ? AppColors.goldBright : AppColors.text,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800)),
+        ]),
+        const SizedBox(height: 3),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(3),
+          child: LinearProgressIndicator(
+            value: has ? 1 : (n / JobRules.shardsPerBook).clamp(0, 1).toDouble(),
+            minHeight: 4,
+            color: has ? const Color(0xFF7FD6A4) : AppColors.goldBright,
+            backgroundColor: const Color(0x33FFFFFF),
+          ),
+        ),
+        const SizedBox(height: 3),
+        KText('얻는 곳 · $where', style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, height: 1.3)),
+        if (ready) ...[
+          const SizedBox(height: 6),
+          GoldButton(
+            key: Key('rareBookMake_${s.name}'),
+            label: '책으로 만들기',
+            height: 32,
+            fontSize: 12.5,
+            onPressed: () async {
+              final ok = await c.makeRareBook(s);
+              if (!context.mounted) return;
+              showTopNotice(context, ok ? '「${info.name}」${josa(info.name, '을/를').substring(info.name.length)} 배웠어요' : '만들 수 없어요',
+                  icon: ok ? Icons.menu_book_rounded : Icons.info_outline_rounded);
+            },
+          ),
+        ],
+      ]),
+    );
   }
 }
 
@@ -1010,7 +1128,7 @@ class _BookCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, height: 1.3)),
           ),
-          if (!has && short > 0)
+          if (!has && short > 0 && c.player.materialCount(MaterialId.oldPage) < JobRules.pagesPerBook)
             Text('금화가 ${comma(short)} 더 필요해요',
                 key: Key('bookShort_${s.name}'),
                 maxLines: 1,
@@ -1029,7 +1147,22 @@ class _BookCard extends StatelessWidget {
                     child: const Text('배움',
                         style: TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontWeight: FontWeight.w800)),
                   )
-                : GoldButton(
+                : c.player.materialCount(MaterialId.oldPage) >= JobRules.pagesPerBook
+                    // 묶음 97 #488: 책장이 20장이면 책장으로
+                    ? GoldButton(
+                        key: Key('bookPages_${s.name}'),
+                        label: '책장 ${JobRules.pagesPerBook}장',
+                        height: 30,
+                        fontSize: 12.5,
+                        onPressed: () async {
+                          final ok = await c.pagesForBook(s);
+                          if (!context.mounted) return;
+                          showTopNotice(context,
+                              ok ? '「${info.name}」${josa(info.name, '을/를').substring(info.name.length)} 배웠어요' : '바꿀 수 없어요',
+                              icon: ok ? Icons.menu_book_rounded : Icons.info_outline_rounded);
+                        },
+                      )
+                    : GoldButton(
                     key: Key('bookBuy_${s.name}'),
                     label: '금화 ${comma(price)}',
                     height: 30,

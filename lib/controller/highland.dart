@@ -507,6 +507,8 @@ extension HighlandOps on AppController {
           counters: DailyRecord.addCounts(today.counters, {'skySoldier': 1}),
         ));
         final mats = {MaterialId.skyStone: n};
+        // 묶음 97 #488: 하이랜드 돌 병사 → 바람 타기 조각 가끔
+        _addDrop(mats, MaterialId.shardWindRide, BookDropRules.soldierWind);
         if (c != null) {
           _highland = _highland.copyWith(
               climb: () => c.copyWith(soldier: () => null, stones: c.stones + n));
@@ -607,6 +609,9 @@ extension HighlandOps on AppController {
         // 묶음 94 #474: 그 섬 속성 보석 2개
         final g = Materials.elementGem(PetEvoRules.guardianGemElement(isle));
         mats[g] = (mats[g] ?? 0) + PetEvoRules.guardianGems;
+        // 묶음 97 #488: 수호자 (보스) → 바람 타기 · 유성 베기 조각
+        _addDrop(mats, MaterialId.shardWindRide, BookDropRules.guardianWind);
+        _bossBookDrops(mats);
         final beaten = first ? [..._highland.beaten, isle.index] : _highland.beaten;
         final titles = <TitleId>[
           if (first && beaten.length >= 5) ...[

@@ -71,7 +71,13 @@ extension BattleOps on AppController {
   Future<void> keepBattleHp(Battle battle) =>
       _serial(() async {
     await _consumeBattlePotions(battle);
-    _vitals = _vitals.copyWith(hp: battle.playerHp, lastMaxHp: maxHp);
+    // 묶음 97 #488: 대지의 숨결 — 이긴 싸움이 끝나면 HP 조금
+    var hp = battle.playerHp;
+    final eb = commonLevel(JobSkill.bookEarthBreath);
+    if (eb > 0 && hp > 0 && battle.phase == BattlePhase.cleared) {
+      hp = math.min(maxHp, hp + math.max(1, (maxHp * JobRules.earthBreathHeal(eb)).round()));
+    }
+    _vitals = _vitals.copyWith(hp: hp, lastMaxHp: maxHp);
     await store.saveVitals(_vitals);
     _notify();
   });
@@ -137,6 +143,11 @@ extension BattleOps on AppController {
           Element.values[_random.nextInt(Element.values.length)];
       final g = Materials.elementGem(el);
       loot[g] = (loot[g] ?? 0) + 1;
+    }
+    // 묶음 97 #488: 던전 상자(끝까지) — 낡은 책장 1~2 · 보스 → 유성 베기 조각
+    if (run.cleared) {
+      _addDrop(loot, MaterialId.oldPage, BookDropRules.dungeonPage, 1 + _random.nextInt(2));
+      _bossBookDrops(loot);
     }
     // 묶음 95 #479: 보스까지 끝낸 판은 우편함 그대로, 도중에 끝난 판(보통 층만)은 결과 창 팔기 / 버리기
     final mats = run.cleared ? await _fitBag(loot) : await _battleLoot(() => _fitBag(loot));

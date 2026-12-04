@@ -771,6 +771,8 @@ class AppController extends ChangeNotifier {
       };
     }
     await sync();
+    // 묶음 97 #486: 레벨 곡선을 바꾸기 전 계정은 레벨 · 진행 비율을 지키고 한 번만 새 표로
+    await _migrateLevel97();
     // 묶음 28 #181: 이미 넘은 레벨의 기능은 안내 없이 그대로 연다
     if (!_legacyGates && !_gates28) await _migrateGates28();
     // 묶음 27 #176: 숨은 숙련도 (없으면 지금까지 한 횟수로 시작 값을 채운다)
@@ -1082,6 +1084,9 @@ class AppController extends ChangeNotifier {
 
   /// 묶음 52 #243: 3막 ('act3')
   static const _act3Key = 'act3';
+
+  /// 묶음 97 #486: 새 레벨 표로 한 번 옮겼는지
+  static const _level97Key = 'level97';
   Act3State _act3 = const Act3State();
   // 묶음 59 #246: 4막 · 길드
   static const _act4Key = 'act4';

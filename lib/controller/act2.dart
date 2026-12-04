@@ -251,6 +251,10 @@ extension Act2Ops on AppController {
           await _npcTally(NpcTally.clone); // 묶음 42: 세라 부탁
           _checkAct2();
         }
+        // 묶음 97 #488: 2막 잿빛 틈 (보스) → 유성 베기 조각
+        final book = <MaterialId, int>{};
+        _bossBookDrops(book);
+        if (book.isNotEmpty) await _grant(0, 0, book, title: '잿빛 틈');
         _notify();
         return AshResult(
           won: true,

@@ -21,6 +21,34 @@ extension BagHoldOps on AppController {
 
   int get pendingBagShrunk => _bagShrunk;
 
+  // ───────────── 묶음 97 #488: 낡은 책장 · 희귀 스킬북 조각
+
+  /// 행운의 손 (몬스터가 물건을 더 자주) — 귀한 재료 확률에 더함
+  double get luckyHandBonus {
+    final lv = commonLevel(JobSkill.bookLuckyHand);
+    return lv > 0 ? JobRules.luckyHandBonus(lv) : 0;
+  }
+
+  void _addDrop(Map<MaterialId, int> mats, MaterialId m, double chance, [int n = 1]) {
+    if (_random.nextDouble() < chance) mats[m] = (mats[m] ?? 0) + n;
+  }
+
+  /// 필드 싸움 (1막 사냥 · 3막 필드 · 원정): 책장 가끔 · 밤이면 그림자 걸음 조각
+  void _fieldBookDrops(Map<MaterialId, int> mats) {
+    _addDrop(mats, MaterialId.oldPage, BookDropRules.fieldPage);
+    if (BookDropRules.isNight(_clock())) _addDrop(mats, MaterialId.shardShadowStep, BookDropRules.nightShadow);
+  }
+
+  /// 보스 싸움: 유성 베기 조각
+  void _bossBookDrops(Map<MaterialId, int> mats) => _addDrop(mats, MaterialId.shardMeteor, BookDropRules.bossMeteor);
+
+  /// 결과 줄 (「낡은 책장 1장을 얻었어요」)
+  List<String> _bookLines(Map<MaterialId, int> got) => [
+        for (final e in got.entries)
+          if (e.key == MaterialId.oldPage || e.key.name.startsWith('shard'))
+            '${Materials.info(e.key).name} ${e.value}장을 얻었어요',
+      ];
+
   // ───────────── 묶음 95 #479: 가방이 가득할 때 보통 전투 보상은 결과 창에서 팔기 / 버리기
 
   /// 고르지 않고 넘겨서 저절로 판 것 (개수 · 금화). 띠를 띄우고 0으로

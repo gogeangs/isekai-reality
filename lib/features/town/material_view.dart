@@ -148,6 +148,17 @@ class MaterialIcon extends StatelessWidget {
         MaterialId.gortRoot || MaterialId.silvaFern || MaterialId.mireaGrass || MaterialId.zephiraLeaf || MaterialId.noctiGrass => Icons.eco_rounded,
         MaterialId.mandragora => Icons.spa_rounded,
         MaterialId.evoStone => Icons.auto_awesome_rounded,
+        MaterialId.oldPage => Icons.description_rounded,
+        MaterialId.shardMeteor ||
+        MaterialId.shardGuardOath ||
+        MaterialId.shardShadowStep ||
+        MaterialId.shardLuckyHand ||
+        MaterialId.shardWindRide ||
+        MaterialId.shardEarthBreath =>
+          Icons.auto_stories_rounded,
+        MaterialId.silverOre || MaterialId.darkIronOre || MaterialId.mithrilOre || MaterialId.goldOre => Icons.landscape_rounded,
+        MaterialId.silverIngot || MaterialId.darkIronIngot || MaterialId.mithrilIngot => Icons.view_agenda_rounded,
+        MaterialId.starIron => Icons.star_rounded,
       };
 
   @override

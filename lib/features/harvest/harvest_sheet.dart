@@ -172,6 +172,8 @@ class HarvestSheet extends StatelessWidget {
                                                 'tool_${info.tool.name}_${tier.name}',
                                             toolName: '${tier.label} ${info.toolName}',
                                             base: info.base,
+                                            oreHard: c.oreHardness,
+                                            oreRock: HarvestRules.oreRock(c.oreAct),
                                             first: c.harvestGameFirst(spot.kind),
                                             streak: c.harvestKindStreak(spot.kind),
                                             vibrate: c.vibrate,
@@ -321,7 +323,7 @@ class ToolRepairPanel extends StatelessWidget {
                 key: Key('toolRepair_${t.name}'),
                 child: Text('수리 (${Materials.needName(HarvestRules.repairMaterial(t))} 1 + 금화 ${HarvestRules.repairGold})'),
               ),
-              if (HarvestRules.upgradeCost(c.toolTier(t)) case final cost?)
+              if (HarvestRules.upgradeCostFor(t, c.toolTier(t)) case final cost?)
                 TextButton(
                   key: Key('toolUpgrade_${t.name}'),
                   onPressed: c.canUpgradeTool(t) == CraftCheck.ok

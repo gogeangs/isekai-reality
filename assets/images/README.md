@@ -652,3 +652,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-04 | harvest_ore_rock_silver_broken, _darkiron_broken, _mithril_broken (다시) | #489 깨진 광석 바위 다시 — 조각이 벌어지고 가운데서 광석 빛이 터지는 그림으로 덮어씀 (1024 png, 너비 937 · 바닥 1016, 바위와 가운데 맞춤) |
 | 2026-12-05 | icon_carriage | #505 마차 타기 아이콘 (512 투명, 반짝이 · 먼지 유지) |
 | 2026-12-05 | npc_volk_stage, npc_orum_stage | #504 야영지 NPC 무대 그림 — 볼크 · 오름 허리 위 (512 투명 png, 두 장 같은 비율 · 아래 끝 맞춤) |
+| 2026-12-05 | npc_hanna_stage, npc_pipi_stage | #504 야영지 NPC 무대 그림 — 한나 · 피피 허리 위 (512 투명 png, 두 장 같은 비율 · 아래 끝 맞춤) |

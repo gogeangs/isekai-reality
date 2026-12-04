@@ -159,11 +159,47 @@ class MaterialIcon extends StatelessWidget {
         MaterialId.silverOre || MaterialId.darkIronOre || MaterialId.mithrilOre || MaterialId.goldOre => Icons.landscape_rounded,
         MaterialId.silverIngot || MaterialId.darkIronIngot || MaterialId.mithrilIngot => Icons.view_agenda_rounded,
         MaterialId.starIron => Icons.star_rounded,
+        MaterialId.rareBookMeteor ||
+        MaterialId.rareBookGuardOath ||
+        MaterialId.rareBookShadowStep ||
+        MaterialId.rareBookLuckyHand ||
+        MaterialId.rareBookWindRide ||
+        MaterialId.rareBookEarthBreath =>
+          Icons.menu_book_rounded,
       };
 
   @override
   Widget build(BuildContext context) {
     final info = Materials.info(id);
+    // 묶음 98 #501: 희귀 스킬북 — 스킬북 그림 위에 보라 · 금 테두리
+    if (JobRules.isRareBookItem(id)) {
+      return SizedBox(
+        width: size,
+        height: size,
+        child: DecoratedBox(
+          key: const Key('rareBookFrame'),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(size * 0.18),
+            gradient: const RadialGradient(colors: [Color(0x557B4BC9), Color(0x002A1A4A)]),
+            border: Border.all(color: const Color(0xFF9B6BE0), width: size >= 48 ? 2.4 : 1.6),
+            boxShadow: [BoxShadow(color: AppColors.goldBright.withValues(alpha: 0.45), blurRadius: size * 0.12)],
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(size * 0.06),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(size * 0.14),
+                border: Border.all(color: AppColors.goldBright, width: size >= 48 ? 1.4 : 1),
+              ),
+              child: Image.asset(info.asset,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) =>
+                      Icon(Icons.menu_book_rounded, size: size * 0.6, color: AppColors.goldBright)),
+            ),
+          ),
+        ),
+      );
+    }
     return Image.asset(
       info.asset,
       width: size,

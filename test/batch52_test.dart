@@ -193,14 +193,16 @@ void main() {
       h.stepsByDay[todayKey] = 13500;
       await c.sync();
       await c.refreshVitals();
-      expect(c.road.steps, 12500);
+      // 묶음 98 #505: 이긴 싸움도 길을 채움
+      final fought = c.roadToday[Act3Rules.srcFight] ?? 0;
+      expect(c.road.steps, 12500 + fought);
       expect(c.journeyEnergy, 100);
       expect(c.recruitTickets, 3);
       h.stepsByDay[todayKey] = 40000;
       await c.sync();
       await c.refreshVitals();
       expect(c.recruitTickets, 3, reason: '하루 2장까지');
-      expect(c.road.steps, 39000);
+      expect(c.road.steps, 39000 + fought);
     });
 
     test('필드 싸움: 이기면 경험치 · 금화 · 동료 경험치 · 일지 ①, 지면 기력만', () async {
@@ -213,7 +215,7 @@ void main() {
       final lv = c.player.level.level;
       final r = await c.finishAct3Fight(b);
       if (r.won) {
-        expect(r.exp, (Act3Rules.fieldExp * 2 * WalkRewardRules.huntMult(lv)).round());
+        expect(r.exp, (Act3Rules.fieldExp * 2 * Act3Rules.expCut * WalkRewardRules.huntMult(lv)).round());
         expect(c.player.gold, gold + r.gold);
         expect(c.act3.firstFight, isTrue);
         expect(c.journalMain.first.done, isTrue);

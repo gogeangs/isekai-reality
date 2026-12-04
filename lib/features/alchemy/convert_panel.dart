@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Element;
+import '../../theme/game_sheet.dart';
 
 import '../../app_controller.dart';
 import '../../core/format.dart';
@@ -262,11 +263,9 @@ class _ConvertPanelState extends State<ConvertPanel> {
       for (final m in rare ? ConvertRules.rares : ConvertRules.commons)
         if (m != from) m,
     ];
-    await showModalBottomSheet<void>(
+    await showGameSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.night,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
       builder: (sheet) => SafeArea(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheet).height * 0.75),
@@ -281,15 +280,17 @@ class _ConvertPanelState extends State<ConvertPanel> {
               CraftGrid(cells: [
                 for (final to in targets)
                   if (ConvertRules.exchange(from, to) case final p?)
-                    CraftCell(
+                    // 묶음 98 #506: 버튼 없이 칸을 누르면 고름 (금화가 모자라면 흐리게 · 알림)
+                    PickCell(
                       key: Key('convPick_${to.name}'),
                       icon: MaterialIcon(to, size: 44),
                       name: Materials.info(to).name,
                       have: c.player.materialCount(to),
                       gold: p.gold,
                       time: '${p.minutes}분',
-                      button: '고르기',
                       ready: c.canConvert(p),
+                      onDisabledTap: () => showTopNotice(
+                          sheet, c.player.gold < p.gold ? '금화가 모자라요' : _busyLine() ?? '지금은 바꿀 수 없어요'),
                       onTap: () async {
                         Navigator.of(sheet).pop();
                         await _start(context, p);

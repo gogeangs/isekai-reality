@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Element;
+import '../../theme/game_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -727,12 +728,9 @@ class _PartyTabState extends State<PartyTab> {
     if (ok == true) await _run(c.leaveParty, ok: '파티를 나왔어요');
   }
 
-  Future<void> _style(PartyView v) => showModalBottomSheet<void>(
+  Future<void> _style(PartyView v) => showGameSheet<void>(
         context: context,
-        isScrollControlled: true,
-        backgroundColor: AppColors.night,
-        shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
         builder: (sheet) => PartyStyleSheet(controller: c, view: v),
       );
 }
@@ -902,12 +900,8 @@ class _Tickets extends StatelessWidget {
 }
 
 /// 파티 상점 (발자국 표): 금화 · 마석 · 재료 꾸러미 · 모집권(주 2장). 깃발은 꾸미기에서
-Future<void> showPartyShop(BuildContext context, AppController c) => showModalBottomSheet<void>(
+Future<void> showPartyShop(BuildContext context, AppController c) => showGameSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.night,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (sheet) => SafeArea(
         child: ListenableBuilder(
           listenable: c,

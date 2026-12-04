@@ -189,10 +189,15 @@ class InMemoryRecordStore implements RecordStore {
       {PlayerProfile? profile,
       List<DailyRecord>? history,
       Map<String, Map<String, dynamic>>? json,
-      bool legacyLevel = false})
+      bool legacyLevel = false,
+      bool level97Account = false})
       : _profile = profile,
         _records = {for (final r in history ?? <DailyRecord>[]) r.dayKey: r},
-        _json = {if (!legacyLevel) 'level97': const {'v': 97}, ...?json};
+        _json = {
+          if (!legacyLevel) 'level97': const {'v': 97},
+          if (!legacyLevel && !level97Account) 'level98': const {'v': 98},
+          ...?json
+        };
 
   PlayerProfile? _profile;
   final Map<String, DailyRecord> _records;

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/game_sheet.dart';
 import 'package:flutter/services.dart';
 
 import '../../app_controller.dart';
@@ -178,11 +179,9 @@ class _MarketScreenState extends State<MarketScreen> {
 
   Future<void> _walletSheet(bool deposit) async {
     final max = deposit ? c.player.gold : (c.marketWallet ?? 0);
-    final done = await showModalBottomSheet<bool>(
+    final done = await showGameSheet<bool>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.night,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
       builder: (sheet) => WalletSheet(c: c, deposit: deposit, max: max),
     );
     if (!mounted || done == null) return;
@@ -509,11 +508,8 @@ class _MarketScreenState extends State<MarketScreen> {
   Future<void> _sell(MarketOwn o) async {
     final price = await _priceLine(o.kind, o.equip?.base.name ?? o.key);
     if (!mounted) return;
-    final done = await showModalBottomSheet<bool>(
+    final done = await showGameSheet<bool>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.night,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (sheet) => _SellSheet(c: c, own: o, priceLine: price),
     );
     if (!mounted || done == null) return;

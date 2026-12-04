@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Element;
+import '../../theme/game_sheet.dart';
 
 import '../battle/bag_rest_block.dart';
 
@@ -341,6 +342,7 @@ class _Act3ScreenState extends State<Act3Screen> {
             style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
       );
     }
+    final rode = c.cartRiddenToday;
     return OrnatePanel(
       key: const Key('act3Road'),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -348,17 +350,71 @@ class _Act3ScreenState extends State<Act3Screen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: [
-            const Icon(Icons.directions_walk_rounded, color: AppColors.goldBright, size: 18),
-            const SizedBox(width: 4),
+            // 묶음 98 #505: 길 막대를 누르면 오늘 채운 길 창
             Expanded(
-              child: Text('「${next.name}」 가는 길',
-                  style: const TextStyle(color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w700)),
+              child: GestureDetector(
+                key: const Key('act3RoadTap'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => showRoadSheet(context, c),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    const Icon(Icons.directions_walk_rounded, color: AppColors.goldBright, size: 18),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text('「${next.name}」 가는 길',
+                          style: const TextStyle(color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    ),
+                    Text('${comma(r.steps.clamp(0, r.need))} / ${comma(r.need)}보',
+                        style: const TextStyle(color: AppColors.goldBright, fontSize: 12)),
+                  ]),
+                  const SizedBox(height: 4),
+                  GlowBar(ratio: r.steps / r.need, colors: BarColors.exp, height: 6),
+                ]),
+              ),
             ),
-            Text('${comma(r.steps.clamp(0, r.need))} / ${comma(r.need)}보',
-                style: const TextStyle(color: AppColors.goldBright, fontSize: 12)),
+            const SizedBox(width: 8),
+            // 묶음 98 #505: 마차 타기 (하루 한 번 금화)
+            Opacity(
+              opacity: c.canRideCart ? 1 : 0.5,
+              child: GestureDetector(
+                key: const Key('rideCart'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () async {
+                  if (rode) {
+                    showTopNotice(context, '오늘은 마차를 탔어요 · 내일 또');
+                    return;
+                  }
+                  if (!c.canRideCart) {
+                    showTopNotice(context, '금화가 모자라요');
+                    return;
+                  }
+                  final ok = await c.rideCart();
+                  if (!mounted || !ok) return;
+                  showTopNotice(context, '마차를 타고 길을 ${comma(Act3Rules.roadCart)}보 나아갔어요');
+                },
+                child: Container(
+                  width: 64,
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0x331A1424),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: rode ? const Color(0xFF47507E) : AppColors.gold),
+                  ),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    const GameIcon('carriage', size: 30, fallback: Icons.airport_shuttle_rounded),
+                    Text(rode ? '오늘 탐' : '마차 타기',
+                        style: const TextStyle(color: AppColors.text, fontSize: 10.5, fontWeight: FontWeight.w700)),
+                    if (!rode)
+                      Row(mainAxisSize: MainAxisSize.min, children: [
+                        const GameIcon('gold', size: 11, fallback: Icons.monetization_on_rounded),
+                        const SizedBox(width: 2),
+                        Text(comma(c.cartGold), style: const TextStyle(color: AppColors.goldBright, fontSize: 10)),
+                      ]),
+                  ]),
+                ),
+              ),
+            ),
           ]),
-          const SizedBox(height: 4),
-          GlowBar(ratio: r.steps / r.need, colors: BarColors.exp, height: 6),
           if (c.canEnterNext) ...[
             const SizedBox(height: 6),
             GoldButton(
@@ -386,6 +442,58 @@ class _Act3ScreenState extends State<Act3Screen> {
     );
   }
 }
+
+/// 묶음 98 #505: 길 막대 창 — 오늘 채운 길 (걷기 · 싸움 · 지역 일 · 펫 · 마차) + 방법마다 한 줄
+Future<void> showRoadSheet(BuildContext context, AppController c) => showGameSheet<void>(
+      context: context,
+      builder: (sheet) {
+        final r = c.road;
+        final today = c.roadToday;
+        return Padding(
+          key: const Key('roadSheet'),
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(r.next == null ? '다음 지역 길' : '「${r.next!.name}」 가는 길', style: AppText.title(18)),
+            const SizedBox(height: 4),
+            Text('${comma(r.steps.clamp(0, r.need))} / ${comma(r.need)}보',
+                style: const TextStyle(color: AppColors.goldBright, fontSize: 13, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 6),
+            GlowBar(ratio: r.need == 0 ? 0 : r.steps / r.need, colors: BarColors.exp, height: 7),
+            const SizedBox(height: 12),
+            Text('오늘 채운 길 · ${comma(today.values.fold(0, (a, b) => a + b))}보',
+                style: AppText.title(15)),
+            const SizedBox(height: 6),
+            for (final k in Act3Rules.roadSources)
+              Container(
+                key: Key('roadRow_$k'),
+                margin: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xE61C2140),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: (today[k] ?? 0) > 0 ? AppColors.gold : const Color(0xFF3E4475)),
+                ),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Row(children: [
+                    Expanded(
+                      child: Text(Act3Rules.roadSourceName(k),
+                          style: const TextStyle(color: AppColors.text, fontSize: 13.5, fontWeight: FontWeight.w800)),
+                    ),
+                    Text('${comma(today[k] ?? 0)}보',
+                        style: TextStyle(
+                            color: (today[k] ?? 0) > 0 ? AppColors.goldBright : AppColors.textMuted,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700)),
+                  ]),
+                  const SizedBox(height: 2),
+                  KText(Act3Rules.roadSourceLine(k),
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5, height: 1.3)),
+                ]),
+              ),
+          ]),
+        );
+      },
+    );
 
 /// 동료 얼굴 (이야기 동료는 얼굴 그림, 이름 없는 동료는 직업 색 동그라미)
 class AllyFace extends StatelessWidget {
@@ -599,11 +707,9 @@ Future<void> showPlaceSheet(BuildContext context, AppController c, String id) as
     return;
   }
   if (!context.mounted) return;
-  final go = await showModalBottomSheet<A3Enc>(
+  final go = await showGameSheet<A3Enc>(
     context: context,
-    backgroundColor: AppColors.night,
-    isScrollControlled: true,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
     builder: (sheet) => SafeArea(
       child: SingleChildScrollView(
         key: Key('placeSheet_$id'),
@@ -614,8 +720,7 @@ Future<void> showPlaceSheet(BuildContext context, AppController c, String id) as
           children: _placeBody(sheet, c, p),
         ),
       ),
-    ),
-  );
+    ),);
   if (go == null || !context.mounted) return;
   final r = await runEncounter(context, c, go);
   if (!context.mounted || r == null || !r.won) return;
@@ -631,7 +736,7 @@ Future<void> showPlaceSheet(BuildContext context, AppController c, String id) as
 String _energyLabel(AppController c, int cost, String what) => c.journeyEnergy < cost
     ? '여정 기력이 모자라요 · 걸으면 차요'
     : c.hp <= 0
-        ? 'HP가 없어요 · 천막 여관에서 쉬어요'
+        ? 'HP가 없어요 · 물약을 마시거나 걸으면 차요'
         : '$what · 여정 기력 $cost';
 
 List<Widget> _placeBody(BuildContext sheet, AppController c, PlaceInfo p) {
@@ -1202,6 +1307,8 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
     for (final line in c.takeAllyBroken()) {
       showTopNoticeQueued(context, line, icon: Icons.build_rounded);
     }
+    // 묶음 98 #505: 지역 일로 길이 크게 줄었으면 위 알림
+    if (c.takeRoadNotice() case final n?) showTopNoticeQueued(context, n, icon: Icons.directions_walk_rounded);
   }
 
   @override
@@ -1349,6 +1456,14 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
               ],
               // 묶음 95 #479: 가방이 가득해 남은 것 (보통 싸움만)
               BattleRestBlock(controller: c),
+              // 묶음 98 #505: 이 싸움으로 채운 길
+              if (r.road > 0) ...[
+                const SizedBox(height: 6),
+                Text('길 +${comma(r.road)}보',
+                    key: const Key('act3RoadGain'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+              ],
             ],
           ),
         ),

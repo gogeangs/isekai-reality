@@ -203,11 +203,9 @@ class SiegePowerPanel extends StatelessWidget {
 }
 
 /// 전황판: 우리 영지 남은 자리 · 우리가 치는 영지 · 게이지 · 게시판 소식
-Future<void> showWarBoard(BuildContext context, AppController c) => showModalBottomSheet<void>(
+Future<void> showWarBoard(BuildContext context, AppController c) => showGameSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.night,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
       builder: (sheet) => ListenableBuilder(
         listenable: c,
         builder: (context, _) {

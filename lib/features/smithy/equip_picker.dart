@@ -1,4 +1,5 @@
 import '../../theme/top_notice.dart';
+import '../../theme/game_sheet.dart';
 import 'package:flutter/material.dart';
 
 import '../../app_controller.dart';
@@ -11,13 +12,9 @@ import 'equipment_view.dart';
 /// 상태 화면 장비 칸을 눌렀을 때: 그 부위 장비 목록에서 바로 입고 벗는다 (11-11 #44)
 Future<void> showEquipPicker(
     BuildContext context, AppController c, EquipSlot slot) {
-  return showModalBottomSheet<void>(
+  return showGameSheet<void>(
     context: context,
-    backgroundColor: AppColors.night,
-    isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
+      scroll: false,
     builder: (_) => SafeArea(
       child: ListenableBuilder(
         listenable: c,

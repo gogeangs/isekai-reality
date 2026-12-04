@@ -230,6 +230,7 @@ extension Act3RegionsOps on AppController {
           tickets: _act3.tickets + RegionRules.sideTickets,
         );
         if (r.hidden.unlockBy == q.id) _act3 = _act3.flag(_rk(r, 'hidden'));
+        _roadOnce('q:${q.id}', Act3Rules.roadQuest); // 묶음 98 #505: 지역 퀘스트를 끝내면 길이 크게
         await _saveAct3();
         await _count('act3Side');
         _notify();

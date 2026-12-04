@@ -523,7 +523,7 @@ class AlchemyRules {
       id: PotionId.spiritPotion,
       name: '정령 물약',
       kind: PotionKind.special,
-      description: '정령 물약.',
+      description: '마신 날 던전에서 스킬 게이지가 빨리 차요 (하루 1개).',
       recipe: [MaterialId.lightJelly, MaterialId.herb, MaterialId.rabbitMeat],
       minutes: 30,
       shopItem: ShopItem.bulssiPotion,
@@ -573,7 +573,7 @@ class AlchemyRules {
       id: PotionId.strength,
       name: '힘의 물약',
       kind: PotionKind.buff,
-      description: '전투 5번 동안 힘 +5.',
+      description: '전투 5번 동안 힘이 올라요.',
       recipe: [
         MaterialId.boarMeat,
         MaterialId.boarMeat,
@@ -588,7 +588,7 @@ class AlchemyRules {
       id: PotionId.agility,
       name: '민첩의 물약',
       kind: PotionKind.buff,
-      description: '전투 5번 동안 민첩 +5.',
+      description: '전투 5번 동안 민첩이 올라요.',
       recipe: [MaterialId.windJelly, MaterialId.windJelly, MaterialId.rabbitMeat],
       minutes: 30,
       stat: StatKind.agility,
@@ -598,7 +598,7 @@ class AlchemyRules {
       id: PotionId.intellect,
       name: '지능의 물약',
       kind: PotionKind.buff,
-      description: '전투 5번 동안 지능 +5.',
+      description: '전투 5번 동안 지능이 올라요.',
       recipe: [
         MaterialId.butterflyDust,
         MaterialId.butterflyDust,
@@ -612,7 +612,7 @@ class AlchemyRules {
       id: PotionId.vitality,
       name: '체력의 물약',
       kind: PotionKind.buff,
-      description: '전투 5번 동안 체력 +5.',
+      description: '전투 5번 동안 체력이 올라요.',
       recipe: [
         MaterialId.toughHide,
         MaterialId.mudJelly,
@@ -627,7 +627,7 @@ class AlchemyRules {
       id: PotionId.luck,
       name: '행운의 물약',
       kind: PotionKind.buff,
-      description: '전투 5번 동안 행운 +5.',
+      description: '전투 5번 동안 행운이 올라요.',
       recipe: [MaterialId.goldenRabbitFur, MaterialId.lightJelly, MaterialId.herb],
       minutes: 60,
       stat: StatKind.luck,
@@ -637,7 +637,7 @@ class AlchemyRules {
       id: PotionId.resistFire,
       name: '불꽃 저항 물약',
       kind: PotionKind.resist,
-      description: '전투 5번 동안 불꽃 몬스터에게 받는 피해 -30%.',
+      description: '전투 5번 동안 불꽃 몬스터에게 받는 피해가 줄어요.',
       recipe: [
         MaterialId.fireCore,
         MaterialId.fireJelly,
@@ -652,7 +652,7 @@ class AlchemyRules {
       id: PotionId.resistWater,
       name: '물 저항 물약',
       kind: PotionKind.resist,
-      description: '전투 5번 동안 물 몬스터에게 받는 피해 -30%.',
+      description: '전투 5번 동안 물 몬스터에게 받는 피해가 줄어요.',
       recipe: [
         MaterialId.waterCore,
         MaterialId.waterJelly,
@@ -667,7 +667,7 @@ class AlchemyRules {
       id: PotionId.resistWind,
       name: '바람 저항 물약',
       kind: PotionKind.resist,
-      description: '전투 5번 동안 바람 몬스터에게 받는 피해 -30%.',
+      description: '전투 5번 동안 바람 몬스터에게 받는 피해가 줄어요.',
       recipe: [
         MaterialId.windCore,
         MaterialId.windJelly,
@@ -682,7 +682,7 @@ class AlchemyRules {
       id: PotionId.resistEarth,
       name: '대지 저항 물약',
       kind: PotionKind.resist,
-      description: '전투 5번 동안 대지 몬스터에게 받는 피해 -30%.',
+      description: '전투 5번 동안 대지 몬스터에게 받는 피해가 줄어요.',
       recipe: [
         MaterialId.earthCore,
         MaterialId.mudJelly,
@@ -697,7 +697,7 @@ class AlchemyRules {
       id: PotionId.resistLight,
       name: '빛 저항 물약',
       kind: PotionKind.resist,
-      description: '전투 5번 동안 빛 몬스터에게 받는 피해 -30%.',
+      description: '전투 5번 동안 빛 몬스터에게 받는 피해가 줄어요.',
       recipe: [
         MaterialId.lightCore,
         MaterialId.lightJelly,
@@ -712,7 +712,7 @@ class AlchemyRules {
       id: PotionId.resistDark,
       name: '어둠 저항 물약',
       kind: PotionKind.resist,
-      description: '전투 5번 동안 어둠 몬스터에게 받는 피해 -30%.',
+      description: '전투 5번 동안 어둠 몬스터에게 받는 피해가 줄어요.',
       recipe: [
         MaterialId.shadowCore,
         MaterialId.darkJelly,
@@ -727,7 +727,7 @@ class AlchemyRules {
       id: PotionId.resistIce,
       name: '얼음 저항 물약',
       kind: PotionKind.resist,
-      description: '전투 5번 동안 얼음 몬스터에게 받는 피해 -30%.',
+      description: '전투 5번 동안 얼음 몬스터에게 받는 피해가 줄어요.',
       recipe: [
         MaterialId.iceCore,
         MaterialId.iceJelly,
@@ -742,7 +742,7 @@ class AlchemyRules {
       id: PotionId.resistThunder,
       name: '번개 저항 물약',
       kind: PotionKind.resist,
-      description: '전투 5번 동안 번개 몬스터에게 받는 피해 -30%.',
+      description: '전투 5번 동안 번개 몬스터에게 받는 피해가 줄어요.',
       recipe: [
         MaterialId.thunderCore,
         MaterialId.thunderJelly,
@@ -757,7 +757,7 @@ class AlchemyRules {
       id: PotionId.resistMetal,
       name: '금속 저항 물약',
       kind: PotionKind.resist,
-      description: '전투 5번 동안 금속 몬스터에게 받는 피해 -30%.',
+      description: '전투 5번 동안 금속 몬스터에게 받는 피해가 줄어요.',
       recipe: [
         MaterialId.metalCore,
         MaterialId.metalJelly,
@@ -772,7 +772,7 @@ class AlchemyRules {
       id: PotionId.resistPoison,
       name: '독 저항 물약',
       kind: PotionKind.resist,
-      description: '전투 5번 동안 독 몬스터에게 받는 피해 -30%.',
+      description: '전투 5번 동안 독 몬스터에게 받는 피해가 줄어요.',
       recipe: [
         MaterialId.poisonCore,
         MaterialId.poisonJelly,

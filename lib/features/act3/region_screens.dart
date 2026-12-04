@@ -51,6 +51,8 @@ class RegionTownScreen extends StatelessWidget {
       if (q.giver == p.id && c.questReady(q)) {
         final ok = await c.reportQuest(r, q);
         if (!context.mounted || !ok) return;
+        // 묶음 98 #505: 지역 퀘스트로 길이 크게 줄었으면 (위 알림은 대화 뒤)
+        final road = c.takeRoadNotice();
         await showTalk(context, c, [(p.id, q.done)]);
         if (context.mounted) {
           showTopNotice(
@@ -59,6 +61,7 @@ class RegionTownScreen extends StatelessWidget {
                   ? '「${q.title}」 끝 · $_sideReward · 새 장소 「${r.hidden.name}」'
                   : '「${q.title}」 끝 · $_sideReward');
         }
+        if (road != null && context.mounted) showTopNoticeQueued(context, road, icon: Icons.directions_walk_rounded);
         return;
       }
     }
@@ -202,27 +205,26 @@ class RegionTownScreen extends StatelessWidget {
             const SizedBox(width: 6),
             Text('여관', style: AppText.title(17)),
             const Spacer(),
-            Text('HP ${c.hp} / ${c.maxHp}',
+            Text('여정 기력 ${c.journeyEnergy} / ${Act3Rules.energyMax}',
+                key: const Key('innEnergy'),
                 style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
           ]),
           const SizedBox(height: 4),
-          KText(
-              c.innEnergyToday
-                  ? '쉬면 HP와 MP가 가득 차요. 오늘은 여정 기력도 조금 채워 줘요.'
-                  : '쉬면 HP와 MP가 가득 차요. 여정 기력은 내일 또 채워 줘요.',
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+          const KText('하룻밤 쉬면 여정 기력이 차요 (하루 한 번).', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
           const SizedBox(height: 8),
+          // 묶음 98 #499: 하루 한 번 여정 기력만 — 받았으면 흐리게
           GoldButton(
             key: const Key('innRest'),
-            label: '쉬기',
+            label: c.innEnergyToday ? '쉬기 · 여정 기력 +${BaldrinRules.innEnergy}' : '오늘은 쉬었어요 · 내일 또',
             height: 44,
-            fontSize: 18,
-            onPressed: () async {
-              final got = await c.restAtTent();
-              if (!context.mounted) return;
-              showTopNotice(context,
-                  got > 0 ? '푹 쉬었어요 · HP·MP 가득 · 여정 기력 +$got' : '푹 쉬었어요 · HP·MP 가득');
-            },
+            fontSize: 17,
+            onPressed: c.innEnergyToday
+                ? () async {
+                    final got = await c.restAtTent();
+                    if (!context.mounted) return;
+                    showTopNotice(context, got > 0 ? '푹 쉬었어요 · 여정 기력 +$got' : '푹 쉬었어요');
+                  }
+                : null,
           ),
         ],
       ),
@@ -422,11 +424,14 @@ class RegionTownScreen extends StatelessWidget {
               onPressed: () async {
                 final ok = await c.reportQuest(r, q);
                 if (!ok || !context.mounted) return;
+                // 묶음 98 #505: 지역 퀘스트로 길이 크게 줄었으면 (위 알림은 대화 뒤)
+                final road = c.takeRoadNotice();
                 await showTalk(context, c, [(q.ally!.name, _strip(q.done))]);
                 if (context.mounted) {
                   showTopNotice(context,
                       '${Act3Rules.story(q.ally!).name} 스킬 ④ 「${Act3Rules.story(q.ally!).skills[3].name}」을 열 수 있어요');
                 }
+                if (road != null && context.mounted) showTopNoticeQueued(context, road, icon: Icons.directions_walk_rounded);
               },
             ),
           ],

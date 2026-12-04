@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../models/armory.dart';
 import 'equipment_rules.dart';
+import 'job_rules.dart';
 import 'materials.dart';
 import 'potion_price_rules.dart';
 import 'town_rules.dart';
@@ -61,6 +62,12 @@ class BagRules {
   }
 
   // ───────────────────────── 판매 가격 (잡화상에서 팔 때, 가방이 가득 차 금화로 바뀔 때)
+
+  /// 묶음 98 #501: 잡화상에 팔 수 있는 재료인지 (희귀 책 조각은 사고팔 수 없음)
+  static bool sellable(MaterialId m) => !JobRules.isShard(m);
+
+  /// 묶음 98 #501: 버릴 수 있는지 (희귀 스킬북은 버리지 않음)
+  static bool discardable(MaterialId m) => !JobRules.isRareBookItem(m);
 
   static int materialPrice(MaterialId m) =>
       Materials.info(m).price ?? (Materials.info(m).rare ? 25 : 5);

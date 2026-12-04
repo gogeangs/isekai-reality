@@ -76,20 +76,27 @@ extension SettingsOps on AppController {
 
   /// 묶음 97 #486: 레벨 곡선을 바꾸기 전 계정 — 켤 때 한 번만, 예전 표의 레벨 · 그 레벨 안 진행 비율을 지키도록
   /// 새 표와의 차이를 오늘 기록에 더해 둔다 (배율 없이). 레벨 · 스킬 포인트 · 3막 진행은 그대로
-  Future<void> _migrateLevel97() async {
-    final done = await _load(AppController._level97Key, (j) => j, null);
+  Future<void> _migrateLevel97() => _migrateCurve(AppController._level97Key, 97, LevelRules.fixKey);
+
+  /// 묶음 98 #502: 0.04 표 → 0.06 표 (켤 때 한 번, 'level97'과 따로)
+  Future<void> _migrateLevel98() => _migrateCurve(AppController._level98Key, 98, LevelRules.fixKey98);
+
+  /// 레벨 표를 [curve] 차례로 옮김 — 앞 표의 레벨 · 진행 비율 그대로 (그날 기록 [key]에 더함)
+  Future<void> _migrateCurve(String mark, int curve, String key) async {
+    final done = await _load(mark, (j) => j, null);
     if (done != null) return;
     if (_history.isNotEmpty && !inTutorial) {
-      final old = PlayerState.fromHistory(name: _profile.name, history: _history, legacyCurve: true).level;
+      final old = PlayerState.fromHistory(name: _profile.name, history: _history, curve: curve - 1).level;
       if (old.level > LevelRules.steepFrom) {
-        final delta = LevelRules.carryOver(old) - player.totalExp;
+        final now = PlayerState.fromHistory(name: _profile.name, history: _history, curve: curve).totalExp;
+        final delta = LevelRules.carryOver(old, curve: curve) - now;
         if (delta != 0) {
           final today = await _todayRecord();
-          await _save(today.copyWith(counters: DailyRecord.addCounts(today.counters, {LevelRules.fixKey: delta})));
+          await _save(today.copyWith(counters: DailyRecord.addCounts(today.counters, {key: delta})));
         }
       }
     }
-    await _saveJson(AppController._level97Key, const {'v': 97});
+    await _saveJson(mark, {'v': curve});
   }
 
   /// 데이터 동의 철회: 기기에 저장한 모든 기록을 지우고 처음(각성)으로 돌아간다.

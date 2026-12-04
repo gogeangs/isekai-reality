@@ -146,6 +146,7 @@ extension ExpeditionOps on AppController {
   Future<bool> discardMaterial(MaterialId m, int n) =>
       _serial(() async {
     if (n <= 0 || player.materialExact(m) < n) return false;
+    if (JobRules.isRareBookItem(m)) return false; // 묶음 98 #501: 희귀 스킬북은 버리지 않음
     final today = await _todayRecord();
     await _save(today.copyWith(
         spends: DailyRecord.addCounts(today.spends, {m.name: n})));
@@ -174,6 +175,7 @@ extension ExpeditionOps on AppController {
   Future<bool> sellMaterial(MaterialId m, int n) =>
       _serial(() async {
     if (n <= 0 || player.materialExact(m) < n) return false;
+    if (!BagRules.sellable(m)) return false; // 묶음 98 #501: 조각은 팔지 않음
     final today = await _todayRecord();
     await _save(today.copyWith(
       spends: DailyRecord.addCounts(today.spends, {m.name: n}),
@@ -292,8 +294,7 @@ extension ExpeditionOps on AppController {
 
   String itemDescription(ShopItem item) =>
       item == ShopItem.bulssiPotion && farewellDone
-          ? '데리고 다니는 펫에게 주면 펫 경험치 +${PetRules.expSnack}, '
-              '친밀도 +${PetRules.bondPerSnack}. 준 날은 던전 스킬이 빨리 차요.'
+          ? '데리고 다니는 펫에게 주면 펫 경험치가 올라요.'
           : TownRules.info(item).description;
 
   /// 원정 나침반을 써 두었는지 (다음 원정 이동 시간 절반)
@@ -594,6 +595,8 @@ extension ExpeditionOps on AppController {
       compassReady: false, // 나침반은 한 번 쓰면 끝
     );
     await store.saveVitals(_vitals);
+    // 묶음 98 #505: 펫이 앞길을 살핌 (3막 다음 지역 길)
+    if (pet != null) await _roadPetSent(plan.distanceM, fly: PetRules.info(pet.species).flies);
     final today = await _todayRecord();
     await _save(today.copyWith(
         counters: DailyRecord.addCounts(today.counters, {'expedition': 1})));
@@ -835,8 +838,10 @@ extension ExpeditionOps on AppController {
             exp: r.exp, manaStones: r.manaStones, gold: r.gold, materials: mats);
       }
       // 묶음 97 #488: 이긴 원정 → 행운의 손 조각 가끔
-      if (r.exp > 0 && _random.nextDouble() < BookDropRules.expeditionLucky) {
-        await _grant(0, 0, {MaterialId.shardLuckyHand: 1});
+      final lucky = <MaterialId, int>{};
+      if (r.exp > 0) _addDrop(lucky, MaterialId.shardLuckyHand, BookDropRules.expeditionLucky);
+      if (lucky.isNotEmpty) {
+        await _grant(0, 0, lucky);
         final mats = {...r.materials};
         mats[MaterialId.shardLuckyHand] = (mats[MaterialId.shardLuckyHand] ?? 0) + 1;
         r = HuntReward(exp: r.exp, manaStones: r.manaStones, gold: r.gold, materials: mats);

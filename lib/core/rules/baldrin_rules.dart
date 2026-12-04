@@ -217,7 +217,7 @@ class BaldrinRules {
   static const double chestGear = 0.5;
 
   /// 갈림길 「이야기」: 경험치 조금
-  static const int storyExp = 20;
+  static const int storyExp = 12; // 묶음 98 #502: 20 → 12 (약 40% 낮춤)
 
   /// 층 이야기 (갈림길 「이야기」를 고르면)
   static const List<String> floorStories = [

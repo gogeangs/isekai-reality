@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../theme/game_sheet.dart';
 
 import 'package:flutter/material.dart' hide Element;
 
@@ -16,11 +17,9 @@ String evoTag(PetEvo e) => e.element?.label ?? '현자';
 
 /// 「진화하기」 → 두 갈래 카드(SE는 위아래) → 「이 모습으로 진화」 → 확인 창 → 연출
 Future<void> showPetEvolveSheet(BuildContext context, AppController c, Pet pet) async {
-  final picked = await showModalBottomSheet<PetEvo>(
+  final picked = await showGameSheet<PetEvo>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: AppColors.night,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
     builder: (sheet) => _EvolveSheet(controller: c, pet: pet),
   );
   if (picked == null || !context.mounted) return;

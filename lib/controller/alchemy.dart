@@ -304,6 +304,13 @@ extension AlchemyOps on AppController {
 
   // ───────────── 물약 이름·효과
 
+  /// 묶음 98 #498: 레시피 이름 · 설명 (정령과 헤어진 뒤 정령 물약은 「펫 간식」)
+  String recipeName(PotionId id) =>
+      id == PotionId.spiritPotion && farewellDone ? '펫 간식' : AlchemyRules.info(id).name;
+  String recipeDescription(PotionId id) => id == PotionId.spiritPotion && farewellDone
+      ? '데리고 다니는 펫에게 주면 펫 경험치가 올라요.'
+      : AlchemyRules.info(id).description;
+
   /// 공방 물약 키 → 이름
   String potionName(String key) {
     if (key.startsWith('?:')) return '수상한 물약';

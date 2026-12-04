@@ -996,7 +996,7 @@ class _BookList extends StatelessWidget {
   }
 }
 
-/// 묶음 97 #488: 희귀 책 칸 — 아이콘 · 이름 · 「조각 ○ / 10 · 얻는 곳」 · 다 모으면 「책으로 만들기」
+/// 묶음 97 #488 · 98 #501: 희귀 책 칸 — 아이콘 · 이름 · 「배움 · ○단계 · 가방에 책 ○권 · 조각 ○ / 10」 · 다 모으면 「책으로 만들기」
 class RareBookCard extends StatelessWidget {
   const RareBookCard({super.key, required this.c, required this.book});
 
@@ -1009,7 +1009,10 @@ class RareBookCard extends StatelessWidget {
     final info = JobRules.skill(s);
     final has = c.hasBook(s);
     final n = c.player.materialCount(shard);
-    final ready = !has && n >= JobRules.shardsPerBook;
+    // 묶음 98 #501: 조각 10장 → 가방에 책 (배운 뒤에도 또 만들 수 있음 — 읽으면 단계 +1)
+    final ready = n >= JobRules.shardsPerBook;
+    final lv = has ? c.skillLevel(s) : 0;
+    final inBag = c.rareBookCount(s);
     return Container(
       key: Key('rareBook_${s.name}'),
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
@@ -1017,16 +1020,21 @@ class RareBookCard extends StatelessWidget {
         color: const Color(0xE61C2140),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-            color: has
-                ? const Color(0xFF7FD6A4)
-                : ready
-                    ? AppColors.goldBright
+            color: ready
+                ? AppColors.goldBright
+                : has
+                    ? const Color(0xFF7FD6A4)
                     : const Color(0xFF47507E),
             width: ready ? 1.8 : 1.2),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Opacity(opacity: has || n > 0 ? 1 : 0.55, child: SkillBookArt(s, size: 40)),
+          Opacity(
+              opacity: has || n > 0 || inBag > 0 ? 1 : 0.55,
+              child: switch (JobRules.rareItemOf(s)) {
+                final m? => MaterialIcon(m, size: 40),
+                null => SkillBookArt(s, size: 40),
+              }),
           const SizedBox(width: 8),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -1045,24 +1053,29 @@ class RareBookCard extends StatelessWidget {
         Row(children: [
           MaterialIcon(shard, size: 20),
           const SizedBox(width: 4),
-          Text(has ? '배움' : '조각 ${math.min(n, JobRules.shardsPerBook)} / ${JobRules.shardsPerBook}',
+          Text('조각 ${math.min(n, JobRules.shardsPerBook)} / ${JobRules.shardsPerBook}',
               key: Key('rareBookCount_${s.name}'),
               style: TextStyle(
-                  color: has ? const Color(0xFF7FD6A4) : ready ? AppColors.goldBright : AppColors.text,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800)),
+                  color: ready ? AppColors.goldBright : AppColors.text, fontSize: 12, fontWeight: FontWeight.w800)),
         ]),
         const SizedBox(height: 3),
         ClipRRect(
           borderRadius: BorderRadius.circular(3),
           child: LinearProgressIndicator(
-            value: has ? 1 : (n / JobRules.shardsPerBook).clamp(0, 1).toDouble(),
+            value: (n / JobRules.shardsPerBook).clamp(0, 1).toDouble(),
             minHeight: 4,
-            color: has ? const Color(0xFF7FD6A4) : AppColors.goldBright,
+            color: AppColors.goldBright,
             backgroundColor: const Color(0x33FFFFFF),
           ),
         ),
         const SizedBox(height: 3),
+        Text(
+          '${has ? '배움 · $lv단계' : '아직 안 배움'} · 가방에 책 $inBag권',
+          key: Key('rareBookState_${s.name}'),
+          style: TextStyle(
+              color: has ? const Color(0xFF7FD6A4) : AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 2),
         KText('얻는 곳 · $where', style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, height: 1.3)),
         if (ready) ...[
           const SizedBox(height: 6),
@@ -1074,7 +1087,7 @@ class RareBookCard extends StatelessWidget {
             onPressed: () async {
               final ok = await c.makeRareBook(s);
               if (!context.mounted) return;
-              showTopNotice(context, ok ? '「${info.name}」${josa(info.name, '을/를').substring(info.name.length)} 배웠어요' : '만들 수 없어요',
+              showTopNotice(context, ok ? '희귀 스킬북 「${info.name}」 · 가방에 넣었어요' : '만들 수 없어요',
                   icon: ok ? Icons.menu_book_rounded : Icons.info_outline_rounded);
             },
           ),

@@ -1,4 +1,5 @@
 import '../village/npc_header.dart';
+import '../../theme/game_sheet.dart';
 import 'package:flutter/material.dart';
 
 import '../../app_controller.dart';
@@ -348,12 +349,9 @@ Future<int?> showBuySheet(
   final each = price ?? c.shopPrice(info.item);
   final haggled = each < (listPrice ?? c.listPrice(info.item));
   var n = 1;
-  return showModalBottomSheet<int>(
+  return showGameSheet<int>(
     context: context,
-    backgroundColor: AppColors.night,
-    isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
     builder: (sheet) => SafeArea(
       child: StatefulBuilder(builder: (sheet, set) {
         final gold = c.player.gold;

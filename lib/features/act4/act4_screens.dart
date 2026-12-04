@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Element;
+import '../../theme/game_sheet.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -269,11 +270,8 @@ class _GuildHallScreenState extends State<GuildHallScreen> {
     _emblem = g.emblem;
     _color = g.color;
     _open = g.open;
-    await showModalBottomSheet<void>(
+    await showGameSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.night,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (sheet) => StatefulBuilder(
         builder: (context, set) => SafeArea(
           child: Padding(

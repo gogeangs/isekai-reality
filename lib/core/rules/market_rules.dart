@@ -6,6 +6,7 @@ import 'alchemy_rules.dart';
 import 'bag_rules.dart';
 import 'building_rules.dart';
 import 'equipment_rules.dart';
+import 'job_rules.dart';
 import 'materials.dart';
 import 'region_rules.dart';
 import 'town_rules.dart';
@@ -112,7 +113,13 @@ abstract final class MarketRules {
     MaterialId.undyingEmber,
   };
 
-  static bool matTradable(MaterialId m) => !blockedMats.contains(m);
+  static bool matTradable(MaterialId m) => !blockedMats.contains(m) && !JobRules.isShard(m);
+
+  /// 묶음 98 #501: 희귀 스킬북 거래소 기준 값 (잡화상 파는 값의 2배)
+  static int rareBookBase(MaterialId m) => BagRules.materialPrice(m) * 2;
+
+  /// 재료 하나의 기준 값 (희귀 스킬북은 따로)
+  static int matBase(MaterialId m) => JobRules.isRareBookItem(m) ? rareBookBase(m) : BagRules.materialPrice(m);
 
   /// 묶음 59: 공방 물약 하나의 기준 값 (잡화상에도 있는 물약은 [MarketKind.item] 로)
   static const int alcBase = 40;
@@ -124,7 +131,7 @@ abstract final class MarketRules {
   /// 하나의 기준 값 (잡화상에 파는 값)
   static int base(MarketKind k, String key, {EquipItem? equip}) => switch (k) {
         MarketKind.mat => switch (Materials.byName(key)) {
-            final m? => BagRules.materialPrice(m),
+            final m? => matBase(m),
             null => 0,
           },
         MarketKind.item => switch (ShopItem.values.where((i) => i.name == key).firstOrNull) {
@@ -143,7 +150,7 @@ abstract final class MarketRules {
   static String catalogJson() {
     final mats = {
       for (final m in Materials.all)
-        if (matTradable(m.id)) m.id.name: BagRules.materialPrice(m.id),
+        if (matTradable(m.id)) m.id.name: matBase(m.id),
     };
     final alcs = {
       for (final p in PotionId.values)

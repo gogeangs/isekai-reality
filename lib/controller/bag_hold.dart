@@ -30,7 +30,32 @@ extension BagHoldOps on AppController {
   }
 
   void _addDrop(Map<MaterialId, int> mats, MaterialId m, double chance, [int n = 1]) {
+    if (JobRules.isShard(m)) {
+      // 묶음 98 #500: 조각은 책마다 하루 1장 (그날 이미 얻었으면 더 안 나옴 · 화면 표시 없음)
+      if (!_shardOpen(m) || (mats[m] ?? 0) > 0) return;
+      n = BookDropRules.shardPerDay;
+    }
     if (_random.nextDouble() < chance) mats[m] = (mats[m] ?? 0) + n;
+  }
+
+  /// 시험용: [m] 을 확률 1로 [tries]번 굴려 실제로 얻은 수 (하루 한도 확인)
+  @visibleForTesting
+  Future<int> debugShardRolls(MaterialId m, int tries) async {
+    var got = 0;
+    for (var i = 0; i < tries; i++) {
+      final mats = <MaterialId, int>{};
+      _addDrop(mats, m, 1.0);
+      if (mats.isEmpty) continue;
+      await _grant(0, 0, mats);
+      got += mats[m]!;
+    }
+    return got;
+  }
+
+  /// 오늘(게임 날짜) 이 조각을 아직 안 얻었는지
+  bool _shardOpen(MaterialId m) {
+    if (_history.isEmpty || _history.last.dayKey != DailyRecord.dayKeyOf(_clock())) return true;
+    return (_history.last.gains[m.name] ?? 0) < BookDropRules.shardPerDay;
   }
 
   /// 필드 싸움 (1막 사냥 · 3막 필드 · 원정): 책장 가끔 · 밤이면 그림자 걸음 조각

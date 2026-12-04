@@ -8,6 +8,7 @@ import '../../core/format.dart';
 import '../../core/models/pet_state.dart' show Pet;
 import '../../core/models/vitals.dart';
 import '../../core/rules/rules.dart';
+import '../../theme/game_sheet.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../battle/battle_view.dart';
@@ -65,12 +66,15 @@ class _HeroGoes extends StatelessWidget {
       if (label.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 2),
-          child: Text('상대 · $label', key: Key('expOdds_$odds'), style: TextStyle(color: color, fontSize: 12.5, fontWeight: FontWeight.w800)),
+          child: Text('상대 · $label',
+              key: Key('expOdds_$odds'), style: TextStyle(color: color, fontSize: 12.5, fontWeight: FontWeight.w800)),
         ),
       if (low && c.hp > 0)
         const Padding(
           padding: EdgeInsets.only(top: 2),
-          child: Text('HP가 낮아요', key: Key('expHpLow'), style: TextStyle(color: Color(0xFFFFD25A), fontSize: 12.5, fontWeight: FontWeight.w800)),
+          child: Text('HP가 낮아요',
+              key: Key('expHpLow'),
+              style: TextStyle(color: Color(0xFFFFD25A), fontSize: 12.5, fontWeight: FontWeight.w800)),
         ),
     ]);
   }
@@ -88,21 +92,16 @@ Future<void> showSpawnSheet(
   AppController c,
   FieldSpawn spawn,
 ) async {
-  await showModalBottomSheet<void>(
+  await showGameSheet<void>(
     context: context,
-    backgroundColor: AppColors.night,
-    isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
+    scroll: false,
     builder: (sheetContext) => SpawnSheet(controller: c, spawn: spawn),
   );
 }
 
 /// 원정 중 「바로 돌아오기」 (묶음 18 #151). 돌아왔으면 true.
 /// 마석 개수만 보여 주고 계산은 숨긴다. 튜토리얼은 마석 버튼만(손가락 안내).
-Future<bool> showRushSheet(
-    BuildContext context, AppController c, Expedition ex) async {
+Future<bool> showRushSheet(BuildContext context, AppController c, Expedition ex) async {
   final done = await showModalBottomSheet<bool>(
     context: context,
     backgroundColor: AppColors.night,
@@ -144,29 +143,19 @@ Future<bool> showRushSheet(
                     leading: const GameIcon('mana_stone', size: 24),
                     onPressed: short || !c.canRush(ex) ? null : () => go(),
                   ),
-                  if (tut && !short)
-                    const Positioned(
-                        right: 6,
-                        bottom: -40,
-                        child: IgnorePointer(child: FingerHint())),
+                  if (tut && !short) const Positioned(right: 6, bottom: -40, child: IgnorePointer(child: FingerHint())),
                 ]),
                 if (short) ...[
                   const SizedBox(height: 4),
                   const Text('마석이 모자라요',
                       key: Key('rushShort'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                          color: AppColors.danger,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700)),
+                      style: TextStyle(color: AppColors.danger, fontSize: 14, fontWeight: FontWeight.w700)),
                 ],
                 // 튜토리얼에서는 광고(추적 허용 창이 함께 뜬다)를 뒤로 미룬다
                 if (!tut && c.canRushByAd(ex)) ...[
                   const SizedBox(height: 8),
-                  AdButton(
-                      key: const Key('rushAd'),
-                      label: '광고 보고 바로 돌아오기',
-                      onPressed: () => go(byAd: true)),
+                  AdButton(key: const Key('rushAd'), label: '광고 보고 바로 돌아오기', onPressed: () => go(byAd: true)),
                 ],
                 SizedBox(height: tut ? 40 : 4),
                 TextButton(
@@ -232,8 +221,7 @@ class _SpawnSheetState extends State<SpawnSheet> {
   Widget build(BuildContext context) {
     // 길을 찾으면 거리·MP·시간이 길 거리로 바뀐다 (11-11 #42)
     controller.prepareRoute(spawn);
-    return ListenableBuilder(
-        listenable: controller, builder: (context, _) => _build(context));
+    return ListenableBuilder(listenable: controller, builder: (context, _) => _build(context));
   }
 
   // 묶음 82 #381: 상대 어려움 (숨은 셈은 같은 조건이면 다시 하지 않음)
@@ -263,193 +251,188 @@ class _SpawnSheetState extends State<SpawnSheet> {
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-        child: SingleChildScrollView(child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(children: [
-              MonsterPicture(monster: spawn.monster, size: 72),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(children: [
-                      ElementIcon(info.element, size: 18),
-                      const SizedBox(width: 5),
-                      Flexible(
-                        child: Text(spawn.name,
-                            style: AppText.title(19,
-                                color: modGradeColor(spawn.grade))),
-                      ),
-                    ]),
-                    const SizedBox(height: 4),
-                    Text(info.habitat,
-                        style: const TextStyle(
-                            color: AppColors.textMuted, fontSize: 12)),
-                  ],
-                ),
-              ),
-            ]),
-            if (spawn.modifiers.isNotEmpty) ...[
-              const SizedBox(height: 10),
-              ModifierPanel(mods: spawn.modifiers),
-            ],
-            const SizedBox(height: 14),
-            if (near) ...[
-              GoldButton(
-                label: '직접 사냥하기',
-                onPressed: c.hp <= 0
-                    ? null
-                    : () async {
-                        if (c.resting) {
-                          final ok = await confirmStopResting(context);
-                          if (!ok || !context.mounted) return;
-                        }
-                        Navigator.of(context).pop();
-                        await Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                FieldBattleScreen(controller: c, spawn: spawn),
-                          ),
-                        );
-                      },
-              ),
-              const SizedBox(height: 10),
-            ],
-            OrnatePanel(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(children: [
-                      const GameIcon('expedition', size: 40),
-                      const SizedBox(width: 6),
-                      if (chosenPet != null) ...[
-                        PetArt.of(chosenPet, size: 36),
-                        const SizedBox(width: 6),
-                      ] else if (!noneFree) ...[
-                        const CompanionArt(size: 36),
-                        const SizedBox(width: 6),
-                      ],
-                      Expanded(
-                        child: KText(noneFree ? '원정 보내기' : '$spiritName 원정 보내기',
-                            key: const Key('expHead'),
-                            style: AppText.title(16)),
-                      ),
-                    ]),
-                    if (c.farewellDone && c.pets.pets.length > 1) ...[
-                      const SizedBox(height: 6),
-                      ExpeditionPetPicker(
-                        controller: c,
-                        pets: _order,
-                        chosen: chosen,
-                        suits: (p) => c.petSuits(p, spawn),
-                        onPick: (uid) => setState(() => _petUid = uid),
-                      ),
-                      if (chosenPet != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: KText(
-                              '특기: ${chosenPet.specialText}',
-                              style: const TextStyle(
-                                  color: AppColors.goldBright, fontSize: 12)),
+        // 묶음 98 #497: 내용은 스크롤 · 「보내기」 · 「직접 사냥하기」 큰 버튼은 맨 아래 고정
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Flexible(
+              child: SingleChildScrollView(
+                  child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(children: [
+                MonsterPicture(monster: spawn.monster, size: 72),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        ElementIcon(info.element, size: 18),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(spawn.name, style: AppText.title(19, color: modGradeColor(spawn.grade))),
                         ),
-                      // 묶음 70 #294: 나는 펫
-                      if (chosenPet != null && chosenPet.info.flies)
-                        const Padding(
-                          padding: EdgeInsets.only(top: 2),
-                          child: KText('하늘을 날아 곧장 가요',
-                              key: Key('flyLine'),
-                              style: TextStyle(color: Color(0xFF9BD7FF), fontSize: 12)),
-                        ),
-                    ],
-                    const SizedBox(height: 8),
-                    if (plan.check != ExpeditionCheck.needsLocation) ...[
-                      _InfoRow(
-                          label: '거리',
-                          wing: chosenPet != null && chosenPet.info.flies,
-                          value: plan.distanceM >= 1000
-                              ? '${(plan.distanceM / 1000).toStringAsFixed(1)}km'
-                              : '${plan.distanceM.round()}m'
-                                  '${chosenPet != null && chosenPet.info.flies ? '' : !plan.routeReady ? ' (길 찾는 중…)' : plan.followsRoads ? ' (길 따라)' : ''}'),
-                      _InfoRow(
-                          label: '기력',
-                          value: '${plan.mpCost} 사용 (지금 ${c.mp} / '
-                              '${c.mpMax})'),
-                      _InfoRow(
-                          label: '시간',
-                          value: '가는 데 ${_minutes(plan.oneWay)}, '
-                              '돌아오기까지 ${_minutes(plan.oneWay * 2)}'
-                              '${c.compassReady ? ' (나침반으로 절반)' : ''}'),
-                    ],
-                    // 묶음 82 #381: 주인공도 따라가 싸움 (튜토리얼 원정은 그대로)
-                    if (!AppController.isTutorialSpawn(spawn.id)) ...[
+                      ]),
                       const SizedBox(height: 4),
-                      _HeroGoes(controller: c, odds: _odds(c, chosen)),
+                      Text(info.habitat, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
                     ],
-                    const SizedBox(height: 6),
-                    KText(
-                      AppController.isTutorialSpawn(spawn.id)
-                          ? '${c.farewellDone ? '펫' : '정령'}이 싸우고 무사히 돌아와요.'
-                          : '주인공도 따라가 함께 싸워요. 지금 HP · MP로 싸우고 줄어든 만큼 그대로예요. '
-                              '지면 기력을 쓰고 지쳐서 돌아와요.',
-                      key: const Key('expHeroText'),
-                      style: const TextStyle(
-                          color: AppColors.textMuted, fontSize: 12, height: 1.35),
-                    ),
-                    if (plan.check != ExpeditionCheck.ok) ...[
+                  ),
+                ),
+              ]),
+              if (spawn.modifiers.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                ModifierPanel(mods: spawn.modifiers),
+              ],
+              const SizedBox(height: 14),
+              OrnatePanel(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(children: [
+                        const GameIcon('expedition', size: 40),
+                        const SizedBox(width: 6),
+                        if (chosenPet != null) ...[
+                          PetArt.of(chosenPet, size: 36),
+                          const SizedBox(width: 6),
+                        ] else if (!noneFree) ...[
+                          const CompanionArt(size: 36),
+                          const SizedBox(width: 6),
+                        ],
+                        Expanded(
+                          child: KText(noneFree ? '원정 보내기' : '$spiritName 원정 보내기',
+                              key: const Key('expHead'), style: AppText.title(16)),
+                        ),
+                      ]),
+                      if (c.farewellDone && c.pets.pets.length > 1) ...[
+                        const SizedBox(height: 6),
+                        ExpeditionPetPicker(
+                          controller: c,
+                          pets: _order,
+                          chosen: chosen,
+                          suits: (p) => c.petSuits(p, spawn),
+                          onPick: (uid) => setState(() => _petUid = uid),
+                        ),
+                        if (chosenPet != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: KText('특기: ${chosenPet.specialText}',
+                                style: const TextStyle(color: AppColors.goldBright, fontSize: 12)),
+                          ),
+                        // 묶음 70 #294: 나는 펫
+                        if (chosenPet != null && chosenPet.info.flies)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 2),
+                            child: KText('하늘을 날아 곧장 가요',
+                                key: Key('flyLine'), style: TextStyle(color: Color(0xFF9BD7FF), fontSize: 12)),
+                          ),
+                      ],
+                      const SizedBox(height: 8),
+                      if (plan.check != ExpeditionCheck.needsLocation) ...[
+                        _InfoRow(
+                            label: '거리',
+                            wing: chosenPet != null && chosenPet.info.flies,
+                            value: plan.distanceM >= 1000
+                                ? '${(plan.distanceM / 1000).toStringAsFixed(1)}km'
+                                : '${plan.distanceM.round()}m'
+                                    '${chosenPet != null && chosenPet.info.flies ? '' : !plan.routeReady ? ' (길 찾는 중…)' : plan.followsRoads ? ' (길 따라)' : ''}'),
+                        _InfoRow(
+                            label: '기력',
+                            value: '${plan.mpCost} 사용 (지금 ${c.mp} / '
+                                '${c.mpMax})'),
+                        _InfoRow(
+                            label: '시간',
+                            value: '가는 데 ${_minutes(plan.oneWay)}, '
+                                '돌아오기까지 ${_minutes(plan.oneWay * 2)}'
+                                '${c.compassReady ? ' (나침반으로 절반)' : ''}'),
+                      ],
+                      // 묶음 82 #381: 주인공도 따라가 싸움 (튜토리얼 원정은 그대로)
+                      if (!AppController.isTutorialSpawn(spawn.id)) ...[
+                        const SizedBox(height: 4),
+                        _HeroGoes(controller: c, odds: _odds(c, chosen)),
+                      ],
                       const SizedBox(height: 6),
-                      Text(expeditionReason(plan.check),
-                          style: const TextStyle(
-                              color: AppColors.goldBright,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700)),
+                      KText(
+                        AppController.isTutorialSpawn(spawn.id)
+                            ? '${c.farewellDone ? '펫' : '정령'}이 싸우고 무사히 돌아와요.'
+                            : '주인공도 따라가 함께 싸워요. 지금 HP · MP로 싸우고 줄어든 만큼 그대로예요. '
+                                '지면 기력을 쓰고 지쳐서 돌아와요.',
+                        key: const Key('expHeroText'),
+                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12, height: 1.35),
+                      ),
+                      if (plan.check != ExpeditionCheck.ok) ...[
+                        const SizedBox(height: 6),
+                        Text(expeditionReason(plan.check),
+                            style: const TextStyle(
+                                color: AppColors.goldBright, fontSize: 14, fontWeight: FontWeight.w700)),
+                      ],
+                      // 11-11 #64: 가방에 마나 물약이 있으면 그 자리에서 마시기
+                      if (plan.check == ExpeditionCheck.notEnoughMp) ..._manaButtons(c, plan.mpCost - c.mp),
                     ],
-                    // 11-11 #64: 가방에 마나 물약이 있으면 그 자리에서 마시기
-                    if (plan.check == ExpeditionCheck.notEnoughMp)
-                      ..._manaButtons(c, plan.mpCost - c.mp),
-                  ],
+                  ),
                 ),
               ),
+              const SizedBox(height: 10),
+              // 묶음 30 #55: 먼 길 안내 (이번 원정 더 멀리)
+              JobSkillBar(controller: c, places: const [SkillPlace.expeditionSend]),
+            ],
+          ))),
+          const SizedBox(height: 8),
+          // 묶음 81 #373: 쉬는 중이면 여관 회복이 멈춤
+          if (c.resting && !noneFree)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 6),
+              child: Text('보내면 여관 회복이 멈춰요',
+                  key: Key('expInnPause'),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.goldBright, fontSize: 12)),
             ),
-            const SizedBox(height: 10),
-            // 묶음 30 #55: 먼 길 안내 (이번 원정 더 멀리)
-            JobSkillBar(controller: c, places: const [SkillPlace.expeditionSend]),
-            // 묶음 81 #373: 쉬는 중이면 여관 회복이 멈춤
-            if (c.resting && !noneFree)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 6),
-                child: Text('보내면 여관 회복이 멈춰요',
-                    key: Key('expInnPause'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.goldBright, fontSize: 12)),
-              ),
-            // 11-11 #64: 보낼 수 없으면 흐리게 (눌리지 않음)
-            Opacity(
-              opacity: plan.check == ExpeditionCheck.ok && !noneFree ? 1 : 0.4,
-              child: GoldButton(
+          // 11-11 #64: 보낼 수 없으면 흐리게 (눌리지 않음)
+          Opacity(
+            opacity: plan.check == ExpeditionCheck.ok && !noneFree ? 1 : 0.4,
+            child: GoldButton(
               key: const Key('sendSpirit'),
               label: noneFree
                   ? '모두 원정 중이에요${back == null ? '' : ' · ${_minutes(back)} 뒤 돌아와요'}'
                   : '${c.farewellDone ? spiritName : '정령'} 보내기',
               onPressed: plan.check == ExpeditionCheck.ok && !noneFree
                   ? () async {
-                      final result =
-                          await c.sendSpirit(spawn, petUid: chosen);
+                      final result = await c.sendSpirit(spawn, petUid: chosen);
                       if (!context.mounted) return;
                       Navigator.of(context).pop();
-                      showTopNotice(context, result == ExpeditionCheck.ok
-                            ? '${josa(spiritName, '이/가')} 원정을 떠났어요. '
-                                '${_minutes(plan.oneWay * 2)} 뒤에 돌아와요!'
-                            : expeditionReason(result));
+                      showTopNotice(
+                          context,
+                          result == ExpeditionCheck.ok
+                              ? '${josa(spiritName, '이/가')} 원정을 떠났어요. '
+                                  '${_minutes(plan.oneWay * 2)} 뒤에 돌아와요!'
+                              : expeditionReason(result));
                     }
                   : null,
             ),
+          ),
+          if (near) ...[
+            const SizedBox(height: 8),
+            GoldButton(
+              key: const Key('huntDirect'),
+              label: '직접 사냥하기',
+              onPressed: c.hp <= 0
+                  ? null
+                  : () async {
+                      if (c.resting) {
+                        final ok = await confirmStopResting(context);
+                        if (!ok || !context.mounted) return;
+                      }
+                      Navigator.of(context).pop();
+                      await Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => FieldBattleScreen(controller: c, spawn: spawn),
+                        ),
+                      );
+                    },
             ),
           ],
-        )),
+        ]),
       ),
     );
   }
@@ -474,9 +457,7 @@ List<Widget> _manaButtons(AppController c, int need) {
       ),
     if (best.bottles > 1)
       Text(
-          best.bottles <= 3 && best.bottles <= best.count
-              ? '${best.name} ${best.bottles}병 마시면 원정 가능'
-              : '물약으로 채우기 어려워요',
+          best.bottles <= 3 && best.bottles <= best.count ? '${best.name} ${best.bottles}병 마시면 원정 가능' : '물약으로 채우기 어려워요',
           style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
   ];
 }
@@ -496,20 +477,16 @@ class _InfoRow extends StatelessWidget {
         child: Row(children: [
           SizedBox(
             width: 44,
-            child: Text(label,
-                style:
-                    const TextStyle(color: AppColors.textMuted, fontSize: 14)),
+            child: Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 14)),
           ),
           Expanded(
             child: Row(children: [
               Flexible(
-                child: Text(value,
-                    style: const TextStyle(color: AppColors.text, fontSize: 14)),
+                child: Text(value, style: const TextStyle(color: AppColors.text, fontSize: 14)),
               ),
               if (wing) ...[
                 const SizedBox(width: 4),
-                Image.asset('assets/images/flag_emb_wing.webp',
-                    key: const Key('flyWing'), width: 18, height: 18),
+                Image.asset('assets/images/flag_emb_wing.webp', key: const Key('flyWing'), width: 18, height: 18),
               ],
             ]),
           ),
@@ -519,8 +496,7 @@ class _InfoRow extends StatelessWidget {
 
 /// 원정 중인 정령 안내 (지도 아래)
 class ExpeditionCard extends StatelessWidget {
-  const ExpeditionCard(
-      {super.key, required this.controller, required this.ex, this.others = 0, this.onRush});
+  const ExpeditionCard({super.key, required this.controller, required this.ex, this.others = 0, this.onRush});
 
   final AppController controller;
   final Expedition ex;
@@ -566,30 +542,33 @@ class ExpeditionCard extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(children: [
-              Flexible(
-                child: Text(
-                    '${ex.petName ?? controller.firstSpiritName} · ${going ? '가는 중' : '돌아오는 중'}'
-                    '${others > 0 ? ' (외 $others마리)' : ''}'
-                    '${loss != null && !narrow ? ' · $loss' : ''}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.text, fontSize: 13.5, fontWeight: FontWeight.w700)),
-              ),
-              const SizedBox(width: 6),
-              Text(_minutes(left.isNegative ? Duration.zero : left),
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-            ]),
-            if (loss != null && narrow)
-              Text(loss,
-                  key: Key('expCardLoss_${ex.spawnId}'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
-            SizedBox(height: loss != null && narrow ? 3 : 5),
-            GlowBar(ratio: total <= 0 ? 1 : (done / total).clamp(0.0, 1.0), colors: BarColors.mana, height: 6),
-          ]),
+          child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(children: [
+                  Flexible(
+                    child: Text(
+                        '${ex.petName ?? controller.firstSpiritName} · ${going ? '가는 중' : '돌아오는 중'}'
+                        '${others > 0 ? ' (외 $others마리)' : ''}'
+                        '${loss != null && !narrow ? ' · $loss' : ''}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: AppColors.text, fontSize: 13.5, fontWeight: FontWeight.w700)),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(_minutes(left.isNegative ? Duration.zero : left),
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                ]),
+                if (loss != null && narrow)
+                  Text(loss,
+                      key: Key('expCardLoss_${ex.spawnId}'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+                SizedBox(height: loss != null && narrow ? 3 : 5),
+                GlowBar(ratio: total <= 0 ? 1 : (done / total).clamp(0.0, 1.0), colors: BarColors.mana, height: 6),
+              ]),
         ),
         RushChip(
           controller: controller,
@@ -685,9 +664,7 @@ class ExpeditionStrip extends StatelessWidget {
         border: Border.all(color: AppColors.goldBright, width: 1.2),
       ),
       clipBehavior: Clip.antiAlias,
-      child: pet != null
-          ? PetArt.of(pet, size: size)
-          : CompanionArt(size: size),
+      child: pet != null ? PetArt.of(pet, size: size) : CompanionArt(size: size),
     );
   }
 
@@ -695,8 +672,7 @@ class ExpeditionStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final now = c.now;
-    final actives = [...c.activeExpeditions]
-      ..sort((a, b) => a.returnAt.compareTo(b.returnAt));
+    final actives = [...c.activeExpeditions]..sort((a, b) => a.returnAt.compareTo(b.returnAt));
     final returned = c.finishedExpeditions;
     // 결과가 나온 원정이 있으면 반짝이는 띠 하나
     if (returned.isNotEmpty) {
@@ -710,14 +686,11 @@ class ExpeditionStrip extends StatelessWidget {
             gradient: kGoldGradient,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
-              BoxShadow(
-                  color: AppColors.goldBright.withValues(alpha: 0.8),
-                  blurRadius: 16),
+              BoxShadow(color: AppColors.goldBright.withValues(alpha: 0.8), blurRadius: 16),
             ],
           ),
           child: Row(children: [
-            for (var i = 0; i < returned.length && i < 3; i++)
-              Align(widthFactor: 0.7, child: _face(returned[i], 30)),
+            for (var i = 0; i < returned.length && i < 3; i++) Align(widthFactor: 0.7, child: _face(returned[i], 30)),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -725,10 +698,7 @@ class ExpeditionStrip extends StatelessWidget {
                     ? '${returned.first.petName ?? c.firstSpiritName}이(가) 돌아왔어요! 결과 보기'
                     : '원정 ${returned.length}마리가 돌아왔어요! 결과 보기',
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    color: AppColors.goldInk,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800),
+                style: const TextStyle(color: AppColors.goldInk, fontSize: 14, fontWeight: FontWeight.w800),
               ),
             ),
             const Icon(Icons.auto_awesome_rounded, color: AppColors.goldInk, size: 20),
@@ -760,7 +730,8 @@ class ExpeditionStrip extends StatelessWidget {
                   child: Text('원정 ${actives.length}마리',
                       style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w700)),
                 ),
-                const Text('접기', style: TextStyle(color: AppColors.goldBright, fontSize: 13, fontWeight: FontWeight.w700)),
+                const Text('접기',
+                    style: TextStyle(color: AppColors.goldBright, fontSize: 13, fontWeight: FontWeight.w700)),
                 const Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.goldBright),
               ]),
             ),
@@ -808,9 +779,7 @@ class ExpeditionStrip extends StatelessWidget {
     return GestureDetector(
       key: const Key('expeditionStrip'),
       // 하나면 바로 돌아오기 창, 여럿이면 펼쳐서 고르기
-      onTap: actives.length == 1 && onRush != null
-          ? () => onRush!(first)
-          : onToggle,
+      onTap: actives.length == 1 && onRush != null ? () => onRush!(first) : onToggle,
       child: Container(
         height: MapScreenSizes.expStripH,
         padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -820,27 +789,20 @@ class ExpeditionStrip extends StatelessWidget {
           border: Border.all(color: AppColors.gold.withValues(alpha: 0.7)),
         ),
         child: Row(children: [
-          for (var i = 0; i < actives.length && i < 3; i++)
-            Align(widthFactor: 0.7, child: _face(actives[i], 30)),
+          for (var i = 0; i < actives.length && i < 3; i++) Align(widthFactor: 0.7, child: _face(actives[i], 30)),
           const SizedBox(width: 10),
           Flexible(
             flex: 5,
             child: Text(
-              actives.length == 1
-                  ? (going ? '$name에게 가는 중' : '돌아오는 중')
-                  : '원정 ${actives.length}마리',
+              actives.length == 1 ? (going ? '$name에게 가는 중' : '돌아오는 중') : '원정 ${actives.length}마리',
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                  color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w700),
+              style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
             flex: 3,
-            child: GlowBar(
-                ratio: total <= 0 ? 1 : (done / total).clamp(0.0, 1.0),
-                colors: BarColors.mana,
-                height: 6),
+            child: GlowBar(ratio: total <= 0 ? 1 : (done / total).clamp(0.0, 1.0), colors: BarColors.mana, height: 6),
           ),
           const SizedBox(width: 8),
           Text(

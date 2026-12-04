@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../theme/game_sheet.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
@@ -358,12 +359,9 @@ class _VillageScreenState extends State<VillageScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
-  Future<void> _showAll() => showModalBottomSheet<void>(
+  Future<void> _showAll() => showGameSheet<void>(
         context: context,
-        isScrollControlled: true,
-        backgroundColor: AppColors.night,
-        shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
         builder: (sheet) => SafeArea(
           child: ConstrainedBox(
            constraints: BoxConstraints(

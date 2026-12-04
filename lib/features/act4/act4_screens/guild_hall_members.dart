@@ -197,11 +197,9 @@ extension _GuildHallMembers on _GuildHallScreenState {
     final list = await c.listGuilds();
     if (!mounted) return;
     if (list == null) return _err();
-    await showModalBottomSheet<void>(
+    await showGameSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.night,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
       builder: (sheet) => _GuildListSheet(controller: c, first: list, onJoined: () => _say('길드에 들어갔어요!')),
     );
   }

@@ -38,6 +38,7 @@ import 'package:isekai_reality/features/town/shop_screen.dart';
 import 'package:isekai_reality/features/settings/settings_screen.dart';
 import 'package:isekai_reality/features/smithy/smithy_screen.dart';
 import 'package:isekai_reality/features/alchemy/alchemy_screen.dart';
+import 'package:isekai_reality/features/alchemy/convert_panel.dart';
 import 'package:isekai_reality/features/town/material_view.dart';
 import 'package:isekai_reality/features/profile/profile_screen.dart';
 import 'package:isekai_reality/core/geo/geo.dart';
@@ -643,9 +644,11 @@ void main() {
       await tester.tap(find.byKey(const Key('benchNext')).first, warnIfMissed: false);
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.text('마석 정제'));
+    // 묶음 97 #491: 정제는 탭
+    await tester.tap(find.byKey(const Key('convTab_2')));
     await tester.pumpAndSettle();
     await _shot(tester, '28f_공방_변환');
+    ConvertPanel.lastTab = 0;
     Navigator.of(tester.element(find.byType(AlchemyScreen))).pop();
     await tester.pumpAndSettle();
 

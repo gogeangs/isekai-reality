@@ -25,6 +25,7 @@ class PlayerState {
     required String name,
     required List<DailyRecord> history,
     int? expCap,
+    bool legacyCurve = false,
   }) {
     var totalExp = 0;
     final dailyExp = <DailyExpBreakdown>[];
@@ -32,14 +33,17 @@ class PlayerState {
       var exp = ExpRules.forDay(history[i],
           weeklyDone: BoardRules.weeklyCompletedOn(history, i));
       // 묶음 65 #254: Lv.21부터 그날 시작할 때 레벨 배율
-      final lv = LevelRules.fromTotalExp(expCap != null && totalExp > expCap ? expCap : totalExp).level;
+      final lv = LevelRules.fromTotalExp(expCap != null && totalExp > expCap ? expCap : totalExp, legacy: legacyCurve)
+          .level;
       exp = exp.scaled(WalkRewardRules.levelMult(lv));
       dailyExp.add(exp);
       totalExp += exp.total;
+      // 묶음 97 #486: 새 표로 옮길 때 더한 경험치 (배율 없이)
+      if (!legacyCurve) totalExp += history[i].counters[LevelRules.fixKey] ?? 0;
     }
     // 묶음 16 #125: 튜토리얼 동안은 걸음 경험치를 모아 두었다가 Lv.2 뒤에 준다
     if (expCap != null && totalExp > expCap) totalExp = expCap;
-    final level = LevelRules.fromTotalExp(totalExp);
+    final level = LevelRules.fromTotalExp(totalExp, legacy: legacyCurve);
     final stats = StatRules.fromHistory(history);
     final today = history.isEmpty ? null : history.last;
     final carried = DungeonGaugeRules.carriedWithShards([

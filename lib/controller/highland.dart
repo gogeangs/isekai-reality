@@ -478,8 +478,8 @@ extension HighlandOps on AppController {
     final s = skyIsland;
     final c = skyClimb;
     if (s == null || c?.soldier == null || hp <= 0) return null;
-    return _ashBattle(
-        [HighlandRules.soldierFoe(s.isle, player.level.level)]);
+    // 묶음 97 #492: 하이랜드 섬 (속성)
+    return _withEdge(AlchemyRules.edgeHighland, _ashBattle([HighlandRules.soldierFoe(s.isle, player.level.level)]));
   }
 
   /// 석상 병사와 싸운 뒤: 이기면 하늘 돌 조각 조금 · 판으로. 지면 이번 오르기 끝 (얻은 것은 그대로)
@@ -507,6 +507,8 @@ extension HighlandOps on AppController {
           counters: DailyRecord.addCounts(today.counters, {'skySoldier': 1}),
         ));
         final mats = {MaterialId.skyStone: n};
+        // 묶음 97 #488: 하이랜드 돌 병사 → 바람 타기 조각 가끔
+        _addDrop(mats, MaterialId.shardWindRide, BookDropRules.soldierWind);
         if (c != null) {
           _highland = _highland.copyWith(
               climb: () => c.copyWith(soldier: () => null, stones: c.stones + n));
@@ -607,6 +609,9 @@ extension HighlandOps on AppController {
         // 묶음 94 #474: 그 섬 속성 보석 2개
         final g = Materials.elementGem(PetEvoRules.guardianGemElement(isle));
         mats[g] = (mats[g] ?? 0) + PetEvoRules.guardianGems;
+        // 묶음 97 #488: 수호자 (보스) → 바람 타기 · 유성 베기 조각
+        _addDrop(mats, MaterialId.shardWindRide, BookDropRules.guardianWind);
+        _bossBookDrops(mats);
         final beaten = first ? [..._highland.beaten, isle.index] : _highland.beaten;
         final titles = <TitleId>[
           if (first && beaten.length >= 5) ...[

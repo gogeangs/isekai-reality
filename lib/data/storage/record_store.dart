@@ -184,13 +184,15 @@ class SnapshotKeys {
 
 /// 테스트·예시용 메모리 저장소
 class InMemoryRecordStore implements RecordStore {
+  /// 묶음 97 #486: 메모리 저장소는 새 레벨 표로 만든 계정 ([legacyLevel]이면 예전 표 계정 — 한 번 옮기기 시험)
   InMemoryRecordStore(
       {PlayerProfile? profile,
       List<DailyRecord>? history,
-      Map<String, Map<String, dynamic>>? json})
+      Map<String, Map<String, dynamic>>? json,
+      bool legacyLevel = false})
       : _profile = profile,
         _records = {for (final r in history ?? <DailyRecord>[]) r.dayKey: r},
-        _json = {...?json};
+        _json = {if (!legacyLevel) 'level97': const {'v': 97}, ...?json};
 
   PlayerProfile? _profile;
   final Map<String, DailyRecord> _records;

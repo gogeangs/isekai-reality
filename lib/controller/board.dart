@@ -86,7 +86,10 @@ extension BoardOps on AppController {
       await _boardNoteDone(t);
       return true;
     }
-    await _grant(await _knackGold(errandGold(t.gold)), t.manaStones, t.materials, title: '의뢰 보상: ${t.title}');
+    // 묶음 97 #488: 의뢰 보상에 가끔 낡은 책장
+    final reward = {...t.materials};
+    _addDrop(reward, MaterialId.oldPage, BookDropRules.questPage);
+    await _grant(await _knackGold(errandGold(t.gold)), t.manaStones, reward, title: '의뢰 보상: ${t.title}');
     // 묶음 53: 3막 지역 의뢰 → 모집권
     if (t.tickets > 0) {
       _act3 = _act3.copyWith(tickets: _act3.tickets + t.tickets);

@@ -22,7 +22,7 @@ class _OreGameState extends State<_OreGame> with _Clock {
     super.initState();
     _glow = _rng.nextInt(9);
     startClock(50 + 5 * widget.ctl.ease, widget.ctl.paused, _end, onTick: () {
-      if (timeLeft % 7 == 0) _glow = _rng.nextInt(9);
+      if (timeLeft % HarvestRules.oreGlowTicks(widget.ctl.oreHard) == 0) _glow = _rng.nextInt(9);
     });
   }
 
@@ -35,7 +35,8 @@ class _OreGameState extends State<_OreGame> with _Clock {
   void _end() {
     if (over) return;
     stopClock();
-    _g = _grade(hits, perfect: 5, good: 3);
+    _g = _grade(hits,
+        perfect: HarvestRules.orePerfectHits(widget.ctl.oreHard), good: HarvestRules.oreGoodHits(widget.ctl.oreHard));
     setState(() => over = true);
     widget.ctl.onDone(HarvestPlay(_g!));
   }
@@ -69,19 +70,19 @@ class _OreGameState extends State<_OreGame> with _Clock {
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 250),
                       child: broken
-                          ? _img('harvest_ore_rock_broken',
+                          ? _img('${widget.ctl.oreRock}_broken',
                               key: const ValueKey('broken'),
-                              fallback: _img('harvest_ore_rock',
-                                  fallback: const _RockDraw()))
-                          : _img('harvest_ore_rock',
+                              fallback: _img('harvest_ore_rock_broken', fallback: const _RockDraw()))
+                          : _img(widget.ctl.oreRock,
                               key: const ValueKey('rock'),
-                              fallback: const _RockDraw()),
+                              fallback: _img('harvest_ore_rock', fallback: const _RockDraw())),
                     ),
                   ),
                   // 칠 때마다 금이 번짐
                   Positioned.fill(
                     child: IgnorePointer(
-                        child: CustomPaint(painter: _CrackSpread(hits))),
+                        // 단단한 바위일수록 금이 빨리 번짐
+                        child: CustomPaint(painter: _CrackSpread(hits + widget.ctl.oreHard))),
                   ),
                   for (var i = 0; i < 9; i++)
                     Positioned(
@@ -129,7 +130,7 @@ class _OreGameState extends State<_OreGame> with _Clock {
           ),
         ),
         const SizedBox(height: 10),
-        _FillBar(value: hits / 5),
+        _FillBar(value: hits / HarvestRules.orePerfectHits(widget.ctl.oreHard)),
         const SizedBox(height: 12),
         const _TaskLine('빛나는 곳을 두드려요'),
       ]);

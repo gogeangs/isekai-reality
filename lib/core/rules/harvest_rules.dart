@@ -145,6 +145,20 @@ class HarvestRules {
       };
 
   /// 다음 등급으로 만드는 재료와 금화 (대장간: 곡괭이·도끼, 공방: 낫·낚싯대·붓)
+  /// 묶음 97 #489: 곡괭이는 은 · 미스릴 주괴로 (다른 도구는 그대로)
+  static ({Map<MaterialId, int> mats, int gold})? upgradeCostFor(HarvestTool t, ToolTier now) =>
+      t != HarvestTool.pickaxe
+          ? upgradeCost(now)
+          : switch (now) {
+              ToolTier.stone => (mats: {MaterialId.ironIngot: 2}, gold: 200),
+              ToolTier.iron => (mats: {MaterialId.silverIngot: 3, MaterialId.manaOre: 2}, gold: 500),
+              ToolTier.silver => (
+                  mats: {MaterialId.mithrilIngot: 3, MaterialId.manaOre: 3, MaterialId.labyrinthCore: 1},
+                  gold: 1200
+                ),
+              ToolTier.mithril => null,
+            };
+
   static ({Map<MaterialId, int> mats, int gold})? upgradeCost(ToolTier now) =>
       switch (now) {
         ToolTier.stone => (mats: {MaterialId.ironIngot: 2}, gold: 200),
@@ -161,6 +175,45 @@ class HarvestRules {
             gold: 1200
           ),
         ToolTier.mithril => null,
+      };
+
+  // ───────────── 묶음 97 #489: 막마다 광석 (숨은 값)
+
+  /// 그 막 광석 바위의 주 광석 (1막 철 조각 · 2막 은 · 3막 흑철 · 4막~ 미스릴)
+  static MaterialId mainOre(int act) => switch (act) {
+        <= 1 => MaterialId.ironShard,
+        2 => MaterialId.silverOre,
+        3 => MaterialId.darkIronOre,
+        _ => MaterialId.mithrilOre,
+      };
+
+  /// 새 막에서도 앞 막 광석이 가끔 (앞 막 중 무작위)
+  static const double olderOreShare = 0.25;
+
+  /// 드문 광석: 금 광석 (2막~) · 별철 조각 (4막~)
+  static double goldOreChance(int act) => act >= 2 ? 0.05 : 0;
+  static double starIronChance(int act) => act >= 4 ? 0.012 : 0;
+
+  /// 그 막 광석에 맞는 곡괭이 등급 (1막 돌 · 2막 철 · 3막 은 · 4막 미스릴)
+  static ToolTier oreTier(int act) => ToolTier.values[(act - 1).clamp(0, 3)];
+
+  /// 곡괭이가 모자란 등급 수 (0이면 맞음)
+  static int oreShort(int act, ToolTier pick) => math.max(0, oreTier(act).index - pick.index);
+
+  /// 단단함 (0~): 높은 광석일수록 · 곡괭이가 모자랄수록 단단함
+  static int oreHardness(int act, ToolTier pick) => (act - 1).clamp(0, 3) + oreShort(act, pick);
+
+  /// 「약한 곳 두드리기」: 완벽 · 좋음에 쳐야 하는 수, 빛이 옮기는 간격(틱)
+  static int orePerfectHits(int hard) => 5 + hard;
+  static int oreGoodHits(int hard) => 3 + (hard + 1) ~/ 2;
+  static int oreGlowTicks(int hard) => math.max(4, 7 - hard);
+
+  /// 바위 그림 (그 막 광석이 나오는 바위)
+  static String oreRock(int act) => switch (act) {
+        <= 1 => 'harvest_ore_rock',
+        2 => 'harvest_ore_rock_silver',
+        3 => 'harvest_ore_rock_darkiron',
+        _ => 'harvest_ore_rock_mithril',
       };
 
   /// 등급이 높을수록 귀한 재료 확률 + (숨김)
@@ -295,9 +348,12 @@ class HarvestRules {
       int month = 1,
       bool? forceRare,
       LandKind? land,
-      bool night = false}) {
+      bool night = false,
+      int oreAct = 1}) {
     final i = info(kind);
     var base = 1 + rng.nextInt(2);
+    // 묶음 97 #489: 곡괭이가 모자라면 조금 덜
+    if (kind == HarvestKind.ore && oreShort(oreAct, tier) > 0) base = math.max(1, base - oreShort(oreAct, tier));
     base += switch (grade) {
       HarvestGrade.good => 1,
       HarvestGrade.perfect => 2,
@@ -316,6 +372,10 @@ class HarvestRules {
       HarvestKind.flower => seasonPetal(month),
       // 묶음 67 #273: 약초 덤불은 장소 · 시간에 따라 이세계 약초
       HarvestKind.herb => herbAt(land, night, rng),
+      // 묶음 97 #489: 그 막 광석이 주로, 앞 막 광석도 가끔
+      HarvestKind.ore => oreAct > 1 && rng.nextDouble() < olderOreShare
+          ? mainOre(1 + rng.nextInt(oreAct - 1))
+          : mainOre(oreAct),
       _ => i.base,
     };
     final rare = switch (kind) {
@@ -340,6 +400,11 @@ class HarvestRules {
     // 묶음 67: 만드라고라 뿌리는 어느 약초 덤불이든 가끔 (이슬 맺힌 약초와 따로)
     if (kind == HarvestKind.herb && rng.nextDouble() < mandragoraChance * factor) {
       out[MaterialId.mandragora] = (out[MaterialId.mandragora] ?? 0) + 1;
+    }
+    // 묶음 97 #489: 드문 광석
+    if (kind == HarvestKind.ore) {
+      if (rng.nextDouble() < goldOreChance(oreAct) * factor) out[MaterialId.goldOre] = 1;
+      if (rng.nextDouble() < starIronChance(oreAct) * factor) out[MaterialId.starIron] = 1;
     }
     return out;
   }

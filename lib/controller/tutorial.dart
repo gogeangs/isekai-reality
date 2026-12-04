@@ -708,7 +708,9 @@ extension TutorialOps on AppController {
                 land: lands?.kindAt(point),
                 rareMod: ModifierRules.gradeOf(mods).index >= ModGrade.rare.index,
                 rareBonus: StatRules.rareDropBonus(combatStats) +
-                    (plentyActive ? LootRules.dropsOf(monster).chance * 0.5 : 0))
+                    (plentyActive ? LootRules.dropsOf(monster).chance * 0.5 : 0) +
+                    // 묶음 97 #488: 행운의 손
+                    luckyHandBonus)
             .forEach((k, v) => mats[k] = (mats[k] ?? 0) + v);
         // 풍요의 물약: 재료 +1
         if (plentyActive) {
@@ -747,6 +749,8 @@ extension TutorialOps on AppController {
       gold = b.gold;
       // 묶음 50 #146: 날개 달린 몬스터가 가끔 하늘 깃털
       _wingFeather(monster, mats);
+      // 묶음 97 #488: 낡은 책장 · 밤 사냥이면 그림자 걸음 조각
+      _fieldBookDrops(mats);
       // 묶음 69 #281: 바실리스크를 처음 잡으면 귀한 재료 꼭
       if (monster == MonsterId.basilisk && !_huntedBasilisk) {
         final rare = LootRules.dropsOf(monster).rare;

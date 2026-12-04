@@ -157,7 +157,8 @@ extension Act2Ops on AppController {
   Battle? startAshBattle() {
     final a = nextAvatar;
     if (a == null || riftClosedToday || hp <= 0 || !canFightNow) return null;
-    return _ashBattle([Act2Rules.avatarFoe(a, player.level.level)]);
+    // 묶음 97 #492: 잿빛 틈 (보스)
+    return _withEdge(AlchemyRules.edgeRift, _ashBattle([Act2Rules.avatarFoe(a, player.level.level)]));
   }
 
   /// 묶음 82 #394: 잿빛 틈 분신 턴제 한 판 (걸어서 닿았거나 펫이 기다릴 때). 못 들어가면 null
@@ -251,6 +252,10 @@ extension Act2Ops on AppController {
           await _npcTally(NpcTally.clone); // 묶음 42: 세라 부탁
           _checkAct2();
         }
+        // 묶음 97 #488: 2막 잿빛 틈 (보스) → 유성 베기 조각
+        final book = <MaterialId, int>{};
+        _bossBookDrops(book);
+        if (book.isNotEmpty) await _grant(0, 0, book, title: '잿빛 틈');
         _notify();
         return AshResult(
           won: true,

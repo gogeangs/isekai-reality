@@ -144,7 +144,13 @@ class HarvestGameScreen extends StatefulWidget {
     this.debugResult,
     this.debugMats,
     this.debugHold = false,
+    this.oreHard = 0,
+    this.oreRock = 'harvest_ore_rock',
   });
+
+  /// 묶음 97 #489: 광석 바위 단단함 · 그 막 바위 그림
+  final int oreHard;
+  final String oreRock;
 
   /// 미리보기용: 결과 연출 뒤에도 닫지 않음
   @visibleForTesting
@@ -294,6 +300,8 @@ class _HarvestGameScreenState extends State<HarvestGameScreen> {
         streak: widget.streak,
         tool: widget.toolAsset,
         debugRare: widget.debugRare,
+        oreHard: widget.oreHard,
+        oreRock: widget.oreRock,
         onDone: _done);
     return PopScope(
       canPop: false,
@@ -403,8 +411,12 @@ class _GameCtl {
     required this.tool,
     required this.onDone,
     this.debugRare,
+    this.oreHard = 0,
+    this.oreRock = 'harvest_ore_rock',
   });
 
+  final int oreHard;
+  final String oreRock;
   final bool? debugRare;
   final int ease;
   final _Feel feel;

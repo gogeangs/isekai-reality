@@ -185,7 +185,7 @@ extension _SmithyTabs on _SmithyScreenState {
     }
     final to = item.enhance + 1;
     // 묶음 82 #395: 부위 · 등급마다 재료 (마석 · 금화 · 가공 재료 · 코어 · 보스 조각 · 특산물)
-    final need = EquipmentRules.enhanceNeeds(item, to);
+    final need = EquipmentRules.enhanceNeeds(item, to, act: c.oreAct);
     final chance = (c.enhanceChanceShown(to) * 100).round();
     final p = c.player;
     final shortMats = [

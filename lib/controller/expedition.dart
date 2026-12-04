@@ -462,6 +462,9 @@ extension ExpeditionOps on AppController {
           _wolfTravel(pet); // 묶음 49 #235: 바람과 함께면 다른 펫이 조금 빨리
       base = Duration(seconds: (base.inSeconds * t).round());
     }
+    // 묶음 97 #488: 바람 타기 → 원정 기력 덜
+    final wr = commonLevel(JobSkill.bookWindRide);
+    if (wr > 0) cost = math.max(1, (cost * (1 - JobRules.windRideCut(wr))).round());
     // 묶음 86 #425: 공용 스킬 「빠른 발걸음」 → 원정 시간 조금 짧게
     final qs = commonLevel(JobSkill.bookQuickStep);
     if (qs > 0) base = Duration(seconds: (base.inSeconds * (1 - JobRules.quickStepCut(qs))).round());
@@ -830,6 +833,13 @@ extension ExpeditionOps on AppController {
         more.forEach((k, v) => mats[k] = (mats[k] ?? 0) + v);
         r = HuntReward(
             exp: r.exp, manaStones: r.manaStones, gold: r.gold, materials: mats);
+      }
+      // 묶음 97 #488: 이긴 원정 → 행운의 손 조각 가끔
+      if (r.exp > 0 && _random.nextDouble() < BookDropRules.expeditionLucky) {
+        await _grant(0, 0, {MaterialId.shardLuckyHand: 1});
+        final mats = {...r.materials};
+        mats[MaterialId.shardLuckyHand] = (mats[MaterialId.shardLuckyHand] ?? 0) + 1;
+        r = HuntReward(exp: r.exp, manaStones: r.manaStones, gold: r.gold, materials: mats);
       }
       // 묶음 32 #190: 호문쿨루스 → 가끔 귀한 연금술 재료 (정제 에센스 계열)
       if (homun && _random.nextDouble() < PetRules.homunculusEssence * (pet.evoBoost ? PetRules.evoSpecial : 1)) {

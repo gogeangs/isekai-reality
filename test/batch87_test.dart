@@ -54,24 +54,25 @@ void main() {
   group('#435 흥정', () {
     test('배우면 잡화상 값이 깎이고 깎인 값만 냄 (돌려받기 없음) · 금화 확인도 깎인 값', () async {
       final c = await job(20, gold: 5000);
-      expect(c.shopPrice(ShopItem.heal), 30);
+      // 묶음 97 #494: Lv.20은 2막 값 (× 1.5)
+      expect(c.shopPrice(ShopItem.heal), 45);
       expect(await c.buyBook(JobSkill.bookHaggle), isTrue);
       expect(c.haggleLevel, 1);
-      expect(c.shopPrice(ShopItem.heal), 29); // 30 × 0.97 = 29.1 → 29
-      expect(c.shopPrice(ShopItem.healSmall), 9);
+      expect(c.shopPrice(ShopItem.heal), 43); // 45 × 0.97 = 43.65 → 43
+      expect(c.shopPrice(ShopItem.healSmall), 14);
       final g = c.player.gold;
       expect(await c.buy(ShopItem.heal), PurchaseCheck.ok);
-      expect(c.player.gold, g - 29);
+      expect(c.player.gold, g - 43);
       await c.raiseSkill(JobSkill.bookHaggle);
       await c.raiseSkill(JobSkill.bookHaggle);
       expect(c.haggleLevel, 3);
-      expect(c.shopPrice(ShopItem.heal), 27); // 30 × 0.91 = 27.3 → 27
+      expect(c.shopPrice(ShopItem.heal), 40); // 45 × 0.91 = 40.95 → 40
     });
 
     test('각성 전 · 책 없음은 그대로', () async {
       final c = await job(20, gold: 100);
       expect(c.haggleLevel, 0);
-      expect(c.shopPrice(ShopItem.heal), TownRules.info(ShopItem.heal).price);
+      expect(c.shopPrice(ShopItem.heal), c.listPrice(ShopItem.heal));
     });
   });
 

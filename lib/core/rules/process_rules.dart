@@ -59,6 +59,28 @@ class ProcessRules {
         gold: 10,
         label: '철 조각 3 + 금화 10',
         smithy: true),
+    // 묶음 97 #489: 막마다 주괴
+    ProcessRecipe(
+        id: 'silverIngot',
+        output: MaterialId.silverIngot,
+        inputs: {MaterialId.silverOre: 3},
+        gold: 20,
+        label: '은 광석 3 + 금화 20',
+        smithy: true),
+    ProcessRecipe(
+        id: 'darkIronIngot',
+        output: MaterialId.darkIronIngot,
+        inputs: {MaterialId.darkIronOre: 3},
+        gold: 35,
+        label: '흑철 광석 3 + 금화 35',
+        smithy: true),
+    ProcessRecipe(
+        id: 'mithrilIngot',
+        output: MaterialId.mithrilIngot,
+        inputs: {MaterialId.mithrilOre: 3},
+        gold: 80,
+        label: '미스릴 광석 3 + 금화 80',
+        smithy: true),
     ProcessRecipe(
         id: 'wood',
         output: MaterialId.hardWood,

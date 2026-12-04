@@ -5,6 +5,7 @@ import 'stat_rules.dart';
 import 'element_rules.dart';
 import 'harvest_rules.dart';
 import 'mastery_rules.dart';
+import 'materials.dart';
 
 /// 직업 전용 규칙 (11-11 #74). 직업 각성(#55)이 생기기 전에는 데이터만 있고
 /// 화면에는 「직업 각성 뒤 열림」으로 잠가 둔다.
@@ -274,6 +275,9 @@ enum JobSkill {
   // 묶음 86 #425: 조합 스킬북 공용 스킬 8
   bookFirstAid, bookDoubleSlash, bookPurify, bookAimCrit, // 전투
   bookQuickStep, bookGatherKnack, bookHaggle, bookSturdy, // 생활 (늘 켜짐)
+  // 묶음 97 #488: 새 보통 책 6 (패시브) · 희귀 책 6 (유성 베기만 액티브)
+  bookCalmMind, bookLongStride, bookSturdyShield, bookCareful, bookCounter, bookPacking,
+  bookMeteor, bookGuardOath, bookShadowStep, bookLuckyHand, bookWindRide, bookEarthBreath,
 }
 
 /// 스킬이 어떻게 걸리는지
@@ -956,6 +960,32 @@ class JobRules {
         mode: SkillMode.passive),
     JobSkillInfo(JobSkill.bookSturdy, '튼튼한 몸', SkillPlace.passive, '최대 HP가 조금 늘어요', 0,
         mode: SkillMode.passive),
+    // 묶음 97 #488: 새 보통 책
+    JobSkillInfo(JobSkill.bookCalmMind, '마음 다잡기', SkillPlace.passive, '싸움을 시작할 때 MP가 조금 차요', 0,
+        mode: SkillMode.passive),
+    JobSkillInfo(JobSkill.bookLongStride, '큰 걸음', SkillPlace.passive, '걸음 보상을 조금 더 받아요', 0,
+        mode: SkillMode.passive),
+    JobSkillInfo(JobSkill.bookSturdyShield, '단단한 방패', SkillPlace.passive, '받는 피해가 조금 줄어요', 0,
+        mode: SkillMode.passive),
+    JobSkillInfo(JobSkill.bookCareful, '꼼꼼한 손질', SkillPlace.passive, '장비가 덜 닳아요', 0,
+        mode: SkillMode.passive),
+    JobSkillInfo(JobSkill.bookCounter, '반격 본능', SkillPlace.passive, '맞으면 가끔 되받아쳐요', 0,
+        mode: SkillMode.passive),
+    JobSkillInfo(JobSkill.bookPacking, '짐 꾸리기 요령', SkillPlace.passive, '가방이 두 칸 늘어요', 0,
+        mode: SkillMode.passive),
+    // 묶음 97 #488: 희귀 책 (조각 10장)
+    JobSkillInfo(JobSkill.bookMeteor, '유성 베기', _b, '하늘에서 떨어지듯 크게 베어요', 30,
+        mode: SkillMode.battle, attack: true),
+    JobSkillInfo(JobSkill.bookGuardOath, '수호의 맹세', SkillPlace.passive, 'HP가 많이 줄었을 때 큰 피해를 한 번 막아요', 0,
+        mode: SkillMode.passive),
+    JobSkillInfo(JobSkill.bookShadowStep, '그림자 걸음', SkillPlace.passive, '가끔 공격을 피하고 되받아쳐요', 0,
+        mode: SkillMode.passive),
+    JobSkillInfo(JobSkill.bookLuckyHand, '행운의 손', SkillPlace.passive, '몬스터가 물건을 더 자주 남겨요', 0,
+        mode: SkillMode.passive),
+    JobSkillInfo(JobSkill.bookWindRide, '바람 타기', SkillPlace.passive, '펫 원정에 드는 기력이 줄어요', 0,
+        mode: SkillMode.passive),
+    JobSkillInfo(JobSkill.bookEarthBreath, '대지의 숨결', SkillPlace.passive, '싸움이 끝나면 HP가 조금 차요', 0,
+        mode: SkillMode.passive),
   ];
 
   // ───────────── 묶음 86 #425: 조합 스킬북 (공용 스킬, 숨은 값)
@@ -970,8 +1000,43 @@ class JobRules {
     (JobSkill.bookGatherKnack, 900),
     (JobSkill.bookHaggle, 700),
     (JobSkill.bookSturdy, 1200),
+    // 묶음 97 #488: 새 보통 책 (그 막이 열리면)
+    (JobSkill.bookCalmMind, 800),
+    (JobSkill.bookLongStride, 900),
+    (JobSkill.bookSturdyShield, 1400),
+    (JobSkill.bookCareful, 1300),
+    (JobSkill.bookCounter, 1800),
+    (JobSkill.bookPacking, 2000),
   ];
-  static bool isCommon(JobSkill s) => books.any((b) => b.$1 == s);
+
+  /// 묶음 97 #488: 보통 책이 조합에 나오는 막 (1막 = 각성 뒤 바로)
+  static int bookAct(JobSkill s) => switch (s) {
+        JobSkill.bookSturdyShield || JobSkill.bookCareful => 2,
+        JobSkill.bookCounter || JobSkill.bookPacking => 3,
+        _ => 1,
+      };
+
+  /// 낡은 책장 몇 장 = 보통 책 한 권
+  static const int pagesPerBook = 20;
+
+  /// 희귀 책 (조합에서 팔지 않음): 책 · 조각 · 얻는 곳
+  static const List<(JobSkill, MaterialId, String)> rareBooks = [
+    (JobSkill.bookMeteor, MaterialId.shardMeteor, '모든 막 보스 싸움'),
+    (JobSkill.bookGuardOath, MaterialId.shardGuardOath, '3막 요새 · 등불 보스'),
+    (JobSkill.bookShadowStep, MaterialId.shardShadowStep, '밤 사냥 (저녁 7시 ~ 새벽)'),
+    (JobSkill.bookLuckyHand, MaterialId.shardLuckyHand, '보물 상자 · 펫 원정'),
+    (JobSkill.bookWindRide, MaterialId.shardWindRide, '하이랜드'),
+    (JobSkill.bookEarthBreath, MaterialId.shardEarthBreath, '채집 · 약초밭'),
+  ];
+
+  /// 조각 몇 장 = 희귀 책 한 권
+  static const int shardsPerBook = 10;
+
+  static bool isRareBook(JobSkill s) => rareBooks.any((b) => b.$1 == s);
+  static MaterialId? shardOf(JobSkill s) => rareBooks.where((b) => b.$1 == s).firstOrNull?.$2;
+
+  /// 스킬북으로 배우는 공용 스킬 (보통 · 희귀)
+  static bool isCommon(JobSkill s) => books.any((b) => b.$1 == s) || isRareBook(s);
   static int bookPrice(JobSkill s) => books.firstWhere((b) => b.$1 == s).$2;
 
   /// 공용 스킬 수치 (단계 [lv] = 1~5)
@@ -983,6 +1048,23 @@ class JobRules {
   static double gatherKnackChance(int lv) => 0.05 * lv;
   static double haggleCut(int lv) => 0.03 * lv;
   static double sturdyHp(int lv) => 0.02 * lv;
+
+  // 묶음 97 #488: 새 책 수치 (숨은 값, 단계 [lv] = 1~5)
+  static double calmMindMp(int lv) => 0.04 + 0.02 * (lv - 1);
+  static double longStrideBonus(int lv) => 0.05 + 0.025 * (lv - 1);
+  static double sturdyShieldCut(int lv) => 0.03 + 0.015 * (lv - 1);
+  static double carefulSave(int lv) => 0.10 + 0.05 * (lv - 1);
+  static double counterChance(int lv) => 0.06 + 0.02 * (lv - 1);
+  static const double counterPower = 0.5;
+  static int packingSlots(int lv) => 2 + (lv - 1) ~/ 2;
+  static double meteorMult(int lv) => 1.8 + 0.2 * (lv - 1);
+  static const double guardOathBelow = 0.25;
+  static double guardOathHeal(int lv) => 0.02 * (lv - 1);
+  static double shadowStepChance(int lv) => 0.05 + 0.015 * (lv - 1);
+  static const double shadowStepPower = 0.6;
+  static double luckyHandBonus(int lv) => 0.06 + 0.03 * (lv - 1);
+  static double windRideCut(int lv) => 0.08 + 0.03 * (lv - 1);
+  static double earthBreathHeal(int lv) => 0.03 + 0.01 * (lv - 1);
 
   static final Map<JobSkill, JobSkillInfo> _skillById = {
     for (final s in skills) s.id: s,

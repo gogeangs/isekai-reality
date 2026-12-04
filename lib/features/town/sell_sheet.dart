@@ -16,7 +16,9 @@ int sellPrice(BagEntry e) => switch (e) {
       EquipEntry(:final item) => BagRules.equipPrice(item),
       // 묶음 80 #365: 알은 등급 값 (일반 80 · 희귀 250 · 영웅 700 · 전설 2,000)
       EggEntry(:final egg) => egg.grade.price,
-      PotionEntry() || PouchEntry() => 0,
+      // 묶음 97 #494: 공방 물약 (넣은 재료 값보다 조금 더)
+      PotionEntry(:final key) => PotionPriceRules.sellKey(key),
+      PouchEntry() => 0,
     };
 
 /// 팔기 탭 묶음
@@ -75,6 +77,10 @@ class _ShopSellTabState extends State<ShopSellTab> {
             for (final i in TownRules.bagItems)
               if (c.bagCount(i) > 0)
                 _Row('i:${i.name}', ItemEntry(i, c.bagCount(i)), c.bagCount(i)),
+            // 묶음 97 #494: 공방에서 만든 물약도 팔 수 있음 (수상한 물약은 빼고)
+            for (final e in c.alchemy.potions.entries)
+              if (e.value > 0 && PotionPriceRules.sellKey(e.key) > 0)
+                _Row('p:${e.key}', PotionEntry(e.key, e.value), e.value),
           ],
         // 묶음 75 #327 · 80 #365: 알은 따로 (품는 중인 알은 안 나옴, 정령이 떠난 뒤)
         SellGroup.egg => [
@@ -248,6 +254,7 @@ class _ShopSellTabState extends State<ShopSellTab> {
         ItemEntry(:final item) => await c.sellItem(item, n),
         EquipEntry(:final item) => await c.sellEquip(item.uid),
         EggEntry(:final egg) => await c.sellEgg(egg.id),
+        PotionEntry(:final key) => await c.sellPotion(key, n),
         _ => false,
       };
       if (ok) sold += n;

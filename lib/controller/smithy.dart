@@ -259,7 +259,7 @@ extension SmithyOps on AppController {
   /// 강화할 수 있는지
   CraftCheck canEnhance(EquipItem item) {
     if (item.enhance >= EquipmentRules.maxEnhance) return CraftCheck.maxed;
-    final need = EquipmentRules.enhanceNeeds(item, item.enhance + 1);
+    final need = EquipmentRules.enhanceNeeds(item, item.enhance + 1, act: oreAct);
     final p = player;
     if (p.manaStones < need.manaStones) return CraftCheck.manaStones;
     if (p.gold < need.gold) return CraftCheck.gold;
@@ -279,7 +279,7 @@ extension SmithyOps on AppController {
     if (sure) await _useWhetstone();
     final to = item.enhance + 1;
     // 묶음 82 #395: 부위 · 등급마다 재료
-    final need = EquipmentRules.enhanceNeeds(item, to);
+    final need = EquipmentRules.enhanceNeeds(item, to, act: oreAct);
     final cost = (manaStones: need.manaStones, gold: need.gold);
     final spend = {for (final e in need.materials.entries) e.key.name: e.value};
     final today = await _todayRecord();
@@ -458,6 +458,16 @@ extension SmithyOps on AppController {
     final worn = _armory.worn;
     if (worn.isEmpty) return;
     if (_jobRoll(JobId.blacksmith, JobRules.blacksmithWear)) return;
+    // 묶음 97 #488: 꼼꼼한 손질 — 닳는 몫이 가끔 하나씩 빠짐
+    final careful = commonLevel(JobSkill.bookCareful);
+    if (careful > 0) {
+      var keep = 0;
+      for (var i = 0; i < n; i++) {
+        if (_random.nextDouble() >= JobRules.carefulSave(careful)) keep++;
+      }
+      n = keep;
+      if (n <= 0) return;
+    }
     var a = _armory;
     var broke = false;
     for (final item in worn) {

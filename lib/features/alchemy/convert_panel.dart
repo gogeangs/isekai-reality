@@ -6,19 +6,38 @@ import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../town/material_view.dart';
+import 'craft_grid.dart';
 import 'alchemy_screen.dart' show PotionIcon;
 import '../../theme/top_notice.dart';
 
-/// 공방 변환 (11-11 #74): 변환대 1칸 · 상위 변환 · 같은 등급 교환 · 마석 정제 · 분해
-class ConvertPanel extends StatelessWidget {
+/// 공방 변환 (11-11 #74): 변환대 1칸 · 상위 변환 · 같은 등급 교환 · 마석 정제 · 분해.
+/// 묶음 97 #491: 변환대는 얇은 한 줄 · 아래 탭 4개 · 탭 안 3열 격자 (되는 것 먼저)
+class ConvertPanel extends StatefulWidget {
   const ConvertPanel({super.key, required this.controller});
 
   final AppController controller;
 
-  AppController get c => controller;
+  /// 마지막에 본 탭 (앱을 켜 둔 동안)
+  static int lastTab = 0;
 
-  void _snack(BuildContext context, String text) =>
-      showTopNotice(context, text);
+  static const List<String> tabs = ['상위 변환', '교환', '정제', '분해'];
+
+  @override
+  State<ConvertPanel> createState() => _ConvertPanelState();
+}
+
+class _ConvertPanelState extends State<ConvertPanel> {
+  AppController get c => widget.controller;
+  int _tab = ConvertPanel.lastTab;
+
+  void _snack(BuildContext context, String text) => showTopNotice(context, text);
+
+  /// 돌아가는 중일 때 흐린 버튼의 이유
+  String? _busyLine() {
+    final job = c.convertJob;
+    if (job == null || c.convertReady) return null;
+    return '변환대가 돌아가는 중 · ${job.readyAt.difference(c.now).inMinutes + 1}분 뒤 비어요';
+  }
 
   Future<void> _start(BuildContext context, ConvertPlan p) async {
     final ok = await c.startConvert(p);
@@ -37,15 +56,36 @@ class ConvertPanel extends StatelessWidget {
         if (p.getManaStones > 0) '마석 ${p.getManaStones}',
       ].join(' · ');
 
-  static String _inLabel(ConvertPlan p) => [
-        for (final e in p.give.entries) '${Materials.info(e.key).name} ${e.value}',
-        if (p.giveManaStones > 0) '마석 ${p.giveManaStones}',
-      ].join(' + ');
+  List<CraftNeed> _needs(ConvertPlan p) => [
+        for (final e in p.give.entries)
+          CraftNeed(MaterialIcon(e.key, size: 18), c.player.materialCount(e.key), e.value),
+        if (p.giveManaStones > 0)
+          CraftNeed(const GameIcon('mana_stone', size: 18, fallback: Icons.diamond_rounded), c.player.manaStones,
+              p.giveManaStones),
+      ];
+
+  /// 변환대가 비어 있어야 하는 칸 (분해는 바로라 늘 됨)
+  Widget _cell(BuildContext context, ConvertPlan p,
+      {required Key key, required Widget icon, required String name, required String button, int? have}) {
+    final busy = _busyLine();
+    final ok = busy == null && c.convertJob == null && c.canConvert(p);
+    return CraftCell(
+      key: key,
+      icon: icon,
+      name: name,
+      have: have,
+      needs: _needs(p),
+      gold: p.gold,
+      time: '${p.minutes}분',
+      button: button,
+      ready: ok,
+      onTap: () => _start(context, p),
+      onDisabledTap: busy == null ? null : () => _snack(context, busy),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    final job = c.convertJob;
-    final busy = job != null;
     final owned = c.player.materials;
     final commons = [
       for (final m in ConvertRules.commons)
@@ -55,122 +95,161 @@ class ConvertPanel extends StatelessWidget {
       for (final m in ConvertRules.rares)
         if ((owned[m] ?? 0) > 0) m,
     ];
+    final busy = _busyLine();
+    List<Widget> readyFirst(List<(bool, Widget)> cells) => [
+          for (final x in cells)
+            if (x.$1) x.$2,
+          for (final x in cells)
+            if (!x.$1) x.$2,
+        ];
+    bool free() => busy == null && c.convertJob == null;
+    final (note, cells, empty) = switch (_tab) {
+      0 => (
+          '같은 재료 ${ConvertRules.upgradeCount}개 → 그 몬스터의 귀한 재료 1개',
+          readyFirst([
+            for (final m in commons)
+              if (ConvertRules.upgrade(m) case final p?)
+                (
+                  free() && c.canConvert(p),
+                  _cell(context, p,
+                      key: Key('convUp_${m.name}'),
+                      icon: MaterialIcon(p.get.keys.first, size: 44),
+                      name: Materials.info(p.get.keys.first).name,
+                      have: c.player.materialCount(p.get.keys.first),
+                      button: '변환'),
+                ),
+          ]),
+          '몬스터 재료를 모으면 여기에 보여요.'
+        ),
+      1 => (
+          '남는 재료 ${ConvertRules.exchangeCount}개 → 고른 재료 1개 (일반은 일반끼리, 귀한 것은 귀한 것끼리)',
+          readyFirst([
+            for (final m in [...commons, ...rares])
+              if ((owned[m] ?? 0) >= ConvertRules.exchangeCount)
+                (
+                  free(),
+                  CraftCell(
+                    key: Key('convEx_${m.name}'),
+                    icon: MaterialIcon(m, size: 44),
+                    name: Materials.info(m).name,
+                    have: owned[m],
+                    needs: [CraftNeed(MaterialIcon(m, size: 18), owned[m] ?? 0, ConvertRules.exchangeCount)],
+                    gold: ConvertRules.isRare(m) ? ConvertRules.exchangeGoldRare : ConvertRules.exchangeGoldCommon,
+                    time:
+                        '${ConvertRules.isRare(m) ? ConvertRules.exchangeMinutesRare : ConvertRules.exchangeMinutesCommon}분',
+                    button: '교환',
+                    ready: free(),
+                    onTap: () => _pickExchange(context, m),
+                    onDisabledTap: busy == null ? null : () => _snack(context, busy),
+                  ),
+                ),
+          ]),
+          '같은 재료가 2개 이상 있으면 바꿀 수 있어요.'
+        ),
+      2 => (
+          '마석 ${ConvertRules.refineManaStones} + 그 속성 코어 1 → 속성 마석 1. 속성 마석은 공방에서 공격 속성 물약을 만들 때 써요.',
+          readyFirst([
+            for (final e in Element.values)
+              (
+                free() && c.canConvert(ConvertRules.refine(e)),
+                _cell(context, ConvertRules.refine(e),
+                    key: Key('refine_${e.name}'),
+                    icon: MaterialIcon(Materials.elementStone(e), size: 44),
+                    name: Materials.info(Materials.elementStone(e)).name,
+                    have: c.player.materialCount(Materials.elementStone(e)),
+                    button: '정제'),
+              ),
+          ]),
+          ''
+        ),
+      _ => (
+          // 묶음 97 #491: 만든 물약만 분해 (재료 분해는 뺌)
+          '쓰지 않는 물약 → 약초 (좋음 · 최상은 마석도) · 금화 없이 바로',
+          [
+            for (final e in c.alchemy.potions.entries)
+              if (e.value > 0)
+                CraftCell(
+                  key: Key('decompose_${e.key}'),
+                  icon: PotionIcon(
+                      potion: AlchemyRules.parseKey(e.key)?.id, suspicious: e.key.startsWith('?:'), size: 44),
+                  name: c.potionName(e.key),
+                  have: e.value,
+                  extra: '→ ${_outLabel(ConvertRules.decomposePotion(e.key))}',
+                  button: '분해',
+                  ready: true,
+                  onTap: () => _confirmDecompose(context, ConvertRules.decomposePotion(e.key), c.potionName(e.key)),
+                ),
+          ],
+          '공방에서 만든 물약이 있으면 여기에 보여요.'
+        ),
+    };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _JobCard(controller: c),
         const SizedBox(height: 10),
-        _Section(
-          key: const Key('convUpgrade'),
-          title: '상위 변환',
-          note: '같은 재료 ${ConvertRules.upgradeCount}개 → 그 몬스터의 귀한 재료 1개',
-          children: [
-            for (final m in commons)
-              if (ConvertRules.upgrade(m) case final p?)
-                _PlanRow(
-                  icon: MaterialIcon(p.get.keys.first, size: 34),
-                  title: Materials.info(p.get.keys.first).name,
-                  sub: '${_inLabel(p)} · 금화 ${p.gold} · ${p.minutes}분',
-                  label: '변환',
-                  onPressed: !busy && c.canConvert(p) ? () => _start(context, p) : null,
+        // 탭 4개
+        Row(key: const Key('convTabs'), children: [
+          for (var i = 0; i < ConvertPanel.tabs.length; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Expanded(
+              child: GestureDetector(
+                key: Key('convTab_$i'),
+                onTap: () => setState(() => _tab = ConvertPanel.lastTab = i),
+                child: Container(
+                  height: 38,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: _tab == i ? AppColors.gold : const Color(0xE61A1D44),
+                    borderRadius: BorderRadius.circular(19),
+                    border: Border.all(color: AppColors.gold.withValues(alpha: 0.7)),
+                  ),
+                  child: Text(ConvertPanel.tabs[i],
+                      maxLines: 1,
+                      style: TextStyle(
+                          color: _tab == i ? const Color(0xFF2A1D05) : AppColors.text,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800)),
                 ),
-            if (commons.isEmpty) const _Hint('몬스터 재료를 모으면 여기에 보여요.'),
-          ],
-        ),
-        _Section(
-          key: const Key('convExchange'),
-          title: '같은 등급 교환',
-          note: '남는 재료 ${ConvertRules.exchangeCount}개 → 고른 재료 1개 (일반은 일반끼리, 귀한 것은 귀한 것끼리)',
-          children: [
-            for (final m in [...commons, ...rares])
-              if ((owned[m] ?? 0) >= ConvertRules.exchangeCount)
-                _PlanRow(
-                  icon: MaterialIcon(m, size: 34),
-                  title: '${Materials.info(m).name} ${owned[m]}개',
-                  sub: ConvertRules.isRare(m)
-                      ? '금화 ${ConvertRules.exchangeGoldRare} · ${ConvertRules.exchangeMinutesRare}분'
-                      : '금화 ${ConvertRules.exchangeGoldCommon} · ${ConvertRules.exchangeMinutesCommon}분',
-                  label: '교환',
-                  onPressed: busy ? null : () => _pickExchange(context, m),
-                ),
-            if (![...commons, ...rares]
-                .any((m) => (owned[m] ?? 0) >= ConvertRules.exchangeCount))
-              const _Hint('같은 재료가 2개 이상 있으면 바꿀 수 있어요.'),
-          ],
-        ),
-        _Section(
-          key: const Key('convRefine'),
-          title: '마석 정제',
-          note: '마석 ${ConvertRules.refineManaStones} + 그 속성 코어 1 → 속성 마석 1. 속성 마석은 공방에서 공격 속성 물약을 만들 때 써요.',
-          children: [
-            for (final e in Element.values)
-              _PlanRow(
-                key: Key('refine_${e.name}'),
-                icon: MaterialIcon(Materials.elementStone(e), size: 34),
-                title: Materials.info(Materials.elementStone(e)).name,
-                sub: '${_inLabel(ConvertRules.refine(e))} · 금화 ${ConvertRules.refineGold} · ${ConvertRules.refineMinutes}분'
-                    ' (코어 ${owned[Materials.elementCore(e)] ?? 0}개)',
-                label: '정제',
-                onPressed: !busy && c.canConvert(ConvertRules.refine(e))
-                    ? () => _start(context, ConvertRules.refine(e))
-                    : null,
               ),
+            ),
           ],
-        ),
-        _Section(
-          key: const Key('convDecompose'),
-          title: '분해',
-          note: '쓰지 않는 물약 → 약초 (좋음·최상은 마석도), 귀한 재료 1 → 마석 ${ConvertRules.decomposeRareStones}, '
-              '일반 재료 ${ConvertRules.decomposeCommonCount} → 마석 1. 금화 없이 바로 끝나요.',
-          children: [
-            for (final e in c.alchemy.potions.entries)
-              if (e.value > 0)
-                _PlanRow(
-                  icon: PotionIcon(
-                      potion: AlchemyRules.parseKey(e.key)?.id,
-                      suspicious: e.key.startsWith('?:'),
-                      size: 34),
-                  title: '${c.potionName(e.key)} ${e.value}개',
-                  sub: '→ ${_outLabel(ConvertRules.decomposePotion(e.key))}',
-                  label: '분해',
-                  onPressed: () => _confirmDecompose(
-                      context, ConvertRules.decomposePotion(e.key), c.potionName(e.key)),
-                ),
-            for (final m in [...commons, ...rares])
-              if (c.canConvert(ConvertRules.decomposeMaterial(m)))
-                _PlanRow(
-                  icon: MaterialIcon(m, size: 34),
-                  title: '${Materials.info(m).name} ${owned[m]}개',
-                  sub: '${_inLabel(ConvertRules.decomposeMaterial(m))} → ${_outLabel(ConvertRules.decomposeMaterial(m))}',
-                  label: '분해',
-                  onPressed: () => _confirmDecompose(context,
-                      ConvertRules.decomposeMaterial(m), Materials.info(m).name),
-                ),
-          ],
-        ),
-        const SizedBox(height: 10),
+        ]),
+        const SizedBox(height: 8),
+        KText(note, key: const Key('convNote'), style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+        if (busy != null && _tab != 3)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(children: [
+              const Icon(Icons.hourglass_top_rounded, size: 14, color: AppColors.goldBright),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(busy,
+                    key: const Key('convBusy'),
+                    style: const TextStyle(color: AppColors.goldBright, fontSize: 12, fontWeight: FontWeight.w700)),
+              ),
+            ]),
+          ),
+        const SizedBox(height: 8),
+        if (cells.isEmpty && empty.isNotEmpty) _Hint(empty) else CraftGrid(key: Key('convGrid_$_tab'), cells: cells),
+        const SizedBox(height: 12),
         const _Locked(
           title: '연금술사 우대',
-          lines: ['상위 변환에 재료가 덜 들어요', '가끔 하나 더 나와요', '변환 시간이 짧아요'],
+          lines: ['상위 변환에 재료가 덜 들어요 · 가끔 하나 더 나와요 · 변환 시간이 짧아요'],
         ),
       ],
     );
   }
 
-  Future<void> _confirmDecompose(
-      BuildContext context, ConvertPlan p, String name) async {
+  Future<void> _confirmDecompose(BuildContext context, ConvertPlan p, String name) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => GameAlert(
         title: Text('${josa(name, '을/를')} 분해할까요?'),
         content: KText('돌려받는 것: ${_outLabel(p)}\n분해한 것은 되돌릴 수 없어요.'),
         actions: [
-          TextButton(
-              onPressed: () => Navigator.of(d).pop(false),
-              child: const Text('그만두기')),
-          TextButton(
-              onPressed: () => Navigator.of(d).pop(true),
-              child: const Text('분해하기')),
+          TextButton(onPressed: () => Navigator.of(d).pop(false), child: const Text('그만두기')),
+          TextButton(onPressed: () => Navigator.of(d).pop(true), child: const Text('분해하기')),
         ],
       ),
     );
@@ -187,33 +266,36 @@ class ConvertPanel extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.night,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (sheet) => SafeArea(
         child: ConstrainedBox(
-          constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(sheet).height * 0.7),
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheet).height * 0.75),
           child: ListView(
+            key: const Key('convExchangeSheet'),
             shrinkWrap: true,
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             children: [
-              Text('${Materials.info(from).name} ${ConvertRules.exchangeCount}개를 무엇으로?',
-                  style: AppText.title(19)),
-              const SizedBox(height: 8),
-              for (final to in targets)
-                if (ConvertRules.exchange(from, to) case final p?)
-                  _PlanRow(
-                    icon: MaterialIcon(to, size: 34),
-                    title: Materials.info(to).name,
-                    sub: '금화 ${p.gold} · ${p.minutes}분',
-                    label: '고르기',
-                    onPressed: c.canConvert(p)
-                        ? () async {
-                            Navigator.of(sheet).pop();
-                            await _start(context, p);
-                          }
-                        : null,
-                  ),
+              Text('${Materials.info(from).name} ${ConvertRules.exchangeCount}개를 무엇으로?', style: AppText.title(19)),
+              const SizedBox(height: 10),
+              // 묶음 97 #491: 「무엇으로?」도 3열 격자
+              CraftGrid(cells: [
+                for (final to in targets)
+                  if (ConvertRules.exchange(from, to) case final p?)
+                    CraftCell(
+                      key: Key('convPick_${to.name}'),
+                      icon: MaterialIcon(to, size: 44),
+                      name: Materials.info(to).name,
+                      have: c.player.materialCount(to),
+                      gold: p.gold,
+                      time: '${p.minutes}분',
+                      button: '고르기',
+                      ready: c.canConvert(p),
+                      onTap: () async {
+                        Navigator.of(sheet).pop();
+                        await _start(context, p);
+                      },
+                    ),
+              ]),
             ],
           ),
         ),
@@ -222,7 +304,7 @@ class ConvertPanel extends StatelessWidget {
   }
 }
 
-/// 변환대 상태 (비어 있음 · 진행 중 · 다 됨)
+/// 묶음 97 #491: 변환대 상태 — 얇은 한 줄 (아이콘 · 무엇 · 막대 · 남은 시간 / 다 되면 「꺼내기」 / 비면 안내)
 class _JobCard extends StatelessWidget {
   const _JobCard({required this.controller});
 
@@ -233,141 +315,71 @@ class _JobCard extends StatelessWidget {
     final c = controller;
     final job = c.convertJob;
     final ready = c.convertReady;
-    return OrnatePanel(
+    final what = job == null
+        ? ''
+        : [
+            for (final e in job.get.entries)
+              if (Materials.byName(e.key) case final m?) '${Materials.info(m).name} ${e.value}',
+          ].join(' · ');
+    return Container(
       key: const Key('convertTable'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(children: [
-            const GameIcon('convert_table', size: 36, fallback: Icons.science_rounded),
-            const SizedBox(width: 8),
-            Text('변환대', style: AppText.title(16)),
-          ]),
-          const SizedBox(height: 6),
-          if (job == null)
-            const KText('비어 있어요. 아래에서 변환을 골라 올려요. 한 번에 하나씩 해요.',
-                style: TextStyle(color: AppColors.text, fontSize: 14))
-          else ...[
-            KText(
-                '${ConvertKind.values.firstWhere((k) => k.name == job.kind, orElse: () => ConvertKind.upgrade).label} · '
-                '${[
-                  for (final e in job.get.entries)
-                    if (Materials.byName(e.key) case final m?)
-                      '${Materials.info(m).name} ${e.value}',
-                ].join(' · ')}',
-                style: const TextStyle(color: AppColors.text, fontSize: 14)),
-            const SizedBox(height: 6),
-            GlowBar(
-              ratio: () {
-                final total = job.readyAt.difference(job.startedAt).inSeconds;
-                final done = c.now.difference(job.startedAt).inSeconds;
-                return total <= 0 ? 1.0 : (done / total).clamp(0.0, 1.0);
-              }(),
-              colors: BarColors.exp,
-              height: 7,
-            ),
-            const SizedBox(height: 4),
-            Text(
-                ready
-                    ? '다 됐어요!'
-                    : '${job.readyAt.difference(c.now).inMinutes + 1}분 남았어요',
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-            if (ready) ...[
-              const SizedBox(height: 8),
-              GoldButton(
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+      decoration: BoxDecoration(
+        color: const Color(0xE61A1636),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: ready ? AppColors.goldBright : AppColors.gold.withValues(alpha: 0.6), width: 1.3),
+      ),
+      child: Row(children: [
+        const GameIcon('convert_table', size: 32, fallback: Icons.science_rounded),
+        const SizedBox(width: 8),
+        if (job == null)
+          const Expanded(
+            child: Text('변환대가 비어 있어요',
+                key: Key('convertEmpty'), style: TextStyle(color: AppColors.textMuted, fontSize: 13.5)),
+          )
+        else ...[
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(what,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: AppColors.text, fontSize: 13.5, fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              GlowBar(
+                ratio: () {
+                  final total = job.readyAt.difference(job.startedAt).inSeconds;
+                  final done = c.now.difference(job.startedAt).inSeconds;
+                  return total <= 0 ? 1.0 : (done / total).clamp(0.0, 1.0);
+                }(),
+                colors: BarColors.exp,
+                height: 6,
+              ),
+            ]),
+          ),
+          const SizedBox(width: 8),
+          if (ready)
+            SizedBox(
+              width: 92,
+              child: GoldButton(
                 key: const Key('collectConvert'),
                 label: '꺼내기',
-                height: 44,
+                height: 40,
                 onPressed: () async {
                   final j = await c.collectConvert();
                   if (j == null || !context.mounted) return;
                   showTopNotice(context, '변환한 재료를 가방에 넣었어요.');
                 },
               ),
-            ],
-          ],
+            )
+          else
+            Text('${job.readyAt.difference(c.now).inMinutes + 1}분',
+                key: const Key('convertLeft'),
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontWeight: FontWeight.w700)),
         ],
-      ),
+      ]),
     );
   }
-}
-
-class _Section extends StatelessWidget {
-  const _Section(
-      {super.key, required this.title, required this.note, required this.children});
-
-  final String title;
-  final String note;
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: OrnatePanel(
-          padding: const EdgeInsets.fromLTRB(10, 4, 10, 6),
-          child: Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: EdgeInsets.zero,
-              iconColor: AppColors.goldBright,
-              collapsedIconColor: AppColors.goldBright,
-              title: Text(title, style: AppText.title(16)),
-              subtitle: KText(note,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-              children: children,
-            ),
-          ),
-        ),
-      );
-}
-
-class _PlanRow extends StatelessWidget {
-  const _PlanRow({
-    super.key,
-    required this.icon,
-    required this.title,
-    required this.sub,
-    required this.label,
-    required this.onPressed,
-  });
-
-  final Widget icon;
-  final String title;
-  final String sub;
-  final String label;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(children: [
-          icon,
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: AppText.title(14, color: AppColors.text)),
-                KText(sub,
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-              ],
-            ),
-          ),
-          const SizedBox(width: 6),
-          TextButton(
-            style: gameButtonStyle(gold: true).copyWith(
-              minimumSize: const WidgetStatePropertyAll(Size(64, 34)),
-              padding: const WidgetStatePropertyAll(
-                  EdgeInsets.symmetric(horizontal: 10)),
-              textStyle: const WidgetStatePropertyAll(TextStyle(
-                  fontFamily: 'Title', fontWeight: FontWeight.w700, fontSize: 14)),
-            ),
-            onPressed: onPressed,
-            child: Text(label),
-          ),
-        ]),
-      );
 }
 
 class _Hint extends StatelessWidget {
@@ -378,8 +390,7 @@ class _Hint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
-        child: KText(text,
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+        child: KText(text, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
       );
 }
 
@@ -409,26 +420,23 @@ class LockedJobPanel extends StatelessWidget {
   Widget build(BuildContext context) => !jobsVisible
       ? const SizedBox.shrink()
       : Opacity(
-        opacity: 0.6,
-        child: OrnatePanel(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(children: [
-                const Icon(Icons.lock_rounded, color: AppColors.goldBright, size: 18),
-                const SizedBox(width: 6),
-                Expanded(child: Text(title, style: AppText.title(16))),
-                const Text('직업 각성 뒤 열림',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-              ]),
-              const SizedBox(height: 4),
-              for (final l in lines)
-                KText('· $l',
-                    style: const TextStyle(color: AppColors.text, fontSize: 12)),
-            ],
+          opacity: 0.6,
+          child: OrnatePanel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(children: [
+                  const Icon(Icons.lock_rounded, color: AppColors.goldBright, size: 18),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(title, style: AppText.title(16))),
+                  const Text('직업 각성 뒤 열림', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                ]),
+                const SizedBox(height: 4),
+                for (final l in lines) KText('· $l', style: const TextStyle(color: AppColors.text, fontSize: 12)),
+              ],
+            ),
           ),
-        ),
-      );
+        );
 }
 
 /// 연금술사 직업 (11-11 #74): 레벨로 열리는 능력과 숙련도 단계. 직업 각성 전에는 잠김.
@@ -443,8 +451,7 @@ class AlchemistPanel extends StatelessWidget {
         title: '연금술사',
         lines: [
           '숙련도: 견습 → 숙련 → 장인 → 대가 (물약을 끓이고 변환할수록 올라요)',
-          for (final a in AlchemistRules.abilities)
-            '${a.label} · Lv.${a.level} · ${a.rank.label}',
+          for (final a in AlchemistRules.abilities) '${a.label} · Lv.${a.level} · ${a.rank.label}',
           '호문쿨루스와 함께: 끓이기·변환이 빨라지고, 속성 마석을 먹이면 속성이 생겨요',
         ],
       );

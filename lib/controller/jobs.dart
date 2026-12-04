@@ -606,25 +606,61 @@ extension JobOps on AppController {
   List<JobSkill> get commonSkills => [
         for (final (s, _) in JobRules.books)
           if (_jobs.books.contains(s.name)) s,
+        for (final (s, _, _) in JobRules.rareBooks)
+          if (_jobs.books.contains(s.name)) s,
+      ];
+
+  /// 묶음 97 #488: 조합에 나오는 보통 책 (그 막이 열린 것만)
+  List<(JobSkill, int)> get shownBooks => [
+        for (final b in JobRules.books)
+          if (JobRules.bookAct(b.$1) <= oreAct) b,
       ];
 
   bool hasBook(JobSkill s) => _jobs.books.contains(s.name);
 
   /// 스킬북 사기 (Lv.15 각성 뒤 · 한 권 한 번만). 금화가 모자라면 false
   Future<bool> buyBook(JobSkill s) => _serial(() async {
-        if (!_jobs.awakened || !JobRules.isCommon(s) || hasBook(s)) return false;
+        if (!_jobs.awakened || !JobRules.books.any((b) => b.$1 == s) || hasBook(s)) return false;
+        if (JobRules.bookAct(s) > oreAct) return false;
         final price = JobRules.bookPrice(s);
         if (player.gold < price) return false;
         final t = await _todayRecord();
         await _save(t.copyWith(spends: DailyRecord.addCounts(t.spends, {Wallet.gold: price})));
+        await _learnBook(s);
+        return true;
+      });
+
+  /// 묶음 97 #488: 낡은 책장 20장으로 보통 책 한 권
+  Future<bool> pagesForBook(JobSkill s) => _serial(() async {
+        if (!_jobs.awakened || !JobRules.books.any((b) => b.$1 == s) || hasBook(s)) return false;
+        if (JobRules.bookAct(s) > oreAct) return false;
+        if (player.materialCount(MaterialId.oldPage) < JobRules.pagesPerBook) return false;
+        final t = await _todayRecord();
+        await _save(t.copyWith(
+            spends: DailyRecord.addCounts(t.spends, {MaterialId.oldPage.name: JobRules.pagesPerBook})));
+        await _learnBook(s);
+        return true;
+      });
+
+  /// 묶음 97 #488: 희귀 책 — 조각 10장을 모으면 「책으로 만들기」
+  Future<bool> makeRareBook(JobSkill s) => _serial(() async {
+        final shard = JobRules.shardOf(s);
+        if (!_jobs.awakened || shard == null || hasBook(s)) return false;
+        if (player.materialCount(shard) < JobRules.shardsPerBook) return false;
+        final t = await _todayRecord();
+        await _save(t.copyWith(spends: DailyRecord.addCounts(t.spends, {shard.name: JobRules.shardsPerBook})));
+        await _learnBook(s);
+        return true;
+      });
+
+  Future<void> _learnBook(JobSkill s) async {
         await _saveJobs(_jobs.copyWith(
           books: [..._jobs.books, s.name],
           learned: {..._jobs.learned, s.name: math.max(1, _jobs.levelOf(s.name))},
         ));
         if (JobRules.skill(s).isBattle) await _fillLoadout('job:${s.name}');
         _notify();
-        return true;
-      });
+  }
 
   /// 공용 생활 스킬 단계 (안 샀으면 0)
   int commonLevel(JobSkill s) => hasBook(s) ? skillLevel(s) : 0;
@@ -1348,6 +1384,12 @@ extension JobOps on AppController {
     // 묶음 86 #425: 공용 스킬 단계 · 튼튼한 몸 (최대 HP)
     for (final c in commonSkills) {
       b.commonLevels[c] = skillLevel(c);
+    }
+    // 묶음 97 #488: 마음 다잡기 — 싸움을 시작할 때 MP 조금
+    final calm = commonLevel(JobSkill.bookCalmMind);
+    if (calm > 0 && mp < mpMax) {
+      _vitals = _vitals.copyWith(mp: math.min(mpMax, mp + math.max(1, (mpMax * JobRules.calmMindMp(calm)).round())));
+      unawaited(store.saveVitals(_vitals));
     }
     // 묶음 31 #198: 전투 칸에 낀 숙련 스킬 (스킬 페이지가 열린 뒤)
     if (_jobs.pageOpen) {

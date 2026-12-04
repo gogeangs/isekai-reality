@@ -129,7 +129,10 @@ extension GardenOps on AppController {
           plots: {..._garden.plots}..remove(slot),
           harvested: _garden.harvested + 1,
         ));
-        await _grant(0, 0, {m: n});
+        // 묶음 97 #488: 약초밭 → 대지의 숨결 조각 가끔
+        final got = <MaterialId, int>{m: n};
+        _addDrop(got, MaterialId.shardEarthBreath, BookDropRules.gardenEarth);
+        await _grant(0, 0, got);
         await gainMastery(Mastery.harvest, GardenRules.masteryOnce);
         await _gainElement(Element.earth, GardenRules.earthScore);
         await _npcTally(NpcTally.gardenHarvest);

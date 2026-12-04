@@ -663,3 +663,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-05 | npc_king_stage, npc_howden_stage | #517 3막 마을 NPC 무대 그림 — 국왕 · 하우든 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |
 | 2026-12-05 | npc_lucy_stage, npc_marco_stage | #517 3막 마을 NPC 무대 그림 — 루시 · 마르코 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |
 | 2026-12-05 | npc_naomi_stage, npc_tess_stage | #517 3막 마을 NPC 무대 그림 — 나오미 · 테스 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |
+| 2026-12-05 | npc_cord_stage, npc_pin_stage | #517 3막 마을 NPC 무대 그림 — 코드 · 핀 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |

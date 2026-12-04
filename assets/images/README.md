@@ -646,3 +646,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-02 | pet_golem_evoEarth, pet_golem_evoMetal | 골렘 진화 두 갈래(땅 이끼 · 강철 갑옷) 512 투명 |
 | 2026-12-04 | mat_silverOre, mat_silverIngot, mat_darkIronOre, mat_darkIronIngot, mat_mithrilOre, mat_mithrilIngot, mat_goldOre, mat_starIron | #489 광석 · 주괴 아이콘 8 (512 투명, 반짝이 유지) |
 | 2026-12-04 | skill_bookCalmMind, LongStride, SturdyShield, Careful, Counter, Packing, Meteor, GuardOath, ShadowStep, LuckyHand, WindRide, EarthBreath | #488 스킬북 아이콘 12 (512 투명, 기존 스킬북 아이콘과 같은 크기 · 반짝이 유지) |
+| 2026-12-04 | mat_shardMeteor, GuardOath, ShadowStep, LuckyHand, WindRide, EarthBreath | #488 희귀 스킬 조각 6 (512 투명, 같은 조각 모양 · 반짝이 유지) |

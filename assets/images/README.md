@@ -647,3 +647,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-04 | mat_silverOre, mat_silverIngot, mat_darkIronOre, mat_darkIronIngot, mat_mithrilOre, mat_mithrilIngot, mat_goldOre, mat_starIron | #489 광석 · 주괴 아이콘 8 (512 투명, 반짝이 유지) |
 | 2026-12-04 | skill_bookCalmMind, LongStride, SturdyShield, Careful, Counter, Packing, Meteor, GuardOath, ShadowStep, LuckyHand, WindRide, EarthBreath | #488 스킬북 아이콘 12 (512 투명, 기존 스킬북 아이콘과 같은 크기 · 반짝이 유지) |
 | 2026-12-04 | mat_shardMeteor, GuardOath, ShadowStep, LuckyHand, WindRide, EarthBreath | #488 희귀 스킬 조각 6 (512 투명, 같은 조각 모양 · 반짝이 유지) |
+| 2026-12-04 | harvest_ore_rock_silver, _darkiron, _mithril + 각 _broken | #489 광석 바위 6 (1024 png 투명, 지금 harvest_ore_rock과 같은 너비 937 · 바닥 957, 깨진 바위는 바닥 1016 — 지금 _broken과 같게, 튀는 돌 조각 유지) |

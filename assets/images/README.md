@@ -649,3 +649,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-04 | mat_shardMeteor, GuardOath, ShadowStep, LuckyHand, WindRide, EarthBreath | #488 희귀 스킬 조각 6 (512 투명, 같은 조각 모양 · 반짝이 유지) |
 | 2026-12-04 | harvest_ore_rock_silver, _darkiron, _mithril + 각 _broken | #489 광석 바위 6 (1024 png 투명, 지금 harvest_ore_rock과 같은 너비 937 · 바닥 957, 깨진 바위는 바닥 1016 — 지금 _broken과 같게, 튀는 돌 조각 유지) |
 | 2026-12-04 | mat_oldPage | #488 낡은 책장 (512 투명, 반짝이 유지) |
+| 2026-12-04 | harvest_ore_rock_silver_broken, _darkiron_broken, _mithril_broken (다시) | #489 깨진 광석 바위 다시 — 조각이 벌어지고 가운데서 광석 빛이 터지는 그림으로 덮어씀 (1024 png, 너비 937 · 바닥 1016, 바위와 가운데 맞춤) |

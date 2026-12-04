@@ -657,3 +657,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-05 | equip_darkironHead · Body · Hands · Feet · Acc · Sword · Axe · Spear · Dagger · Staff · Bow | #512 흑철 단계 장비 11장 (512 투명 png, 뾰족 산 문양 · 붉은 테두리 세트) |
 | 2026-12-05 | equip_mithrilHead · Body · Hands · Feet · Acc · Sword · Axe · Spear · Dagger · Staff · Bow | #512 미스릴 단계 장비 11장 (512 투명 png, 날개 깃털 · 하늘색 보석 세트, 붉은 번짐 지움) |
 | 2026-12-05 | npc_eni_stage, npc_grum_stage | #517 불 꺼진 대장터 NPC 무대 그림 — 에니 · 그럼 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |
+| 2026-12-05 | npc_oscar_stage, npc_mir_stage | #517 불 꺼진 대장터 NPC 무대 그림 — 오스카 · 미르 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |

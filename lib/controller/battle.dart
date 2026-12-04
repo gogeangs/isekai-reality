@@ -31,7 +31,8 @@ extension BattleOps on AppController {
     if (p.gauge.keysAvailable <= 0 || !canFightNow || hp <= 0) return null;
     _stopResting();
     // 묶음 49 #235: 엠버와 함께면 던전에서 한 번 되살아남
-    return _withPhoenix(_withJob(Battle.forPlayer(
+    // 묶음 97 #492: 던전은 속성 공격이 더 아픔
+    return _withEdge(AlchemyRules.edgeDungeon, _withPhoenix(_withJob(Battle.forPlayer(
       level: p.level.level,
       stats: combatStats,
       floors: BattleRules.dungeonFloors(
@@ -54,7 +55,13 @@ extension BattleOps on AppController {
       weaponPotion: weaponPotionElement,
       telegraphs: true,
       heroSkills: true,
-    )));
+    ))));
+  }
+
+  /// 묶음 97 #492: 몬스터 속성 공격 · 상태 이상이 더 아픈 싸움
+  Battle _withEdge(double edge, Battle b) {
+    b.elementEdge = edge;
+    return b;
   }
 
   int _skillTicks(PlayerState p) {

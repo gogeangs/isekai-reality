@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'materials.dart';
 import 'monsters.dart';
 import 'stat_rules.dart';
@@ -211,8 +213,18 @@ class AlchemyRules {
   /// 유인 물약: 채집 자리 1.5배
   static const double lureHarvest = 1.5;
 
-  /// 독·불·얼음 공격 물약: 내 공격이 15%로 상태 이상
-  static const double weaponInflict = 0.15;
+  /// 독·불·얼음 공격 물약: 내 공격이 25%로 상태 이상 (묶음 97 #492: 15 → 25)
+  static const double weaponInflict = 0.25;
+
+  /// 묶음 97 #492: 공격 속성 물약 — 그 속성 공격 피해 +
+  static const double weaponPotionDamage = 0.15;
+
+  /// 묶음 97 #492: 속성 공격이 더 아픈 곳 (숨김)
+  static const double edgeDungeon = 0.2;
+  static const double edgeRegion = 0.2;
+  static const double edgeBoss = 0.35;
+  static const double edgeRift = 0.3;
+  static const double edgeHighland = 0.25;
 
   /// 품질 점수: 순서가 레시피와 같으면 +2, 귀한·가공 재료가 들어가면 +1,
   /// 연금술사 숙련도 +0~2 (직업 각성 전에는 0). 0~1 보통, 2 좋음, 3 이상 최상.
@@ -313,7 +325,13 @@ class AlchemyRules {
   static const int perBattle = 3;
 
   static const int buffStat = 5;
-  static const double resistCut = 0.30;
+
+  /// 묶음 97 #492: 능력 물약은 그 능력치의 12% (적어도 [buffStat]) — 레벨이 오를수록 커짐
+  static const double buffRatio = 0.12;
+  static int buffAmount(int stat) => math.max(buffStat, (stat * buffRatio).round());
+
+  /// 묶음 97 #492: 저항 물약 30 → 45%
+  static const double resistCut = 0.45;
 
   static int? cauldronGold(int owned) => switch (owned) {
         1 => 500,

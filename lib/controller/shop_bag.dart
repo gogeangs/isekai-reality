@@ -15,10 +15,13 @@ extension ShopBagOps on AppController {
     if (check != PurchaseCheck.ok) return check;
 
     // 묶음 87 #435: 공용 「흥정」 → 깎인 값만 냄 (원래 값으로 적고 깎인 몫은 바로 돌려줌)
-    final cut = TownRules.info(item).price - shopPrice(item);
+    final cut = listPrice(item) - shopPrice(item);
+    // 묶음 97 #494: 막마다 오른 물약 값 — 기록의 기본 값과의 차이를 더 냄
+    final more = listPrice(item) - TownRules.info(item).price;
     await _save(today.copyWith(
       goldPurchases: [...today.goldPurchases, item.name],
       gains: cut > 0 ? DailyRecord.addCounts(today.gains, {Wallet.gold: cut}) : today.gains,
+      spends: more > 0 ? DailyRecord.addCounts(today.spends, {Wallet.gold: more}) : today.spends,
     ));
     // 묶음 31: 단골 손님 → 하루 개수를 넘겨 산 거면 이번에 쓴다
     final i = TownRules.info(item);
@@ -27,7 +30,7 @@ extension ShopBagOps on AppController {
       await _consumeSkill(JobSkill.regular);
     }
     // 묶음 31: 물약 상인 물약 도매 · 대흥정 → 산 값 일부를 돌려받는다 (숨김)
-    final back = await _jobBuyRefund(i.price,
+    final back = await _jobBuyRefund(listPrice(i.item),
         potion: i.hpRatio > 0 || i.mpRatio > 0 || i.jobMpRatio > 0);
     if (back > 0) {
       final t = await _todayRecord();
@@ -35,7 +38,7 @@ extension ShopBagOps on AppController {
           gains: DailyRecord.addCounts(t.gains, {Wallet.gold: back})));
     }
     // 묶음 42 #226: 미나와 단짝이면 산 값 일부를 돌려받음 (숨김)
-    final mina = minaRefund(i.price);
+    final mina = minaRefund(listPrice(i.item));
     if (mina > 0) {
       final t = await _todayRecord();
       await _save(t.copyWith(
@@ -89,8 +92,11 @@ extension ShopBagOps on AppController {
   int get haggleLevel => _jobs.awakened ? commonLevel(JobSkill.bookHaggle) : 0;
 
   /// 잡화상에서 실제로 내는 값 (흥정을 배웠으면 깎인 값 · 1 금화 아래는 버림 · 최소 1)
+  /// 묶음 97 #494: 잡화상 원래 값 (물약은 막이 오를수록 비싸짐)
+  int listPrice(ShopItem item) => PotionPriceRules.buyPrice(item, oreAct);
+
   int shopPrice(ShopItem item) {
-    final p = TownRules.info(item).price;
+    final p = listPrice(item);
     final hg = haggleLevel;
     if (hg <= 0 || p <= 0) return p;
     return math.max(1, (p * (1 - JobRules.haggleCut(hg))).floor());

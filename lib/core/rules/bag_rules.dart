@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../models/armory.dart';
 import 'equipment_rules.dart';
 import 'materials.dart';
+import 'potion_price_rules.dart';
 import 'town_rules.dart';
 
 /// 가방 칸 (11-11 #48). 마석·금화는 칸을 차지하지 않는다.
@@ -64,7 +65,8 @@ class BagRules {
   static int materialPrice(MaterialId m) =>
       Materials.info(m).price ?? (Materials.info(m).rare ? 25 : 5);
 
-  static int itemPrice(ShopItem i) => TownRules.info(i).price ~/ 2;
+  /// 묶음 97 #494: 물약은 만든 재료 값보다 조금 더 (산 값보다는 낮게)
+  static int itemPrice(ShopItem i) => PotionPriceRules.itemSell(i);
 
   static int equipPrice(EquipItem e) {
     final base = switch (e.grade) {

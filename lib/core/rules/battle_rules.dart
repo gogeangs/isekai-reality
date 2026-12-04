@@ -796,6 +796,9 @@ class Battle {
   /// 묶음 86 #425: 공용 스킬 단계 (스킬북)
   final Map<JobSkill, int> commonLevels = {};
 
+  /// 묶음 97 #492: 이 싸움에서 몬스터 속성 공격 · 상태 이상이 더 아픈 몫 (보스 · 깊은 층 · 속성 지역, 숨김)
+  double elementEdge = 0;
+
   /// 묶음 97 #488: 수호의 맹세를 이번 싸움에 썼는지
   bool oathUsed = false;
 

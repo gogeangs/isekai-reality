@@ -478,8 +478,8 @@ extension HighlandOps on AppController {
     final s = skyIsland;
     final c = skyClimb;
     if (s == null || c?.soldier == null || hp <= 0) return null;
-    return _ashBattle(
-        [HighlandRules.soldierFoe(s.isle, player.level.level)]);
+    // 묶음 97 #492: 하이랜드 섬 (속성)
+    return _withEdge(AlchemyRules.edgeHighland, _ashBattle([HighlandRules.soldierFoe(s.isle, player.level.level)]));
   }
 
   /// 석상 병사와 싸운 뒤: 이기면 하늘 돌 조각 조금 · 판으로. 지면 이번 오르기 끝 (얻은 것은 그대로)

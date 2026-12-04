@@ -346,7 +346,7 @@ Future<int?> showBuySheet(
     BuildContext context, AppController c, ShopItemInfo info, {int? price, int? listPrice, int? max}) {
   final max0 = max ?? c.shopMaxBuy(info.item);
   final each = price ?? c.shopPrice(info.item);
-  final haggled = each < (listPrice ?? info.price);
+  final haggled = each < (listPrice ?? c.listPrice(info.item));
   var n = 1;
   return showModalBottomSheet<int>(
     context: context,
@@ -580,14 +580,14 @@ class ShopItemCard extends StatelessWidget {
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
-        if (c.shopPrice(info.item) < info.price)
+        if (c.shopPrice(info.item) < c.listPrice(info.item))
           Padding(
             padding: const EdgeInsets.only(bottom: 3),
             child: Row(
               key: Key('haggle_${info.item.name}'),
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(comma(info.price),
+                Text(comma(c.listPrice(info.item)),
                     key: Key('was_${info.item.name}'),
                     style: const TextStyle(
                         color: AppColors.textMuted,

@@ -984,7 +984,7 @@ class _BookList extends StatelessWidget {
           style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
       const SizedBox(height: 8),
       for (var r = 0; r < (JobRules.rareBooks.length / 2).ceil(); r++) ...[
-        EqualHeightRow(children: [
+        EqualHeightRow(gap: 8, children: [
           for (var k = 0; k < 2; k++)
             r * 2 + k < JobRules.rareBooks.length
                 ? RareBookCard(c: c, book: JobRules.rareBooks[r * 2 + k])

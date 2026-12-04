@@ -324,7 +324,7 @@ extension BattleTurns on Battle {
     // 중독·화상
     if (poisonTurns > 0) {
       final p = math.max(
-          1, (playerMaxHp * (weakPoisoned && !burning ? 0.01 : 0.02)).round());
+          1, (playerMaxHp * (weakPoisoned && !burning ? 0.01 : 0.02) * (1 + elementEdge)).round());
       poisonTurns--;
       lastTaken += p;
       playerHp = math.max(0, playerHp - p);
@@ -499,6 +499,8 @@ extension BattleTurns on Battle {
     final shield = commonLevels[JobSkill.bookSturdyShield] ?? 0;
     if (shield > 0) atk *= 1 - JobRules.sturdyShieldCut(shield);
     final element = f.element;
+    // 묶음 97 #492: 보스 · 깊은 층 · 속성 지역은 그 속성 공격이 더 아픔 (저항 물약을 챙기면 눈에 띄게 편함)
+    if (element != null && elementEdge > 0) atk *= 1 + elementEdge;
     if (element != null && (resist[element] ?? 0) > 0) {
       atk *= 1 - resist[element]!;
     }
@@ -855,6 +857,8 @@ extension BattleTurns on Battle {
     if (m > 1 && level > 0) m = SmithRules.strongAt(level);
     var d = dmg * m;
     if (attack != null && attack == mainElement) d *= 1 + ElementRules.mainBonus;
+    // 묶음 97 #492: 공격 속성 물약 — 그 속성으로 칠 때 더 셈
+    if (attack != null && attack == weaponPotion) d *= 1 + AlchemyRules.weaponPotionDamage;
     // 보스 장비 4개 세트: 그 속성 공격 강화 (11-11 #82)
     if (attack != null && setAttack[attack] != null) d *= 1 + setAttack[attack]!;
     // 잿빛 왕의 유품 (묶음 34)

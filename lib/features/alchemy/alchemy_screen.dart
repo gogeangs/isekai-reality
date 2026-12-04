@@ -9,6 +9,7 @@ import '../../theme/ornaments.dart';
 import '../battle/element_view.dart' show elementColor;
 import '../town/material_view.dart';
 import 'convert_panel.dart';
+import 'craft_grid.dart';
 import 'workbench.dart';
 import '../../theme/top_notice.dart';
 import '../tutorial/feature_tour.dart'
@@ -697,75 +698,94 @@ Future<void> showBrewResult(BuildContext context, AppController c, BrewResult r)
   );
 }
 
-/// 재료 가공 (11-11 #59): 대장간 · 공방
-class ProcessPanel extends StatelessWidget {
+/// 재료 가공 (11-11 #59): 대장간 · 공방.
+/// 묶음 97 #490: 3열 격자 — 지금 만들 수 있는 칸(금테) 먼저 · 모자란 칸은 흐리게 뒤로
+class ProcessPanel extends StatefulWidget {
   const ProcessPanel({super.key, required this.controller, this.smithy = false, this.focus});
 
   final AppController controller;
 
-  /// 묶음 82 #395: 강화 탭 「재료 가공에서 만들기」로 왔을 때 그 재료 줄을 금테로
+  /// 묶음 82 #395: 강화 탭 「재료 가공에서 만들기」로 왔을 때 그 재료 칸을 금테로 (그 칸으로 스크롤)
   final MaterialId? focus;
 
   /// 대장간 가공(광석·나무·가죽)인지, 공방 가공(젤리·약초·코어)인지
   final bool smithy;
 
   @override
+  State<ProcessPanel> createState() => _ProcessPanelState();
+}
+
+class _ProcessPanelState extends State<ProcessPanel> {
+  final _focusKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.focus != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _focusKey.currentContext;
+        if (ctx != null && ctx.mounted) {
+          Scrollable.ensureVisible(ctx, alignment: 0.3, duration: const Duration(milliseconds: 250));
+        }
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final c = controller;
+    final c = widget.controller;
+    final p = c.player;
     final list = [
       for (final r in ProcessRules.all)
-        if (r.smithy == smithy) r,
+        if (r.smithy == widget.smithy) r,
     ];
+    // 되는 것 먼저 (원래 순서는 그대로)
+    final sorted = [
+      ...list.where(c.canProcess),
+      ...list.where((r) => !c.canProcess(r)),
+    ];
+    var focusUsed = false;
     return OrnatePanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(smithy ? '대장간 가공' : '공방 가공', style: AppText.title(19)),
-          const SizedBox(height: 6),
-          for (final r in list)
-            Container(
-              key: Key('processRow_${r.id}'),
-              padding: EdgeInsets.symmetric(vertical: 6, horizontal: focus == r.output ? 6 : 0),
-              decoration: focus == r.output
-                  ? BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.goldBright, width: 1.6),
-                      color: const Color(0x22E9C46A))
-                  : null,
-              child: Row(children: [
-                MaterialIcon(r.output, size: 40),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(Materials.info(r.output).name,
-                          style: AppText.title(14, color: AppColors.text)),
-                      KText(r.label,
-                          style: const TextStyle(
-                              color: AppColors.textMuted, fontSize: 12)),
+          Text(widget.smithy ? '대장간 가공' : '공방 가공', style: AppText.title(19)),
+          const SizedBox(height: 8),
+          CraftGrid(cells: [
+            for (final r in sorted)
+              () {
+                final focused = !focusUsed && widget.focus == r.output;
+                if (focused) focusUsed = true;
+                final ok = c.canProcess(r);
+                return KeyedSubtree(
+                  key: focused ? _focusKey : null,
+                  child: CraftCell(
+                    key: Key('processRow_${r.id}'),
+                    icon: MaterialIcon(r.output, size: 44),
+                    name: r.count > 1
+                        ? '${Materials.info(r.output).name} ×${r.count}'
+                        : Materials.info(r.output).name,
+                    have: p.materialCount(r.output),
+                    needs: [
+                      for (final e in r.inputs.entries) CraftNeed(MaterialIcon(e.key, size: 18), p.materialCount(e.key), e.value),
+                      if (r.anyOf.isNotEmpty)
+                        CraftNeed(MaterialIcon(r.anyOf.first, size: 18),
+                            r.anyOf.fold<int>(0, (t, m) => t + p.materialCount(m)), r.anyCount),
                     ],
+                    gold: r.gold,
+                    ready: ok,
+                    focused: focused,
+                    button: '가공',
+                    onTap: () async {
+                      final done = await c.process(r);
+                      if (!context.mounted) return;
+                      showTopNotice(context,
+                          done ? '${josa(Materials.info(r.output).name, '을/를')} 만들었어요.' : '재료나 금화가 모자라요.');
+                    },
                   ),
-                ),
-                SizedBox(
-                  width: 84,
-                  child: GoldButton(
-                    label: '가공',
-                    height: 36,
-                    fontSize: 14,
-                    onPressed: c.canProcess(r)
-                        ? () async {
-                            final ok = await c.process(r);
-                            if (!context.mounted) return;
-                            showTopNotice(context, ok
-                                    ? '${josa(Materials.info(r.output).name, '을/를')} 만들었어요.'
-                                    : '재료나 금화가 모자라요.');
-                          }
-                        : null,
-                  ),
-                ),
-              ]),
-            ),
+                );
+              }(),
+          ]),
         ],
       ),
     );

@@ -273,7 +273,7 @@ extension Act3RegionsOps on AppController {
 
   /// 마을 가게 원래 값 (흑등 상회는 웃돈)
   int regionListPrice(RegionContent r, ShopItem item) {
-    final p = TownRules.info(item).price;
+    final p = listPrice(item);
     return regionShopDark(r) ? (p * RegionRules.darkPrice).round() : p;
   }
 

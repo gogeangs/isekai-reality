@@ -632,7 +632,9 @@ extension Act3Ops on AppController {
     }
     _a3Enc = e;
     _stopResting();
-    return _a3Battle(floors);
+    // 묶음 97 #492: 3막 지역(속성) 싸움 · 보스 · 요새 층은 속성 공격이 더 아픔
+    return _withEdge(
+        e.kind.boss || e.kind == A3Kind.floor ? AlchemyRules.edgeBoss : AlchemyRules.edgeRegion, _a3Battle(floors));
   }
 
   /// 묶음 87 #439: 등불 보스는 턴제 (말풍선 예고 · 동료 스킬 · 보스마다 특별 규칙)

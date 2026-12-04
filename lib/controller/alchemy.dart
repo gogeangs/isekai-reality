@@ -525,11 +525,13 @@ extension AlchemyOps on AppController {
       case PotionKind.care:
         return '전투 중에만 마실 수 있어요';
       case PotionKind.buff:
+        // 묶음 97 #492: 그 능력치에 비례 (레벨이 오를수록 커짐)
+        final base = info.stat == null ? AlchemyRules.buffStat : AlchemyRules.buffAmount(shownStats.of(info.stat!));
         next = ActiveBuff(
             key: info.id.name,
             until: now.add(const Duration(days: 30)),
             battles: battles,
-            amount: (AlchemyRules.buffStat * m).round());
+            amount: (base * m).round());
       case PotionKind.resist:
         next = ActiveBuff(
             key: info.id.name,
@@ -837,6 +839,21 @@ extension AlchemyOps on AppController {
   });
 
   /// 공방 물약을 버린다
+  /// 묶음 97 #494: 공방 물약을 잡화상에 판다 (넣은 재료 파는 값보다 조금 더, 좋음 · 최상은 더)
+  Future<bool> sellPotion(String key, int n) => _serial(() async {
+        final each = PotionPriceRules.sellKey(key);
+        if (each <= 0 || n <= 0 || _alc.count(key) < n) return false;
+        await _saveAlc(_alc.add(key, -n));
+        final today = await _todayRecord();
+        await _save(today.copyWith(
+            gains: DailyRecord.addCounts(
+                today.gains, {Wallet.gold: await _jobSellGold(_abacus(tradeGold(n * each)), potion: true)})));
+        await _shopTraded();
+        await _npcUse(Npc.mina);
+        await gainMastery(Mastery.trade, MasteryRules.tradeOnce);
+        return true;
+      });
+
   Future<bool> discardPotion(String key, int n) async {
     if (_alc.count(key) < n || n <= 0) return false;
     await _saveAlc(_alc.add(key, -n));

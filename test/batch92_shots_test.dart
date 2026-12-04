@@ -239,8 +239,7 @@ void main() {
       });
       await _page(tester, PetScreen(key: UniqueKey(), controller: none));
       await _shot(tester, '${n}_01_펫_진화의돌없음');
-      await _mid(tester, find.byKey(const Key('petEvoSoon_p2')));
-      await _shot(tester, '${n}_01b_성체_Lv20에진화안내');
+      // 묶음 98 #503: 카드의 「Lv.20에 한 번 더 진화해요」 줄은 뺌
       await _page(tester, PetScreen(key: UniqueKey(), controller: rich));
       await _shot(tester, '${n}_02_펫_진화하기');
       await tester.tap(find.byKey(const Key('petEvolve_p1')));

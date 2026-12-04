@@ -40,8 +40,8 @@ void main() {
     test('판매 값: 재료 5·25, 물약 절반, 장비 등급·강화', () {
       expect(BagRules.materialPrice(MaterialId.slimeJelly), 5);
       expect(BagRules.materialPrice(MaterialId.slimeCore), 25);
-      expect(BagRules.itemPrice(ShopItem.healSmall),
-          TownRules.info(ShopItem.healSmall).price ~/ 2);
+      // 묶음 97 #494: 물약은 만든 재료 값 이상
+      expect(BagRules.itemPrice(ShopItem.healSmall), PotionPriceRules.itemSell(ShopItem.healSmall));
       expect(
           BagRules.equipPrice(const EquipItem(
               uid: 'x', base: EquipBase.dagger, grade: EquipGrade.blue, enhance: 3)),

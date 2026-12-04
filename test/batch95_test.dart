@@ -255,7 +255,7 @@ void main() {
       expect(c.bagFree, 0);
       final mails0 = c.giftMails.where((m) => m.id.startsWith('bag_')).length;
       var got = 0;
-      for (var i = 0; i < 10 && c.battleRest == null; i++) {
+      for (var i = 0; i < 10 && (c.battleRest?.equips.isEmpty ?? true); i++) {
         final r = await fieldWin(c);
         got += r.items.length;
       }

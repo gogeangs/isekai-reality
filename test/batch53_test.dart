@@ -230,7 +230,7 @@ void main() {
       final s = c.store as InMemoryRecordStore;
       await s.upsert(DailyRecord(date: DateTime(2026, 11, 2), gains: {
         MaterialId.hollowPlate.name: 3,
-        MaterialId.ironIngot.name: 2,
+        MaterialId.darkIronIngot.name: 2, // 묶음 97 #489: 흑철 주괴
         Wallet.manaStone: 50,
         Wallet.gold: 1000,
       }));

@@ -80,72 +80,78 @@ class CraftCell extends StatelessWidget {
                       ? 1.5
                       : 1),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Center(child: SizedBox(width: 44, height: 44, child: icon)),
-          const SizedBox(height: 4),
-          Text(name,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: AppColors.text, fontSize: 12, fontWeight: FontWeight.w800, height: 1.2)),
-          if (have != null)
-            Text('가진 ${comma(have!)}',
-                textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
-          if (extra != null)
-            Text(extra!,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 10, height: 1.2)),
-          const SizedBox(height: 4),
-          for (final n in needs)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 1),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                SizedBox(width: 18, height: 18, child: n.icon),
-                const SizedBox(width: 3),
-                Flexible(
-                  child: Text('${comma(n.have)} / ${comma(n.need)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          color: n.short ? short : AppColors.text, fontSize: 11, fontWeight: FontWeight.w700)),
-                ),
+        // 버튼은 칸 아래 끝 (줄마다 같은 높이 — 위 내용 · 아래 버튼으로 나눔)
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                Center(child: SizedBox(width: 44, height: 44, child: icon)),
+                const SizedBox(height: 4),
+                Text(name,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        const TextStyle(color: AppColors.text, fontSize: 12, fontWeight: FontWeight.w800, height: 1.2)),
+                if (have != null)
+                  Text('가진 ${comma(have!)}',
+                      textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
+                if (extra != null)
+                  Text(extra!,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10, height: 1.2)),
+                const SizedBox(height: 4),
+                for (final n in needs)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 1),
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      SizedBox(width: 18, height: 18, child: n.icon),
+                      const SizedBox(width: 3),
+                      Flexible(
+                        child: Text('${comma(n.have)} / ${comma(n.need)}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                color: n.short ? short : AppColors.text, fontSize: 11, fontWeight: FontWeight.w700)),
+                      ),
+                    ]),
+                  ),
+                if (gold > 0 || time != null)
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    if (gold > 0) ...[
+                      Image.asset('assets/images/icon_gold.webp',
+                          width: 14,
+                          height: 14,
+                          errorBuilder: (_, __, ___) =>
+                              const Icon(Icons.monetization_on_rounded, size: 13, color: AppColors.goldBright)),
+                      const SizedBox(width: 2),
+                      Text(comma(gold), style: const TextStyle(color: AppColors.text, fontSize: 11)),
+                    ],
+                    if (time != null) ...[
+                      if (gold > 0) const SizedBox(width: 6),
+                      const Icon(Icons.schedule_rounded, size: 12, color: AppColors.textMuted),
+                      const SizedBox(width: 2),
+                      Flexible(
+                        child: Text(time!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
+                      ),
+                    ],
+                  ]),
               ]),
-            ),
-          if (gold > 0 || time != null)
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              if (gold > 0) ...[
-                Image.asset('assets/images/icon_gold.webp',
-                    width: 14,
-                    height: 14,
-                    errorBuilder: (_, __, ___) =>
-                        const Icon(Icons.monetization_on_rounded, size: 13, color: AppColors.goldBright)),
-                const SizedBox(width: 2),
-                Text(comma(gold), style: const TextStyle(color: AppColors.text, fontSize: 11)),
-              ],
-              if (time != null) ...[
-                if (gold > 0) const SizedBox(width: 6),
-                const Icon(Icons.schedule_rounded, size: 12, color: AppColors.textMuted),
-                const SizedBox(width: 2),
-                Flexible(
-                  child: Text(time!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
+              const SizedBox(height: 6),
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: ready ? null : onDisabledTap,
+                child: AbsorbPointer(
+                  absorbing: !ready,
+                  child: GoldButton(label: button, height: 32, fontSize: 12.5, onPressed: ready ? onTap : null),
                 ),
-              ],
+              ),
             ]),
-          const Spacer(),
-          const SizedBox(height: 6),
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: ready ? null : onDisabledTap,
-            child: AbsorbPointer(
-              absorbing: !ready,
-              child: GoldButton(label: button, height: 32, fontSize: 12.5, onPressed: ready ? onTap : null),
-            ),
-          ),
-        ]),
       ),
     );
   }

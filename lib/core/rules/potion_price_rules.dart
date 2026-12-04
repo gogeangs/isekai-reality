@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'alchemy_rules.dart';
 import 'bag_rules.dart';
 import 'town_rules.dart';
@@ -20,12 +22,14 @@ class PotionPriceRules {
     return info.hpRatio > 0 || info.mpRatio > 0 || info.jobMpRatio > 0;
   }
 
-  /// 그 막의 사는 값 (물약만 오름)
+  /// 그 막의 사는 값 (물약만 오름). 파는 값보다 늘 [buyOverSell]배 이상 (되팔아 이득 없게)
   static int buyPrice(ShopItem i, int act) {
     final p = TownRules.info(i).price;
     if (!isPotion(i) || p <= 0) return p;
-    return (p * actMult(act)).round();
+    return math.max((p * actMult(act)).round(), (itemSell(i) * buyOverSell).ceil());
   }
+
+  static const double buyOverSell = 1.25;
 
   /// 공방 물약 한 개를 만드는 재료 값 (재료 파는 값 합 ÷ 나오는 개수)
   static double craftValue(PotionInfo p) {
@@ -51,12 +55,11 @@ class PotionPriceRules {
     return sellOf(AlchemyRules.info(k.id), quality: k.quality.index);
   }
 
-  /// 잡화상 물건을 팔 때: 물약이면 공방 물약 값 (1막 사는 값보다 낮게), 아니면 예전처럼 절반
+  /// 잡화상 물건을 팔 때: 물약이면 공방 물약 값 (넣은 재료 값보다 조금 더), 아니면 예전처럼 절반
   static int itemSell(ShopItem i) {
     final base = TownRules.info(i).price;
     if (!isPotion(i)) return base ~/ 2;
     final made = AlchemyRules.all.where((p) => p.shopItem == i).firstOrNull;
-    final v = made == null ? base ~/ 2 : sellOf(made);
-    return v >= base ? base - 1 : v;
+    return made == null ? base ~/ 2 : sellOf(made);
   }
 }

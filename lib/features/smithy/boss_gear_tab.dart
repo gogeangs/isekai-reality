@@ -367,44 +367,45 @@ class _PartCell extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: has ? AppColors.gold : const Color(0xFF3E4475), width: has ? 1.4 : 1),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Center(child: Opacity(opacity: has ? 1 : 0.45, child: EquipIcon(base: base, size: 40))),
-          const SizedBox(height: 3),
-          Text(name,
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                  color: has ? AppColors.text : AppColors.textMuted,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w800,
-                  height: 1.2)),
-          Text(EquipmentRules.slotLabel(EquipmentRules.info(base).slot),
-              textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
-          if (sub != null)
-            Text(sub!,
-                textAlign: TextAlign.center,
-                maxLines: 3,
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 10, height: 1.2)),
-          for (final (m, have, want) in needs)
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              MaterialIcon(m, size: 16),
-              const SizedBox(width: 2),
-              Text('$have / $want',
-                  style: TextStyle(
-                      color: have < want ? CraftCell.short : AppColors.text,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700)),
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                Center(child: Opacity(opacity: has ? 1 : 0.45, child: EquipIcon(base: base, size: 40))),
+                const SizedBox(height: 3),
+                Text(name,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: has ? AppColors.text : AppColors.textMuted,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w800,
+                        height: 1.2)),
+                Text(EquipmentRules.slotLabel(EquipmentRules.info(base).slot),
+                    textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
+                if (sub != null)
+                  Text(sub!,
+                      textAlign: TextAlign.center,
+                      maxLines: 3,
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 10, height: 1.2)),
+                for (final (m, have, want) in needs)
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    MaterialIcon(m, size: 16),
+                    const SizedBox(width: 2),
+                    Text('$have / $want',
+                        style: TextStyle(
+                            color: have < want ? CraftCell.short : AppColors.text,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700)),
+                  ]),
+                if (gold > 0)
+                  Text('금화 $gold',
+                      textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
+              ]),
+              if (button != null) Padding(padding: const EdgeInsets.only(top: 4), child: Center(child: button!)),
             ]),
-          if (gold > 0)
-            Text('금화 $gold',
-                textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
-          if (button != null) ...[
-            const Spacer(),
-            const SizedBox(height: 4),
-            Center(child: button!),
-          ],
-        ]),
       );
 }
 

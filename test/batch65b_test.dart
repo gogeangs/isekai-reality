@@ -70,9 +70,9 @@ void main() {
       ]);
       final plain = before.dailyExp.last.total;
       expect(after.dailyExp.last.total, closeTo(plain * 1.57, 6));
-      // 7천 보 하루(약 400) 기준 레벨 하나에 약 2일
+      // 7천 보 하루(약 400) 기준 레벨 하나에 약 2일 → 묶음 97 #486 곡선 뒤 약 3.6일
       final days = LevelRules.expRequiredFor(40) / (400 * WalkRewardRules.levelMult(40));
-      expect(days, inInclusiveRange(1.6, 2.4));
+      expect(days, inInclusiveRange(3.2, 4.0));
     });
 
     testWidgets('걸음 상자: 홈에 도착 · 열면 사라짐 · 다음 날도 남음', (tester) async {

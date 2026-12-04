@@ -660,3 +660,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-05 | npc_oscar_stage, npc_mir_stage | #517 불 꺼진 대장터 NPC 무대 그림 — 오스카 · 미르 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |
 | 2026-12-05 | npc_arbel_stage, npc_momo_stage | #517 잎사귀 마을 NPC 무대 그림 — 아르벨 · 모모 (512 투명 png, 같은 비율 · 아래 끝 맞춤, 요정 날개 유지) |
 | 2026-12-05 | npc_doto_stage, npc_ella_stage | #517 잎사귀 마을 NPC 무대 그림 — 도토 · 엘라 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |
+| 2026-12-05 | npc_king_stage, npc_howden_stage | #517 3막 마을 NPC 무대 그림 — 국왕 · 하우든 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |

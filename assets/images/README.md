@@ -654,3 +654,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-05 | npc_volk_stage, npc_orum_stage | #504 야영지 NPC 무대 그림 — 볼크 · 오름 허리 위 (512 투명 png, 두 장 같은 비율 · 아래 끝 맞춤) |
 | 2026-12-05 | npc_hanna_stage, npc_pipi_stage | #504 야영지 NPC 무대 그림 — 한나 · 피피 허리 위 (512 투명 png, 두 장 같은 비율 · 아래 끝 맞춤) |
 | 2026-12-05 | equip_silverHead · Body · Hands · Feet · Acc · Sword · Axe · Spear · Dagger · Staff · Bow | #512 은 단계 장비 11장 (512 투명 png, 초승달 문양 세트) |
+| 2026-12-05 | equip_darkironHead · Body · Hands · Feet · Acc · Sword · Axe · Spear · Dagger · Staff · Bow | #512 흑철 단계 장비 11장 (512 투명 png, 뾰족 산 문양 · 붉은 테두리 세트) |

@@ -173,11 +173,9 @@ extension _GuildHallHall on _GuildHallScreenState {
         ]),
       );
 
-  Future<void> _pickMat(String title, Future<void> Function(MaterialId) onPick) => showModalBottomSheet<void>(
+  Future<void> _pickMat(String title, Future<void> Function(MaterialId) onPick) => showGameSheet<void>(
         context: context,
-        isScrollControlled: true,
-        backgroundColor: AppColors.night,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
         builder: (sheet) {
           final owned = [
             for (final e in c.player.materials.entries)
@@ -307,11 +305,8 @@ extension _GuildHallHall on _GuildHallScreenState {
   Future<void> _shareSheet(GuildView g) async {
     final max = (g.treasury * ErbardRules.shareMaxRate).floor();
     final amount = TextEditingController(text: '$max');
-    await showModalBottomSheet<void>(
+    await showGameSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.night,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (sheet) => Padding(
         key: const Key('treasuryShareSheet'),
         padding: EdgeInsets.fromLTRB(18, 16, 18, 18 + MediaQuery.viewInsetsOf(sheet).bottom),

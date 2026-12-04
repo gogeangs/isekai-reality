@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/game_sheet.dart';
 
 import '../../app_controller.dart';
 import '../../core/format.dart';
@@ -296,12 +297,9 @@ Future<void> showNpcRequestSheet(BuildContext context, AppController c, Npc npc,
   if (_viewOf(c, npc, kind) == null) return Future.value();
   final info = VillageRules.npc(npc);
   final look = askLook(kind);
-  return showModalBottomSheet<void>(
+  return showGameSheet<void>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: AppColors.night,
-    shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
     builder: (sheet) => SafeArea(
       child: ListenableBuilder(
         listenable: c,

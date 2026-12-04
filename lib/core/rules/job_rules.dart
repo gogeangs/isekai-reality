@@ -1033,6 +1033,27 @@ class JobRules {
   static const int shardsPerBook = 10;
 
   static bool isRareBook(JobSkill s) => rareBooks.any((b) => b.$1 == s);
+
+  /// 묶음 98 #500: 희귀 책 조각인지
+  static bool isShard(MaterialId m) => rareBooks.any((b) => b.$2 == m);
+
+  /// 묶음 98 #501: 희귀 스킬북 아이템 (가방) ↔ 스킬
+  static MaterialId? rareItemOf(JobSkill s) => switch (s) {
+        JobSkill.bookMeteor => MaterialId.rareBookMeteor,
+        JobSkill.bookGuardOath => MaterialId.rareBookGuardOath,
+        JobSkill.bookShadowStep => MaterialId.rareBookShadowStep,
+        JobSkill.bookLuckyHand => MaterialId.rareBookLuckyHand,
+        JobSkill.bookWindRide => MaterialId.rareBookWindRide,
+        JobSkill.bookEarthBreath => MaterialId.rareBookEarthBreath,
+        _ => null,
+      };
+  static JobSkill? skillOfRareItem(MaterialId m) =>
+      rareBooks.map((b) => b.$1).where((s) => rareItemOf(s) == m).firstOrNull;
+  static bool isRareBookItem(MaterialId m) => skillOfRareItem(m) != null;
+
+  /// 책으로 올린 단계 (포인트 밖) — 직업 기록 marks 에 「bookLv.이름」 단계 수 · 「bookFree.이름」 그 단계들 포인트 값
+  static String bookLvKey(String skill) => 'bookLv.$skill';
+  static String bookFreeKey(String skill) => 'bookFree.$skill';
   static MaterialId? shardOf(JobSkill s) => rareBooks.where((b) => b.$1 == s).firstOrNull?.$2;
 
   /// 스킬북으로 배우는 공용 스킬 (보통 · 희귀)

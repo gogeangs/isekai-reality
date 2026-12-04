@@ -1,4 +1,5 @@
 import '../village/npc_header.dart';
+import '../../theme/game_sheet.dart';
 import 'package:flutter/material.dart' hide Element;
 
 import '../../app_controller.dart';
@@ -110,14 +111,12 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
   }
 
   /// 「아는 레시피」 창 (아래에서)
-  Future<void> _openBook(BuildContext context) => showModalBottomSheet<void>(
+  Future<void> _openBook(BuildContext context) => showGameSheet<void>(
         context: context,
-        isScrollControlled: true,
-        backgroundColor: AppColors.night,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
         builder: (sheet) => SizedBox(
           key: const Key('recipeSheet'),
-          height: MediaQuery.sizeOf(sheet).height * 0.82,
+          height: MediaQuery.sizeOf(sheet).height * 0.76,
           child: StatefulBuilder(
             builder: (sheet, set) => ListenableBuilder(
               listenable: c,
@@ -245,12 +244,8 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
     );
   }
 
-  Future<void> _showRecipe(BuildContext context, PotionId id) => showModalBottomSheet<void>(
+  Future<void> _showRecipe(BuildContext context, PotionId id) => showGameSheet<void>(
         context: context,
-        isScrollControlled: true,
-        backgroundColor: AppColors.night,
-        shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
         builder: (sheet) => _RecipeDetail(
           controller: c,
           id: id,
@@ -355,7 +350,7 @@ class _RecipeTile extends StatelessWidget {
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
               PotionIcon(potion: id, size: 48),
               const SizedBox(height: 3),
-              Text(keepAll(info.name),
+              Text(keepAll(c.recipeName(id)),
                   textAlign: TextAlign.center,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -441,9 +436,9 @@ class _RecipeDetail extends StatelessWidget {
           children: [
             Center(child: PotionIcon(potion: id, size: 110)),
             const SizedBox(height: 6),
-            Text(info.name, textAlign: TextAlign.center, style: AppText.title(20)),
+            Text(c.recipeName(id), textAlign: TextAlign.center, style: AppText.title(20)),
             const SizedBox(height: 4),
-            KText(info.description,
+            KText(c.recipeDescription(id),
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.text, fontSize: 13, height: 1.4)),
             const SizedBox(height: 10),
@@ -621,7 +616,7 @@ class _FirstPotionPanelState extends State<_FirstPotionPanel> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(info.name, style: AppText.title(16)),
+                        Text(c.recipeName(info.id), style: AppText.title(16)),
                         const SizedBox(height: 4),
                         Wrap(spacing: 4, children: [
                           for (final m in info.recipe) MaterialIcon(m, size: 24),

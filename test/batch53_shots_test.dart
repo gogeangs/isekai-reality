@@ -128,6 +128,8 @@ void main() {
       await _page(tester, TownScreen(key: ObjectKey('t$n'), controller: c));
       await _shot(tester, '${n}_02_야영지');
       await tester.tap(find.byKey(const Key('resident_volk')));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const Key('campNpc_volk')));
       await _settle(tester, 3);
       await _shot(tester, '${n}_03_볼크_이야기');
       for (var i = 0; i < BaldrinRules.volkTalk.length; i++) {
@@ -137,6 +139,8 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
       await _settle(tester, 2);
       await tester.tap(find.byKey(const Key('resident_hanna')));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const Key('campNpc_hanna')));
       await _settle(tester, 3);
       await _shot(tester, '${n}_04_한나_부탁');
       await tester.tap(find.byKey(const Key('questTake')));

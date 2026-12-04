@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/game_sheet.dart';
 
 import '../../app_controller.dart';
 import '../../core/format.dart';
@@ -24,11 +25,8 @@ Future<void> showTripSheet(
   double? distanceM,
   required Future<void> Function() onEnter,
 }) =>
-    showModalBottomSheet<void>(
+    showGameSheet<void>(
       context: context,
-      backgroundColor: AppColors.night,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (s) => TripSheet(
           controller: c, kind: kind, title: title, about: about, distanceM: distanceM, onEnter: onEnter),
     );

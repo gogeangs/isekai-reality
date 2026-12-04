@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/game_sheet.dart';
 
 import '../../app_controller.dart';
 import '../../theme/app_colors.dart';
@@ -9,12 +10,9 @@ import 'profile_screen.dart' show AvatarFace;
 /// 동그라미 4칸 격자, 지금 것은 금테 + ✓, 누르면 바로 바뀜
 Future<void> showAvatarPicker(BuildContext context, AppController c,
     {AvatarTab tab = AvatarTab.hero}) {
-  return showModalBottomSheet<void>(
+  return showGameSheet<void>(
     context: context,
-    backgroundColor: AppColors.night,
-    isScrollControlled: true,
-    shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
     builder: (_) => SizedBox(
       height: MediaQuery.sizeOf(context).height * 0.66,
       child: AvatarPicker(controller: c, tab: tab),

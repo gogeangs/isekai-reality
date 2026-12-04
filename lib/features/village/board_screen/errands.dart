@@ -126,15 +126,14 @@ class _ErrandNoteState extends State<_ErrandNote> {
 /// 수락 도장 「쿵」은 여기서
 Future<void> showErrandDetail(
         BuildContext context, AppController c, int slot) =>
-    showModalBottomSheet<void>(
+    showGameSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
       builder: (sheet) => TourScreenMark(
         name: 'errandDetail',
         child: _ErrandDetail(controller: c, slot: slot),
       ),
-    );
+      backgroundColor: Colors.transparent,
+);
 
 class _ErrandDetail extends StatefulWidget {
   const _ErrandDetail({required this.controller, required this.slot});

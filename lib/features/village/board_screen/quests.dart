@@ -223,10 +223,8 @@ class _DetailSheet extends StatelessWidget {
 /// 오늘의·주간 의뢰 상세 (보상은 끝내면 저절로)
 Future<void> _showQuestDetail(BuildContext context, QuestProgress q,
         {required int rewardExp, int gold = 0, bool weekly = false}) =>
-    showModalBottomSheet<void>(
+    showGameSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
       builder: (sheet) {
         final current = q.unit == '보' ? comma(q.current) : '${q.current}';
         final target = q.unit == '보' ? comma(q.target) : '${q.target}';
@@ -261,7 +259,8 @@ Future<void> _showQuestDetail(BuildContext context, QuestProgress q,
           ],
         );
       },
-    );
+      backgroundColor: Colors.transparent,
+);
 
 /// 묶음 84 #404: 「오늘」 탭 맨 앞 긴급 쪽지 (작은 빨간 「긴급」 리본 · 자정까지 · 받은 뒤엔 진행)
 class _UrgentNote extends StatelessWidget {
@@ -305,10 +304,8 @@ class _UrgentNote extends StatelessWidget {
 
 /// 긴급 의뢰 양피지 (묶음 84 #403: 다른 의뢰 양피지와 같은 모양, 빨간 테두리 없음)
 Future<void> _showUrgentDetail(BuildContext context, AppController c) =>
-    showModalBottomSheet<void>(
+    showGameSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
       builder: (sheet) => ListenableBuilder(
         listenable: c,
         builder: (context, _) {
@@ -369,4 +366,5 @@ Future<void> _showUrgentDetail(BuildContext context, AppController c) =>
           );
         },
       ),
-    );
+      backgroundColor: Colors.transparent,
+);

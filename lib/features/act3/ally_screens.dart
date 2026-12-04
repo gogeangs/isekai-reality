@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../theme/game_sheet.dart';
 
 import 'package:flutter/material.dart' hide Element;
 
@@ -650,11 +651,9 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
     // 묶음 95 #483: 좋은 것부터 (▲ 먼저)
     final choices = [...c.allyGearChoices(slot)]
       ..sort((x, y) => (c.allyGearBetter(a, y) ? 1 : 0) - (c.allyGearBetter(a, x) ? 1 : 0));
-    await showModalBottomSheet<void>(
+    await showGameSheet<void>(
       context: context,
-      backgroundColor: AppColors.night,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
       builder: (sheet) => SafeArea(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),

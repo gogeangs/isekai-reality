@@ -258,7 +258,7 @@ class TownRules {
     ShopItemInfo(
       item: ShopItem.bulssiPotion,
       name: '정령 물약',
-      description: '가방에 넣어 두고, 마신 날은 던전에서 스킬 게이지가 빨리 차요.',
+      description: '마신 날 던전에서 스킬 게이지가 빨리 차요 (하루 1개).',
       price: 50,
       limit: ShopLimit.perDay,
       icon: 'potion_spirit_fire',

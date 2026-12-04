@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Element;
+import '../../theme/game_sheet.dart';
 
 import '../../app_controller.dart';
 import '../../core/format.dart';
@@ -142,12 +143,9 @@ class ProgressDots extends StatelessWidget {
 /// 고치기 창: 마을 사람 「고치려면 이게 필요해」 + 필요한 것 + 「가져다 주기」
 Future<void> showBuildingSheet(BuildContext context, AppController c, Building b) {
   final info = BuildingRules.info(b);
-  return showModalBottomSheet<void>(
+  return showGameSheet<void>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: AppColors.night,
-    shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
     builder: (sheet) => SafeArea(
       child: ListenableBuilder(
         listenable: c,

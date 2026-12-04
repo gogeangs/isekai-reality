@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../theme/game_sheet.dart';
 
 import 'package:flutter/material.dart';
 
@@ -37,12 +38,9 @@ class _MailScreenState extends State<MailScreen> {
   Future<void> _open(MailItem m) async {
     await c.readMail(m.id);
     if (!mounted) return;
-    await showModalBottomSheet<void>(
+    await showGameSheet<void>(
       context: context,
-      backgroundColor: AppColors.night,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
       builder: (sheet) => SafeArea(
         child: ListenableBuilder(
           listenable: c,

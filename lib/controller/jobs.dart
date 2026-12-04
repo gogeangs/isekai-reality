@@ -445,7 +445,9 @@ extension JobOps on AppController {
     if (s == null || lv <= 0) return 0;
     final freeFirst = _jobs.free.contains(k) ||
         (JobRules.isCommon(s) ? _jobs.books.contains(k) : JobRules.firstOf(JobRules.jobOf(s)) == s);
-    return JobRules.paidFor(lv, freeFirst: freeFirst);
+    // 묶음 98 #501: 희귀 스킬북으로 올린 단계는 포인트 밖
+    final free = _jobs.marks[JobRules.bookFreeKey(k)] ?? 0;
+    return math.max(0, JobRules.paidFor(lv, freeFirst: freeFirst) - free);
   }
 
   /// [job] 에 쓴 포인트 (스킬 + 직업 숙련)
@@ -577,7 +579,7 @@ extension JobOps on AppController {
         for (final j in _jobs.ownedJobs)
           if (JobRules.info(j).skills.isNotEmpty) JobRules.firstOf(j).name: 1,
         for (final f in _jobs.free) f: 1,
-        for (final b in _jobs.books) b: 1,
+        for (final b in _jobs.books) b: 1 + (_jobs.marks[JobRules.bookLvKey(b)] ?? 0),
       };
 
   /// 다시 나누기 (언제든 무료): 모든 직업 · 직업 숙련 · 공용 스킬에 쓴 포인트를 한꺼번에 돌려받는다
@@ -587,7 +589,13 @@ extension JobOps on AppController {
       for (final p in _jobs.pending)
         if (keep.containsKey(p) || JobRules.parseSkill(p) == null) p,
     ];
-    await _saveJobs(_jobs.copyWith(learned: keep, pending: pending, drill: const {}));
+    // 묶음 98 #501: 책으로 올린 단계는 남김 — 아래 단계부터 책 몫으로 다시 셈
+    final marks = {..._jobs.marks};
+    for (final b in _jobs.books) {
+      final extra = marks[JobRules.bookLvKey(b)] ?? 0;
+      if (extra > 0) marks[JobRules.bookFreeKey(b)] = JobRules.paidFor(1 + extra, freeFirst: true);
+    }
+    await _saveJobs(_jobs.copyWith(learned: keep, pending: pending, drill: const {}, marks: marks));
   }
 
   /// 묶음 86 #431: 예전 계정(직업마다 따로 받던 포인트)이 주머니보다 많이 썼으면 모두 돌려받은 상태로
@@ -642,14 +650,51 @@ extension JobOps on AppController {
         return true;
       });
 
-  /// 묶음 97 #488: 희귀 책 — 조각 10장을 모으면 「책으로 만들기」
+  /// 묶음 97 #488 · 98 #501: 희귀 책 — 조각 10장으로 「책으로 만들기」 → 가방에 희귀 스킬북 (배우지 않음)
   Future<bool> makeRareBook(JobSkill s) => _serial(() async {
         final shard = JobRules.shardOf(s);
-        if (!_jobs.awakened || shard == null || hasBook(s)) return false;
+        final item = JobRules.rareItemOf(s);
+        if (!_jobs.awakened || shard == null || item == null) return false;
         if (player.materialCount(shard) < JobRules.shardsPerBook) return false;
         final t = await _todayRecord();
         await _save(t.copyWith(spends: DailyRecord.addCounts(t.spends, {shard.name: JobRules.shardsPerBook})));
-        await _learnBook(s);
+        await _grant(0, 0, {item: 1}, title: Materials.info(item).name);
+        _notify();
+        return true;
+      });
+
+  /// 가방에 든 그 희귀 스킬북 수
+  int rareBookCount(JobSkill s) => switch (JobRules.rareItemOf(s)) {
+        final m? => player.materialCount(m),
+        null => 0,
+      };
+
+  /// 책으로 올린 단계 (포인트 밖, 다시 나누기에도 남음)
+  int bookExtra(JobSkill s) => _jobs.marks[JobRules.bookLvKey(s.name)] ?? 0;
+
+  /// 희귀 스킬북 「읽기」: 아직이면 배움(1단계) · 배웠으면 단계 +1 (5단계까지). 책은 없어짐
+  bool canReadRareBook(JobSkill s) =>
+      _jobs.awakened && rareBookCount(s) > 0 && (!hasBook(s) || skillLevel(s) < JobRules.maxSkillLevel);
+
+  Future<bool> readRareBook(JobSkill s) => _serial(() async {
+        final item = JobRules.rareItemOf(s);
+        if (item == null || !canReadRareBook(s)) return false;
+        final t = await _todayRecord();
+        await _save(t.copyWith(spends: DailyRecord.addCounts(t.spends, {item.name: 1})));
+        if (!hasBook(s)) {
+          await _learnBook(s);
+          return true;
+        }
+        final to = skillLevel(s) + 1;
+        await _saveJobs(_jobs.copyWith(
+          learned: {..._jobs.learned, s.name: to},
+          marks: {
+            ..._jobs.marks,
+            JobRules.bookLvKey(s.name): bookExtra(s) + 1,
+            JobRules.bookFreeKey(s.name): (_jobs.marks[JobRules.bookFreeKey(s.name)] ?? 0) + JobRules.stepCost(to),
+          },
+        ));
+        _notify();
         return true;
       });
 

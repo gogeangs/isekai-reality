@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../theme/game_sheet.dart';
 
 import 'package:flutter/material.dart' hide Element;
 import 'package:flutter/services.dart';
@@ -910,10 +911,9 @@ class _Bubble extends StatelessWidget {
 }
 
 /// 신고 사유 고르기
-Future<String?> showReportSheet(BuildContext context) => showModalBottomSheet<String>(
+Future<String?> showReportSheet(BuildContext context) => showGameSheet<String>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.night,
+      scroll: false,
       builder: (s) => SafeArea(
         child: SingleChildScrollView(child: Column(key: const Key('reportSheet'), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(padding: const EdgeInsets.fromLTRB(18, 16, 18, 6), child: Text('어떤 점이 불편했나요?', style: AppText.title(17))),

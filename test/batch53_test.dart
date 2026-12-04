@@ -403,7 +403,10 @@ void main() {
           home: TownScreen(controller: c)));
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const Key('resident_volk')), findsOneWidget);
+      // 묶음 98 #504: 칩을 누르면 배경 위에 서고, 사람을 누르면 대화
       await tester.tap(find.byKey(const Key('resident_volk')));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.byKey(const Key('campNpc_volk')));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const Key('volkTalk')), findsOneWidget);
       for (var i = 0; i < BaldrinRules.volkTalk.length; i++) {
@@ -414,6 +417,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(c.mainStep, 2);
       await tester.tap(find.byKey(const Key('resident_volk')));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const Key('campNpc_volk')));
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.byKey(const Key('questOffer')), findsOneWidget);
       await tester.tap(find.byKey(const Key('questTake')));
@@ -423,7 +428,7 @@ void main() {
       await tester.scrollUntilVisible(find.byKey(const Key('townBoard')), 300,
           scrollable: find.byType(Scrollable).first);
       expect(find.byKey(const Key('garenQuest')), findsOneWidget);
-      expect(find.byKey(const Key('innRest')), findsOneWidget);
+      expect(find.byKey(const Key('innRest'), skipOffstage: false), findsOneWidget);
       await tester.pump(const Duration(seconds: 9));
     });
 

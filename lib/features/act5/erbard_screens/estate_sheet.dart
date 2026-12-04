@@ -29,11 +29,9 @@ class _Dots extends StatelessWidget {
 }
 
 /// 영지 한 곳 (주인 · 다섯 자리 · 할 수 있는 일) → 'fight' · 'hunt' · 'garrison'
-Future<String?> showEstateSheet(BuildContext context, AppController c, EstateInfo e) => showModalBottomSheet<String>(
+Future<String?> showEstateSheet(BuildContext context, AppController c, EstateInfo e) => showGameSheet<String>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.night,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
       builder: (sheet) {
         final v = c.erbard;
         final o = v.owners[e.id];

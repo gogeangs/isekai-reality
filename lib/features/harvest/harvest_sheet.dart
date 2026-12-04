@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../theme/game_sheet.dart';
 
 import 'package:flutter/material.dart' hide Element;
 
@@ -37,12 +38,8 @@ Future<void> showHarvestSheet(
         icon: Icons.handyman_rounded);
     return;
   }
-  return showModalBottomSheet<void>(
+  return showGameSheet<void>(
       context: context,
-      backgroundColor: AppColors.night,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (sheet) => HarvestSheet(controller: c, spot: spot),
     );
 }

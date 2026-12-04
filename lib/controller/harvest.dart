@@ -243,12 +243,13 @@ extension HarvestOps on AppController {
         _harvest.copyWith(gamesSeen: [..._harvest.gamesSeen, k.name]));
   }
 
-  /// 묶음 97 #489: 광석 바위에서 나오는 광석의 막 (4막~ 미스릴 · 3막 흑철 · 2막(Lv.12~) 은 · 1막 철)
+  /// 묶음 97 #489: 광석 바위에서 나오는 광석의 막 (4막~ 미스릴 · 3막 흑철 · 2막 은 · 1막 철)
+  /// 묶음 98 #495: 「막」은 그 막 이야기가 열린 뒤 (2막 = 정령과 헤어진 뒤). 물약 값 · 강화 주괴도 이 막
   int get oreAct => act4Open || act5Open
       ? 4
       : act3Open
           ? 3
-          : player.level.level >= 12
+          : _pets.farewellDone
               ? 2
               : 1;
 

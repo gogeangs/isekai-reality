@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/game_sheet.dart';
 
 import '../../app_controller.dart';
 import '../../core/format.dart';
@@ -936,12 +937,9 @@ class _Tabs extends StatelessWidget {
 
 /// 떠난 정령이 보낸 편지 모아 보기 (11-11 #37)
 Future<void> _showLetters(BuildContext context, AppController c) =>
-    showModalBottomSheet<void>(
+    showGameSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.night,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
       builder: (sheet) => SafeArea(
         child: ConstrainedBox(
           constraints:

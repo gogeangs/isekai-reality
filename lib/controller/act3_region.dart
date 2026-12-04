@@ -244,6 +244,7 @@ extension Act3RegionOps on AppController {
           quests: {..._act3.quests, q.name: 2},
           tickets: _act3.tickets + BaldrinRules.sideTickets,
         );
+        _roadOnce('q:${q.name}', Act3Rules.roadQuest); // 묶음 98 #505: 지역 퀘스트를 끝내면 길이 크게
         await _saveAct3();
         if (q == SideQuest.roster) await _npcUse(Npc.garen);
         _notify();
@@ -261,11 +262,10 @@ extension Act3RegionOps on AppController {
       kind: A3Kind.nest, foes: BaldrinRules.nestFoes, place: 'baldrin_wolfhill', energy: Act3Rules.energyField,
       background: 'assets/images/bg_baldrin_wolfhill.webp');
 
-  /// 천막 여관: 쉬면 HP · MP 가득, 하루 한 번 여정 기력 +30
+  /// 천막 여관: 하루 한 번 여정 기력 +30 (묶음 98 #499: HP · MP는 채우지 않음 — 물약 · 걷기 · 아르카 여관)
   bool get innEnergyToday => _act3.innDay != _a3Day;
 
   Future<int> restAtTent() async {
-    await levelUpHeal();
     if (!innEnergyToday) return 0;
     final before = _act3.energy;
     _act3 = _act3.copyWith(

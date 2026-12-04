@@ -1,4 +1,5 @@
 import '../village/shelter_screen.dart';
+import '../../theme/game_sheet.dart';
 import 'package:flutter/material.dart';
 
 import '../../app_controller.dart';
@@ -294,17 +295,9 @@ class _PetCard extends StatelessWidget {
               '원정 특기 · ${pet.specialText}\n'
               '던전 스킬 · ${pet.skillName}: ${pet.skillText}'
               '${info.walk == null ? '' : '\n함께 걸을 때 · ${info.walk}'}'
-              '${pet.adult ? '' : '\nLv.${PetRules.adultLevel}에 성체가 돼요. 자라면 더 좋아져요.'}'
+              // 묶음 98 #503: 성체 · 진화 · 나는 펫 · 같은 기운 줄은 카드에서 뺌
               '${pet.hero && !pet.awake ? '\n단짝이 되면 각성 모습을 보여 줘요.' : ''}',
               style: const TextStyle(color: AppColors.text, fontSize: 12)),
-          // 묶음 92 #459: Lv.10~19 성체 안내 · Lv.20 「진화하기」
-          if (pet.adult && !pet.evolved && !pet.canEvolve && PetRules.canEvolve(pet.species))
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: KText('Lv.${PetRules.evoLevel}에 한 번 더 진화해요',
-                  key: Key('petEvoSoon_${pet.uid}'),
-                  style: const TextStyle(color: Color(0xFFB9A6FF), fontSize: 12, fontWeight: FontWeight.w700)),
-            ),
           if (pet.canEvolve) ...[
             const SizedBox(height: 6),
             Builder(builder: (context) {
@@ -330,25 +323,6 @@ class _PetCard extends StatelessWidget {
               ]);
             }),
           ],
-          // 묶음 70 #294: 나는 펫
-          if (info.flies)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Row(key: const Key('petFlies'), children: [
-                Image.asset('assets/images/flag_emb_wing.webp', width: 16, height: 16),
-                const SizedBox(width: 4),
-                const KText('원정은 하늘을 날아 곧장 가요',
-                    style: TextStyle(color: Color(0xFF9BD7FF), fontSize: 12)),
-              ]),
-            ),
-          // 묶음 32 #191: 기운 공명
-          if (c.petResonant(pet))
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: KText('나와 같은 기운이에요',
-                  key: Key('petResonant'),
-                  style: TextStyle(color: AppColors.goldBright, fontSize: 12)),
-            ),
           const SizedBox(height: 8),
           Row(children: [
             if (!companion)
@@ -386,12 +360,9 @@ class _PetCard extends StatelessWidget {
 
 /// 먹이 주기: 펫 간식, 가방의 재료 (일반 +3, 귀한 +15)
 Future<void> _showFeed(BuildContext context, AppController c, Pet pet) =>
-    showModalBottomSheet<void>(
+    showGameSheet<void>(
       context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.night,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
       builder: (sheet) => ListenableBuilder(
         listenable: c,
         builder: (sheet, _) {

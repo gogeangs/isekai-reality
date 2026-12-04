@@ -153,6 +153,51 @@ class Act3Rules {
   /// 다음 지역으로 가는 길 (3막이 열린 뒤 걸은 걸음)
   static const int roadSteps = 50000;
 
+  // ───────────── 묶음 98 #505: 길은 걷기 말고도 채움 (단위는 「걸음」, 숨은 값)
+
+  /// 오늘 채운 길 기록 열쇠
+  static const String srcWalk = 'walk', srcFight = 'fight', srcRegion = 'region', srcPet = 'pet', srcCart = 'cart';
+  static const List<String> roadSources = [srcWalk, srcFight, srcRegion, srcPet, srcCart];
+
+  /// 길 막대 창의 방법 이름 · 한 줄 설명
+  static String roadSourceName(String k) => switch (k) {
+        srcWalk => '걷기',
+        srcFight => '싸움',
+        srcRegion => '지역 일',
+        srcPet => '펫',
+        _ => '마차',
+      };
+  static String roadSourceLine(String k) => switch (k) {
+        srcWalk => '걸은 만큼 길이 가까워져요.',
+        srcFight => '3막 싸움을 이기면 길을 조금 더 나아가요. 보스는 더.',
+        srcRegion => '그 지역 등불 · 숨은 보스를 처음 쓰러뜨리거나 지역 퀘스트를 끝내면 크게.',
+        srcPet => '펫 원정을 보내면 펫이 앞길을 살펴요. 하늘을 나는 펫은 더.',
+        _ => '하루 한 번 금화를 내고 마차를 타요.',
+      };
+
+  /// 3막 싸움을 이기면 (필드 · 성벽길 · 둥지 · 사건 / 요새 층 / 중간 / 숨은 / 등불 보스)
+  static const int roadFieldWin = 400;
+  static const int roadFloorWin = 800;
+  static const int roadMidWin = 1200;
+  static const int roadDenWin = 1500;
+  static const int roadLampWin = 2000;
+
+  /// 지역의 일 (처음 한 번만): 등불 보스 · 숨은 보스 · 지역 퀘스트 하나
+  static const int roadLampFirst = 5000;
+  static const int roadDenFirst = 3000;
+  static const int roadQuest = 1000;
+
+  /// 펫 원정을 보낼 때: 1km에 이만큼 (나는 펫은 더) · 하루 한도
+  static const int roadPetPerKm = 300;
+  static const double roadPetFly = 1.5;
+  static const int roadPetDay = 1000;
+  static int roadPet(double distanceM, {required bool fly}) =>
+      (distanceM / 1000 * roadPetPerKm * (fly ? roadPetFly : 1)).round();
+
+  /// 마차 타기: 하루 한 번 · 금화 (지역마다 오름)
+  static const int roadCart = 1500;
+  static int cartGold(int region) => 200 + 100 * region;
+
   /// 묶음 95 #482 · 96 #484: 3막 싸움 한 번에 내 장비가 닳는 만큼
   /// (필드 · 성벽길 · 둥지 · 사건 = 내 필드 사냥 1, 요새 층 · 보스 = 내 던전 2). 지면 내 장비 +2는 따로(_defeated)
   static int fightWear(bool dungeon) => dungeon ? EquipmentRules.dungeonWear : EquipmentRules.fieldWear;
@@ -296,6 +341,9 @@ class Act3Rules {
       speed: b.speed,
     );
   }
+
+  /// 묶음 98 #502: 3막 싸움 경험치 (필드 · 성벽길 · 둥지 · 사건 · 보스 · 갈림길 이야기) 기본값 배율 — 약 40% 낮춤
+  static const double expCut = 0.6;
 
   /// 필드 사냥 보상 (경험치 · 금화 · 장비): 경험치는 필드 몬스터 한 마리의 2배
   static const int fieldExp = RuleConstants.fieldMonsterExp * 2;

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../../theme/game_sheet.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -441,12 +442,8 @@ Future<void> showHatchSheet(
     BuildContext context, AppController c, PetEgg egg) async {
   final name = TextEditingController();
   Pet? born;
-  await showModalBottomSheet<void>(
+  await showGameSheet<void>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: AppColors.night,
-    shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (sheet) => StatefulBuilder(
       builder: (sheet, setState) => Padding(
         padding: EdgeInsets.fromLTRB(

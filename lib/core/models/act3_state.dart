@@ -125,6 +125,9 @@ class Act3State {
     this.walkDay,
     this.walkSteps = 0,
     this.roadSteps = 0,
+    this.roadDay,
+    this.roadLog = const {},
+    this.cartDay,
     this.energy = Act3Defaults.energy,
     this.energyRem = 0,
     this.tickets = 0,
@@ -193,6 +196,13 @@ class Act3State {
   /// 다음 지역 길에 쌓인 걸음 (기다리는 동안 걸은 걸음도 모아 둠)
   final int roadSteps;
 
+  /// 묶음 98 #505: 오늘 길을 채운 몫 (걷기 · 싸움 · 지역 일 · 펫 · 마차) — [roadDay] 날짜 것만
+  final String? roadDay;
+  final Map<String, int> roadLog;
+
+  /// 묶음 98 #505: 마차를 탄 날 (하루 한 번)
+  final String? cartDay;
+
   /// 여정 기력 · 1,000보가 덜 찬 걸음
   final int energy;
   final int energyRem;
@@ -230,6 +240,9 @@ class Act3State {
     String? walkDay,
     int? walkSteps,
     int? roadSteps,
+    String? roadDay,
+    Map<String, int>? roadLog,
+    String? cartDay,
     int? energy,
     int? energyRem,
     int? tickets,
@@ -260,6 +273,9 @@ class Act3State {
         walkDay: walkDay ?? this.walkDay,
         walkSteps: walkSteps ?? this.walkSteps,
         roadSteps: roadSteps ?? this.roadSteps,
+        roadDay: roadDay ?? this.roadDay,
+        roadLog: roadLog ?? this.roadLog,
+        cartDay: cartDay ?? this.cartDay,
         energy: energy ?? this.energy,
         energyRem: energyRem ?? this.energyRem,
         tickets: tickets ?? this.tickets,
@@ -297,6 +313,9 @@ class Act3State {
         if (walkDay != null) 'walkDay': walkDay,
         if (walkSteps > 0) 'walkSteps': walkSteps,
         if (roadSteps > 0) 'road': roadSteps,
+        if (roadDay != null) 'roadDay': roadDay,
+        if (roadLog.isNotEmpty) 'roadLog': roadLog,
+        if (cartDay != null) 'cartDay': cartDay,
         'energy': energy,
         if (energyRem > 0) 'energyRem': energyRem,
         if (tickets > 0) 'tickets': tickets,
@@ -328,6 +347,12 @@ class Act3State {
         walkDay: j['walkDay'] as String?,
         walkSteps: ((j['walkSteps'] as num?) ?? 0).toInt(),
         roadSteps: ((j['road'] as num?) ?? 0).toInt(),
+        roadDay: j['roadDay'] as String?,
+        roadLog: {
+          for (final e in ((j['roadLog'] as Map?) ?? const {}).entries)
+            if (e.value is num) '${e.key}': (e.value as num).toInt(),
+        },
+        cartDay: j['cartDay'] as String?,
         energy: ((j['energy'] as num?) ?? Act3Defaults.energy).toInt(),
         energyRem: ((j['energyRem'] as num?) ?? 0).toInt(),
         tickets: ((j['tickets'] as num?) ?? 0).toInt(),

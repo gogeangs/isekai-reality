@@ -12,7 +12,11 @@ class Act3FightResult {
     this.lines = const [],
     this.tickets = 0,
     this.lamp = false,
+    this.road = 0,
   });
+
+  /// 묶음 98 #505: 이 싸움으로 채운 길 (걸음)
+  final int road;
 
   /// 묶음 53: 이야기 한 줄 (은빛 털 · 편지 · 퀘스트 진행 등)
   final List<String> lines;
@@ -135,10 +139,12 @@ extension Act3Ops on AppController {
       _act3 = s;
       _regionWalk(delta);
       s = _act3;
+      _act3 = s;
+      _addRoad(Act3Rules.srcWalk, delta);
+      s = _act3;
       s = s.copyWith(
         walkDay: day,
         walkSteps: today.steps,
-        roadSteps: s.roadSteps + delta,
         energy: math.min(Act3Rules.energyMax, s.energy + add),
         energyRem: rem % Act3Rules.energyStepUnit,
       );
@@ -177,6 +183,65 @@ extension Act3Ops on AppController {
   }
 
   RegionInfo get currentRegion => Act3Rules.regions[_act3.region.clamp(0, 4)];
+
+  // ───────────── 묶음 98 #505: 길 채우기 (걷기 · 싸움 · 지역 일 · 펫 · 마차)
+
+  /// 다음 지역 길이 남아 있는지 (마지막 지역이면 길이 없음)
+  bool get _roadOpen => _act3.opened && road.next != null;
+
+  /// 오늘 채운 길 (방법마다 걸음)
+  Map<String, int> get roadToday => _act3.roadDay == _a3Day ? _act3.roadLog : const {};
+
+  /// 길에 [n]걸음을 더함 (저장은 부르는 쪽에서)
+  void _addRoad(String src, int n) {
+    if (n <= 0) return;
+    final log = _act3.roadDay == _a3Day ? {..._act3.roadLog} : <String, int>{};
+    log[src] = (log[src] ?? 0) + n;
+    _act3 = _act3.copyWith(roadSteps: _act3.roadSteps + n, roadDay: _a3Day, roadLog: log);
+  }
+
+  /// 지역의 일 (처음 한 번만) — 위 알림 「○○ 가는 길이 ○보 줄었어요」
+  bool _roadOnce(String key, int n) {
+    if (!_roadOpen || n <= 0 || _act3.has('road:$key')) return false;
+    _act3 = _act3.flag('road:$key');
+    _addRoad(Act3Rules.srcRegion, n);
+    final next = road.next!;
+    _roadNotice = '${next.name} 가는 길이 ${comma(n)}보 줄었어요';
+    return true;
+  }
+
+  /// 위 알림 한 번 (없으면 null)
+  String? takeRoadNotice() {
+    final n = _roadNotice;
+    _roadNotice = null;
+    return n;
+  }
+
+  /// 마차 타기: 하루 한 번 금화
+  int get cartGold => Act3Rules.cartGold(_act3.region);
+  bool get cartRiddenToday => _act3.cartDay == _a3Day;
+  bool get canRideCart => _roadOpen && !cartRiddenToday && player.gold >= cartGold;
+
+  Future<bool> rideCart() => _serial(() async {
+        if (!canRideCart) return false;
+        final t = await _todayRecord();
+        await _save(t.copyWith(spends: DailyRecord.addCounts(t.spends, {Wallet.gold: cartGold})));
+        _act3 = _act3.copyWith(cartDay: _a3Day);
+        _addRoad(Act3Rules.srcCart, Act3Rules.roadCart);
+        await _saveAct3();
+        _notify();
+        return true;
+      });
+
+  /// 펫 원정을 보낼 때 (거리만큼 · 하루 한도)
+  Future<void> _roadPetSent(double distanceM, {required bool fly}) async {
+    if (!_roadOpen) return;
+    final left = Act3Rules.roadPetDay - (roadToday[Act3Rules.srcPet] ?? 0);
+    final n = math.min(left, Act3Rules.roadPet(distanceM, fly: fly));
+    if (n <= 0) return;
+    _addRoad(Act3Rules.srcPet, n);
+    await _saveAct3();
+  }
 
   /// 광고로 모집권 (하루 1장)
   bool get canAdTicket => adsReady && act3Open && _act3.adDay != _a3Day;
@@ -869,8 +934,8 @@ extension Act3Ops on AppController {
       A3Kind.den => RuleConstants.fieldMonsterExp * BaldrinRules.denExp,
       _ => Act3Rules.fieldExp * count,
     };
-    // 묶음 66 #265: 잡는 순간의 레벨만큼 (숨김)
-    final exp = (exp0 * WalkRewardRules.huntMult(player.level.level)).round();
+    // 묶음 66 #265: 잡는 순간의 레벨만큼 (숨김) · 묶음 98 #502: 3막은 기본값 약 40% 낮게
+    final exp = (exp0 * Act3Rules.expCut * WalkRewardRules.huntMult(player.level.level)).round();
     var gold = boss
         ? BaldrinRules.bossGoldMin + _random.nextInt(BaldrinRules.bossGoldMax - BaldrinRules.bossGoldMin + 1)
         : Act3Rules.fieldGoldMin + _random.nextInt(Act3Rules.fieldGoldMax - Act3Rules.fieldGoldMin + 1);
@@ -1027,6 +1092,21 @@ extension Act3Ops on AppController {
       }
     }
     if (tickets > 0) _act3 = _act3.copyWith(tickets: _act3.tickets + tickets);
+    // 묶음 98 #505: 이기면 길을 조금 (보스는 더) · 등불 · 숨은 보스 처음이면 크게 (지역 일)
+    var roadGot = 0;
+    if (_roadOpen) {
+      roadGot = switch (e.kind) {
+        A3Kind.floor => Act3Rules.roadFloorWin,
+        A3Kind.mid => Act3Rules.roadMidWin,
+        A3Kind.den => Act3Rules.roadDenWin,
+        A3Kind.lamp => Act3Rules.roadLampWin,
+        _ => Act3Rules.roadFieldWin,
+      };
+      _addRoad(Act3Rules.srcFight, roadGot);
+      final rk = currentRegion.id.name;
+      if (e.kind == A3Kind.lamp) _roadOnce('lamp:$rk', Act3Rules.roadLampFirst);
+      if (e.kind == A3Kind.den) _roadOnce('den:$rk', Act3Rules.roadDenFirst);
+    }
     // 묶음 97 #488: 책장 · 조각 (보통 싸움 = 책장 · 밤 그림자 걸음, 보스 = 유성 베기, 요새 층 · 등불 = 수호의 맹세)
     final book = <MaterialId, int>{};
     if (e.kind.boss) {
@@ -1053,6 +1133,7 @@ extension Act3Ops on AppController {
       lines: lines,
       tickets: tickets,
       lamp: lampNow || (reg == null && e.kind == A3Kind.lamp && tickets >= BaldrinRules.lampTickets),
+      road: roadGot,
     );
   }
 

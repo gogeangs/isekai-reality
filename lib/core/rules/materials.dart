@@ -178,6 +178,13 @@ enum MaterialId {
   mithrilIngot,
   goldOre,
   starIron,
+  // 묶음 98 #501: 희귀 스킬북 (조각 10장으로 만든 책 · 사고팔 수 있음 · 읽으면 배움 / 단계 +1)
+  rareBookMeteor,
+  rareBookGuardOath,
+  rareBookShadowStep,
+  rareBookLuckyHand,
+  rareBookWindRide,
+  rareBookEarthBreath,
 }
 
 class MaterialInfo {
@@ -459,6 +466,19 @@ class Materials {
         rare: true, price: 90),
     MaterialInfo(MaterialId.starIron, '별철 조각', '하늘에서 떨어진 별의 쇠. 아주 드물고, 잡화상에서 아주 비싸게 쳐줘요.',
         rare: true, price: 400),
+    // 묶음 98 #501: 희귀 스킬북 (값 = 잡화상 파는 값, 거래소 기준 값은 [MarketRules.rareBookBase])
+    MaterialInfo(MaterialId.rareBookMeteor, '희귀 스킬북 · 유성 베기', '읽으면 「유성 베기」를 배워요. 이미 배웠으면 그 스킬이 한 단계 올라요 (5단계까지).',
+        rare: true, price: 1500, image: 'skill_bookMeteor'),
+    MaterialInfo(MaterialId.rareBookGuardOath, '희귀 스킬북 · 수호의 맹세', '읽으면 「수호의 맹세」를 배워요. 이미 배웠으면 그 스킬이 한 단계 올라요 (5단계까지).',
+        rare: true, price: 1500, image: 'skill_bookGuardOath'),
+    MaterialInfo(MaterialId.rareBookShadowStep, '희귀 스킬북 · 그림자 걸음', '읽으면 「그림자 걸음」을 배워요. 이미 배웠으면 그 스킬이 한 단계 올라요 (5단계까지).',
+        rare: true, price: 1300, image: 'skill_bookShadowStep'),
+    MaterialInfo(MaterialId.rareBookLuckyHand, '희귀 스킬북 · 행운의 손', '읽으면 「행운의 손」을 배워요. 이미 배웠으면 그 스킬이 한 단계 올라요 (5단계까지).',
+        rare: true, price: 1600, image: 'skill_bookLuckyHand'),
+    MaterialInfo(MaterialId.rareBookWindRide, '희귀 스킬북 · 바람 타기', '읽으면 「바람 타기」를 배워요. 이미 배웠으면 그 스킬이 한 단계 올라요 (5단계까지).',
+        rare: true, price: 1200, image: 'skill_bookWindRide'),
+    MaterialInfo(MaterialId.rareBookEarthBreath, '희귀 스킬북 · 대지의 숨결', '읽으면 「대지의 숨결」을 배워요. 이미 배웠으면 그 스킬이 한 단계 올라요 (5단계까지).',
+        rare: true, price: 1200, image: 'skill_bookEarthBreath'),
     // 묶음 65 #255: 영지 특산물
     MaterialInfo(MaterialId.lightRelic, '성스러운 백합', '빛의 성당이 있는 영지에서 나는 특산물이에요. 거래소에 내놓을 수 있어요.', rare: true, price: 120),
     MaterialInfo(MaterialId.metalOre, '청동 광석', '드워프 광산이 있는 영지에서 나는 특산물이에요. 거래소에 내놓을 수 있어요.', rare: true, price: 120),

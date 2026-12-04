@@ -23,7 +23,7 @@ class CraftCell extends StatelessWidget {
     super.key,
     required this.icon,
     required this.name,
-    required this.button,
+    this.button,
     this.have,
     this.needs = const [],
     this.gold = 0,
@@ -41,7 +41,8 @@ class CraftCell extends StatelessWidget {
   final List<CraftNeed> needs;
   final int gold;
   final String? time;
-  final String button;
+  /// 아래 작은 버튼 (null 이면 버튼 없이 칸 전체를 누름 — [PickCell])
+  final String? button;
 
   /// 지금 할 수 있는지 (금테 · 버튼 켜짐)
   final bool ready;
@@ -142,19 +143,85 @@ class CraftCell extends StatelessWidget {
                     ],
                   ]),
               ]),
-              const SizedBox(height: 6),
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: ready ? null : onDisabledTap,
-                child: AbsorbPointer(
-                  absorbing: !ready,
-                  child: GoldButton(label: button, height: 32, fontSize: 12.5, onPressed: ready ? onTap : null),
+              if (button != null) ...[
+                const SizedBox(height: 6),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: ready ? null : onDisabledTap,
+                  child: AbsorbPointer(
+                    absorbing: !ready,
+                    child: GoldButton(label: button!, height: 32, fontSize: 12.5, onPressed: ready ? onTap : null),
+                  ),
                 ),
-              ),
+              ],
             ]),
       ),
     );
   }
+}
+
+/// 묶음 98 #506: 「고르는」 칸 — 버튼 없이 칸 전체를 누르면 고름. 누르면 잠깐 금테로 빛나고 [onTap]
+class PickCell extends StatefulWidget {
+  const PickCell({
+    super.key,
+    required this.icon,
+    required this.name,
+    this.have,
+    this.needs = const [],
+    this.gold = 0,
+    this.time,
+    this.ready = true,
+    this.extra,
+    required this.onTap,
+    this.onDisabledTap,
+  });
+
+  final Widget icon;
+  final String name;
+  final int? have;
+  final List<CraftNeed> needs;
+  final int gold;
+  final String? time;
+  final bool ready;
+  final String? extra;
+  final VoidCallback onTap;
+  final VoidCallback? onDisabledTap;
+
+  @override
+  State<PickCell> createState() => _PickCellState();
+}
+
+class _PickCellState extends State<PickCell> {
+  bool _flash = false;
+
+  Future<void> _tap() async {
+    if (!widget.ready) {
+      widget.onDisabledTap?.call();
+      return;
+    }
+    if (_flash) return;
+    setState(() => _flash = true);
+    await Future<void>.delayed(const Duration(milliseconds: 160));
+    if (!mounted) return;
+    widget.onTap();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: _tap,
+        child: CraftCell(
+          icon: widget.icon,
+          name: widget.name,
+          have: widget.have,
+          needs: widget.needs,
+          gold: widget.gold,
+          time: widget.time,
+          ready: widget.ready,
+          focused: _flash,
+          extra: widget.extra,
+        ),
+      );
 }
 
 /// 3열 격자 (줄마다 같은 높이)

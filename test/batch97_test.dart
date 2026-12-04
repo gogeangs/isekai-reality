@@ -47,12 +47,13 @@ void main() {
       for (final l in [1, 10, 20]) {
         expect(LevelRules.expRequiredFor(l), LevelRules.expRequiredFor(l, legacy: true));
       }
-      expect(LevelRules.expRequiredFor(30), (LevelRules.expRequiredFor(30, legacy: true) * 1.4).round());
-      expect(LevelRules.expRequiredFor(50), (LevelRules.expRequiredFor(50, legacy: true) * 2.2).round());
-      expect(LevelRules.expRequiredFor(30), 1343);
-      expect(LevelRules.expRequiredFor(40), 2248);
-      expect(LevelRules.expRequiredFor(50), 3386);
-      expect(LevelRules.expRequiredFor(60), 4755);
+      // 묶음 98 #502: 0.04 표는 curve: 97
+      expect(LevelRules.expRequiredFor(30, curve: 97), (LevelRules.expRequiredFor(30, legacy: true) * 1.4).round());
+      expect(LevelRules.expRequiredFor(50, curve: 97), (LevelRules.expRequiredFor(50, legacy: true) * 2.2).round());
+      expect(LevelRules.expRequiredFor(30, curve: 97), 1343);
+      expect(LevelRules.expRequiredFor(40, curve: 97), 2248);
+      expect(LevelRules.expRequiredFor(50, curve: 97), 3386);
+      expect(LevelRules.expRequiredFor(60, curve: 97), 4755);
     });
 
     test('예전 표 계정: 켤 때 한 번만 — 레벨 · 진행 비율 그대로, 두 번 돌지 않음', () async {
@@ -108,6 +109,8 @@ void main() {
       await c0.admitBagForTest({'shardMeteor': 10, 'oldPage': 20});
       expect(c0.player.materialCount(MaterialId.shardMeteor), 10);
       expect(await c0.makeRareBook(JobSkill.bookMeteor), isTrue);
+      // 묶음 98 #501: 가방에 책 → 읽으면 배움
+      expect(await c0.readRareBook(JobSkill.bookMeteor), isTrue);
       expect(c0.hasBook(JobSkill.bookMeteor), isTrue);
       expect(c0.player.materialCount(MaterialId.shardMeteor), 0);
       final cap = c0.bagCapacity;

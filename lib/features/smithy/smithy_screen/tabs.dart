@@ -19,11 +19,9 @@ extension _SmithyTabs on _SmithyScreenState {
         if (p.materialCount(m) >= (info.recipe[m] ?? 0) + 1) m,
     ];
     MaterialId? rare;
-    final go = await showModalBottomSheet<bool>(
+    final go = await showGameSheet<bool>(
       context: context,
-      backgroundColor: AppColors.night,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      scroll: false,
       builder: (sheet) => SafeArea(
         child: StatefulBuilder(builder: (sheet, setSheet) {
           // 묶음 26 #174: 등급 확률은 숨긴다. 나올 수 있는 등급 색 점만

@@ -244,11 +244,8 @@ class _GarrisonScreenState extends State<GarrisonScreen> {
 Future<void> showAllianceSheet(BuildContext context, AppController c) {
   final name = TextEditingController();
   final code = TextEditingController();
-  return showModalBottomSheet<void>(
+  return showGameSheet<void>(
     context: context,
-    isScrollControlled: true,
-    backgroundColor: AppColors.night,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     builder: (sheet) => ListenableBuilder(
       listenable: c,
       builder: (context, _) {

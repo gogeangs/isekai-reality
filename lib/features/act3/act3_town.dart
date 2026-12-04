@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Element;
 
 import '../../app_controller.dart';
+import '../../core/format.dart';
 import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
@@ -99,10 +100,53 @@ Future<void> showTalk(BuildContext context, AppController c, List<(String, Strin
 }
 
 /// 피난민 야영지 (묶음 53): 주민 4 · 천막 여관 · 피피의 노점 · 초소장의 의뢰판
-class TownScreen extends StatelessWidget {
+class TownScreen extends StatefulWidget {
   const TownScreen({super.key, required this.controller});
 
   final AppController controller;
+
+  @override
+  State<TownScreen> createState() => _TownScreenState();
+}
+
+/// 묶음 98 #504: 배경 위에 서서 말하는 사람 (조합 · 주점처럼)
+const _stageArt = {
+  Resident.volk: 'assets/images/npc_volk_stage.webp',
+  Resident.hanna: 'assets/images/npc_hanna_stage.webp',
+  Resident.pipi: 'assets/images/npc_pipi_stage.webp',
+  Resident.orum: 'assets/images/npc_orum_stage.webp',
+};
+
+class _TownScreenState extends State<TownScreen> {
+  AppController get controller => widget.controller;
+
+  /// 지금 배경 위에 서 있는 사람 · 말풍선 (null 이면 처음 사람 · 평소 한마디)
+  Resident? _who;
+  String? _line;
+
+  bool _pending(Resident r) {
+    final c = controller;
+    return (r == Resident.volk && c.volkTalkPending) ||
+        c.residentOffer(r) != null ||
+        BaldrinRules.sides.any((q) => q.giver == r && c.sideReady(q.id));
+  }
+
+  /// 처음 서 있는 사람: 할 말이 있는 사람, 없으면 한나
+  Resident get _standing => _who ?? Resident.values.where(_pending).firstOrNull ?? Resident.hanna;
+
+  String _bubbleOf(Resident r) {
+    if (_who == r && _line != null) return _line!;
+    if (_pending(r)) {
+      return r == Resident.volk && controller.volkTalkPending ? '자네, 잠깐 이리 와 보게. 할 이야기가 있네.' : '저기요, 잠깐 이야기 좀 해요!';
+    }
+    final lines = BaldrinRules.resident(r).lines;
+    return lines[DateTime.now().day % lines.length];
+  }
+
+  void _stand(Resident r, [String? line]) => setState(() {
+        _who = r;
+        _line = line;
+      });
 
   Future<void> _talk(BuildContext context, Resident r) async {
     final c = controller;
@@ -118,11 +162,14 @@ class TownScreen extends StatelessWidget {
       if (q.giver == r && c.sideReady(q.id)) {
         final ok = await c.reportSide(q.id);
         if (!context.mounted || !ok) return;
+        // 묶음 98 #505: 지역 퀘스트로 길이 크게 줄었으면 (위 알림은 대화 뒤)
+        final road = c.takeRoadNotice();
         await showTalk(context, c, [(r.name, q.done)]);
         if (context.mounted) {
           showTopNotice(context,
               '「${q.title}」 끝 · 모집권 +${BaldrinRules.sideTickets} · 금화 +${BaldrinRules.sideGold}');
         }
+        if (road != null && context.mounted) showTopNoticeQueued(context, road, icon: Icons.directions_walk_rounded);
         return;
       }
     }
@@ -176,67 +223,172 @@ class TownScreen extends StatelessWidget {
           children: [
             OrnateTopBar(title: '피난민 야영지', onBack: () => Navigator.of(context).maybePop()),
             const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: AspectRatio(
-                aspectRatio: 16 / 10,
-                child: ColorFiltered(
-                  colorFilter: c.baldrinLit
-                      ? const ColorFilter.mode(Color(0x00000000), BlendMode.dst)
-                      : const ColorFilter.mode(Color(0x55101024), BlendMode.srcATop),
-                  child: Image.asset(BaldrinRules.town,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF2A2C4A))),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text('사람들', style: AppText.title(16)),
-            const SizedBox(height: 6),
+            _stage(context),
+            const SizedBox(height: 8),
+            // 이름 칩 4개 (누르면 그 사람이 나와 말함 · 빨간 점 그대로)
             Row(children: [
-              for (final r in Resident.values)
+              for (final r in Resident.values) ...[
+                if (r.index > 0) const SizedBox(width: 6),
                 Expanded(
                   child: GestureDetector(
                     key: Key('resident_${r.name}'),
-                    onTap: () => _talk(context, r),
-                    child: Column(children: [
-                      Stack(clipBehavior: Clip.none, children: [
-                        _face(BaldrinRules.resident(r).face, size: 58),
-                        if ((r == Resident.volk && c.volkTalkPending) ||
-                            c.residentOffer(r) != null ||
-                            BaldrinRules.sides.any((q) => q.giver == r && c.sideReady(q.id)))
-                          const Positioned(
-                            right: -2,
-                            top: -4,
-                            child: CircleAvatar(
-                              radius: 9,
-                              backgroundColor: Color(0xFFE0533F),
-                              child: Text('!',
-                                  style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w900)),
-                            ),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => _stand(r),
+                    child: Stack(clipBehavior: Clip.none, children: [
+                      Container(
+                        height: 34,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _standing == r ? const Color(0x55E8C77A) : const Color(0xCC1A1424),
+                          borderRadius: BorderRadius.circular(17),
+                          border: Border.all(
+                              color: _standing == r ? AppColors.goldBright : AppColors.gold.withValues(alpha: 0.6),
+                              width: _standing == r ? 1.6 : 1),
+                        ),
+                        child: Text(BaldrinRules.resident(r).name,
+                            style: const TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
+                      ),
+                      if (_pending(r))
+                        const Positioned(
+                          right: -2,
+                          top: -5,
+                          child: CircleAvatar(
+                            radius: 8,
+                            backgroundColor: Color(0xFFE0533F),
+                            child: Text('!',
+                                style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
                           ),
-                      ]),
-                      const SizedBox(height: 4),
-                      Text(BaldrinRules.resident(r).name,
-                          style: const TextStyle(
-                              color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
-                      Text(BaldrinRules.resident(r).role,
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
+                        ),
                     ]),
                   ),
                 ),
+              ],
             ]),
             const SizedBox(height: 12),
-            _inn(context),
+            // 묶음 98 #504: 카드를 누르면 맡은 사람이 나와 말함
+            GestureDetector(
+              key: const Key('cardInn'),
+              behavior: HitTestBehavior.translucent,
+              onTap: () => _stand(Resident.hanna, '쉬어 가요. 하룻밤이면 여정 기력이 차요.'),
+              child: _inn(context),
+            ),
             const SizedBox(height: 10),
-            _stall(context),
+            GestureDetector(
+              key: const Key('cardStall'),
+              behavior: HitTestBehavior.translucent,
+              onTap: () => _stand(Resident.pipi, '골라 봐요! 아르카 잡화상이랑 같은 값이에요.'),
+              child: _stall(context),
+            ),
             const SizedBox(height: 10),
-            _board(context),
+            GestureDetector(
+              key: const Key('cardBoard'),
+              behavior: HitTestBehavior.translucent,
+              onTap: () => _stand(Resident.volk, '의뢰판에 붙은 일은 다 급한 일이다. 하나씩만 맡아 다오.'),
+              child: _board(context),
+            ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// 배경 위에 서 있는 사람 + 말풍선 (누르면 지금 대화 창)
+  Widget _stage(BuildContext context) {
+    final c = controller;
+    final r = _standing;
+    final info = BaldrinRules.resident(r);
+    return ClipRRect(
+      key: const Key('campStage'),
+      borderRadius: BorderRadius.circular(14),
+      child: AspectRatio(
+        aspectRatio: 16 / 10,
+        child: LayoutBuilder(builder: (context, box) {
+          final w = box.maxWidth, h = box.maxHeight;
+          final npc = h * 0.78;
+          return Stack(fit: StackFit.expand, children: [
+            ColorFiltered(
+              colorFilter: c.baldrinLit
+                  ? const ColorFilter.mode(Color(0x00000000), BlendMode.dst)
+                  : const ColorFilter.mode(Color(0x55101024), BlendMode.srcATop),
+              child: Image.asset(BaldrinRules.town,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF2A2C4A))),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00000000), Color(0x00000000), Color(0x660B0D26)],
+                  stops: [0, 0.6, 1],
+                ),
+              ),
+            ),
+            Positioned(
+              left: w * 0.02,
+              bottom: 0,
+              width: npc,
+              height: npc,
+              child: GestureDetector(
+                key: Key('campNpc_${r.name}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _talk(context, r),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: Image.asset(_stageArt[r]!,
+                      key: ValueKey(r),
+                      fit: BoxFit.contain,
+                      alignment: Alignment.bottomCenter,
+                      errorBuilder: (_, __, ___) => Align(
+                          alignment: Alignment.bottomCenter, child: _face(info.face, size: npc * 0.6))),
+                ),
+              ),
+            ),
+            Positioned(
+              left: w * 0.03,
+              bottom: 6,
+              child: IgnorePointer(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: const Color(0xCC1A1424),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.gold.withValues(alpha: 0.7)),
+                  ),
+                  child: Text('${info.name} · ${info.role}',
+                      style: const TextStyle(color: AppColors.goldBright, fontSize: 11, fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ),
+            Positioned(
+              left: w * 0.02 + npc * 0.78,
+              right: 10,
+              top: h * 0.12,
+              child: GestureDetector(
+                onTap: () => _talk(context, r),
+                child: Container(
+                  key: const Key('campBubble'),
+                  padding: const EdgeInsets.fromLTRB(11, 8, 11, 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8EEDB),
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: const [BoxShadow(color: Color(0x55000000), offset: Offset(0, 3), blurRadius: 4)],
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    KText(_bubbleOf(r),
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            color: Color(0xFF3A2614), fontSize: 13, height: 1.4, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 3),
+                    Text('▶ ${josa(info.name, '을/를')} 눌러 이야기하기',
+                        style: const TextStyle(color: Color(0xAA3A2614), fontSize: 11)),
+                  ]),
+                ),
+              ),
+            ),
+          ]);
+        }),
       ),
     );
   }
@@ -253,27 +405,26 @@ class TownScreen extends StatelessWidget {
             const SizedBox(width: 6),
             Text('천막 여관', style: AppText.title(17)),
             const Spacer(),
-            Text('HP ${c.hp} / ${c.maxHp}',
+            Text('여정 기력 ${c.journeyEnergy} / ${Act3Rules.energyMax}',
+                key: const Key('innEnergy'),
                 style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
           ]),
           const SizedBox(height: 4),
-          KText(
-              c.innEnergyToday
-                  ? '한나의 천막에서 쉬면 HP와 MP가 가득 차요. 오늘은 여정 기력도 조금 채워 줘요.'
-                  : '한나의 천막에서 쉬면 HP와 MP가 가득 차요. 여정 기력은 내일 또 채워 줘요.',
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+          const KText('한나의 천막에서 하룻밤 쉬면 여정 기력이 차요 (하루 한 번).', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
           const SizedBox(height: 8),
+          // 묶음 98 #499: 하루 한 번 여정 기력만 — 받았으면 흐리게
           GoldButton(
             key: const Key('innRest'),
-            label: '쉬기',
+            label: c.innEnergyToday ? '쉬기 · 여정 기력 +${BaldrinRules.innEnergy}' : '오늘은 쉬었어요 · 내일 또',
             height: 44,
-            fontSize: 18,
-            onPressed: () async {
-              final got = await c.restAtTent();
-              if (!context.mounted) return;
-              showTopNotice(context,
-                  got > 0 ? '푹 쉬었어요 · HP·MP 가득 · 여정 기력 +$got' : '푹 쉬었어요 · HP·MP 가득');
-            },
+            fontSize: 17,
+            onPressed: c.innEnergyToday
+                ? () async {
+                    final got = await c.restAtTent();
+                    if (!context.mounted) return;
+                    showTopNotice(context, got > 0 ? '푹 쉬었어요 · 여정 기력 +$got' : '푹 쉬었어요');
+                  }
+                : null,
           ),
         ],
       ),
@@ -398,10 +549,13 @@ class TownScreen extends StatelessWidget {
               onPressed: () async {
                 final ok = await c.reportSide(SideQuest.roster);
                 if (!ok || !context.mounted) return;
+                // 묶음 98 #505: 지역 퀘스트로 길이 크게 줄었으면 (위 알림은 대화 뒤)
+                final road = c.takeRoadNotice();
                 await showTalk(context, c, [
                   ('garen', BaldrinRules.side(SideQuest.roster).done.replaceFirst('가렌: ', '')),
                 ]);
                 if (context.mounted) showTopNotice(context, '가렌 스킬 ④ 「신병 다섯의 함성」을 열 수 있어요');
+                if (road != null && context.mounted) showTopNoticeQueued(context, road, icon: Icons.directions_walk_rounded);
               },
             ),
           ],
@@ -441,7 +595,7 @@ class _FortScreenState extends State<FortScreen> {
   Future<void> _enter() async {
     final fights = r == null ? c.enterFloor() : c.regionEnterFloor(r!);
     if (fights == null) {
-      showTopNotice(context, c.hp <= 0 ? 'HP가 없어요 · 천막 여관에서 쉬어요' : '여정 기력이 모자라요');
+      showTopNotice(context, c.hp <= 0 ? 'HP가 없어요 · 물약을 마시거나 걸으면 차요' : '여정 기력이 모자라요');
       return;
     }
     for (final e in fights) {

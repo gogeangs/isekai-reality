@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../theme/game_sheet.dart';
 
 import 'package:flutter/material.dart';
 
@@ -19,6 +20,7 @@ import '../pets/pet_art.dart';
 import 'bag_sheet.dart';
 import 'sell_sheet.dart' show SellGroup;
 import 'shop_screen.dart' show ShopScreen;
+import '../village/market_screen.dart' show MarketScreen;
 import 'material_view.dart';
 import '../../theme/top_notice.dart';
 
@@ -240,7 +242,8 @@ class _BagTabState extends State<BagTab> {
   }
 
   /// 골라서 버릴 수 있는 칸 (알 · 걸음 주머니는 못 버림)
-  static bool _pickable(BagEntry e) => e is! EggEntry && e is! PouchEntry;
+  static bool _pickable(BagEntry e) =>
+      e is! EggEntry && e is! PouchEntry && !(e is MaterialEntry && !BagRules.discardable(e.id));
 
   /// 등급 (정렬 · 테 색)
   static int _gradeOf(BagEntry e, AppController c) => switch (e) {
@@ -1094,13 +1097,8 @@ String bagEntryName(BagEntry e, [AppController? c]) => switch (e) {
 
 /// 칸을 누르면: 설명, 쓰기·입기, 버리기
 Future<void> showBagEntry(BuildContext context, AppController c, BagEntry e) =>
-    showModalBottomSheet<void>(
+    showGameSheet<void>(
       context: context,
-      backgroundColor: AppColors.night,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (sheet) => e is EggEntry
           ? EggSheet(controller: c, egg: e.egg)
           : _EntrySheet(controller: c, entry: e),
@@ -1164,7 +1162,11 @@ class _EntrySheet extends StatelessWidget {
     final (String desc, String sell) = switch (e) {
       MaterialEntry(:final id) => (
           Materials.info(id).description,
-          '잡화상에서 1개 금화 ${BagRules.materialPrice(id)}'
+          !BagRules.sellable(id)
+              ? '사고팔 수 없어요'
+              : JobRules.isRareBookItem(id)
+                  ? '잡화상에서 금화 ${BagRules.materialPrice(id)} · 거래소 기준 ${MarketRules.rareBookBase(id)}'
+                  : '잡화상에서 1개 금화 ${BagRules.materialPrice(id)}'
         ),
       EggEntry() => ('', ''),
       PotionEntry(:final key) => (c.potionDescription(key), '잡화상에서는 팔지 않아요'),
@@ -1211,6 +1213,64 @@ class _EntrySheet extends StatelessWidget {
             if (context.mounted) Navigator.of(context).pop();
           },
         );
+      case MaterialEntry(:final id) when JobRules.skillOfRareItem(id) != null:
+        // 묶음 98 #501: 희귀 스킬북 — 읽기 (배움 · 단계 +1) · 잡화상 팔기 · 거래소 올리기
+        final skill = JobRules.skillOfRareItem(id)!;
+        final lv = c.hasBook(skill) ? c.skillLevel(skill) : 0;
+        final top = lv >= JobRules.maxSkillLevel;
+        action = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          GoldButton(
+            key: const Key('rareRead'),
+            label: lv == 0
+                ? '읽기 · 배우기'
+                : top
+                    ? '읽기 · 최고 단계예요'
+                    : '읽기 · $lv단계 → ${lv + 1}단계',
+            height: 44,
+            onPressed: c.canReadRareBook(skill)
+                ? () async {
+                    final ok = await c.readRareBook(skill);
+                    if (!context.mounted) return;
+                    Navigator.of(context).pop();
+                    if (ok) {
+                      final name = JobRules.skill(skill).name;
+                      showTopNotice(
+                          context,
+                          lv == 0
+                              ? '「$name」${josa(name, '을/를').substring(name.length)} 배웠어요'
+                              : '「$name」 ${lv + 1}단계가 되었어요');
+                    }
+                  }
+                : null,
+          ),
+          const SizedBox(height: 8),
+          Row(children: [
+            Expanded(
+              child: _DiscardButton(
+                key: const Key('rareSell'),
+                label: '잡화상에 팔기',
+                icon: Icons.storefront_rounded,
+                onPressed: () {
+                  final nav = Navigator.of(context)..pop();
+                  nav.push(MaterialPageRoute<void>(
+                      builder: (_) => ShopScreen(controller: c, sellGroup: SellGroup.material)));
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _DiscardButton(
+                key: const Key('rareMarket'),
+                label: '거래소에 올리기',
+                icon: Icons.gavel_rounded,
+                onPressed: () {
+                  final nav = Navigator.of(context)..pop();
+                  nav.push(MaterialPageRoute<void>(builder: (_) => MarketScreen(controller: c, tab: 1)));
+                },
+              ),
+            ),
+          ]),
+        ]);
       case MaterialEntry() || EggEntry():
         action = null;
       case PouchEntry():
@@ -1290,6 +1350,7 @@ class _EntrySheet extends StatelessWidget {
             const SizedBox(height: 14),
             if (action != null) ...[action, const SizedBox(height: 8)],
             // 묶음 33 #205: 버튼인 줄 알게 금테 테두리 버튼 + 휴지통, 「모두 버리기」만 붉은 테두리
+            if (!(e is MaterialEntry && !BagRules.discardable(e.id)))
             Row(children: [
               if (count > 1) ...[
                 Expanded(
@@ -1770,11 +1831,13 @@ class _DiscardButton extends StatelessWidget {
       {super.key,
       required this.label,
       required this.onPressed,
-      this.danger = false});
+      this.danger = false,
+      this.icon = Icons.delete_outline_rounded});
 
   final String label;
   final VoidCallback onPressed;
   final bool danger;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
@@ -1791,7 +1854,7 @@ class _DiscardButton extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(Icons.delete_outline_rounded,
+            Icon(icon,
                 size: 18, color: danger ? const Color(0xFFE07A6E) : AppColors.goldBright),
             const SizedBox(width: 4),
             Flexible(

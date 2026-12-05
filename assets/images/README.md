@@ -688,3 +688,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-06 | hero_victory_archaeologist_male, hero_victory_archaeologist_female | #524 숨은 직업 고고학자 승리 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
 | 2026-12-06 | hero_archaeologist_attack_male | #524 숨은 직업 고고학자 공격 6칸 · 남(곡괭이 내리찍기+흙먼지 · 금빛 문양), 3840×800(칸 640×800), 발 바닥선 780, 숨은 직업 공격끼리 같은 키(첫 칸 키 560) |
 | 2026-12-06 | hero_pilgrim_attack_male, hero_pilgrim_attack_female | #524 순례자 공격 다시 맞춤 — 사제 지팡이 키 때문에 작게 나와서 숨은 직업 공격끼리 같은 키(첫 칸 키 560)로 키움 |
+| 2026-12-06 | hero_archaeologist_attack_female | #524 숨은 직업 고고학자 공격 6칸 · 여(곡괭이 내리찍기+돌 조각 · 금빛 문양), 3840×800(칸 640×800), 발 바닥선 780, 첫 칸 키 560 |

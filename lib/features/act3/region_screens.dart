@@ -51,8 +51,6 @@ class RegionTownScreen extends StatelessWidget {
       if (q.giver == p.id && c.questReady(q)) {
         final ok = await c.reportQuest(r, q);
         if (!context.mounted || !ok) return;
-        // 묶음 98 #505: 지역 퀘스트로 길이 크게 줄었으면 (위 알림은 대화 뒤)
-        final road = c.takeRoadNotice();
         await showTalk(context, c, [(p.id, q.done)]);
         if (context.mounted) {
           showTopNotice(
@@ -61,7 +59,6 @@ class RegionTownScreen extends StatelessWidget {
                   ? '「${q.title}」 끝 · $_sideReward · 새 장소 「${r.hidden.name}」'
                   : '「${q.title}」 끝 · $_sideReward');
         }
-        if (road != null && context.mounted) showTopNoticeQueued(context, road, icon: Icons.directions_walk_rounded);
         return;
       }
     }
@@ -424,14 +421,11 @@ class RegionTownScreen extends StatelessWidget {
               onPressed: () async {
                 final ok = await c.reportQuest(r, q);
                 if (!ok || !context.mounted) return;
-                // 묶음 98 #505: 지역 퀘스트로 길이 크게 줄었으면 (위 알림은 대화 뒤)
-                final road = c.takeRoadNotice();
                 await showTalk(context, c, [(q.ally!.name, _strip(q.done))]);
                 if (context.mounted) {
                   showTopNotice(context,
                       '${Act3Rules.story(q.ally!).name} 스킬 ④ 「${Act3Rules.story(q.ally!).skills[3].name}」을 열 수 있어요');
                 }
-                if (road != null && context.mounted) showTopNoticeQueued(context, road, icon: Icons.directions_walk_rounded);
               },
             ),
           ],
@@ -449,6 +443,7 @@ String questProgText(AppController c, RQuest q) {
   }
   return switch (q.kind) {
     RQKind.walk => '${comma(c.questProg(q))} / ${comma(q.target)}보',
+    RQKind.escort => '마차 호위 ${c.questProg(q)} / ${q.target}번',
     RQKind.floor => '${q.target}층까지',
     RQKind.boss => '보스',
     _ => '${c.questProg(q)} / ${q.target}',

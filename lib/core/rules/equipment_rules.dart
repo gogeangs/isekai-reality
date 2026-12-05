@@ -5,6 +5,9 @@ import 'act3_rules.dart';
 import 'baldrin_rules.dart';
 import 'boss_gear_rules.dart';
 import 'element_rules.dart';
+import 'extra_rules.dart';
+import 'monsters.dart';
+import 'tier_gear_rules.dart';
 import 'materials.dart';
 import 'guild_rules.dart';
 import 'mon_gear_rules.dart';
@@ -72,6 +75,13 @@ enum EquipBase {
   monGoblinDagger, monKoboldHelm, monOrcAxe, monLizardNecklace, monSkeletonBoots, monOgreBracers,
   monArmorChest, monDoppelHood, monClockSpear, monCentaurBow, monNagaBangle, monDullahanCloak,
   monDeathSword,
+  // 묶음 99 #512: 누구나 만드는 단계 장비 (은 · 흑철 · 미스릴, 부위 5 + 무기 6)
+  silverHead, silverBody, silverHands, silverFeet, silverAcc,
+  silverSword, silverAxe, silverSpear, silverDagger, silverStaff, silverBow,
+  darkironHead, darkironBody, darkironHands, darkironFeet, darkironAcc,
+  darkironSword, darkironAxe, darkironSpear, darkironDagger, darkironStaff, darkironBow,
+  mithrilHead, mithrilBody, mithrilHands, mithrilFeet, mithrilAcc,
+  mithrilSword, mithrilAxe, mithrilSpear, mithrilDagger, mithrilStaff, mithrilBow,
 }
 
 /// 장비 하나의 기본 정보와 제작법
@@ -82,6 +92,7 @@ class EquipBaseInfo {
     required this.slot,
     required this.recipe,
     this.manaStones = 0,
+    this.gold = 0,
     this.attack = 0,
     this.reduce = 0,
     this.maxHp = 0,
@@ -107,6 +118,9 @@ class EquipBaseInfo {
   /// 재료 (마석 빼고)
   final Map<MaterialId, int> recipe;
   final int manaStones;
+
+  /// 묶음 99 #512: 만들 때 금화 (단계 장비)
+  final int gold;
 
   /// 기본 능력 (흰색 +0 기준, 비율): 공격 +, 받는 피해 -, 최대 HP +
   final double attack;
@@ -159,7 +173,12 @@ class GearBonus {
     this.attackLevel = 0,
     this.guardLevels = const {},
     this.sets = SetBonus.none,
+    this.ex = const {},
   });
+
+  /// 묶음 99 #513: 새 추가 능력 합 (열쇠 → 값, 망가진 장비는 절반)
+  final Map<String, int> ex;
+  double exOf(String key) => (ex[key] ?? 0) / 100;
 
   /// 보스 장비 세트 효과 (11-11 #82)
   final SetBonus sets;
@@ -206,6 +225,7 @@ class GearBonus {
           attackLevel: attackLevel,
           guardLevels: guardLevels,
           sets: sets,
+          ex: ex,
         );
 }
 
@@ -398,6 +418,7 @@ class EquipmentRules {
     for (final e in RegionRules.gearInfos) e.id: e,
     for (final e in GuildRules.gearInfos) e.id: e,
     for (final e in MonGearRules.infos) e.id: e,
+    for (final e in TierGearRules.infos) e.id: e,
   };
 
   /// 마을 사람 특별 보상 장비 (묶음 42 #226, 만들 수 없다)
@@ -516,7 +537,9 @@ class EquipmentRules {
 
   /// 추가 능력: 초록 1개(+1~2), 파랑 1~2개(+1~3), 보라 2개(+2~3), 주황 3개(+2~4).
   /// 힘·민첩·지능·체력·행운 중에서 무작위 (11-11 #50).
-  static Map<String, int> rollExtras(EquipGrade g, math.Random rng) {
+  /// 묶음 99 #513: 막 · 몬스터를 알면 새 능력 표 ([ExtraRules.roll]). [legacy] 면 예전 5능력만
+  static Map<String, int> rollExtras(EquipGrade g, math.Random rng, {int act = 1, MonsterId? monster, bool legacy = false}) {
+    if (!legacy) return ExtraRules.roll(g, rng, act: act, monster: monster);
     final (count, lo, hi) = switch (g) {
       EquipGrade.white => (0, 0, 0),
       EquipGrade.green => (1, 1, 2),
@@ -535,7 +558,10 @@ class EquipmentRules {
   static final statKeys = [for (final k in StatKind.values) k.name];
 
   /// 예전 키(지력 wisdom → 지능, 정신 spirit → 행운)도 읽는다
-  static String statName(String key) => StatKindInfo.parse(key)?.label ?? key;
+  static String statName(String key) => StatKindInfo.parse(key)?.label ?? ExtraRules.info(key)?.label ?? key;
+
+  /// 묶음 99 #513: 추가 능력 한 줄 (「치명 +6%」 · 「힘 +3」)
+  static String extraLine(String key, int v) => ExtraRules.label(key, v);
 
   // ───────────────────────── 강화
 
@@ -710,6 +736,7 @@ class EquipmentRules {
     var atk = 0.0, red = 0.0, hp = 0.0, crit = 0.0, eva = 0.0, spd = 0.0;
     var faster = 0;
     var extra = Stats.zero;
+    final ex = <String, int>{};
     Element? atkEl;
     var atkLv = 0;
     final guards = <Element>{};
@@ -737,17 +764,25 @@ class EquipmentRules {
       final half = item.durability <= 0;
       item.extras.forEach((key, n) {
         final k = StatKindInfo.parse(key);
-        if (k != null) extra = extra.withValue(k, extra.of(k) + (half ? n ~/ 2 : n));
+        final v = half ? n ~/ 2 : n;
+        if (k != null) {
+          extra = extra.withValue(k, extra.of(k) + v);
+        } else {
+          ex[key] = (ex[key] ?? 0) + v;
+        }
       });
     }
+    // 묶음 99 #513: 공격 % · 방어 % · 최대 HP % · 치명 · 피하기 · 선공은 바로 더함
+    double r(String k) => (ex[k] ?? 0) / 100;
     return GearBonus(
-      attack: atk,
-      reduce: math.min(0.6, red),
-      maxHp: hp,
+      attack: atk + r(ExtraRules.atk),
+      reduce: math.min(0.6, red + r(ExtraRules.def)),
+      maxHp: hp + r(ExtraRules.hp),
       skillFaster: faster,
-      crit: crit,
-      evade: eva,
-      speed: spd,
+      crit: crit + r(ExtraRules.crit),
+      evade: eva + r(ExtraRules.evade),
+      speed: spd + r(ExtraRules.first),
+      ex: ex,
       stats: extra,
       attackElement: atkEl,
       guardElements: guards,
@@ -821,7 +856,8 @@ class EquipmentRules {
     for (final k in keys) {
       final d = (extrasA[k] ?? 0) - (worn.extras[k] ?? 0);
       if (d == 0) continue;
-      out.add((d > 0, '${statName(k)} ${d > 0 ? '+' : '-'}${d.abs()}'));
+      final unit = ExtraRules.info(k)?.unit ?? '';
+      out.add((d > 0, '${statName(k)} ${d > 0 ? '+' : '-'}${d.abs()}$unit'));
     }
     // 속성
     final elB = worn.element;
@@ -849,7 +885,7 @@ class EquipmentRules {
       if (base.crit > 0) '치명타 +${_pct(base.crit * p)}%p',
       if (base.evade > 0) '회피 +${_pct(base.evade * p)}%p',
       if (withStats)
-        for (final e in item.extras.entries) '${statName(e.key)} +${e.value}',
+        for (final e in item.extras.entries) extraLine(e.key, e.value),
       if (item.element != null)
         item.slot == EquipSlot.weapon
             ? '${item.element!.label} 속성 공격'

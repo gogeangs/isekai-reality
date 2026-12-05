@@ -6,6 +6,7 @@ import 'alchemy_rules.dart';
 import 'boss_gear_rules.dart';
 import 'element_rules.dart';
 import 'equipment_rules.dart';
+import 'extra_rules.dart';
 import 'highland_rules.dart';
 import 'job_rules.dart';
 import 'mastery_rules.dart';
@@ -125,7 +126,7 @@ class Battle {
             RuleConstants.skillDamageMultiplier;
     // [power]: 원정 펫 특기(부엉이·검은 고양이)의 전투력 배율
     final boost = (1 + gear.attack) * power;
-    return Battle(
+    return Battle._withExtras(gear.ex, Battle(
       startHp: startHp,
       playerMaxHp: playerMaxHpWith(level: level, stats: stats, gear: gear),
       playerAttack:
@@ -144,6 +145,9 @@ class Battle {
         ...resist,
         for (final e in gear.sets.resist.entries)
           e.key: math.min(0.6, (resist[e.key] ?? 0) + e.value),
+        // 묶음 99 #513: 장비 속성 저항 (모든 속성)
+        for (final e in ExtraRules.elemResist(gear.ex).entries)
+          e.key: math.min(0.6, (resist[e.key] ?? 0) + (gear.sets.resist[e.key] ?? 0) + e.value),
       },
       setAttack: gear.sets.attack,
       setAbilities: gear.sets.abilities,
@@ -171,7 +175,12 @@ class Battle {
       playerSpeed: StatRules.speed(all) /
           StatRules.speed(BattleRules.expectedStats(level)) *
           (1 + gear.speed),
-    );
+    ));
+  }
+
+  static Battle _withExtras(Map<String, int> ex, Battle b) {
+    if (ex.isNotEmpty) b.applyExtras(ex);
+    return b;
   }
 
   /// 장비를 입은 최대 HP
@@ -580,6 +589,45 @@ class Battle {
 
   /// 가끔 두 번 침 (도적 각인)
   double doubleHit = 0;
+
+  // ───────────── 묶음 99 #513: 장비 추가 능력 (계산은 숨김 · 장비 화면에만 숫자)
+
+  /// 치명타 피해 더 (기본 ×1.5 에 더함)
+  double critDmgBoost = 0;
+
+  /// 속성으로 칠 때 피해 더
+  double elemBoost = 0;
+
+  /// 중독 · 화상 · 얼음 · 돌 걸릴 확률 줄임
+  double statusResist = 0;
+
+  /// 쓰러뜨리면 최대 HP 의 이만큼 참 (희귀)
+  double killHeal = 0;
+
+  /// 처음 받는 피해를 막는 횟수 (희귀)
+  int firstShield = 0;
+
+  /// 싸움 시작할 때 직업 MP (희귀)
+  int startMp = 0;
+
+  /// 장비 추가 능력 합을 전투에 붙인다
+  void applyExtras(Map<String, int> ex) {
+    double r(String k) => (ex[k] ?? 0) / 100;
+    critDmgBoost += r(ExtraRules.critDmg);
+    elemBoost += r(ExtraRules.elem);
+    statusResist = math.min(0.8, statusResist + r(ExtraRules.resStatus));
+    lifeSteal += r(ExtraRules.steal);
+    doubleHit += r(ExtraRules.twice);
+    killHeal += r(ExtraRules.killHeal);
+    firstShield += ex[ExtraRules.shield] ?? 0;
+    startMp += ex[ExtraRules.mpStart] ?? 0;
+  }
+
+  /// 치명타 배율 (장비 치명 피해 포함)
+  double get critMult => StatRules.critMultiplier + critDmgBoost;
+
+  /// 상태 이상 확률 (상태 저항만큼 줄임)
+  bool _statusRoll(double chance) => _rng.nextDouble() < chance * (1 - statusResist);
 
   /// 가끔 덩굴로 묶음 (채집가 각인)
   double bindChance = 0;

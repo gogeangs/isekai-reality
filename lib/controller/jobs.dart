@@ -1004,7 +1004,7 @@ extension JobOps on AppController {
           EquipmentRules.info(item.base).slot != EquipSlot.accessory) {
         return false;
       }
-      out = EquipmentRules.rollExtras(item.grade, _random);
+      out = EquipmentRules.rollExtras(item.grade, _random, act: oreAct);
       return true;
     });
     return r == SkillUse.ok ? out : null;
@@ -1496,9 +1496,9 @@ extension JobOps on AppController {
     if (im(JobId.warrior) > 0) b.lowHpBoost += 0.10 * im(JobId.warrior);
     if (im(JobId.archer) > 0) b.firstStrike = true;
     if (im(JobId.mage) > 0 && b.attackElement == null) b.dealMult *= 1 + 0.05 * im(JobId.mage);
-    if (im(JobId.priest) > 0) b.lifeSteal = 0.05 * im(JobId.priest);
+    if (im(JobId.priest) > 0) b.lifeSteal += 0.05 * im(JobId.priest);
     if (im(JobId.rogue) > 0) {
-      b.doubleHit = 0.12 * im(JobId.rogue);
+      b.doubleHit += 0.12 * im(JobId.rogue);
       if (_random.nextDouble() < 0.25 * im(JobId.rogue)) b.extraLoot = true;
     }
     if (im(JobId.knight) > 0) {

@@ -29,27 +29,16 @@ class PetScreen extends StatefulWidget {
 
 class _PetScreenState extends State<PetScreen> {
   AppController get controller => widget.controller;
-  final _focusKey = GlobalKey(debugLabel: 'petFocus');
-  final _scroll = ScrollController();
-  String? _lastCompanion;
 
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
+  /// 묶음 99 #510: 무대에 보이는 펫 (처음엔 동행 중인 펫 · 알림에서 오면 그 펫)
+  String? _sel;
 
   @override
   void initState() {
     super.initState();
+    _sel = widget.focus;
     // 묶음 92 #459: 펫 화면을 열면 그날 「진화할 수 있어요」 점은 사라짐
     WidgetsBinding.instance.addPostFrameCallback((_) => controller.seeEvoDot());
-    if (widget.focus != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final ctx = _focusKey.currentContext;
-        if (ctx != null && mounted) Scrollable.ensureVisible(ctx, alignment: 0.1);
-      });
-    }
   }
 
   @override
@@ -63,23 +52,15 @@ class _PetScreenState extends State<PetScreen> {
           listenable: controller,
           builder: (context, _) {
             final c = controller;
-            // 데리고 다니기를 바꾸면 맨 위로 (위로 스크롤)
-            if (_lastCompanion != null && _lastCompanion != c.pets.companion && _scroll.hasClients) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (_scroll.hasClients) {
-                  _scroll.animateTo(0, duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
-                }
-              });
-            }
-            _lastCompanion = c.pets.companion;
-            // 묶음 86 #426: 데리고 다니는 펫이 맨 위 (나머지는 지금 순서)
+            // 묶음 86 #426: 데리고 다니는 펫이 맨 앞 (나머지는 지금 순서)
             final comp = c.pets.companion;
             final pets = [
               ...c.pets.pets.where((p) => p.uid == comp),
               ...c.pets.pets.where((p) => p.uid != comp),
             ];
+            final pet = pets.where((p) => p.uid == _sel).firstOrNull ?? pets.firstOrNull;
             return ListView(
-              controller: _scroll,
+              key: const Key('petList'),
               padding: EdgeInsets.fromLTRB(14, top + 6, 14, 28),
               children: [
                 OrnateTopBar(
@@ -106,28 +87,172 @@ class _PetScreenState extends State<PetScreen> {
                   ),
                 ],
                 const SizedBox(height: 10),
-                if (pets.isEmpty)
+                if (pet == null)
                   const KText('Lv.11이 되면 첫 펫이 태어나요.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: AppColors.textMuted)),
-                for (final p in pets) ...[
-                  if (p.uid == widget.focus)
-                    Container(
-                      key: _focusKey,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: const [BoxShadow(color: Color(0x88FFD86B), blurRadius: 12)],
-                      ),
-                      child: _PetCard(controller: c, pet: p),
-                    )
-                  else
-                    _PetCard(controller: c, pet: p),
+                      style: TextStyle(color: AppColors.textMuted))
+                else ...[
+                  _PetStage(controller: c, pet: pet),
+                  if (pets.length > 1) ...[
+                    const SizedBox(height: 10),
+                    _PetChips(
+                      controller: c,
+                      pets: pets,
+                      selected: pet.uid,
+                      onPick: (uid) => setState(() => _sel = uid),
+                    ),
+                  ],
                   const SizedBox(height: 10),
+                  _PetCard(controller: c, pet: pet),
                 ],
               ],
             );
           },
         ),
+      ),
+    );
+  }
+}
+
+/// 묶음 99 #510: 펫 상태 한 마디 (동행 · 원정 중 6분 · 훈련 중 · 쉬는 중)
+String petStatusLine(AppController c, Pet pet) {
+  if (c.petTrainingLeft(pet.uid) != null) return '훈련 중';
+  if (c.petAwayLeft(pet.uid) case final d?) {
+    final m = d.inMinutes;
+    return m >= 60 ? '원정 중 ${d.inHours}시간' : '원정 중 ${m + 1}분';
+  }
+  if (c.isAway(pet.uid)) return '원정 중';
+  if (c.companionPet?.uid == pet.uid) return '동행';
+  return '쉬는 중';
+}
+
+/// 묶음 99 #510: 무대 — 상태 화면 무대 그림 위에 펫을 크게 (큰 아이폰 무대 약 340 · 펫 약 236, SE 290 · 200)
+class _PetStage extends StatelessWidget {
+  const _PetStage({required this.controller, required this.pet});
+
+  final AppController controller;
+  final Pet pet;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final small = MediaQuery.sizeOf(context).width < 400;
+    final h = small ? 290.0 : 340.0;
+    final art = small ? 200.0 : 236.0;
+    final status = petStatusLine(c, pet);
+    Widget chip(String text, {Key? key, bool gold = false}) => Container(
+          key: key,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: const Color(0xCC0B0D26),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: gold ? AppColors.goldBright : AppColors.gold.withValues(alpha: 0.6)),
+          ),
+          child: Text(text,
+              style: TextStyle(
+                  color: gold ? AppColors.goldBright : AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w800)),
+        );
+    return ClipRRect(
+      key: const Key('petStage'),
+      borderRadius: BorderRadius.circular(18),
+      child: SizedBox(
+        height: h,
+        child: Stack(children: [
+          Positioned.fill(
+            child: Image.asset('assets/images/bg_status_stage.webp',
+                key: const Key('petStageBg'),
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF15183F))),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: AppColors.gold.withValues(alpha: 0.6), width: 1.2),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: h * 0.08,
+            child: Center(child: PetArt.of(pet, key: Key('petStageArt_${pet.uid}'), size: art)),
+          ),
+          Positioned(
+            left: 12,
+            top: 12,
+            right: 12,
+            child: Wrap(spacing: 6, runSpacing: 6, children: [
+              chip(status == '동행' ? '동행 중' : status, key: const Key('petStageStatus'), gold: status == '동행'),
+              if (pet.hero) chip('영웅', key: const Key('petStageHero'), gold: true),
+              if (pet.evo case final e?) chip('진화 · ${evoTag(e)}', key: Key('petEvoTag_${pet.uid}'), gold: true),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+/// 묶음 99 #510: 펫 고르기 칸 (그림 56 · 이름 · 상태). 4마리 넘으면 옆으로 밀기
+class _PetChips extends StatelessWidget {
+  const _PetChips({required this.controller, required this.pets, required this.selected, required this.onPick});
+
+  final AppController controller;
+  final List<Pet> pets;
+  final String selected;
+  final ValueChanged<String> onPick;
+
+  Widget _cell(Pet p) {
+    final on = p.uid == selected;
+    final status = petStatusLine(controller, p);
+    return GestureDetector(
+      key: Key('petChip_${p.uid}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => onPick(p.uid),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
+        decoration: BoxDecoration(
+          color: on ? const Color(0x44F2C14E) : const Color(0x8812153A),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: on ? AppColors.goldBright : AppColors.gold.withValues(alpha: 0.35), width: on ? 1.6 : 1),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          PetArt.of(p, size: 56),
+          const SizedBox(height: 3),
+          Text(p.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: on ? AppColors.goldBright : AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w800)),
+          Text(status,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  color: status == '동행' ? const Color(0xFF7FD6A4) : AppColors.textMuted, fontSize: 11)),
+        ]),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (pets.length <= 4) {
+      return Row(key: const Key('petChips'), children: [
+        for (final (i, p) in pets.indexed) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Expanded(child: _cell(p)),
+        ],
+        for (var i = pets.length; i < 4; i++) ...[const SizedBox(width: 6), const Expanded(child: SizedBox())],
+      ]);
+    }
+    return SizedBox(
+      height: 112,
+      child: ListView.separated(
+        key: const Key('petChips'),
+        scrollDirection: Axis.horizontal,
+        itemCount: pets.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 6),
+        itemBuilder: (_, i) => SizedBox(width: 84, child: _cell(pets[i])),
       ),
     );
   }
@@ -218,142 +343,142 @@ class _PetCard extends StatelessWidget {
     final c = controller;
     final info = pet.info;
     final companion = c.companionPet?.uid == pet.uid;
-    final away = c.isAway(pet.uid);
-    // 묶음 43 #228: 훈련장에 맡긴 펫
     final train = c.petTrainingLeft(pet.uid);
-    final trainText = train == null
-        ? ''
-        : ' · 훈련 중 · ${train.inHours > 0 ? '${train.inHours}시간 ' : ''}${train.inMinutes % 60 + (train.inHours == 0 && train.inMinutes == 0 ? 1 : 0)}분 남음';
+    final away = c.isAway(pet.uid);
     final maxed = pet.level >= PetRules.maxLevel;
     final into = PetRules.expInto(pet.exp);
     final need = PetRules.expToNext(pet.level);
-    return OrnatePanel(
-      highlight: companion,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(children: [
-            PetArt.of(pet, size: 72),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    ElementIcon(pet.element, size: 18),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(pet.name,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.title(19, color: AppColors.text)),
-                    ),
-                    IconButton(
-                      tooltip: '이름 바꾸기',
-                      visualDensity: VisualDensity.compact,
-                      onPressed: () => _rename(context),
-                      icon: const Icon(Icons.edit_rounded,
-                          size: 16, color: AppColors.goldBright),
-                    ),
-                  ]),
-                  Text(
-                      '${pet.kindName}${petGradeTag(info.grade)} · Lv.${pet.level} · ${pet.evolved ? '진화' : pet.adult ? '성체' : '아기'}'
-                      '${companion ? ' · 동행' : ''}${away ? ' · 원정 중' : ''}$trainText',
-                      key: Key('petKind_${pet.uid}'),
-                      style: const TextStyle(
-                          color: AppColors.goldBright, fontSize: 12)),
-                  // 묶음 92 #459: 진화한 펫 작은 표 「진화 · 바람」
-                  if (pet.evo case final e?)
-                    Container(
-                      key: Key('petEvoTag_${pet.uid}'),
-                      margin: const EdgeInsets.only(top: 2),
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: AppColors.goldBright.withValues(alpha: 0.7)),
-                      ),
-                      child: Text('진화 · ${evoTag(e)}',
-                          style: const TextStyle(color: AppColors.goldBright, fontSize: 10.5, fontWeight: FontWeight.w800)),
-                    ),
-                  const SizedBox(height: 4),
-                  GlowBar(
-                      ratio: maxed ? 1 : (into / need).clamp(0.0, 1.0),
-                      colors: BarColors.exp,
-                      height: 6),
-                  const SizedBox(height: 2),
-                  Text(
-                      maxed
-                          ? '최고 레벨'
-                          : '경험치 $into / $need · 친밀도 ${pet.bond}${pet.bond >= PetRules.maxBond ? ' (단짝)' : ''}',
-                      style: const TextStyle(
-                          color: AppColors.textMuted, fontSize: 12)),
-                ],
-              ),
+    final stage = pet.evolved ? '진화' : pet.adult ? '성체' : '아기';
+    Widget row(String label, String value, {Key? key}) => Padding(
+          key: key,
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(
+              width: 82,
+              child: Text(label,
+                  style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w800)),
             ),
+            Expanded(child: KText(value, style: const TextStyle(color: AppColors.text, fontSize: 12.5, height: 1.35))),
           ]),
-          const SizedBox(height: 8),
-          KText(
-              '원정 특기 · ${pet.specialText}\n'
-              '던전 스킬 · ${pet.skillName}: ${pet.skillText}'
-              '${info.walk == null ? '' : '\n함께 걸을 때 · ${info.walk}'}'
-              // 묶음 98 #503: 성체 · 진화 · 나는 펫 · 같은 기운 줄은 카드에서 뺌
-              '${pet.hero && !pet.awake ? '\n단짝이 되면 각성 모습을 보여 줘요.' : ''}',
-              style: const TextStyle(color: AppColors.text, fontSize: 12)),
-          if (pet.canEvolve) ...[
-            const SizedBox(height: 6),
-            Builder(builder: (context) {
-              final stone = c.player.materialExact(MaterialId.evoStone) >= PetRules.evoStones;
-              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Opacity(
-                  opacity: stone ? 1 : 0.45,
-                  child: GoldButton(
-                    key: Key('petEvolve_${pet.uid}'),
-                    label: '진화하기',
-                    height: 42,
-                    onPressed: stone ? () => showPetEvolveSheet(context, c, pet) : null,
-                  ),
-                ),
-                if (!stone)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 4),
-                    child: KText('진화의 돌이 필요해요 · 3막 보스 · 하이랜드 수호자',
-                        key: Key('petEvolveNeed'),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-                  ),
-              ]);
-            }),
-          ],
-          const SizedBox(height: 8),
-          Row(children: [
-            if (!companion)
-              Expanded(
-                child: FrameButton(
-                  label: '데리고 다니기',
-                  height: 40,
-                  onPressed:
-                      train != null ? null : () => c.setCompanion(pet.uid),
+        );
+    return Column(
+      key: Key('petCard_${pet.uid}'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // 이름 · 속성 · 연필
+        Row(children: [
+          ElementIcon(pet.element, size: 22),
+          const SizedBox(width: 6),
+          Flexible(
+            child: Text(pet.name,
+                key: Key('petName_${pet.uid}'),
+                overflow: TextOverflow.ellipsis,
+                style: AppText.title(22, color: AppColors.text)),
+          ),
+          IconButton(
+            key: Key('petRename_${pet.uid}'),
+            tooltip: '이름 바꾸기',
+            visualDensity: VisualDensity.compact,
+            onPressed: () => _rename(context),
+            icon: const Icon(Icons.edit_rounded, size: 18, color: AppColors.goldBright),
+          ),
+        ]),
+        Text('${pet.kindName}${petGradeTag(info.grade)} · Lv.${pet.level} · $stage',
+            key: Key('petKind_${pet.uid}'),
+            style: const TextStyle(color: AppColors.goldBright, fontSize: 13)),
+        const SizedBox(height: 6),
+        GlowBar(ratio: maxed ? 1 : (into / need).clamp(0.0, 1.0), colors: BarColors.exp, height: 7),
+        const SizedBox(height: 3),
+        Text(
+            maxed
+                ? '최고 레벨 · 친밀도 ${pet.bond}'
+                : '경험치 $into / $need · 친밀도 ${pet.bond}${pet.bond >= PetRules.maxBond ? ' (단짝)' : ''}',
+            key: Key('petExp_${pet.uid}'),
+            style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+        const SizedBox(height: 10),
+        // 설명 상자: 원정 특기 · 던전 스킬 · 함께 걸을 때
+        OrnatePanel(
+          key: Key('petAbout_${pet.uid}'),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            row('원정 특기', pet.specialText),
+            row('던전 스킬', '${pet.skillName} · ${pet.skillText}'),
+            if (info.walk != null) row('함께 걸을 때', info.walk!),
+            if (pet.hero && !pet.awake)
+              const Padding(
+                padding: EdgeInsets.only(top: 4),
+                child: KText('단짝이 되면 각성 모습을 보여 줘요.',
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+              ),
+          ]),
+        ),
+        if (pet.canEvolve) ...[
+          const SizedBox(height: 10),
+          Builder(builder: (context) {
+            final stone = c.player.materialExact(MaterialId.evoStone) >= PetRules.evoStones;
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Opacity(
+                opacity: stone ? 1 : 0.45,
+                child: GoldButton(
+                  key: Key('petEvolve_${pet.uid}'),
+                  label: '진화하기',
+                  height: 44,
+                  onPressed: stone ? () => showPetEvolveSheet(context, c, pet) : null,
                 ),
               ),
-            if (!companion) const SizedBox(width: 6),
-            Expanded(
-              child: FrameButton(
-                label: '먹이 주기',
-                height: 40,
-                onPressed: () => _showFeed(context, c, pet),
-              ),
-            ),
-          ]),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              key: Key('petRelease_${pet.uid}'),
-              onPressed: () => _release(context),
-              child: const Text('자연으로 돌려보내기',
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+              if (!stone)
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: KText('진화의 돌이 필요해요 · 3막 보스 · 하이랜드 수호자',
+                      key: Key('petEvolveNeed'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                ),
+            ]);
+          }),
+        ],
+        const SizedBox(height: 10),
+        Row(children: [
+          Expanded(
+            child: GoldButton(
+              key: Key('petFeed_${pet.uid}'),
+              label: '먹이 주기',
+              height: 46,
+              fontSize: 16,
+              onPressed: () => _showFeed(context, c, pet),
             ),
           ),
-        ],
-      ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: companion
+                ? FrameButton(
+                    key: Key('petStop_${pet.uid}'),
+                    label: '동행 그만두기',
+                    height: 46,
+                    onPressed: () => c.stopCompanion(),
+                  )
+                : FrameButton(
+                    key: Key('petCompanion_${pet.uid}'),
+                    label: '데리고 다니기',
+                    height: 46,
+                    onPressed: train != null || away ? null : () => c.setCompanion(pet.uid),
+                  ),
+          ),
+        ]),
+        const SizedBox(height: 6),
+        Center(
+          child: TextButton(
+            key: Key('petRelease_${pet.uid}'),
+            onPressed: () => _release(context),
+            child: const Text('자연으로 돌려보내기',
+                style: TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 12.5,
+                    decoration: TextDecoration.underline,
+                    decorationColor: AppColors.textMuted)),
+          ),
+        ),
+      ],
     );
   }
 }

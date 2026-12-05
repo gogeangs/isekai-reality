@@ -240,6 +240,14 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
         const SizedBox(height: 12),
         AlchemistPanel(controller: c),
         const SizedBox(height: 8),
+        // 묶음 99 #509: 연금술사가 아니면 숨긴 물약이 몇 가지인지 한 줄
+        if (c.alchemistOnlyCount > 0) ...[
+          const SizedBox(height: 10),
+          KText('연금술사는 물약 ${c.alchemistOnlyCount}가지를 더 만들 수 있어요',
+              key: const Key('recipeAlchemistMore'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+        ],
       ],
     );
   }

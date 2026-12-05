@@ -79,7 +79,7 @@ extension BattleSkills on Battle {
     if (boundBoost > 0 && foeBindTurns > 0) d *= 1 + boundBoost;
     var dmg = math.max(1, d.round());
     if (crit) {
-      dmg = (dmg * StatRules.critMultiplier).round();
+      dmg = (dmg * critMult).round();
       lastCrit = true;
       if (practice) practiceCrits++;
     }

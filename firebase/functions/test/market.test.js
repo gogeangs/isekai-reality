@@ -98,11 +98,11 @@ test('값을 정해 올리기 → 다른 사람이 사기 → 우편(물건 · �
   assert.equal(t.trades.length, 0);
 });
 
-test('장비: 입은 건 · 보스 장비는 못 올림 · 서버가 백업의 장비 그대로 · 못 팔면 48시간 뒤 우편으로 돌아옴', async () => {
+test('장비: 입은 건 · 잿빛 유품은 못 올림 · 서버가 백업의 장비 그대로 · 못 팔면 48시간 뒤 우편으로 돌아옴', async () => {
   const { db, s, at } = setup();
   await backup(db, 'sel', {
     gold: 50,
-    equips: [sword, { uid: 'eqWorn', base: 'cap', grade: 'white' }, { uid: 'eqBoss', base: 'wardenHead', grade: 'orange' }],
+    equips: [sword, { uid: 'eqWorn', base: 'cap', grade: 'white' }, { uid: 'eqBoss', base: 'ashCrown', grade: 'orange' }],
   });
   await assert.rejects(s.list('sel', { kind: 'equip', key: 'eqWorn', mode: 'fixed', price: 30 }), /not_owned/);
   await assert.rejects(s.list('sel', { kind: 'equip', key: 'eqBoss', mode: 'fixed', price: 500 }), /not_tradable/);
@@ -242,4 +242,25 @@ test('묶음 67 #273: 「약초」로 쓴 건 다른 약초에서 흔한 것부�
   assert.equal(r.mats.herb, 0);
   assert.equal(r.mats.gortRoot, 0);
   assert.equal(r.mats.silvaFern, 2);
+});
+
+test('묶음 99 #511 · #512: 보스 세트 · 단계 장비 — 보스는 세트 · 부위 · 강화 값, 단계는 등급 값 × 배율', async () => {
+  const { db, s } = setup();
+  await backup(db, 'sel', {
+    gold: 500,
+    equips: [
+      { uid: 'eqW', base: 'wardenWeapon', grade: 'purple', enhance: 5, durability: 40, element: 'metal' },
+      { uid: 'eqM', base: 'mithrilSword', grade: 'blue' },
+    ],
+  });
+  // 문지기 무기: 600 × 1.3 = 780, +5 강화 → 1170 · 가장 싼 값 0.5배 = 585
+  assert.equal(CAT.equipValue.wardenWeapon, 780);
+  await assert.rejects(s.list('sel', { kind: 'equip', key: 'eqW', mode: 'fixed', price: 584 }), /bad_price/);
+  const r = await s.list('sel', { kind: 'equip', key: 'eqW', mode: 'fixed', price: 585 });
+  assert.equal(r.listing.equip.enhance, 5);
+  assert.equal(r.listing.equip.element, 'metal');
+  // 미스릴 검 파랑: 120 × 5 = 600 · 0.5배 = 300
+  assert.equal(CAT.equipMult.mithrilSword, 5);
+  await assert.rejects(s.list('sel', { kind: 'equip', key: 'eqM', mode: 'fixed', price: 299 }), /bad_price/);
+  await s.list('sel', { kind: 'equip', key: 'eqM', mode: 'fixed', price: 300 });
 });

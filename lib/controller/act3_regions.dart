@@ -28,12 +28,12 @@ extension Act3RegionsOps on AppController {
   bool get act3EndPending =>
       !act3Done && regionLit(Region.aurel) && regionChoice(RegionRules.aurel) != null;
 
-  /// 다음 지역으로 들어갈 수 있는지 (지금 지역 등불 · 길 걸음 · 레벨)
+  /// 다음 지역으로 들어갈 수 있는지 (지금 지역 등불 · 길의 단서 셋 또는 2만 보 · 레벨) — 묶음 99 #518
   bool get canEnterNext {
     final r = road;
     return r.next != null &&
         r.levelOk &&
-        r.steps >= r.need &&
+        (cluesFound >= Act3Rules.clueCount || r.steps >= r.need) &&
         regionLit(currentRegion.id) &&
         !regionReached(r.next!.id);
   }
@@ -44,7 +44,7 @@ extension Act3RegionsOps on AppController {
         final next = road.next!;
         _act3 = _act3.copyWith(
           region: next.id.index,
-          roadSteps: math.max(0, _act3.roadSteps - Act3Rules.roadSteps),
+          roadSteps: 0,
           flags: {..._act3.flags, 'reach:${next.id.name}'},
         );
         _ember(next.id);
@@ -230,7 +230,6 @@ extension Act3RegionsOps on AppController {
           tickets: _act3.tickets + RegionRules.sideTickets,
         );
         if (r.hidden.unlockBy == q.id) _act3 = _act3.flag(_rk(r, 'hidden'));
-        _roadOnce('q:${q.id}', Act3Rules.roadQuest); // 묶음 98 #505: 지역 퀘스트를 끝내면 길이 크게
         await _saveAct3();
         await _count('act3Side');
         _notify();

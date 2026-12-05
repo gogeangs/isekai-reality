@@ -311,6 +311,17 @@ class _MarketScreenState extends State<MarketScreen> {
         },
       );
 
+  /// 묶음 99 #511: 장비 칸 한 줄 — 강화 · 내구도 · 속성 (그대로 넘어감)
+  Widget _equipMeta(EquipItem e, String id) => Text(
+        [
+          if (e.enhance > 0) '강화 +${e.enhance}',
+          '내구도 ${e.durability} / ${EquipmentRules.maxDurability}',
+          if (e.element case final el?) '${el.label} 속성',
+        ].join(' · '),
+        key: Key('equipMeta_$id'),
+        style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5),
+      );
+
   String _left(DateTime? end) {
     if (end == null) return '';
     final d = end.difference(c.now);
@@ -332,7 +343,7 @@ class _MarketScreenState extends State<MarketScreen> {
               else
                 Text(l.qty > 1 ? '${l.name} ×${l.qty}' : l.name,
                     style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w800)),
-              if (l.equip case final e?) ItemStats(e, fontSize: 11.5),
+              if (l.equip case final e?) ...[_equipMeta(e, l.id), ItemStats(e, fontSize: 11.5)],
               Text(
                   [
                     if (!l.mine && l.sellerName.isNotEmpty) l.sellerName,
@@ -475,7 +486,7 @@ class _MarketScreenState extends State<MarketScreen> {
       const SizedBox(height: 8),
       if (own.isEmpty)
         _note(k == MarketKind.equip
-            ? '올릴 수 있는 장비가 없어요. 입고 있는 장비 · 보스 장비 · 이름 있는 장비는 올릴 수 없어요.'
+            ? '올릴 수 있는 장비가 없어요. 입고 있는 장비 · 잿빛 왕의 유품 · 이름 있는 장비는 올릴 수 없어요.'
             : '올릴 수 있는 ${k.label}이(가) 없어요.'),
       for (final o in own) ...[
         OrnatePanel(
@@ -488,8 +499,10 @@ class _MarketScreenState extends State<MarketScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 if (o.equip case final e?) EquipName(e, size: 14) else
                   Text(o.name, style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w800)),
-                Text(o.equip != null ? '' : '가진 것 ${o.have}',
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+                if (o.equip case final e?)
+                  _equipMeta(e, o.key)
+                else
+                  Text('가진 것 ${o.have}', style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
               ]),
             ),
             TextButton(

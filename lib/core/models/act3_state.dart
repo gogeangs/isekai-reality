@@ -128,6 +128,8 @@ class Act3State {
     this.roadDay,
     this.roadLog = const {},
     this.cartDay,
+    this.cartRuns = 0,
+    this.cartJob,
     this.energy = Act3Defaults.energy,
     this.energyRem = 0,
     this.tickets = 0,
@@ -203,6 +205,10 @@ class Act3State {
   /// 묶음 98 #505: 마차를 탄 날 (하루 한 번)
   final String? cartDay;
 
+  /// 묶음 99 #518: [cartDay] 날 보낸 마차 임무 수 · 지금 나가 있는 임무 (없으면 null)
+  final int cartRuns;
+  final Map<String, Object?>? cartJob;
+
   /// 여정 기력 · 1,000보가 덜 찬 걸음
   final int energy;
   final int energyRem;
@@ -243,6 +249,9 @@ class Act3State {
     String? roadDay,
     Map<String, int>? roadLog,
     String? cartDay,
+    int? cartRuns,
+    Map<String, Object?>? cartJob,
+    bool clearCartJob = false,
     int? energy,
     int? energyRem,
     int? tickets,
@@ -276,6 +285,8 @@ class Act3State {
         roadDay: roadDay ?? this.roadDay,
         roadLog: roadLog ?? this.roadLog,
         cartDay: cartDay ?? this.cartDay,
+        cartRuns: cartRuns ?? this.cartRuns,
+        cartJob: clearCartJob ? null : cartJob ?? this.cartJob,
         energy: energy ?? this.energy,
         energyRem: energyRem ?? this.energyRem,
         tickets: tickets ?? this.tickets,
@@ -316,6 +327,8 @@ class Act3State {
         if (roadDay != null) 'roadDay': roadDay,
         if (roadLog.isNotEmpty) 'roadLog': roadLog,
         if (cartDay != null) 'cartDay': cartDay,
+        if (cartRuns > 0) 'cartRuns': cartRuns,
+        if (cartJob != null) 'cartJob': cartJob,
         'energy': energy,
         if (energyRem > 0) 'energyRem': energyRem,
         if (tickets > 0) 'tickets': tickets,
@@ -353,6 +366,8 @@ class Act3State {
             if (e.value is num) '${e.key}': (e.value as num).toInt(),
         },
         cartDay: j['cartDay'] as String?,
+        cartRuns: ((j['cartRuns'] as num?) ?? 0).toInt(),
+        cartJob: (j['cartJob'] as Map?)?.cast<String, Object?>(),
         energy: ((j['energy'] as num?) ?? Act3Defaults.energy).toInt(),
         energyRem: ((j['energyRem'] as num?) ?? 0).toInt(),
         tickets: ((j['tickets'] as num?) ?? 0).toInt(),

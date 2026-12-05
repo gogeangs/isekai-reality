@@ -822,6 +822,11 @@ class AppController extends ChangeNotifier {
     // 묶음 52 #243: 3막 (없으면 처음부터, 3막이 열리기 전 걸음은 셈하지 않음)
     _act3 = await _load(_act3Key, Act3State.fromJson, const Act3State());
     _act4 = await _load(_act4Key, Act4State.fromJson, const Act4State());
+    // 묶음 99 #518: 길의 단서로 (지금 계정 한 번 — 중간 보스를 쓰러뜨렸으면 ①, 걸음은 0부터)
+    if (_act3.opened && !_act3.has('clue99')) {
+      _clueStart();
+      await _saveJson(_act3Key, _act3.toJson());
+    }
     // 묶음 59: 이미 3막을 끝낸 계정은 4막이 열림 (4막 기록이 없어도 그대로, #124)
     if (_act3.has('act3End') && !_act4.opened) {
       _act4 = _act4.copyWith(opened: true, chapter: 1, chapterSteps: _history.fold<int>(0, (t, r) => t + r.steps));
@@ -1145,8 +1150,9 @@ class AppController extends ChangeNotifier {
   Act2State _act2 = const Act2State();
   bool _act2Ready = false;
 
-  /// 묶음 98 #505: 지역 일로 길이 크게 줄었을 때 위 알림 한 번
-  String? _roadNotice;
+  /// 묶음 99 #518: 길의 단서 셋이 다 모였을 때 큰 알림 한 번 · 호위에서 붙은 싸움 (이기면 금화)
+  String? _roadFound;
+  int? _cartAmbush;
 
   static const _nearKey = 'nearAnchor';
   String? _nearDay;

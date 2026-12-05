@@ -1,6 +1,29 @@
 part of '../app_controller.dart';
 
 /// 3막 필드 싸움 결과
+/// 묶음 99 #518: 마차 임무 결과
+class CartResult {
+  const CartResult({
+    required this.kind,
+    this.gold = 0,
+    this.mats = const {},
+    this.gear,
+    this.clue = false,
+    this.hidden = false,
+    this.ambush = false,
+    this.lines = const [],
+  });
+
+  final String kind;
+  final int gold;
+  final Map<MaterialId, int> mats;
+  final EquipItem? gear;
+  final bool clue;
+  final bool hidden;
+  final bool ambush;
+  final List<String> lines;
+}
+
 class Act3FightResult {
   const Act3FightResult({
     required this.won,
@@ -90,7 +113,7 @@ extension Act3Ops on AppController {
           tickets: _act3.tickets + Act3Rules.ticketStarter,
           allies: [story(StoryAlly.lian), story(StoryAlly.garen)],
           party: const ['lian', 'garen'],
-        );
+        ).flag('clue99');
         await _saveAct3();
         _notify();
       });
@@ -170,7 +193,7 @@ extension Act3Ops on AppController {
   int get journeyEnergy => _act3.energy;
   int get recruitTickets => _act3.tickets;
 
-  /// 다음 지역 길 (걸은 걸음 · 필요한 걸음 · 다음 지역 · 레벨이 되는지)
+  /// 다음 지역 길 (「또는 걸어서」 걸음 · 필요한 걸음 · 다음 지역 · 레벨이 되는지)
   ({int steps, int need, RegionInfo? next, bool levelOk}) get road {
     final i = _act3.region + 1;
     final next = i < Act3Rules.regions.length ? Act3Rules.regions[i] : null;
@@ -184,15 +207,34 @@ extension Act3Ops on AppController {
 
   RegionInfo get currentRegion => Act3Rules.regions[_act3.region.clamp(0, 4)];
 
-  // ───────────── 묶음 98 #505: 길 채우기 (걷기 · 싸움 · 지역 일 · 펫 · 마차)
+  // ───────────── 묶음 99 #518: 길의 단서 3개 (또는 걸어서 2만 보) · 마차 임무
 
   /// 다음 지역 길이 남아 있는지 (마지막 지역이면 길이 없음)
   bool get _roadOpen => _act3.opened && road.next != null;
 
-  /// 오늘 채운 길 (방법마다 걸음)
+  /// 지금 지역에서 찾은 단서 (1 이야기 · 2 탐색 · 3 마차)
+  String _clueKey(int n, [Region? r]) => 'clue:${(r ?? currentRegion.id).name}:$n';
+  bool clueFound(int n, [Region? r]) => _act3.has(_clueKey(n, r));
+  int get cluesFound => [for (var n = 1; n <= Act3Rules.clueCount; n++) if (clueFound(n)) n].length;
+
+  /// 단서 하나를 찾음 — 셋 다 모이면 큰 알림 한 번
+  void _findClue(int n) {
+    if (!_roadOpen || clueFound(n)) return;
+    _act3 = _act3.flag(_clueKey(n));
+    if (cluesFound >= Act3Rules.clueCount) _roadFound = '${road.next!.name} 가는 길을 찾았어요!';
+  }
+
+  /// 단서 셋이 다 모였을 때 큰 알림 (한 번)
+  String? takeRoadFound() {
+    final n = _roadFound;
+    _roadFound = null;
+    return n;
+  }
+
+  /// 오늘 채운 「또는 걸어서」 (방법마다 걸음)
   Map<String, int> get roadToday => _act3.roadDay == _a3Day ? _act3.roadLog : const {};
 
-  /// 길에 [n]걸음을 더함 (저장은 부르는 쪽에서)
+  /// 「또는 걸어서」 막대에 [n]걸음을 더함 (저장은 부르는 쪽에서)
   void _addRoad(String src, int n) {
     if (n <= 0) return;
     final log = _act3.roadDay == _a3Day ? {..._act3.roadLog} : <String, int>{};
@@ -200,48 +242,149 @@ extension Act3Ops on AppController {
     _act3 = _act3.copyWith(roadSteps: _act3.roadSteps + n, roadDay: _a3Day, roadLog: log);
   }
 
-  /// 지역의 일 (처음 한 번만) — 위 알림 「○○ 가는 길이 ○보 줄었어요」
-  bool _roadOnce(String key, int n) {
-    if (!_roadOpen || n <= 0 || _act3.has('road:$key')) return false;
-    _act3 = _act3.flag('road:$key');
-    _addRoad(Act3Rules.srcRegion, n);
-    final next = road.next!;
-    _roadNotice = '${next.name} 가는 길이 ${comma(n)}보 줄었어요';
-    return true;
+  /// 지금 계정: 처음 한 번 — 이미 쓰러뜨린 중간 보스면 단서 ①, 걸음은 0부터
+  void _clueStart() {
+    if (_act3.has('clue99') || !_act3.opened) return;
+    final reg = RegionRules.of(currentRegion.id);
+    final midDone = reg == null
+        ? _act3.floorBest > 3 || baldrinLit
+        : regionFloorNow(reg) > 3 || regionLit(currentRegion.id);
+    _act3 = _act3.copyWith(roadSteps: 0).flag('clue99');
+    if (midDone && road.next != null) _act3 = _act3.flag(_clueKey(Act3Rules.clueStory));
   }
 
-  /// 위 알림 한 번 (없으면 null)
-  String? takeRoadNotice() {
-    final n = _roadNotice;
-    _roadNotice = null;
-    return n;
-  }
+  // ───────────── 마차 임무 (탐색 · 호위)
 
-  /// 마차 타기: 하루 한 번 금화
   int get cartGold => Act3Rules.cartGold(_act3.region);
-  bool get cartRiddenToday => _act3.cartDay == _a3Day;
-  bool get canRideCart => _roadOpen && !cartRiddenToday && player.gold >= cartGold;
+  int get cartRunsToday => _act3.cartDay == _a3Day ? _act3.cartRuns : 0;
+  Map<String, Object?>? get cartJob => _act3.cartJob;
+  bool get cartAway => _act3.cartJob != null;
+  DateTime? get cartReadyAt => switch (_act3.cartJob?['readyAt']) {
+        final String t => DateTime.tryParse(t),
+        _ => null,
+      };
+  bool get cartReady => cartAway && !(cartReadyAt?.isAfter(_clock()) ?? false);
+  String? get cartKind => _act3.cartJob?['kind'] as String?;
 
-  Future<bool> rideCart() => _serial(() async {
-        if (!canRideCart) return false;
+  /// 마차 임무에 나가 있는 동료 (돌아올 때까지 그 지역 싸움에 못 데려감)
+  Set<String> get cartAllies => {...((_act3.cartJob?['allies'] as List?) ?? const []).map((e) => '$e')};
+
+  /// 지금 보낼 수 있는지 (이유가 있으면 그 줄)
+  String? cartBlock(String kind, List<String> allies) {
+    if (!_act3.opened) return '3막에서 쓸 수 있어요';
+    if (cartAway) return '마차가 아직 돌아오지 않았어요';
+    if (cartRunsToday >= Act3Rules.cartPerDay) return '오늘 마차는 다 썼어요 · 내일 또';
+    final need = kind == 'explore' ? 1 : 2;
+    if (allies.isEmpty || allies.length > need) return kind == 'explore' ? '동료 한 명을 골라요' : '동료를 한두 명 골라요';
+    if (player.gold < cartGold) return '금화가 모자라요';
+    return null;
+  }
+
+  Future<bool> sendCart(String kind, List<String> allies) => _serial(() async {
+        if (cartBlock(kind, allies) != null) return false;
         final t = await _todayRecord();
         await _save(t.copyWith(spends: DailyRecord.addCounts(t.spends, {Wallet.gold: cartGold})));
-        _act3 = _act3.copyWith(cartDay: _a3Day);
-        _addRoad(Act3Rules.srcCart, Act3Rules.roadCart);
+        final back = _clock().add(kind == 'explore' ? Act3Rules.cartExplore : Act3Rules.cartEscort);
+        _act3 = _act3.copyWith(
+          cartDay: _a3Day,
+          cartRuns: cartRunsToday + 1,
+          cartJob: {
+            'kind': kind,
+            'allies': allies,
+            'region': _act3.region,
+            'readyAt': back.toIso8601String(),
+          },
+        );
         await _saveAct3();
         _notify();
         return true;
       });
 
-  /// 펫 원정을 보낼 때 (거리만큼 · 하루 한도)
-  Future<void> _roadPetSent(double distanceM, {required bool fly}) async {
-    if (!_roadOpen) return;
-    final left = Act3Rules.roadPetDay - (roadToday[Act3Rules.srcPet] ?? 0);
-    final n = math.min(left, Act3Rules.roadPet(distanceM, fly: fly));
-    if (n <= 0) return;
-    _addRoad(Act3Rules.srcPet, n);
-    await _saveAct3();
-  }
+  /// 「⚡ 바로」 마석 (원정과 같은 값)
+  int get cartRushCost => VitalRules.rushCost(math.max(0, (cartReadyAt ?? _clock()).difference(_clock()).inSeconds));
+
+  Future<bool> rushCart() => _serial(() async {
+        if (!cartAway || cartReady) return false;
+        final cost = cartRushCost;
+        if (player.manaStones < cost) return false;
+        final t = await _todayRecord();
+        await _save(t.copyWith(spends: DailyRecord.addCounts(t.spends, {Wallet.manaStone: cost})));
+        _act3 = _act3.copyWith(cartJob: {..._act3.cartJob!, 'readyAt': _clock().toIso8601String()});
+        await _saveAct3();
+        _notify();
+        return true;
+      });
+
+  /// 돌아온 마차를 맞음 — 결과 줄들 · 가끔 호위에서 싸움 한 번
+  Future<CartResult?> collectCart() => _serial(() async {
+        final job = _act3.cartJob;
+        if (job == null || !cartReady) return null;
+        final kind = job['kind'] as String? ?? 'explore';
+        final ri = ((job['region'] as num?) ?? _act3.region).toInt();
+        final lines = <String>[];
+        var gold = 0;
+        final mats = <MaterialId, int>{};
+        EquipItem? gear;
+        var clue = false, hidden = false, ambush = false;
+        _act3 = _act3.copyWith(clearCartJob: true);
+        if (kind == 'explore') {
+          // 단서 ③ (아직 없으면 높은 확률)
+          if (ri == _act3.region && _roadOpen && !clueFound(Act3Rules.clueCart) &&
+              _random.nextDouble() < Act3Rules.clueCartChance) {
+            _findClue(Act3Rules.clueCart);
+            clue = true;
+            lines.add('길의 단서를 찾았어요');
+          }
+          final reg = RegionRules.of(Act3Rules.regions[ri].id);
+          final mat = reg?.weaponMat ?? MaterialId.hollowPlate;
+          mats[mat] = 1;
+          mats[HarvestRules.mainOre(oreAct)] = Act3Rules.cartExploreMats;
+          if (reg != null && !_rh(reg, 'hidden') && _random.nextDouble() < Act3Rules.cartHiddenChance) {
+            _act3 = _act3.flag(_rk(reg, 'hidden'));
+            hidden = true;
+            lines.add('숨은 장소를 찾았어요');
+          }
+        } else {
+          final n = ((job['allies'] as List?) ?? const []).length;
+          gold = Act3Rules.cartEscortGold(ri, n);
+          // 묶음 98 #505 걸음 의뢰 → 마차 호위
+          for (final r in RegionRules.all) {
+            for (final q in r.quests) {
+              if (q.kind == RQKind.escort && questState(q) == 1 && questProg(q) < q.target) {
+                _act3 = _act3.copyWith(prog: {..._act3.prog, q.id: questProg(q) + 1});
+                lines.add('「${q.title}」 호위 ${questProg(q)} / ${q.target}');
+              }
+            }
+          }
+          ambush = _random.nextDouble() < Act3Rules.cartAmbushChance;
+          if (ambush) _cartAmbush = Act3Rules.cartAmbushGold(ri);
+        }
+        _addRoad(Act3Rules.srcCart, Act3Rules.roadCart);
+        await _saveAct3();
+        if (gold > 0 || mats.isNotEmpty) await _grant(gold, 0, mats, title: '마차 임무');
+        if (kind != 'explore' && _random.nextDouble() < Act3Rules.cartEscortGear) {
+          gear = await _a3Normal(RegionRules.of(Act3Rules.regions[ri].id));
+        }
+        _notify();
+        return CartResult(
+          kind: kind,
+          gold: gold,
+          mats: mats,
+          gear: gear,
+          clue: clue,
+          hidden: hidden,
+          ambush: ambush,
+          lines: lines,
+        );
+      });
+
+  /// 호위에서 돌아와 싸움 한 번 (이기면 금화 더) — 그 지역 첫 필드
+  String? get cartAmbushPlace => _cartAmbush == null
+      ? null
+      : currentRegion.places.where((p) => p.kind == SpotKind.field).firstOrNull?.id;
+
+  /// 호위 싸움을 그만둠 (지거나 나가면)
+  void dropCartAmbush() => _cartAmbush = null;
 
   /// 광고로 모집권 (하루 1장)
   bool get canAdTicket => adsReady && act3Open && _act3.adDay != _a3Day;
@@ -271,6 +414,12 @@ extension Act3Ops on AppController {
   List<AllyData> get partyAllies => [
         for (final id in _act3.party)
           if (_act3.ally(id) case final a?) a,
+      ];
+
+  /// 묶음 99 #518: 싸움에 데려가는 동료 (마차 임무에 나간 동료는 빠짐)
+  List<AllyData> get fightAllies => [
+        for (final a in partyAllies)
+          if (!cartAllies.contains(a.id)) a,
       ];
 
   /// 이름 없는 동료 보유 한도: 처음 4 · 리안과 친해질 때마다 +1 (최대 +3)
@@ -437,7 +586,7 @@ extension Act3Ops on AppController {
     if (n <= 0) return;
     var s = _act3;
     var changed = false;
-    for (final a in partyAllies.take(take)) {
+    for (final a in fightAllies.take(take)) {
       if (a.gear.isEmpty) continue;
       final gear = <EquipItem>[];
       for (final g in a.gear) {
@@ -742,7 +891,7 @@ extension Act3Ops on AppController {
                 key: sk.name, name: JobRules.skill(sk).name, mp: cost, attack: JobRules.skill(sk).attack, power: power),
       ],
       allies: [
-        for (final a in partyAllies.take(2))
+        for (final a in fightAllies.take(2))
           if (battleAlly(a) case final x)
             LampAlly(
               name: x.name,
@@ -813,7 +962,7 @@ extension Act3Ops on AppController {
       weaponPotion: weaponPotionElement,
       telegraphs: true,
       heroSkills: true,
-      allies: [for (final a in partyAllies) battleAlly(a)],
+      allies: [for (final a in fightAllies) battleAlly(a)],
     )));
   }
 
@@ -855,24 +1004,27 @@ extension Act3Ops on AppController {
             A3Kind.den => Act3Rules.hiddenTune[ri],
             _ => 1.0,
           };
+    // 묶음 99 #516: 지역마다 +7% (필드 · 요새 층 · 등불 · 중간 · 숨은 보스 모두)
+    final power = Act3Rules.regionPower(ri);
     return Foe(
       monster: m,
-      maxHp: math.max(1, (b.maxHp * hpX * scale * tune).round()),
-      attack: math.max(1, (b.attack * atkX * (1 + (scale - 1) / 2) * tune).round()),
+      maxHp: math.max(1, (b.maxHp * hpX * scale * tune * power).round()),
+      attack: math.max(1, (b.attack * atkX * (1 + (scale - 1) / 2) * tune * power).round()),
       defense: b.defense,
       speed: b.speed,
     );
   }
 
   /// 장비 하나를 굴려 가방(넘치면 우편)으로
-  Future<EquipItem> _a3Gear(EquipBase base, {bool rare = false, Element? element}) async {
+  Future<EquipItem> _a3Gear(EquipBase base, {bool rare = false, Element? element, MonsterId? monster}) async {
     final grade = EquipmentRules.rollGrade(_random, rare: rare);
     final a = _armory;
     final item = EquipItem(
       uid: 'eq${a.nextId}',
       base: base,
       grade: grade,
-      extras: EquipmentRules.rollExtras(grade, _random),
+      // 묶음 99 #513: 3막 장비는 3막 표 · 그 몬스터가 잘 주는 능력
+      extras: EquipmentRules.rollExtras(grade, _random, act: 3, monster: monster),
       element: element ?? (base == EquipBase.baldrinWeapon ? Element.light : null),
     );
     await _saveArmory(a.copyWith(nextId: a.nextId + 1));
@@ -883,9 +1035,9 @@ extension Act3Ops on AppController {
     return item;
   }
 
-  Future<EquipItem> _a3Normal([RegionContent? r]) {
+  Future<EquipItem> _a3Normal([RegionContent? r, MonsterId? monster]) {
     final pool = r?.gear ?? Act3Rules.baldrinGear;
-    return _a3Gear(pool[_random.nextInt(pool.length)], element: r?.weaponElement);
+    return _a3Gear(pool[_random.nextInt(pool.length)], element: r?.weaponElement, monster: monster);
   }
 
   /// 이름 있는 장비 하나 (아직 없는 것 먼저)
@@ -913,6 +1065,7 @@ extension Act3Ops on AppController {
         await _wear(wear);
         await _wearAllies(wear + (battle.phase != BattlePhase.cleared ? RuleConstants.defeatExtraWear : 0));
         if (battle.phase != BattlePhase.cleared) {
+          _cartAmbush = null; // 묶음 99 #518: 호위 싸움에서 지면 보상 없음
           await _defeated();
           _notify();
           return const Act3FightResult(won: false);
@@ -935,7 +1088,13 @@ extension Act3Ops on AppController {
       _ => Act3Rules.fieldExp * count,
     };
     // 묶음 66 #265: 잡는 순간의 레벨만큼 (숨김) · 묶음 98 #502: 3막은 기본값 약 40% 낮게
-    final exp = (exp0 * Act3Rules.expCut * WalkRewardRules.huntMult(player.level.level)).round();
+    // 묶음 99 #516: 경험치도 지역 배율 (금화는 아님)
+    final exp = (exp0 *
+            Act3Rules.expCut *
+            Act3Rules.regionPower(reg?.region.index ?? 0) *
+            WalkRewardRules.huntMult(player.level.level) *
+            (1 + gear.exOf(ExtraRules.exp)))
+        .round();
     var gold = boss
         ? BaldrinRules.bossGoldMin + _random.nextInt(BaldrinRules.bossGoldMax - BaldrinRules.bossGoldMin + 1)
         : Act3Rules.fieldGoldMin + _random.nextInt(Act3Rules.fieldGoldMax - Act3Rules.fieldGoldMin + 1);
@@ -943,6 +1102,8 @@ extension Act3Ops on AppController {
     if (_armory.items.any((i) => i.base == EquipBase.uniqBlackLantern && _armory.isWorn(i))) {
       gold = (gold * (1 + RegionRules.blackLanternGold)).round();
     }
+    // 묶음 99 #513: 장비 「금화」
+    gold = (gold * (1 + gear.exOf(ExtraRules.gold))).round();
     final today = await _todayRecord();
     await _save(today.copyWith(
       gains: DailyRecord.addCounts(today.gains, {'exp': exp, Wallet.gold: gold}),
@@ -958,7 +1119,7 @@ extension Act3Ops on AppController {
       _ => Act3Rules.gearDrop,
     };
     for (var k = 0; k < (extraLoot ? 2 : 1); k++) {
-      if (_random.nextDouble() < gearChance) items.add(await _a3Normal(reg));
+      if (_random.nextDouble() < gearChance * (1 + gear.exOf(ExtraRules.drop))) items.add(await _a3Normal(reg, first));
     }
     // 이름 있는 장비 (아주 드물게, 숨은 보스는 처음 한 번 꼭)
     final firstDen = e.kind == A3Kind.den && !_act3.has(reg == null ? 'denBoss' : '${reg.prefix}:hiddenBoss');
@@ -989,7 +1150,7 @@ extension Act3Ops on AppController {
     var s = _act3;
     for (final id in s.party) {
       final a = s.ally(id);
-      if (a == null) continue;
+      if (a == null || cartAllies.contains(id)) continue;
       // 묶음 97 #485: 뒤처진 동료는 배수 (보스 3배와 곱함)
       var lv = a.level,
           xp = a.exp + Act3Rules.allyExpField * (boss ? 3 : 1) * Act3Rules.allyCatchUp(a.level, player.level.level);
@@ -1092,7 +1253,7 @@ extension Act3Ops on AppController {
       }
     }
     if (tickets > 0) _act3 = _act3.copyWith(tickets: _act3.tickets + tickets);
-    // 묶음 98 #505: 이기면 길을 조금 (보스는 더) · 등불 · 숨은 보스 처음이면 크게 (지역 일)
+    // 묶음 98 #505 · 99 #518: 이기면 「또는 걸어서」 막대를 조금 (보스는 더) · 단서 ① 중간 보스 · ② 필드 낡은 이정표
     var roadGot = 0;
     if (_roadOpen) {
       roadGot = switch (e.kind) {
@@ -1103,9 +1264,24 @@ extension Act3Ops on AppController {
         _ => Act3Rules.roadFieldWin,
       };
       _addRoad(Act3Rules.srcFight, roadGot);
-      final rk = currentRegion.id.name;
-      if (e.kind == A3Kind.lamp) _roadOnce('lamp:$rk', Act3Rules.roadLampFirst);
-      if (e.kind == A3Kind.den) _roadOnce('den:$rk', Act3Rules.roadDenFirst);
+      if (e.kind == A3Kind.mid) _findClue(Act3Rules.clueStory);
+      final place = e.place;
+      if (!e.kind.boss && e.kind != A3Kind.floor && place != null && !clueFound(Act3Rules.clueSearch)) {
+        final roll = 'clueRoll:$place:$_a3Day';
+        if (!_act3.has(roll)) {
+          _act3 = _act3.flag(roll);
+          if (_random.nextDouble() < Act3Rules.clueSearchChance) {
+            _findClue(Act3Rules.clueSearch);
+            lines.add('낡은 이정표를 찾았어요 · 길의 단서');
+          }
+        }
+      }
+    }
+    // 마차 호위에서 돌아와 붙은 싸움을 이기면 금화 더
+    if (_cartAmbush case final bonus?) {
+      _cartAmbush = null;
+      await _grant(bonus, 0, const {}, title: '마차 호위');
+      lines.add('수레를 지켜 냈어요 · 금화 +$bonus');
     }
     // 묶음 97 #488: 책장 · 조각 (보통 싸움 = 책장 · 밤 그림자 걸음, 보스 = 유성 베기, 요새 층 · 등불 = 수호의 맹세)
     final book = <MaterialId, int>{};

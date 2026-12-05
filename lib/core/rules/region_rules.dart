@@ -41,8 +41,11 @@ enum RQKind {
   /// 서로 다른 재료 [target]가지 (종류마다 2개) 건네기
   mats,
 
-  /// 받은 뒤 걸음
+  /// 받은 뒤 걸음 (묶음 99 #518: 3막 의뢰에서는 쓰지 않음)
   walk,
+
+  /// 묶음 99 #518: 마차 호위 [target]번 다녀오기
+  escort,
 
   /// 그 지역 중간 보스 쓰러뜨리기
   boss,
@@ -527,9 +530,9 @@ abstract final class RegionRules {
           ask: '니아: 금고 4층에 내 빚 문서가 있어. 그걸 태워야 진짜 자유야.',
           task: '지하 금고 4층 빛 병 보관실까지 가기', line: '니아가 빚 문서를 찾아 불태웠어요',
           done: '니아: …다 탔다. 이제 아무한테도 안 빌렸어. 고마워. 내 그림자 급소, 이제 너희를 위해 쓸게.'),
-      RQuest(id: 'sel_barkan', ally: StoryAlly.barkan, title: '상단의 깃발', kind: RQKind.walk, place: 'selenia_town', target: 5000,
-          ask: '바르칸: 장터 한가운데에 미나 할매 깃발을 다시 꽂고 싶네. 장터를 한 바퀴 같이 걸어 주겠나?',
-          task: '깃발을 들고 5,000보 걷기', line: '',
+      RQuest(id: 'sel_barkan', ally: StoryAlly.barkan, title: '상단의 깃발', kind: RQKind.escort, place: 'selenia_town', target: 1,
+          ask: '바르칸: 장터 한가운데에 미나 할매 깃발을 다시 꽂고 싶네. 깃발을 실은 상단 수레를 한 번만 지켜 주겠나?',
+          task: '깃발 수레를 마차 호위로 1번 지키기', line: '',
           done: '바르칸: 허허! 깃발이 바람을 탔군. 미나 할매가 봤으면 좋아했을 거야. 내 분노, 이제 제대로 쓰겠네.'),
     ],
     hidden: RHidden(
@@ -668,9 +671,9 @@ abstract final class RegionRules {
           ask: '(엘라가 뿌리 미궁을 가리키고, 거미 모양을 그려요.)',
           task: '뿌리 미궁 3층 거미 여왕 쓰러뜨리기', line: '거미 여왕을 쓰러뜨리자 엘라가 그림을 그려요',
           done: '(엘라가 맹세단 복장을 자세히 그려 줘요. 감긴 눈 망토, 그리고 왕관을 쓴 그림자 하나.)'),
-      RQuest(id: 'elo_popo', ally: StoryAlly.popo, title: '다시 핀 첫 꽃', kind: RQKind.walk, place: 'elowin_town', target: 5000,
-          ask: '포포: 제가 태어난 꽃자리에 꽃을 피우고 싶어요! 꽃은 걸음을 먹고 자라요!',
-          task: '꽃자리를 돌보며 5,000보 걷기', line: '',
+      RQuest(id: 'elo_popo', ally: StoryAlly.popo, title: '다시 핀 첫 꽃', kind: RQKind.hunt, place: 'elowin_vinepath', target: 4,
+          ask: '포포: 제가 태어난 꽃자리에 꽃을 피우고 싶어요! 그런데 덩굴 숲길 몬스터들이 자꾸 꽃자리를 밟아요!',
+          task: '잿빛 덩굴 숲길에서 4번 이기기', line: '',
           done: '포포: 피었다! 피었어요! …고마워요. 이제 숲의 깨어남, 진짜로 쓸 수 있어요!'),
     ],
     hidden: RHidden(
@@ -806,9 +809,9 @@ abstract final class RegionRules {
           ask: '지하 묘지 깊은 곳에 오르벤의 장부가 있습니다. 광신도들이 지키고 있어요.',
           task: '왕실 지하 묘지에서 광신도를 물리치고 장부 찾기', line: '맹세단 장부 한 쪽을 찾았어요',
           done: '…「마지막 불을 꺼서 모든 빛을 하나로」. 오르벤은 성소의 마지막 불을 노립니다.'),
-      RQuest(id: 'mor_homes', giver: 'king', title: '나눠진 빛 다섯 집', kind: RQKind.walk, place: 'morval_town', target: 6000,
-          ask: '아랫마을 다섯 집에 빛을 나르고 싶다. 걸음이 많이 드는 일이니, 함께 걸어 다오.',
-          task: '빛을 나르며 6,000보 걷기', line: '',
+      RQuest(id: 'mor_homes', giver: 'king', title: '나눠진 빛 다섯 집', kind: RQKind.escort, place: 'morval_town', target: 2,
+          ask: '아랫마을 다섯 집에 빛을 나르고 싶다. 빛을 실은 수레가 무사히 가도록 지켜 다오.',
+          task: '빛 수레를 마차 호위로 2번 지키기', line: '',
           done: '다섯 집에 불이 켜졌다. 나누니 번지는구나. 고맙다.'),
       RQuest(id: 'mor_sera', ally: StoryAlly.sera, title: '내려놓은 검', kind: RQKind.floor, place: 'morval_tower', target: 4,
           ask: '세라: 떠날 때 버린 검이 근위대 회랑에 있을 거다. 되찾아 다오.',
@@ -941,10 +944,10 @@ abstract final class RegionRules {
           ask: '순례길 표식돌이 다 쓰러졌어요. 샐러맨더들이 둘레에 몰려 있어요.',
           task: '재가 내리는 순례길에서 표식돌 세우기', line: '표식돌 하나를 다시 세웠어요',
           done: '순례자들이 다시 길을 찾을 수 있겠어요. 고마워요.'),
-      RQuest(id: 'aur_record', giver: 'tess', title: '다섯 불의 기록', kind: RQKind.walk, place: 'aurel_town', target: 8000,
+      RQuest(id: 'aur_record', giver: 'tess', title: '다섯 불의 기록', kind: RQKind.escort, place: 'aurel_town', target: 2,
           embers: true,
-          ask: '다섯 지역의 작은 불씨를 모아 주세요. 지역에 들어서면 그곳 불씨가 저절로 모이고, 오가며 걸으면 기록이 채워져요.',
-          task: '다섯 지역에 들어가 불씨 모으기 · 오가며 8,000보 걷기', line: '',
+          ask: '다섯 지역의 작은 불씨를 모아 주세요. 지역에 들어서면 그곳 불씨가 저절로 모이고, 기록 수레가 오가면 기록이 채워져요.',
+          task: '다섯 지역에 들어가 불씨 모으기 · 기록 수레를 마차 호위로 2번 지키기', line: '',
           done: '다섯 불씨가 모였어요. 기록이 완성됐어요. 당신 이름을 맨 위에 적을게요.'),
       RQuest(id: 'aur_hammer', giver: 'cord', title: '스승의 망치', kind: RQKind.hunt, place: 'aurel_lava', target: 2,
           ask: '용암 협곡에 내 망치를 떨어뜨렸다. 이프리트들이 망치를 장난감 삼고 있지.',
@@ -954,9 +957,9 @@ abstract final class RegionRules {
           ask: '테오 형이 그러는데요, 근원 3층 용을 풀어 주고 싶대요. 나쁜 용이 아니래요!',
           task: '여명의 근원 3층 새끼 레드 드래곤 쓰러뜨리기', line: '새끼 용의 목줄이 끊어졌어요',
           done: '용이 날아갔대요! 테오 형이 웃었대요! 형 웃는 거 처음 봤대요!'),
-      RQuest(id: 'aur_teo', ally: StoryAlly.teo, title: '어머니의 수프', kind: RQKind.walk, place: 'aurel_town', target: 3000,
-          ask: '테오: 어머니께 돌아가서 수프를 같이 끓이고 싶어. 아르카까지 함께 걸어 줄래?',
-          task: '테오와 아르카로 3,000보 걷기', line: '',
+      RQuest(id: 'aur_teo', ally: StoryAlly.teo, title: '어머니의 수프', kind: RQKind.hunt, place: 'aurel_pilgrim', target: 3,
+          ask: '테오: 어머니께 돌아가서 수프를 같이 끓이고 싶어. 순례길 몬스터부터 치워 줄래?',
+          task: '재가 내리는 순례길에서 3번 이기기', line: '',
           done: '테오: 어머니 수프, 여전히 최고야. …고마워. 문을 지킨 창, 이제 너희를 위해 들게.'),
     ],
     hidden: RHidden(

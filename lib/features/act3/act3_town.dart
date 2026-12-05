@@ -162,14 +162,11 @@ class _TownScreenState extends State<TownScreen> {
       if (q.giver == r && c.sideReady(q.id)) {
         final ok = await c.reportSide(q.id);
         if (!context.mounted || !ok) return;
-        // 묶음 98 #505: 지역 퀘스트로 길이 크게 줄었으면 (위 알림은 대화 뒤)
-        final road = c.takeRoadNotice();
         await showTalk(context, c, [(r.name, q.done)]);
         if (context.mounted) {
           showTopNotice(context,
               '「${q.title}」 끝 · 모집권 +${BaldrinRules.sideTickets} · 금화 +${BaldrinRules.sideGold}');
         }
-        if (road != null && context.mounted) showTopNoticeQueued(context, road, icon: Icons.directions_walk_rounded);
         return;
       }
     }
@@ -549,13 +546,10 @@ class _TownScreenState extends State<TownScreen> {
               onPressed: () async {
                 final ok = await c.reportSide(SideQuest.roster);
                 if (!ok || !context.mounted) return;
-                // 묶음 98 #505: 지역 퀘스트로 길이 크게 줄었으면 (위 알림은 대화 뒤)
-                final road = c.takeRoadNotice();
                 await showTalk(context, c, [
                   ('garen', BaldrinRules.side(SideQuest.roster).done.replaceFirst('가렌: ', '')),
                 ]);
                 if (context.mounted) showTopNotice(context, '가렌 스킬 ④ 「신병 다섯의 함성」을 열 수 있어요');
-                if (road != null && context.mounted) showTopNoticeQueued(context, road, icon: Icons.directions_walk_rounded);
               },
             ),
           ],

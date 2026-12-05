@@ -108,6 +108,9 @@ extension BattleOps on AppController {
     final tiredMana = tired ? mana - _tiredCut(mana) : 0;
     exp -= tiredExp;
     mana -= tiredMana;
+    // 묶음 99 #513: 장비 「경험치」 (기록 밖 몫으로 더함)
+    final gearExp = (exp * gear.exOf(ExtraRules.exp)).round();
+    exp += gearExp;
     _battleEgg = null; // 묶음 75 #327: 이번 전투에서 얻은 알만
     if (run.cleared && _pets.farewellDone) {
       await _maybeEgg(PetRules.dungeonEggChance, 'dungeon');
@@ -162,8 +165,10 @@ extension BattleOps on AppController {
       dungeonRuns: [...today.dungeonRuns, run],
       purifiedMonsterIds: _addMonsters(today, battle.purified),
       huntCounts: _addCounts(today, battle.purified),
-      gains: DailyRecord.addCounts(today.gains,
-          HuntReward.ledger(materials: mats)),
+      gains: DailyRecord.addCounts(today.gains, {
+        ...HuntReward.ledger(materials: mats),
+        if (gearExp > 0) 'exp': gearExp,
+      }),
       counters: DailyRecord.addCounts(today.counters, {
         if (FieldMonsterRules.isNight(_clock()))
           'nightHunts': battle.purified.length,

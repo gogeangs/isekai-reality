@@ -13,6 +13,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../town/material_view.dart';
 import '../alchemy/alchemy_screen.dart' show ProcessPanel;
+import '../alchemy/craft_grid.dart';
 import '../alchemy/convert_panel.dart' show LockedJobPanel;
 import 'boss_gear_tab.dart';
 import 'equipment_view.dart';
@@ -52,6 +53,9 @@ class _SmithyScreenState extends State<SmithyScreen> {
 
   /// 만들기 탭 부위 칩 (null = 전체)
   EquipSlot? _slot;
+
+  /// 묶음 99 #512: 만들기 탭의 장비 단계 (철이 지금 목록)
+  GearTier _tier = GearTier.iron;
 
   /// 속성 탭: 「바꾸기」를 펼친 장비 · 고른 속성 · 「더 보기」를 연 장비
   final _changing = <String>{};
@@ -192,7 +196,58 @@ class _SmithyScreenState extends State<SmithyScreen> {
 
   // ───────────────────────── 만들기 (#221)
 
+  /// 묶음 99 #512: 단계 칩 한 줄
+  Widget _tierChips() => Row(key: const Key('tierChips'), children: [
+        for (final t in GearTier.values) ...[
+          Expanded(
+            child: _TierChip(
+              key: Key('tierChip_${t.name}'),
+              tier: t,
+              open: c.tierOpen(t),
+              selected: _tier == t,
+              onTap: () {
+                if (!c.tierOpen(t)) {
+                  _snack('${t.label} 장비는 ${t.lockLine} 만들 수 있어요');
+                  return;
+                }
+                setState(() => _tier = t);
+              },
+            ),
+          ),
+          if (t != GearTier.mithril) const SizedBox(width: 6),
+        ],
+      ]);
+
+  /// 묶음 99 #512: 은 · 흑철 · 미스릴 — 부위 11칸 격자 (#490 칸)
+  List<Widget> _tierGrid(GearTier t) {
+    final p = c.player;
+    return [
+      KText('${t.label} 장비 · ${t.label} 주괴와 그 막 재료 · 금화로 만들어요',
+          key: const Key('tierHint'), style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+      const SizedBox(height: 8),
+      CraftGrid(key: Key('tierGrid_${t.name}'), cells: [
+        for (final info in TierGearRules.listOf(t))
+          PickCell(
+            key: Key('tierCell_${info.id.name}'),
+            icon: EquipIcon(base: info.id, size: 48),
+            name: info.name,
+            needs: [
+              for (final e in info.recipe.entries)
+                CraftNeed(MaterialIcon(e.key, size: 16), p.materialCount(e.key), e.value),
+            ],
+            gold: info.gold,
+            extra: info.statLabel,
+            ready: _ready(info),
+            onTap: () => _craftSheet(info),
+          ),
+      ]),
+    ];
+  }
+
   List<Widget> _craftTab() {
+    if (_tier != GearTier.iron && c.tierOpen(_tier)) {
+      return [_tierChips(), const SizedBox(height: 10), ..._tierGrid(_tier)];
+    }
     final recipes = [
       for (final info in EquipmentRules.all)
         if ((_slot == null || info.slot == _slot) &&
@@ -203,6 +258,8 @@ class _SmithyScreenState extends State<SmithyScreen> {
     final ready = [for (final i in recipes) if (_ready(i)) i];
     final rest = [for (final i in recipes) if (!_ready(i)) i];
     return [
+      _tierChips(),
+      const SizedBox(height: 10),
       SingleChildScrollView(
         key: const Key('slotChips'),
         scrollDirection: Axis.horizontal,

@@ -63,6 +63,8 @@ extension SmithyOps on AppController {
     // 묶음 48: 첫 무기 무료(Lv.3 안내)는 가방이 가득해도 만들 수 있게 — 안내가 막히지 않게,
     // 만들자마자 입으면 칸을 차지하지 않는다
     if (_isFreeCraft(base, rare)) return CraftCheck.ok;
+    // 묶음 99 #512: 단계 장비는 그 막 이야기가 열린 뒤
+    if (TierGearRules.tierOf(base) case final t? when !tierOpen(t)) return CraftCheck.materials;
     for (final e in info.recipe.entries) {
       if (p.materialCount(e.key) < e.value) return CraftCheck.materials;
     }
@@ -71,9 +73,13 @@ extension SmithyOps on AppController {
       if (p.materialCount(rare) < need) return CraftCheck.materials;
     }
     if (p.manaStones < info.manaStones) return CraftCheck.manaStones;
+    if (info.gold > 0 && p.gold < info.gold) return CraftCheck.gold;
     if (bagFree <= 0) return CraftCheck.bagFull;
     return CraftCheck.ok;
   }
+
+  /// 묶음 99 #512: 그 단계 장비가 열렸는지 (철은 늘, 은 2막 · 흑철 3막 · 미스릴 4막 이야기)
+  bool tierOpen(GearTier t) => oreAct >= t.act;
 
   /// 대장간에서 장비를 만든다. 만든 장비를 돌려준다 (못 만들면 null).
   Future<EquipItem?> craft(EquipBase base, {MaterialId? rare}) =>
@@ -95,6 +101,7 @@ extension SmithyOps on AppController {
         spends: DailyRecord.addCounts(today.spends, {
           ...used,
           if (info.manaStones > 0) Wallet.manaStone: info.manaStones,
+          if (info.gold > 0) Wallet.gold: info.gold,
         }),
       ));
     }
@@ -112,7 +119,8 @@ extension SmithyOps on AppController {
                     ? JobRules.masterTouchGrade *
                         skillPower(JobSkill.masterTouch)
                     : 0));
-    final extras = EquipmentRules.rollExtras(grade, _random);
+    // 묶음 99 #513: 대장간 제작 · 단계 장비도 새 표 (그 단계의 막)
+    final extras = EquipmentRules.rollExtras(grade, _random, act: TierGearRules.tierOf(base)?.act ?? 1);
     if (blade) {
       final keys = [
         for (final k in EquipmentRules.statKeys)
@@ -224,7 +232,8 @@ extension SmithyOps on AppController {
       uid: 'eq${a.nextId}',
       base: base,
       grade: grade,
-      extras: EquipmentRules.rollExtras(grade, _random),
+      // 보스 세트는 예전 5능력 (세트 효과와 겹치지 않게)
+      extras: EquipmentRules.rollExtras(grade, _random, legacy: true),
       materialsUsed: used,
       element: set.id == BossSet.sky
           ? HighlandRules.partElement(slot)
@@ -464,6 +473,16 @@ extension SmithyOps on AppController {
       var keep = 0;
       for (var i = 0; i < n; i++) {
         if (_random.nextDouble() >= JobRules.carefulSave(careful)) keep++;
+      }
+      n = keep;
+      if (n <= 0) return;
+    }
+    // 묶음 99 #513: 장비 「덜 닳음」 — 닳는 몫마다 그 확률로 빠짐
+    final less = gear.exOf(ExtraRules.wear);
+    if (less > 0) {
+      var keep = 0;
+      for (var i = 0; i < n; i++) {
+        if (_random.nextDouble() >= less) keep++;
       }
       n = keep;
       if (n <= 0) return;

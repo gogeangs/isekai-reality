@@ -281,7 +281,47 @@ class _AlchemyWorkbenchState extends State<AlchemyWorkbench> {
     final count = _count;
     if (_page >= count) _page = count - 1;
     widget.bus.current = _page;
-    // 묶음 75 #318: 이름 띠는 판마다 (가마솥은 솥 아래 「가마솥 1 / 3」 + 점, 좌우 ‹ ›)
+    // 묶음 99 #508: 모든 판 위에 같은 머리 「‹ 이름 ›」 (가마솥은 「‹ 가마솥 1 / 3 ›」 + 점) — 넘겨도 화살표는 그 자리.
+    // 그림은 화면 너비의 약 60% (큰 아이폰 약 230 · SE 약 200), 같은 상자 · 같은 아래 줄
+    final art = math.min(MediaQuery.sizeOf(context).width * 0.54, 230.0);
+    final head = _PageHead(
+      bus: widget.bus,
+      page: _page,
+      pages: count,
+      label: _page < n ? '가마솥 ${_page + 1} / $n' : _label(_page),
+      dots: _page < n
+          ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              for (var i = 0; i < n; i++)
+                GestureDetector(
+                  onTap: () => widget.bus.go(i),
+                  child: Container(
+                    key: Key('benchDot_$i'),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: i == _page ? 16 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: c.alchemy.brews[i] != null
+                          ? AppColors.goldBright
+                          : i == _page
+                              ? AppColors.gold
+                              : AppColors.gold.withValues(alpha: 0.3),
+                      borderRadius: BorderRadius.circular(4),
+                      boxShadow: c.alchemy.brews[i] != null
+                          ? const [BoxShadow(color: Color(0xCCFFD86B), blurRadius: 6)]
+                          : null,
+                    ),
+                  ),
+                ),
+            ])
+          : null,
+    );
+    return Column(children: [
+      head,
+      Expanded(child: _pagesView(n, count, art)),
+    ]);
+  }
+
+  Widget _pagesView(int n, int count, double art) {
     return PageView(
       key: const Key('benchPages'),
       controller: _pages,
@@ -291,20 +331,16 @@ class _AlchemyWorkbenchState extends State<AlchemyWorkbench> {
       }),
       children: [
         for (var i = 0; i < n; i++)
-          _CauldronPage(key: Key('cauldronPage_$i'), controller: c, slot: i, bus: widget.bus, pages: count),
+          _CauldronPage(key: Key('cauldronPage_$i'), controller: c, slot: i, bus: widget.bus, art: art),
         _StationPage(
-          bus: widget.bus,
-          page: n,
-          pages: count,
+          size: art,
           label: _label(n),
           art: 'alchemy_still',
           fallback: 'icon_alchemy',
           child: ProcessPanel(controller: c),
         ),
         _StationPage(
-          bus: widget.bus,
-          page: n + 1,
-          pages: count,
+          size: art,
           label: _label(n + 1),
           art: 'alchemy_altar',
           fallback: 'icon_convert_table',
@@ -312,9 +348,7 @@ class _AlchemyWorkbenchState extends State<AlchemyWorkbench> {
         ),
         if (c.cauldronGold != null)
           _StationPage(
-            bus: widget.bus,
-            page: n + 2,
-            pages: count,
+            size: art,
             label: _label(n + 2),
             art: 'alchemy_cauldron',
             fallback: 'icon_alchemy',
@@ -328,24 +362,39 @@ class _AlchemyWorkbenchState extends State<AlchemyWorkbench> {
 
 /// 판 머리: ‹ 이름 › (증류기 · 변환 제단 · 가마솥 하나 더)
 class _PageHead extends StatelessWidget {
-  const _PageHead({required this.bus, required this.page, required this.pages, required this.label});
+  const _PageHead({required this.bus, required this.page, required this.pages, required this.label, this.dots});
 
   final WorkbenchBus bus;
   final int page;
   final int pages;
   final String label;
 
+  /// 가마솥 판의 점 (다른 판은 null — 높이는 같게)
+  final Widget? dots;
+
   @override
-  Widget build(BuildContext context) => Row(children: [
-        _Arrow(key: const Key('benchPrev'), left: true, onTap: page > 0 ? () => bus.go(page - 1) : null),
-        Expanded(
-          child: Text(label,
-              key: const Key('benchLabel'),
-              textAlign: TextAlign.center,
-              style: AppText.title(16, color: AppColors.goldBright)),
-        ),
-        _Arrow(key: const Key('benchNext'), left: false, onTap: page < pages - 1 ? () => bus.go(page + 1) : null),
-      ]);
+  Widget build(BuildContext context) => SizedBox(
+        key: const Key('benchHead'),
+        height: 58,
+        child: Row(children: [
+          _Arrow(key: const Key('benchPrev'), left: true, onTap: page > 0 ? () => bus.go(page - 1) : null),
+          Expanded(
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label,
+                    key: const Key('benchLabel'),
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: AppText.title(16, color: AppColors.goldBright)),
+              ),
+              const SizedBox(height: 5),
+              SizedBox(height: 8, child: dots),
+            ]),
+          ),
+          _Arrow(key: const Key('benchNext'), left: false, onTap: page < pages - 1 ? () => bus.go(page + 1) : null),
+        ]),
+      );
 }
 
 /// 둥근 ‹ › 단추 (누르는 칸 44)
@@ -381,9 +430,7 @@ Widget _art(String name, String fallback, double size) => Image.asset(
 
 class _StationPage extends StatelessWidget {
   const _StationPage({
-    required this.bus,
-    required this.page,
-    required this.pages,
+    required this.size,
     required this.label,
     required this.art,
     required this.fallback,
@@ -391,9 +438,8 @@ class _StationPage extends StatelessWidget {
     this.dim = false,
   });
 
-  final WorkbenchBus bus;
-  final int page;
-  final int pages;
+  /// 그림 상자 (모든 판이 같은 크기 · 같은 아래 줄, #508)
+  final double size;
   final String label;
   final String art;
   final String fallback;
@@ -401,18 +447,21 @@ class _StationPage extends StatelessWidget {
   final bool dim;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, box) => ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-          children: [
-            _PageHead(bus: bus, page: page, pages: pages, label: label),
-            const SizedBox(height: 4),
-            Center(
-                child: Opacity(opacity: dim ? 0.45 : 1, child: _art(art, fallback, math.min(box.maxWidth * 0.5, 170)))),
-            const SizedBox(height: 8),
-            child,
-          ],
-        ),
+  Widget build(BuildContext context) => ListView(
+        key: Key('stationScroll_$art'),
+        padding: const EdgeInsets.symmetric(horizontal: 2),
+        children: [
+          Center(
+            child: SizedBox(
+              key: Key('benchArt_$art'),
+              width: size,
+              height: size,
+              child: Opacity(opacity: dim ? 0.45 : 1, child: _art(art, fallback, size)),
+            ),
+          ),
+          const SizedBox(height: 8),
+          child,
+        ],
       );
 }
 
@@ -451,14 +500,14 @@ class _Drop {
 /// 가마솥 한 칸 (묶음 75 #318 B안: 가마솥 크게)
 class _CauldronPage extends StatefulWidget {
   const _CauldronPage(
-      {super.key, required this.controller, required this.slot, required this.bus, required this.pages});
+      {super.key, required this.controller, required this.slot, required this.bus, required this.art});
 
   final AppController controller;
   final int slot;
   final WorkbenchBus bus;
 
-  /// 판 수 (가마솥 + 증류기 · 변환 제단 …)
-  final int pages;
+  /// 솥 그림 상자 (다른 판과 같은 크기, #508)
+  final double art;
 
   @override
   State<_CauldronPage> createState() => _CauldronPageState();
@@ -701,7 +750,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
               if (Materials.byName(n) case final m?) m
           ];
     return LayoutBuilder(builder: (context, box) {
-      final pot = math.max(150.0, box.maxWidth * 0.72);
+      final pot = widget.art;
       final liquid = brew == null
           ? Color.lerp(_liquidFrom, _liquid, Curves.easeOut.transform(_liquidT))!
           : (BrewForecast.of(c, brewPut).id != null
@@ -864,12 +913,14 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
           ),
         ),
       );
-      final page = widget.slot;
       final next = _nextEmpty;
       return ListView(
         key: Key('cauldronScroll_${widget.slot}'),
-        padding: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(horizontal: 2),
         children: [
+          // 묶음 99 #508: 솥 그림이 맨 위 (머리 「‹ 가마솥 1 / 3 ›」는 판 밖에 붙어 있음)
+          Center(child: potArea),
+          const SizedBox(height: 8),
           // 「만들어질 물약」 띠
           _ForecastBand(
             controller: c,
@@ -877,48 +928,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
             empty: idle && _put.isEmpty,
             boiling: !idle,
           ),
-          const SizedBox(height: 4),
-          // ‹ 가마솥 ›
-          Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-            _Arrow(key: const Key('benchPrev'), left: true, onTap: page > 0 ? () => widget.bus.go(page - 1) : null),
-            Expanded(child: Center(child: potArea)),
-            _Arrow(
-                key: const Key('benchNext'),
-                left: false,
-                onTap: page < widget.pages - 1 ? () => widget.bus.go(page + 1) : null),
-          ]),
-          // 「가마솥 1 / 3」 + 점 (끓는 가마솥은 금빛)
-          Padding(
-            padding: const EdgeInsets.only(top: 2, bottom: 6),
-            child: Column(children: [
-              Text('가마솥 ${page + 1} / $n',
-                  key: const Key('benchLabel'), style: AppText.title(14, color: AppColors.goldBright)),
-              const SizedBox(height: 4),
-              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                for (var i = 0; i < n; i++)
-                  GestureDetector(
-                    onTap: () => widget.bus.go(i),
-                    child: Container(
-                      key: Key('benchDot_$i'),
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      width: i == page ? 16 : 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: c.alchemy.brews[i] != null
-                            ? AppColors.goldBright
-                            : i == page
-                                ? AppColors.gold
-                                : AppColors.gold.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(4),
-                        boxShadow: c.alchemy.brews[i] != null
-                            ? const [BoxShadow(color: Color(0xCCFFD86B), blurRadius: 6)]
-                            : null,
-                      ),
-                    ),
-                  ),
-              ]),
-            ]),
-          ),
+          const SizedBox(height: 6),
           // ①~⑤ + ✦ (누르면 빠짐) · 묶음 94 #469: 좌우 여백 16
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),

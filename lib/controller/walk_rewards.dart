@@ -71,7 +71,9 @@ extension WalkRewardOps on AppController {
           // 묶음 97 #488: 큰 걸음 → 걸음 보상 조금 더
           final ls = commonLevel(JobSkill.bookLongStride);
           final g = lo + _random.nextInt(hi - lo + 1);
-          gifts[Wallet.gold] = (gifts[Wallet.gold] ?? 0) + (ls > 0 ? (g * (1 + JobRules.longStrideBonus(ls))).round() : g);
+          // 묶음 99 #513: 장비 「걸음 보상」
+          final wb = (ls > 0 ? JobRules.longStrideBonus(ls) : 0) + gear.exOf(ExtraRules.walk);
+          gifts[Wallet.gold] = (gifts[Wallet.gold] ?? 0) + (wb > 0 ? (g * (1 + wb)).round() : g);
           // 묶음 97 #488: 첫 걸음 상자에 낡은 책장
           if (t == 0) gifts[MaterialId.oldPage.name] = (gifts[MaterialId.oldPage.name] ?? 0) + BookDropRules.stepPages;
           for (var i = 0; i < WalkRewardRules.chestMats[t]; i++) {

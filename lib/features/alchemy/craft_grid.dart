@@ -32,6 +32,8 @@ class CraftCell extends StatelessWidget {
     this.focused = false,
     this.onTap,
     this.onDisabledTap,
+    this.onTapAt,
+    this.onDisabledTapAt,
     this.extra,
   });
 
@@ -53,6 +55,10 @@ class CraftCell extends StatelessWidget {
 
   /// 흐린 버튼을 눌렀을 때 (이유 알림)
   final VoidCallback? onDisabledTap;
+
+  /// 묶음 101 #528: 누른 칸을 함께 받는 쪽 (칸에서 재료가 날아가고 · 이유는 칸 근처에)
+  final void Function(BuildContext cell)? onTapAt;
+  final void Function(BuildContext cell)? onDisabledTapAt;
 
   /// 이름 아래 작은 한 줄 (예: 「좋음 · 최상은 마석도」)
   final String? extra;
@@ -147,10 +153,22 @@ class CraftCell extends StatelessWidget {
                 const SizedBox(height: 6),
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: ready ? null : onDisabledTap,
+                  onTap: ready
+                      ? null
+                      : onDisabledTapAt != null
+                          ? () => onDisabledTapAt!(context)
+                          : onDisabledTap,
                   child: AbsorbPointer(
                     absorbing: !ready,
-                    child: GoldButton(label: button!, height: 32, fontSize: 12.5, onPressed: ready ? onTap : null),
+                    child: GoldButton(
+                        label: button!,
+                        height: 32,
+                        fontSize: 12.5,
+                        onPressed: !ready
+                            ? null
+                            : onTapAt != null
+                                ? () => onTapAt!(context)
+                                : onTap),
                   ),
                 ),
               ],
@@ -174,6 +192,7 @@ class PickCell extends StatefulWidget {
     this.extra,
     required this.onTap,
     this.onDisabledTap,
+    this.onDisabledTapAt,
   });
 
   final Widget icon;
@@ -187,6 +206,9 @@ class PickCell extends StatefulWidget {
   final VoidCallback onTap;
   final VoidCallback? onDisabledTap;
 
+  /// 묶음 101 #528: 이유를 칸 근처에
+  final void Function(BuildContext cell)? onDisabledTapAt;
+
   @override
   State<PickCell> createState() => _PickCellState();
 }
@@ -196,7 +218,11 @@ class _PickCellState extends State<PickCell> {
 
   Future<void> _tap() async {
     if (!widget.ready) {
-      widget.onDisabledTap?.call();
+      if (widget.onDisabledTapAt != null) {
+        widget.onDisabledTapAt!(context);
+      } else {
+        widget.onDisabledTap?.call();
+      }
       return;
     }
     if (_flash) return;

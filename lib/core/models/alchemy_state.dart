@@ -235,6 +235,8 @@ class AlchemyState {
     this.saved = const [],
     this.convert,
     this.processJobs = const {},
+    this.rushAdDay,
+    this.rushAds = 0,
     this.mastery = 0,
     this.luckNoteDay,
     this.luckNoteWeek,
@@ -242,6 +244,10 @@ class AlchemyState {
 
   /// 묶음 100 #527: 가공 판마다 진행 중인 것 ('workshop' 공방 증류기 · 'smithy' 대장간)
   final Map<String, ProcessJob> processJobs;
+
+  /// 묶음 101 #529: 가공 「바로」 광고를 본 날 · 그날 본 횟수 (하루 [ProcessRules.rushAdsPerDay] 번)
+  final String? rushAdDay;
+  final int rushAds;
 
   /// 묶음 75 #326: 「우연」 레시피 쪽지를 받은 날 (하루 1장까지)
   final String? luckNoteDay;
@@ -315,6 +321,8 @@ class AlchemyState {
     ConvertJob? convert,
     bool clearConvert = false,
     Map<String, ProcessJob>? processJobs,
+    String? rushAdDay,
+    int? rushAds,
     int? mastery,
     String? luckNoteDay,
     String? luckNoteWeek,
@@ -336,6 +344,8 @@ class AlchemyState {
         saved: saved,
         convert: clearConvert ? null : (convert ?? this.convert),
         processJobs: processJobs ?? this.processJobs,
+        rushAdDay: rushAdDay ?? this.rushAdDay,
+        rushAds: rushAds ?? this.rushAds,
         mastery: mastery ?? this.mastery,
         luckNoteDay: luckNoteDay ?? this.luckNoteDay,
         luckNoteWeek: luckNoteWeek ?? this.luckNoteWeek,
@@ -370,6 +380,8 @@ class AlchemyState {
         'saved': saved,
         if (convert != null) 'convert': convert!.toJson(),
         if (processJobs.isNotEmpty) 'process': {for (final e in processJobs.entries) e.key: e.value.toJson()},
+        if (rushAdDay != null) 'rushAdDay': rushAdDay,
+        if (rushAds > 0) 'rushAds': rushAds,
         'mastery': mastery,
         if (luckNoteDay != null) 'luckNoteDay': luckNoteDay,
         if (luckNoteWeek != null) 'luckNoteWeek': luckNoteWeek,
@@ -420,6 +432,8 @@ class AlchemyState {
           for (final e in m.entries)
             if (ProcessJob.fromJson(e.value) case final p?) '${e.key}': p,
       },
+      rushAdDay: j['rushAdDay'] as String?,
+      rushAds: (j['rushAds'] as num?)?.toInt() ?? 0,
       mastery: (j['mastery'] as num?)?.toInt() ?? 0,
     );
   }

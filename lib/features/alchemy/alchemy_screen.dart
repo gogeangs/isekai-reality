@@ -1,4 +1,6 @@
 import 'dart:async';
+
+import '../../theme/bench_feedback.dart';
 import '../village/npc_header.dart';
 import '../../theme/game_sheet.dart';
 import 'package:flutter/material.dart' hide Element;
@@ -722,6 +724,9 @@ class ProcessPanel extends StatefulWidget {
 class _ProcessPanelState extends State<ProcessPanel> {
   final _focusKey = GlobalKey();
 
+  /// 묶음 101 #528: 진행 카드 (시작하면 반짝)
+  final _card = GlobalKey<BenchPulseState>();
+
   @override
   void initState() {
     super.initState();
@@ -759,7 +764,7 @@ class _ProcessPanelState extends State<ProcessPanel> {
           // 묶음 100 #527: 진행 카드 (이름 · 막대 · 남은 시간 / 다 되면 「꺼내기」 · 30분 넘는 것은 「바로」)
           if (job != null) ...[
             const SizedBox(height: 8),
-            ProcessJobCard(controller: c, smithy: widget.smithy),
+            BenchPulse(key: _card, child: ProcessJobCard(controller: c, smithy: widget.smithy)),
           ],
           const SizedBox(height: 8),
           CraftGrid(cells: [
@@ -788,17 +793,24 @@ class _ProcessPanelState extends State<ProcessPanel> {
                     ready: ok,
                     focused: focused,
                     button: '가공',
-                    onTap: () async {
+                    // 묶음 101 #528: 시작 알림 대신 칸에서 재료가 날아가고 진행 카드가 반짝
+                    onTapAt: (cell) async {
+                      final from = r.inputs.keys.isNotEmpty
+                          ? r.inputs.keys.first
+                          : r.anyOf.isNotEmpty
+                              ? r.anyOf.first
+                              : r.output;
                       final done = await c.process(r);
-                      if (!context.mounted) return;
-                      showTopNotice(
-                          context,
-                          done
-                              ? '${josa(Materials.info(r.output).name, '을/를')} 올렸어요. ${processTimeLabel(c.processMinutes(r))} 뒤에 꺼낼 수 있어요.'
-                              : '재료나 금화가 모자라요.');
+                      if (!cell.mounted) return;
+                      if (!done) {
+                        showNearNotice(cell, '재료나 금화가 모자라요.');
+                        return;
+                      }
+                      await benchStarted(cell,
+                          card: _card, stage: BenchStage.artOf(context), icon: MaterialIcon(from, size: 40));
                     },
-                    // 도는 동안은 흐린 버튼 — 누르면 한 줄
-                    onDisabledTap: job == null ? null : () => showTopNotice(context, busyText),
+                    // 도는 동안은 흐린 버튼 — 누르면 칸 근처에 한 줄
+                    onDisabledTapAt: job == null ? null : (cell) => showNearNotice(cell, busyText),
                   ),
                 );
               }(),
@@ -973,7 +985,8 @@ Future<void> showProcessRushSheet(BuildContext context, AppController c, bool sm
             if (!d.mounted) return;
             if (ok) {
               Navigator.pop(d);
-              if (context.mounted) showTopNotice(context, '가공이 끝났어요! 꺼내 가세요.');
+              // 묶음 101 #528: 위 알림 대신 진행 카드가 반짝 (카드가 「꺼내기」로 바뀜)
+              if (context.mounted) context.findAncestorStateOfType<BenchPulseState>()?.pulse();
             } else if (ad) {
               showTopNotice(d, '광고를 끝까지 보지 못해 그대로예요.');
             }
@@ -1002,13 +1015,20 @@ Future<void> showProcessRushSheet(BuildContext context, AppController c, bool sm
                     style: TextStyle(color: AppColors.danger, fontSize: 14, fontWeight: FontWeight.w700)),
               ],
               const SizedBox(height: 8),
-              if (byAd)
-                AdButton(key: const Key('processRushAd'), label: '광고 보고 바로 완료', onPressed: () => go(ad: true))
-              else if (c.adsReady)
-                const Text('이번 가공은 광고를 이미 봤어요',
-                    key: Key('processRushAdUsed'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+              // 묶음 101 #529: 광고는 하루 5번 — 다 쓰면 흐리게 + 한 줄
+              if (c.adsReady) ...[
+                AdButton(
+                    key: const Key('processRushAd'),
+                    label: '광고 보고 바로 완료',
+                    onPressed: byAd ? () => go(ad: true) : null),
+                if (c.processRushAdsLeft <= 0) ...[
+                  const SizedBox(height: 4),
+                  const Text('오늘 광고는 다 봤어요',
+                      key: Key('processRushAdUsed'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                ],
+              ],
               const SizedBox(height: 4),
               TextButton(
                 key: const Key('processRushWait'),

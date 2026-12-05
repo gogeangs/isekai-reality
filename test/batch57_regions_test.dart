@@ -338,6 +338,10 @@ void main() {
       expect(find.byKey(const Key('townAuction')), findsNothing);
       await tester.scrollUntilVisible(find.byKey(const Key('resident_eni')), -300);
       await tester.tap(find.byKey(const Key('resident_eni')));
+      await tester.pump();
+      // 묶음 99 #517: 칩은 무대에 세우고, 무대 위 사람을 누르면 이야기
+      await tester.scrollUntilVisible(find.byKey(const Key('regionNpc_eni')), -300);
+      await tester.tap(find.byKey(const Key('regionNpc_eni')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('regionTalk')), findsOneWidget);
     });

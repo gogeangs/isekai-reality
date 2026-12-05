@@ -214,6 +214,9 @@ class _NeedWrap extends StatelessWidget {
             '마석',
             p.manaStones,
             info.manaStones),
+      // 묶음 99 #512: 단계 장비는 금화도
+      if (info.gold > 0)
+        need(const GameIcon('gold', size: 18, fallback: Icons.monetization_on_rounded), '금화', p.gold, info.gold),
     ]);
   }
 }
@@ -601,6 +604,55 @@ class _FirstToolPanel extends StatelessWidget {
               onPressed: onMake,
             ),
           ],
+        ),
+      );
+}
+
+
+/// 묶음 99 #512: 장비 단계 칩 (철 · 은 · 흑철 · 미스릴) — 안 열린 단계는 자물쇠 + 「○막 이야기가 열리면」
+class _TierChip extends StatelessWidget {
+  const _TierChip({super.key, required this.tier, required this.open, required this.selected, required this.onTap});
+
+  final GearTier tier;
+  final bool open;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          decoration: BoxDecoration(
+            color: selected ? const Color(0x55F2C14E) : const Color(0x8812153A),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+                color: selected ? AppColors.goldBright : AppColors.gold.withValues(alpha: open ? 0.45 : 0.25)),
+          ),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              if (!open) ...[
+                const Icon(Icons.lock_rounded, size: 13, color: AppColors.textMuted),
+                const SizedBox(width: 3),
+              ],
+              Text(tier.label,
+                  style: TextStyle(
+                      color: selected ? AppColors.goldBright : (open ? AppColors.text : AppColors.textMuted),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800)),
+            ]),
+            if (!open)
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(tier.lockLine,
+                    key: Key('tierLock_${tier.name}'),
+                    maxLines: 1,
+                    style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+              ),
+          ]),
         ),
       );
 }

@@ -141,17 +141,17 @@ void main() {
       await _page(tester, SkillScreen(key: ObjectKey('s$n'), controller: c));
       await _shot(tester, '${n}_01_스킬_맨위_포인트_전투칸_칩');
       for (final (k, name) in [
-        ('skillChip_main', '02_주직업칸'),
-        ('skillChip_sub', '03_보조직업칸'),
-        ('skillChip_common', '04_공용칸'),
-        ('skillChip_mastery', '05_숙련칸'),
+        ('skillTab_0', '02_주직업칸'),
+        ('skillTab_1', '03_보조직업칸'),
+        ('skillTab_2', '04_공용칸'),
+        ('skillTab_3', '05_숙련칸'),
       ]) {
         await tester.tap(find.byKey(Key(k)));
         await _settle(tester, 3);
         await _shot(tester, '${n}_$name');
       }
       // 「칸에」 → 위 칸
-      await tester.tap(find.byKey(const Key('skillChip_common')));
+      await tester.tap(find.byKey(const Key('skillTab_2')));
       await _settle(tester, 3);
       await _mid(tester, find.byKey(const Key('skillToSlot_bookFirstAid')));
       await tester.tap(find.byKey(const Key('skillToSlot_bookFirstAid')));
@@ -170,7 +170,9 @@ void main() {
       await _settle(tester, 4);
       await _shot(tester, '${n}_08_다시나누기_뒤');
       await _done(tester);
-    });
+    },
+        // 묶음 99 #510 · #514: 펫 · 스킬 화면이 바뀌어 예전 캡처는 쉼 (새 화면은 batch99_shots)
+        skip: true);
 
     testWidgets('b86 $n: 2 레벨업 +3 · 직업 숙련 열림', (tester) async {
       _device(tester, d);

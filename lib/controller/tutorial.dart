@@ -692,6 +692,9 @@ extension TutorialOps on AppController {
     if (_skewerExp != 1) exp = (exp * _skewerExp).round();
     // 묶음 59: 길드 회관 ★3 훈련소 → 사냥 경험치 조금 더 (숨김)
     if (guildExpBonus > 0) exp = (exp * (1 + guildExpBonus)).round();
+    // 묶음 99 #513: 장비 「경험치」
+    final gearExp = gear.exOf(ExtraRules.exp);
+    if (gearExp > 0) exp = (exp * (1 + gearExp)).round();
     // 묶음 56 #236: 파티원이 가까이 있으면(함께 있어요) 경험치 · 재료 조금 더 + 「함께 잡은 몬스터」
     final together = partyNear;
     if (together) {
@@ -836,14 +839,16 @@ extension TutorialOps on AppController {
   Future<void> _rollMonGear(MonsterId monster, ModGrade grade, {required int sameToday}) async {
     final base = MonGearRules.gearOf(monster);
     if (base == null) return;
-    if (_random.nextDouble() >= MonGearRules.chanceFor(grade, sameToday: sameToday)) return;
+    // 묶음 99 #513: 장비 「물건 나옴」
+    final chance = MonGearRules.chanceFor(grade, sameToday: sameToday) * (1 + gear.exOf(ExtraRules.drop));
+    if (_random.nextDouble() >= chance) return;
     final g = MonGearRules.rollGrade(_random);
     final a = _armory;
     final item = EquipItem(
       uid: 'eq${a.nextId}',
       base: base,
       grade: g,
-      extras: EquipmentRules.rollExtras(g, _random),
+      extras: EquipmentRules.rollExtras(g, _random, act: oreAct, monster: monster),
     );
     await _saveArmory(a.copyWith(nextId: a.nextId + 1));
     // 가방이 가득하면 다른 장비처럼 우편함으로

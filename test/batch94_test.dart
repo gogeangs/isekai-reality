@@ -187,14 +187,13 @@ void main() {
       await tester.pumpWidget(_app(SkillScreen(controller: c)));
       await tester.pump();
       final xs = <int, double>{};
-      for (var n = 1; n <= 4; n++) {
-        final f = find.descendant(of: find.byKey(const Key('battleBar')), matching: find.text('칸 $n'));
+      // 묶음 99 #514: 칸 번호는 동그라미 위 작은 금빛 숫자
+      for (final (n, i) in [(1, 2), (2, 3), (3, 0), (4, 1)]) {
+        final f = find.descendant(of: find.byKey(Key('skillSlot_$i')), matching: find.text('$n'));
         expect(f, findsOneWidget, reason: '칸 $n');
         xs[n] = tester.getCenter(f).dx;
       }
       expect(xs[1]! < xs[2]! && xs[2]! < xs[3]! && xs[3]! < xs[4]!, isTrue);
-      // 맨 왼쪽(저장 2)이 칸 1
-      expect(find.descendant(of: find.byKey(const Key('skillSlot_2')), matching: find.text('칸 1')), findsOneWidget);
       await tester.pump(const Duration(seconds: 3));
     });
   });

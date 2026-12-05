@@ -536,6 +536,12 @@ extension PetsOps on AppController {
     await _savePets(_pets.copyWith(companion: uid));
   }
 
+  /// 묶음 99 #510: 동행 그만두기 (펫 없이 다님)
+  Future<void> stopCompanion() async {
+    if (_pets.companion == null) return;
+    await _savePets(PetState.fromJson({..._pets.toJson(), 'companion': null}));
+  }
+
   /// 펫 이름을 바꾼다 (무료)
   /// 이름을 바꿨으면 true. 마을 사람 이름(리안 등)은 쓸 수 없다 (묶음 51)
   Future<bool> renamePet(String uid, String name) async {

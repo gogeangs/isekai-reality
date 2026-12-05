@@ -595,8 +595,6 @@ extension ExpeditionOps on AppController {
       compassReady: false, // 나침반은 한 번 쓰면 끝
     );
     await store.saveVitals(_vitals);
-    // 묶음 98 #505: 펫이 앞길을 살핌 (3막 다음 지역 길)
-    if (pet != null) await _roadPetSent(plan.distanceM, fly: PetRules.info(pet.species).flies);
     final today = await _todayRecord();
     await _save(today.copyWith(
         counters: DailyRecord.addCounts(today.counters, {'expedition': 1})));

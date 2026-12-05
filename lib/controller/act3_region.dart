@@ -244,7 +244,6 @@ extension Act3RegionOps on AppController {
           quests: {..._act3.quests, q.name: 2},
           tickets: _act3.tickets + BaldrinRules.sideTickets,
         );
-        _roadOnce('q:${q.name}', Act3Rules.roadQuest); // 묶음 98 #505: 지역 퀘스트를 끝내면 길이 크게
         await _saveAct3();
         if (q == SideQuest.roster) await _npcUse(Npc.garen);
         _notify();

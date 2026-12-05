@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'skill_icon.dart';
 import 'package:flutter/material.dart' hide Element;
-import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 
 import '../../app_controller.dart';
 import '../../core/format.dart';
@@ -10,6 +9,7 @@ import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../../theme/top_notice.dart';
+import '../../theme/game_sheet.dart';
 import '../tutorial/feature_tour.dart';
 import 'job_skill_bar.dart';
 
@@ -26,32 +26,27 @@ class SkillScreen extends StatefulWidget {
   State<SkillScreen> createState() => _SkillScreenState();
 }
 
-/// 전투 버튼 줄의 늘 있는 버튼
-enum _Fixed { strike, guard, pet }
 
-/// 묶음 86 #433: 탭 없이 한 화면 — 포인트 · 전투 칸(위에 붙음) · 주 직업 · 보조 직업 · 공용 · 숙련
-class _SkillScreenState extends State<SkillScreen> {
+/// 묶음 99 #514: 스킬 화면 — 위 「스킬 · 포인트 · 다시 나누기」, 전투 칸 줄(끌어다 놓기), 탭(주 직업 · 보조 · 공용 · 숙련),
+/// 직업 탭은 단계별 나무(동그라미 72, SE 64) · 누르면 자세히 창(칸 1~4 · 강화)
+class _SkillScreenState extends State<SkillScreen> with TickerProviderStateMixin {
   AppController get c => widget.controller;
 
-  /// 「칸에」로 고른 스킬 (위 전투 칸을 누르면 끼움)
+  /// 「칸에」로 고른 스킬 (숙련 탭 — 위 전투 칸을 누르면 끼움)
   String? _pick;
   String? _toast;
-  JobSkill? _open;
 
-  final _scroll = ScrollController();
-  final _secMain = GlobalKey();
-  final _secSub = GlobalKey();
-  final _secCommon = GlobalKey();
-  final _secMastery = GlobalKey();
+  /// 0 주 직업 · 1 보조 · 2 공용 · 3 숙련
+  late int _tab = widget.tab == 2 ? 3 : 0;
 
-  static const double _stickyH = 164;
+  /// 패시브를 칸에 놓으면 그 칸이 흔들림
+  late final AnimationController _shake =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 420));
+  int? _shakeAt;
 
   @override
   void initState() {
     super.initState();
-    if (widget.tab != 0) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _goTo(widget.tab == 2 ? _secMastery : _secMain, animate: false));
-    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final n = c.takeDrillNotice();
       if (n != null && mounted) showTopNotice(context, n);
@@ -60,24 +55,16 @@ class _SkillScreenState extends State<SkillScreen> {
 
   @override
   void dispose() {
-    _scroll.dispose();
+    _shake.dispose();
     super.dispose();
   }
 
-  void _goTo(GlobalKey k, {bool animate = true}) {
-    final ctx = k.currentContext;
-    if (ctx == null || !_scroll.hasClients) return;
-    final box = ctx.findRenderObject();
-    if (box == null) return;
-    final vp = RenderAbstractViewport.of(box);
-    final target = (vp.getOffsetToReveal(box, 0).offset - _stickyH - 6)
-        .clamp(0.0, _scroll.position.maxScrollExtent);
-    if (animate) {
-      _scroll.animateTo(target, duration: const Duration(milliseconds: 350), curve: Curves.easeOut);
-    } else {
-      _scroll.jumpTo(target);
-    }
-  }
+  List<(int, String)> _tabs(JobId? main, JobId? sub) => [
+        if (main != null) (0, JobRules.info(main).name),
+        if (sub != null) (1, JobRules.info(sub).name),
+        if (c.jobsOpen) (2, '공용'),
+        (3, '숙련'),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -94,55 +81,30 @@ class _SkillScreenState extends State<SkillScreen> {
             builder: (context, _) {
               final main = c.jobsOpen ? c.mainJob : null;
               final sub = c.subJobsOpen ? c.subJob : null;
-              // 위 안전 영역 아래에서 스크롤 (붙은 전투 칸이 노치에 가리지 않게)
+              final tabs = _tabs(main, sub);
+              if (!tabs.any((t) => t.$1 == _tab)) _tab = tabs.first.$1;
               return Padding(
                 padding: EdgeInsets.only(top: top),
-                child: CustomScrollView(
-                key: const Key('skillScroll'),
-                controller: _scroll,
-                slivers: [
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
-                    sliver: SliverToBoxAdapter(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        OrnateTopBar(title: '스킬', onBack: () => Navigator.of(context).maybePop()),
-                        const SizedBox(height: 8),
-                        if (c.jobsOpen) ...[
-                          _poolCard(),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              key: const Key('skillReset'),
-                              style: TextButton.styleFrom(
-                                  minimumSize: const Size(0, 30), padding: const EdgeInsets.symmetric(horizontal: 6)),
-                              onPressed: () => _reset(context),
-                              child: const Text('포인트 다시 나누기',
-                                  style: TextStyle(
-                                      color: AppColors.textMuted, fontSize: 12, decoration: TextDecoration.underline)),
-                            ),
-                          ),
-                        ],
-                      ]),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Padding(padding: const EdgeInsets.fromLTRB(6, 4, 8, 0), child: _topBar(context)),
+                  _slotBar(),
+                  _tabRow(tabs),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      key: const Key('skillScroll'),
+                      padding: const EdgeInsets.fromLTRB(14, 10, 14, 40),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: switch (_tab) {
+                          0 when main != null => _jobTree(main),
+                          1 when sub != null => _jobTree(sub, sub: true),
+                          2 => _commonGrid(),
+                          _ => _masterySection(),
+                        },
+                      ),
                     ),
                   ),
-                  SliverPersistentHeader(
-                    pinned: true,
-                    delegate: _Sticky(height: _stickyH, child: _stickyBar(main, sub)),
-                  ),
-                  SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 40),
-                    // 칸이 많지 않아 한 번에 그림 (바로가기 칩이 화면 밖 칸으로도 갈 수 있게)
-                    sliver: SliverToBoxAdapter(
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        if (main != null) ..._mainSection(main),
-                        if (sub != null) ..._subSection(sub),
-                        if (c.jobsOpen) ..._commonSection(),
-                        ..._masterySection(),
-                      ]),
-                    ),
-                  ),
-                ],
-              ),
+                ]),
               );
             },
           ),
@@ -151,95 +113,61 @@ class _SkillScreenState extends State<SkillScreen> {
     );
   }
 
-  // ───────────── 맨 위: 스킬 포인트
+  // ───────────── 맨 위: 「‹ 스킬」 · 포인트 · 다시 나누기
 
-  Widget _poolCard() => Container(
-        key: const Key('skillHead'),
-        padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1F1C40),
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF8A6A2A), width: 1.5),
+  Widget _topBar(BuildContext context) => Row(children: [
+        IconButton(
+          key: const Key('skillBack'),
+          onPressed: () => Navigator.of(context).maybePop(),
+          icon: const Icon(Icons.chevron_left_rounded, color: AppColors.goldBright, size: 30),
         ),
-        child: Row(children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('스킬 포인트', style: AppText.title(17, color: AppColors.goldBright)),
-              const KText('레벨이 오를 때마다 2 · 직업 · 공용 스킬에 나눠 써요',
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
-            ]),
-          ),
+        Text('스킬', key: const Key('skillHead'), style: AppText.title(22, color: AppColors.goldBright)),
+        const Spacer(),
+        if (c.jobsOpen) ...[
           Container(
             key: const Key('skillPointsLeft'),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                   begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF6D88A), Color(0xFFD9A94A)]),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('${c.skillPointsLeft}',
-                  style: const TextStyle(color: Color(0xFF2A1D08), fontSize: 20, fontWeight: FontWeight.w900, height: 1.1)),
-              const Text('남은 포인트',
-                  style: TextStyle(color: Color(0xFF2A1D08), fontSize: 10, fontWeight: FontWeight.w800)),
-            ]),
+            child: Text('포인트 ${c.skillPointsLeft}',
+                style: const TextStyle(color: Color(0xFF2A1D08), fontSize: 14, fontWeight: FontWeight.w900)),
           ),
-        ]),
-      );
+          IconButton(
+            key: const Key('skillReset'),
+            tooltip: '포인트 다시 나누기',
+            onPressed: () => _reset(context),
+            icon: const Icon(Icons.refresh_rounded, color: AppColors.textMuted),
+          ),
+        ],
+      ]);
 
-  // ───────────── 위에 붙은 전투 칸 · 바로가기 칩
+  // ───────────── 전투 칸 줄 (끌어다 놓기)
 
-  Widget _stickyBar(JobId? main, JobId? sub) {
+  Widget _slotBar() {
     final four = c.fourSlots;
     final slots = four ? c.battleSlots : c.battleLoadout;
-    String? slotAt(int i) => i < slots.length && slots[i].isNotEmpty ? slots[i] : null;
-
-    Widget fixed(_Fixed f) {
-      final (name, _, art) = _fixedInfo(f);
-      final id = _fixedId(f);
-      final cell = _BarCell(
-        key: Key('battleFixed_${f.name}'),
-        icon: _btnArt(art, 40),
-        name: name,
-        sub: '늘 있음',
-        dim: true,
-        onTap: () => setState(() {
-          final w = id == null ? null : MasteryRules.skillStageWord(c.skillStageOf(id));
-          _toast = f == _Fixed.pet
-              ? '펫 버튼은 늘 있어요 · 함께 있는 펫을 바꾸면 바뀌어요'
-              : '$name${w == null ? '' : ' · 스킬 숙련 $w'} · 늘 있어요';
-        }),
-      );
-      return id == null ? cell : SkillMasterFrame(id: id, stage: c.skillStageOf(id), child: cell);
-    }
-
-    Widget slot(int i) {
-      final e = slotAt(i);
-      final id = e == null ? null : _entryId(e);
-      final cell = _BarCell(
-        key: Key('skillSlot_$i'),
-        icon: e == null ? _btnArt('btn_skill_empty', 40) : _entryIcon(e, size: 40),
-        name: e == null ? '비어 있음' : _entryName(e),
-        sub: e == null ? '「칸에」로 끼워요' : _entryMp(e),
-        ribbon: '칸 ${slotLabel(four, i)}',
-        dashed: true,
-        on: _pick != null,
-        onTap: () => _tapSlot(i),
-      );
-      return e != null && e.startsWith('base:') ? SkillMasterFrame(id: id!, stage: c.skillStageOf(id), child: cell) : cell;
-    }
-
+    String? at(int i) => i < slots.length && slots[i].isNotEmpty ? slots[i] : null;
+    // 보이는 순서: 칸 1 · 2 · 3 · 4 (저장 2 · 3 · 0 · 1) · 각성 전엔 칸 1 · 2만
+    final order = four ? const [2, 3, 0, 1] : const [0, 1];
     return Container(
       key: const Key('battleBar'),
-      color: AppColors.deepNight,
-      padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+      margin: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1F1C40),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF8A6A2A), width: 1.2),
+      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Text('전투 칸', style: TextStyle(color: AppColors.goldBright, fontSize: 13, fontWeight: FontWeight.w900)),
+          const Text('전투 칸', style: TextStyle(color: AppColors.goldBright, fontSize: 13.5, fontWeight: FontWeight.w900)),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-                _pick != null ? '「${_entryName(_pick!)}」${josa(_entryName(_pick!), '을/를').substring(_entryName(_pick!).length)} 끼울 칸을 눌러요' : '전투 화면 아래 버튼',
+                _pick != null ? '「${_entryName(_pick!)}」${_obj(_entryName(_pick!))} 끼울 칸을 눌러요' : '끌어다 놓기',
                 key: const Key('battleSlotHint'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -252,32 +180,13 @@ class _SkillScreenState extends State<SkillScreen> {
               child: const Text('그만두기', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
             ),
         ]),
-        const SizedBox(height: 10),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // 묶음 85 #420: 각성 뒤엔 강타 · 방어 태세 자리가 칸 3 · 4
-          Expanded(child: four ? slot(2) : fixed(_Fixed.strike)),
-          Expanded(child: four ? slot(3) : fixed(_Fixed.guard)),
-          Expanded(child: slot(0)),
-          Expanded(child: slot(1)),
-          Expanded(child: fixed(_Fixed.pet)),
-        ]),
         const SizedBox(height: 6),
-        SizedBox(
-          height: 30,
-          child: ListView(
-            key: const Key('skillChips'),
-            scrollDirection: Axis.horizontal,
-            children: [
-              if (main != null) _jump('주 직업 · ${JobRules.info(main).name}', _secMain, const Key('skillChip_main')),
-              if (sub != null) _jump('보조 직업 · ${JobRules.info(sub).name}', _secSub, const Key('skillChip_sub')),
-              if (c.jobsOpen) _jump('공용', _secCommon, const Key('skillChip_common')),
-              _jump('숙련', _secMastery, const Key('skillChip_mastery')),
-            ],
-          ),
-        ),
+        Row(children: [
+          for (final i in order) Expanded(child: _slotCell(i, at(i))),
+        ]),
         if (_toast case final t?)
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: 4),
             child: Text(t,
                 key: const Key('battleSlotToast'),
                 maxLines: 1,
@@ -289,41 +198,95 @@ class _SkillScreenState extends State<SkillScreen> {
     );
   }
 
-  Widget _jump(String label, GlobalKey k, Key key) => Padding(
-        padding: const EdgeInsets.only(right: 6),
-        child: GestureDetector(
-          key: key,
-          onTap: () => _goTo(k),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 11),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: const Color(0xFF1F1C40),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFF3A3468)),
-            ),
-            child: Text(label, style: const TextStyle(color: AppColors.text, fontSize: 12)),
-          ),
-        ),
-      );
+  Widget _slotCell(int i, String? e) {
+    final label = slotLabel(c.fourSlots, i);
+    return DragTarget<String>(
+      onWillAcceptWithDetails: (_) => true,
+      onAcceptWithDetails: (d) => _drop(i, d.data),
+      builder: (context, cand, _) {
+        final hover = cand.isNotEmpty;
+        final cell = GestureDetector(
+          key: Key('skillSlot_$i'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _tapSlot(i),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Stack(clipBehavior: Clip.none, children: [
+              Container(
+                width: 58,
+                height: 58,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: hover || _pick != null ? AppColors.gold.withValues(alpha: 0.18) : const Color(0xFF15133A),
+                  border: Border.all(
+                      color: hover ? AppColors.goldBright : AppColors.gold.withValues(alpha: e == null ? 0.4 : 0.8),
+                      width: hover ? 2.2 : 1.4),
+                ),
+                child: e == null ? _btnArt('btn_skill_empty', 40) : ClipOval(child: _entryIcon(e, size: 52)),
+              ),
+              // 묶음 75 #325: 강타 · 방어 태세가 장인이면 금테
+              if (e != null && e.startsWith('base:') && c.skillStageOf(e.substring(5)) == MasteryStage.master)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      key: Key('skillMaster_${e.substring(5)}'),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.goldBright, width: 2.5),
+                        boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: 0.35), blurRadius: 10)],
+                      ),
+                    ),
+                  ),
+                ),
+              Positioned(top: -4, left: -4, child: _Badge('$label')),
+            ]),
+            const SizedBox(height: 3),
+            Text(e == null ? '비어 있음' : _entryName(e),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: e == null ? AppColors.textMuted : AppColors.text, fontSize: 10.5)),
+          ]),
+        );
+        if (_shakeAt != i) return cell;
+        return AnimatedBuilder(
+          animation: _shake,
+          builder: (context, child) => Transform.translate(
+              offset: Offset(math.sin(_shake.value * math.pi * 6) * 6 * (1 - _shake.value), 0), child: child),
+          child: cell,
+        );
+      },
+    );
+  }
 
-  /// 「칸에」 → 위 칸 누르기
-  void _pickEntry(String e) => setState(() {
-        _pick = e;
-        _toast = null;
-      });
-
-  Future<void> _tapSlot(int i) async {
-    final e = _pick;
-    if (e == null) {
-      setState(() => _toast = '아래 스킬의 「칸에」를 누르고 이 칸을 누르면 끼워져요');
-      return;
+  /// 끌어다 놓기: 패시브 · 생활 스킬은 흔들고 알림
+  Future<void> _drop(int i, String e) async {
+    final s = _jobOf(e);
+    if (s != null) {
+      final info = JobRules.skill(s);
+      if (info.mode == SkillMode.passive || !info.isBattle) {
+        setState(() {
+          _shakeAt = i;
+          _toast = null;
+        });
+        _shake.forward(from: 0);
+        showTopNotice(
+            context,
+            info.mode == SkillMode.passive
+                ? '「${info.name}」${josa(info.name, '은/는').substring(info.name.length)} 늘 켜져 있어 칸에 넣지 않아도 돼요'
+                : '생활 스킬은 전투 칸에 넣지 않아요',
+            icon: Icons.info_outline_rounded);
+        return;
+      }
+      if (c.skillLevel(s) <= 0) {
+        showTopNotice(context, '먼저 배워야 칸에 넣을 수 있어요', icon: Icons.info_outline_rounded);
+        return;
+      }
     }
+    await _put(i, e);
+  }
+
+  Future<void> _put(int i, String e) async {
     final hadBash = c.fourSlots && c.battleSlots.contains('base:bash');
-    final cur = c.fourSlots ? c.battleSlots : c.battleLoadout;
-    final other = cur.indexOf(e);
-    // 이미 다른 칸에 있으면 옮김 (그 칸은 비움)
-    if (other >= 0 && other != i) await c.setLoadout(other, null);
     await c.setLoadout(i, e);
     if (!mounted) return;
     final name = _entryName(e);
@@ -334,15 +297,270 @@ class _SkillScreenState extends State<SkillScreen> {
     });
   }
 
-  // ───────────── 전투 칸 그림 · 이름
-
-  String _entryId(String e) {
-    if (e == 'base:bash') return 'bash';
-    if (e == 'base:stance') return 'stance';
-    if (e.startsWith('job:')) return e.substring(4);
-    if (e.startsWith('mastery:')) return 'm_${e.substring(8)}';
-    return e;
+  Future<void> _tapSlot(int i) async {
+    final e = _pick;
+    if (e == null) {
+      setState(() => _toast = '아래 스킬을 끌어다 놓거나 눌러서 칸을 골라요');
+      return;
+    }
+    await _put(i, e);
   }
+
+  /// 숙련 탭 「칸에」 → 위 칸 누르기
+  void _pickEntry(String e) => setState(() {
+        _pick = e;
+        _toast = null;
+      });
+
+  // ───────────── 탭
+
+  Widget _tabRow(List<(int, String)> tabs) => Padding(
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+        child: Row(key: const Key('skillTabs'), children: [
+          for (final (i, label) in tabs)
+            Expanded(
+              child: GestureDetector(
+                key: Key('skillTab_$i'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => setState(() => _tab = i),
+                child: Container(
+                  height: 40,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                          color: _tab == i ? AppColors.goldBright : const Color(0xFF3A3468), width: _tab == i ? 2.5 : 1),
+                    ),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label,
+                        style: TextStyle(
+                            color: _tab == i ? AppColors.goldBright : AppColors.textMuted,
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      );
+
+  // ───────────── 직업 나무
+
+  List<Widget> _jobTree(JobId job, {bool sub = false}) {
+    final skills = JobRules.info(job).skills;
+    final pair = sub ? null : c.activePair?.skill;
+    final extraPair = pair != null && !skills.contains(pair) ? pair : null;
+    final rows = <(String, List<JobSkill?>)>[
+      for (var r = 0; r * 2 < skills.length; r++)
+        (_rowName(r), [skills[r * 2], if (r * 2 + 1 < skills.length) skills[r * 2 + 1]]),
+      if (!sub) ('각성', [extraPair]),
+    ];
+    final size = MediaQuery.sizeOf(context).width < 400 ? 64.0 : 72.0;
+    return [
+      _traitCard(job, half: sub),
+      const SizedBox(height: 12),
+      for (final (k, (name, list)) in rows.indexed) ...[
+        if (k > 0) _links(rows[k - 1].$2, list),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+            width: 40,
+            child: Padding(
+              padding: EdgeInsets.only(top: size / 2 - 8),
+              child: Text(name,
+                  key: Key('skillRowName_$k'),
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w800)),
+            ),
+          ),
+          for (final s in list)
+            Expanded(
+              child: s == null
+                  ? _LockedCircle(size: size)
+                  : _SkillCircle(
+                      controller: c,
+                      skill: s,
+                      size: size,
+                      sub: sub,
+                      pair: s == extraPair,
+                      onTap: () => _detail(s, sub: sub),
+                    ),
+            ),
+          if (list.length == 1) const Expanded(child: SizedBox()),
+        ]),
+      ],
+      if (!sub) ...[const SizedBox(height: 10), _DrillRow(controller: c, job: job, onRaise: () => setState(() {}))],
+    ];
+  }
+
+  static String _rowName(int r) => switch (r) { 0 => '기본', 1 => '중급', 2 => '상급', _ => '비기' };
+
+  /// 위 줄 → 아래 줄 길 (위 스킬을 배웠으면 금빛, 아니면 흐리게)
+  Widget _links(List<JobSkill?> up, List<JobSkill?> down) {
+    bool lit(JobSkill? s) => s != null && c.skillLevel(s) > 0;
+    return Padding(
+      padding: const EdgeInsets.only(left: 40),
+      child: Row(children: [
+        for (var i = 0; i < 2; i++)
+          Expanded(
+            child: down.length == 1 && i == 1
+                ? const SizedBox(height: 16)
+                : Center(
+                    child: Container(
+                      width: 3,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(2),
+                        color: (down.length == 1 ? up.any(lit) : i < up.length && lit(up[i]))
+                            ? AppColors.goldBright
+                            : const Color(0xFF3A3468),
+                      ),
+                    ),
+                  ),
+          ),
+      ]),
+    );
+  }
+
+  // ───────────── 공용: 동그라미 격자
+
+  List<Widget> _commonGrid() {
+    final list = c.commonSkills;
+    if (list.isEmpty) {
+      return const [
+        Padding(
+          key: Key('skillCommonEmpty'),
+          padding: EdgeInsets.symmetric(vertical: 16),
+          child: KText('조합에서 스킬북을 살 수 있어요',
+              textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+        ),
+      ];
+    }
+    final size = MediaQuery.sizeOf(context).width < 400 ? 64.0 : 72.0;
+    return [
+      const Padding(
+        padding: EdgeInsets.only(bottom: 10),
+        child: KText('조합에서 산 스킬북 · 포인트로 올려요', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+      ),
+      Wrap(
+        key: const Key('skillCommonGrid'),
+        runSpacing: 12,
+        children: [
+          for (final s in list)
+            FractionallySizedBox(
+              widthFactor: 1 / 3,
+              child: _SkillCircle(controller: c, skill: s, size: size, onTap: () => _detail(s)),
+            ),
+        ],
+      ),
+    ];
+  }
+
+  // ───────────── 자세히 창: 설명 · 단계 · 칸 1~4 · 강화
+
+  Future<void> _detail(JobSkill s, {bool sub = false}) => showGameSheet<void>(
+        context: context,
+        builder: (sheet) => ListenableBuilder(
+          listenable: c,
+          builder: (sheet, _) {
+            final info = JobRules.skill(s);
+            final lv = c.skillLevel(s);
+            const max = JobRules.maxSkillLevel;
+            final can = c.canRaiseSkill(s);
+            final more = c.skillNeedsMorePoints(s);
+            final cost = JobRules.stepCost(lv + 1);
+            final slottable = info.isBattle && info.mode != SkillMode.passive && lv > 0;
+            final four = c.fourSlots;
+            final order = four ? const [2, 3, 0, 1] : const [0, 1];
+            final entry = 'job:${s.name}';
+            final inSlot = slotOf(c, entry);
+            final locked = c.skillLockedAt(s);
+            return Padding(
+              key: Key('skillDetail_${s.name}'),
+              padding: const EdgeInsets.fromLTRB(18, 8, 18, 16),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Row(children: [
+                  SkillArt.jobIcon(s, size: 64, dim: lv == 0),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(info.name, style: AppText.title(19, color: AppColors.text)),
+                      const SizedBox(height: 3),
+                      Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                        Text(lv >= max ? 'MAX' : lv > 0 ? 'Lv.$lv / $max' : '아직 안 배움',
+                            key: Key('skillDetailLv_${s.name}'),
+                            style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w900)),
+                        KindTag(key: Key('skillKind_${s.name}'), active: info.mode != SkillMode.passive),
+                        _Chip(info.isBattle ? '전투' : '생활',
+                            color: info.isBattle ? const Color(0xFFF2C3BD) : const Color(0xFFBFF0C6)),
+                        if (info.mode != SkillMode.passive) _Chip('MP ${c.skillCost(s, sub: sub)}', color: kJobMpColor),
+                      ]),
+                    ]),
+                  ),
+                ]),
+                const SizedBox(height: 10),
+                KText(info.text, key: Key('skillOpen_${s.name}'), style: const TextStyle(color: AppColors.text, fontSize: 13.5)),
+                const SizedBox(height: 10),
+                Row(children: [
+                  for (var i = 1; i <= max; i++) ...[
+                    if (i > 1) const SizedBox(width: 4),
+                    Expanded(
+                      child: Container(
+                        height: 8,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(4),
+                          color: i <= lv ? AppColors.gold : const Color(0xFF2A2650),
+                          border: Border.all(color: i == lv + 1 ? const Color(0xFF6BD97A) : const Color(0xFF3A3468)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ]),
+                if (slottable) ...[
+                  const SizedBox(height: 14),
+                  Text(inSlot == null ? '전투 칸에 넣기' : '지금 칸 $inSlot',
+                      style: const TextStyle(color: AppColors.goldBright, fontSize: 13, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 6),
+                  Row(children: [
+                    for (final (k, i) in order.indexed) ...[
+                      if (k > 0) const SizedBox(width: 6),
+                      Expanded(
+                        child: FrameButton(
+                          key: Key('skillSlotBtn_${slotLabel(four, i)}'),
+                          label: '칸 ${slotLabel(four, i)}',
+                          height: 40,
+                          onPressed: inSlot == slotLabel(four, i) ? null : () => _put(i, entry),
+                        ),
+                      ),
+                    ],
+                  ]),
+                ] else if (info.mode == SkillMode.passive && lv > 0) ...[
+                  const SizedBox(height: 10),
+                  const KText('패시브 · 칸에 넣지 않아도 늘 켜져 있어요',
+                      key: Key('skillPassiveNote'), style: TextStyle(color: Color(0xFFBFF0C6), fontSize: 12.5)),
+                ],
+                const SizedBox(height: 14),
+                if (lv < max)
+                  GoldButton(
+                    key: Key('skillRaise_${s.name}'),
+                    label: locked != null && !can
+                        ? 'Lv.$locked에 열려요'
+                        : more
+                            ? '포인트 2 필요'
+                            : lv == 0
+                                ? '배우기 · 포인트 $cost'
+                                : '강화 · 포인트 $cost',
+                    height: 46,
+                    fontSize: 16,
+                    onPressed: can ? () => _raise(s) : null,
+                  ),
+              ]),
+            );
+          },
+        ),
+      );
+
+  // ───────────── 전투 칸 그림 · 이름
 
   JobSkill? _jobOf(String e) => e.startsWith('job:') ? JobRules.parseSkill(e.substring(4)) : null;
 
@@ -355,12 +573,6 @@ class _SkillScreenState extends State<SkillScreen> {
     if (e == 'base:bash') return '강타';
     if (e == 'base:stance') return '방어 태세';
     return '';
-  }
-
-  String _entryMp(String e) {
-    if (_jobOf(e) case final s?) return 'MP ${c.skillCost(s)}';
-    if (e.startsWith('base:')) return 'MP 없음';
-    return '숙련 · MP 없음';
   }
 
   Widget _entryIcon(String e, {double size = 44, bool dim = false}) {
@@ -376,40 +588,11 @@ class _SkillScreenState extends State<SkillScreen> {
       height: size,
       errorBuilder: (_, __, ___) => Icon(Icons.bolt_rounded, size: size * 0.5, color: AppColors.goldBright));
 
-  (String, String, String) _fixedInfo(_Fixed f) {
-    final pet = c.companionPet;
-    return switch (f) {
-      _Fixed.strike => ('강타', '몇 턴마다 크게 쳐요', 'btn_strike'),
-      _Fixed.guard => ('방어 태세', '몇 턴마다 잠시 받는 피해를 줄여요', 'btn_guard'),
-      _Fixed.pet => pet != null
-          ? (pet.skillName, '함께 있는 펫의 스킬 — 펫을 바꾸면 바뀌어요', 'btn_pet')
-          : ('정령의 일격', '정령이 함께 싸워요', 'btn_pet'),
-    };
-  }
-
-  String? _fixedId(_Fixed f) => switch (f) {
-        _Fixed.strike => 'bash',
-        _Fixed.guard => 'stance',
-        _Fixed.pet => null,
-      };
-
   /// 「이름」 뒤 을/를
   static String _obj(String name) => josa(name, '을/를').substring(name.length);
 
-  // ───────────── 칸들
-
-  Widget _head(String title, String sub, {Key? key}) => Padding(
-        key: key,
-        padding: const EdgeInsets.only(top: 14, bottom: 6),
-        child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.end, children: [
-          Text(title, style: AppText.title(16, color: AppColors.goldBright)),
-          Text(sub, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-        ]),
-      );
-
   Widget _traitCard(JobId job, {bool half = false}) => Container(
         key: Key('skillTrait_${job.name}'),
-        margin: const EdgeInsets.only(bottom: 6),
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
         decoration: BoxDecoration(color: const Color(0xFF26224D), borderRadius: BorderRadius.circular(14)),
         child: Row(children: [
@@ -420,7 +603,7 @@ class _SkillScreenState extends State<SkillScreen> {
               Wrap(spacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 const Text('고유 기술', style: TextStyle(color: AppColors.text, fontSize: 13.5, fontWeight: FontWeight.w700)),
                 const KindTag(active: false),
-                if (half) const _Chip('절반 세기', key: Key('skillTraitHalf')),
+                if (half) const _Chip('절반 세기 · MP 1.5배', key: Key('skillTraitHalf')),
               ]),
               const SizedBox(height: 2),
               KText(JobRules.info(job).trait, style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
@@ -428,50 +611,6 @@ class _SkillScreenState extends State<SkillScreen> {
           ),
         ]),
       );
-
-  Widget _row(JobSkill s, {bool sub = false, bool pair = false}) => _SkillRow(
-        controller: c,
-        skill: s,
-        sub: sub,
-        pair: pair,
-        open: _open == s,
-        onToggle: () => setState(() => _open = _open == s ? null : s),
-        onRaise: () => _raise(s),
-        onPutSlot: () => _pickEntry('job:${s.name}'),
-      );
-
-  List<Widget> _mainSection(JobId main) {
-    final info = JobRules.info(main);
-    final pair = c.activePair?.skill;
-    return [
-      _head('주 직업 · ${info.name}', '포인트로 올려요', key: _secMain),
-      _traitCard(main),
-      for (final s in info.skills) _row(s),
-      if (pair != null && !info.skills.contains(pair)) _row(pair, pair: true),
-      _DrillRow(controller: c, job: main, onRaise: () => setState(() {})),
-    ];
-  }
-
-  List<Widget> _subSection(JobId sub) => [
-        _head('보조 직업 · ${JobRules.info(sub).name}', 'MP 1.5배', key: _secSub),
-        _traitCard(sub, half: true),
-        for (final s in JobRules.info(sub).skills) _row(s, sub: true),
-      ];
-
-  List<Widget> _commonSection() {
-    final list = c.commonSkills;
-    return [
-      _head('공용 스킬', '조합에서 산 스킬북', key: _secCommon),
-      if (list.isEmpty)
-        const Padding(
-          key: Key('skillCommonEmpty'),
-          padding: EdgeInsets.symmetric(vertical: 6),
-          child: KText('조합에서 스킬북을 살 수 있어요', style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
-        )
-      else
-        for (final s in list) _row(s),
-    ];
-  }
 
   List<Widget> _masterySection() {
     // 묶음 85 #416: 돋보기를 끄면 「감정」 숙련은 숨김 (조금이라도 쌓인 사람은 그대로)
@@ -485,7 +624,11 @@ class _SkillScreenState extends State<SkillScreen> {
             ? '주 직업 숙련 1.5배 · 보조 1.2배'
             : '주 직업 숙련 1.5배';
     return [
-      _head('숙련 스킬', '포인트 없이 숙련도로 올라요', key: _secMastery),
+      const Padding(
+        padding: EdgeInsets.only(bottom: 6),
+        child: KText('포인트 없이 숙련도로 올라요 · 「칸에」를 누르고 위 칸을 눌러 끼워요',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+      ),
       if (growth != null)
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
@@ -535,23 +678,158 @@ class _SkillScreenState extends State<SkillScreen> {
   }
 }
 
-/// 위에 붙는 전투 칸
-class _Sticky extends SliverPersistentHeaderDelegate {
-  _Sticky({required this.height, required this.child});
-  final double height;
-  final Widget child;
+/// 칸 번호 작은 금빛 동그라미
+class _Badge extends StatelessWidget {
+  const _Badge(this.text);
+  final String text;
 
   @override
-  double get minExtent => height;
-  @override
-  double get maxExtent => height;
+  Widget build(BuildContext context) => Container(
+        width: 20,
+        height: 20,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.gold,
+          border: Border.all(color: const Color(0xFF2A1D08), width: 1),
+        ),
+        child: Text(text, style: const TextStyle(color: Color(0xFF2A1D08), fontSize: 11, fontWeight: FontWeight.w900)),
+      );
+}
+
+/// 묶음 99 #514: 나무의 스킬 동그라미 — 그림 · (칸 번호) · 이름 · 「3/5 · MAX · 배우기 · 잠김」. 길게 눌러 끌어서 칸에 놓기
+class _SkillCircle extends StatelessWidget {
+  const _SkillCircle({
+    required this.controller,
+    required this.skill,
+    required this.size,
+    required this.onTap,
+    this.sub = false,
+    this.pair = false,
+  });
+
+  final AppController controller;
+  final JobSkill skill;
+  final double size;
+  final VoidCallback onTap;
+  final bool sub;
+  final bool pair;
 
   @override
-  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) =>
-      SizedBox(height: height, child: OverflowBox(alignment: Alignment.topCenter, maxHeight: height + 40, child: child));
+  Widget build(BuildContext context) {
+    final c = controller;
+    final info = JobRules.skill(skill);
+    final lv = c.skillLevel(skill);
+    const max = JobRules.maxSkillLevel;
+    final can = c.canRaiseSkill(skill);
+    final slot = slotOf(c, 'job:${skill.name}');
+    final status = lv >= max
+        ? 'MAX'
+        : lv > 0
+            ? '$lv/$max'
+            : can
+                ? '배우기'
+                : '잠김';
+    final ring = lv > 0
+        ? AppColors.goldBright
+        : can
+            ? const Color(0xFF6BD97A)
+            : const Color(0xFF3A3468);
+    final circle = Stack(clipBehavior: Clip.none, children: [
+      Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: const Color(0xFF15133A),
+          border: Border.all(color: ring, width: lv > 0 ? 2.4 : 1.6),
+          boxShadow: lv >= max ? [BoxShadow(color: AppColors.gold.withValues(alpha: 0.45), blurRadius: 12)] : null,
+        ),
+        child: ClipOval(child: SkillArt.jobIcon(skill, size: size * 0.78, dim: lv == 0)),
+      ),
+      if (slot != null) Positioned(top: -2, right: -2, child: _Badge('$slot')),
+      if (lv == 0 && !can)
+        Positioned(bottom: 0, right: 2, child: Icon(Icons.lock_rounded, size: size * 0.24, color: AppColors.textMuted)),
+    ]);
+    final draggable = lv > 0
+        ? LongPressDraggable<String>(
+            data: 'job:${skill.name}',
+            delay: const Duration(milliseconds: 180),
+            feedback: Material(color: Colors.transparent, child: Opacity(opacity: 0.85, child: circle)),
+            childWhenDragging: Opacity(opacity: 0.35, child: circle),
+            child: circle,
+          )
+        : circle;
+    return GestureDetector(
+      key: Key('jobSkillTile_${skill.name}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Center(child: draggable),
+        const SizedBox(height: 4),
+        Text(pair ? '${info.name} · 이명' : info.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(color: lv > 0 ? AppColors.text : AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w700)),
+        Text(status,
+            key: Key('skillCircleState_${skill.name}'),
+            style: TextStyle(
+                color: status == 'MAX'
+                    ? AppColors.goldBright
+                    : status == '배우기'
+                        ? const Color(0xFF6BD97A)
+                        : lv > 0
+                            ? AppColors.gold
+                            : AppColors.textMuted,
+                fontSize: 11,
+                fontWeight: FontWeight.w900)),
+      ]),
+    );
+  }
+}
+
+/// 각성 자리 — 점선 동그라미 + 자물쇠
+class _LockedCircle extends StatelessWidget {
+  const _LockedCircle({required this.size});
+  final double size;
 
   @override
-  bool shouldRebuild(covariant _Sticky old) => true;
+  Widget build(BuildContext context) => Column(key: const Key('skillAwakenLock'), mainAxisSize: MainAxisSize.min, children: [
+        CustomPaint(
+          painter: _DashedCircle(color: AppColors.gold.withValues(alpha: 0.6)),
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Icon(Icons.lock_rounded, size: size * 0.34, color: AppColors.textMuted),
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text('각성', style: TextStyle(color: AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w700)),
+        const Text('잠김', style: TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w900)),
+      ]);
+}
+
+class _DashedCircle extends CustomPainter {
+  _DashedCircle({required this.color});
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6;
+    final r = size.shortestSide / 2 - 1;
+    const n = 24;
+    for (var i = 0; i < n; i++) {
+      canvas.drawArc(Rect.fromCircle(center: size.center(Offset.zero), radius: r), i * 2 * math.pi / n, math.pi / n, false, p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedCircle old) => old.color != color;
 }
 
 /// 묶음 86 #433: 액티브(금색) · 패시브(초록) 표시
@@ -725,333 +1003,6 @@ class _PutButton extends StatelessWidget {
         child: Text(inSlot ? '칸 $slot' : '칸에',
             style: TextStyle(
                 color: inSlot ? AppColors.goldBright : AppColors.text, fontSize: 12, fontWeight: FontWeight.w900)),
-      ),
-    );
-  }
-}
-
-/// 전투 버튼 줄의 한 칸
-class _BarCell extends StatelessWidget {
-  const _BarCell({
-    super.key,
-    required this.icon,
-    required this.name,
-    required this.sub,
-    required this.onTap,
-    this.ribbon,
-    this.dashed = false,
-    this.dim = false,
-    this.on = false,
-  });
-
-  final Widget icon;
-  final String name;
-  final String sub;
-  final String? ribbon;
-  final bool dashed;
-  final bool dim;
-  final bool on;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final body = Padding(
-      padding: const EdgeInsets.fromLTRB(2, 8, 2, 5),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Opacity(opacity: dim && !on ? 0.72 : 1, child: icon),
-        const SizedBox(height: 2),
-        Text(name,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: AppColors.text, fontSize: 10.5, height: 1.2)),
-        Text(sub,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: dashed ? kJobMpColor : AppColors.textMuted, fontSize: 9.5)),
-      ]),
-    );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Stack(clipBehavior: Clip.none, children: [
-          CustomPaint(
-            painter: dashed
-                ? _DashedBox(color: on ? AppColors.goldBright : AppColors.goldBright.withValues(alpha: 0.7), solid: on)
-                : null,
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: dashed
-                    ? AppColors.gold.withValues(alpha: on ? 0.18 : 0.06)
-                    : on
-                        ? Colors.white.withValues(alpha: 0.06)
-                        : null,
-                border: !dashed && on ? Border.all(color: AppColors.textMuted) : null,
-                boxShadow: dashed && on ? [BoxShadow(color: AppColors.gold.withValues(alpha: 0.4), blurRadius: 12)] : null,
-              ),
-              child: body,
-            ),
-          ),
-          if (ribbon != null)
-            Positioned(
-              top: -8,
-              left: 0,
-              right: 0,
-              child: Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
-                  decoration: BoxDecoration(color: AppColors.gold, borderRadius: BorderRadius.circular(7)),
-                  child: Text(ribbon!,
-                      style: const TextStyle(color: Color(0xFF2A1D08), fontSize: 9.5, fontWeight: FontWeight.w900)),
-                ),
-              ),
-            ),
-        ]),
-      ),
-    );
-  }
-}
-
-/// 금빛 점선 테 (고른 칸은 실선)
-class _DashedBox extends CustomPainter {
-  _DashedBox({required this.color, required this.solid});
-  final Color color;
-  final bool solid;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    final rr = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(12));
-    final path = Path()..addRRect(rr);
-    if (solid) {
-      canvas.drawPath(path, paint);
-      return;
-    }
-    for (final metric in path.computeMetrics()) {
-      var d = 0.0;
-      while (d < metric.length) {
-        canvas.drawPath(metric.extractPath(d, math.min(d + 5, metric.length)), paint);
-        d += 9;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DashedBox old) => old.color != color || old.solid != solid;
-}
-
-/// 고유 스킬 한 줄 (누르면 그 자리에서 펼침)
-class _SkillRow extends StatelessWidget {
-  const _SkillRow({
-    required this.controller,
-    required this.skill,
-    required this.sub,
-    required this.open,
-    required this.onToggle,
-    required this.onRaise,
-    required this.onPutSlot,
-    this.pair = false,
-  });
-
-  final AppController controller;
-  final JobSkill skill;
-  final bool sub;
-  final bool pair;
-  final bool open;
-  final VoidCallback onToggle;
-  final VoidCallback onRaise;
-  final VoidCallback onPutSlot;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = controller;
-    final info = JobRules.skill(skill);
-    final lv = c.skillLevel(skill);
-    const max = JobRules.maxSkillLevel;
-    final can = c.canRaiseSkill(skill);
-    // 묶음 93 #464: 4 · 5단계는 포인트 2 (1만 남으면 흐리게 「포인트 2 필요」)
-    final cost = JobRules.stepCost(lv + 1);
-    final more = c.skillNeedsMorePoints(skill);
-    final up = info.attack || info.isBattle ? '더 세져요' : 'MP가 덜 들어요';
-    final stage = lv > 0 ? c.skillStageOf(skill.name) : null;
-
-    Widget? button() {
-      if (pair) return const _Chip('이명', color: AppColors.goldBright);
-      if (c.skillLockedAt(skill) case final at?) {
-        return Container(
-          key: Key('skillLocked_${skill.name}'),
-          constraints: const BoxConstraints(minWidth: 64, minHeight: 36),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            color: const Color(0xFF2A2650),
-            border: Border.all(color: const Color(0xFF3A3468), width: 2),
-          ),
-          child: Text('Lv.$at에\n열려요',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, fontWeight: FontWeight.w800, height: 1.15)),
-        );
-      }
-      // 묶음 92 #460: MAX는 버튼 모양 없이 Lv 옆 작은 금색 「MAX」
-      if (lv >= max) return null;
-      return GestureDetector(
-        key: Key('skillRaise_${skill.name}'),
-        onTap: can ? onRaise : null,
-        child: Container(
-          constraints: const BoxConstraints(minWidth: 64, minHeight: 36),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: can ? const Color(0xFF2F8A3C) : const Color(0xFF3A3468), width: 2),
-            gradient: can
-                ? const LinearGradient(
-                    begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF8DE59A), Color(0xFF4FBF61)])
-                : null,
-            color: can ? null : const Color(0xFF2A2650),
-          ),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(lv == 0 ? '배우기' : '+ 강화',
-                style: TextStyle(
-                    color: can ? const Color(0xFF0D2412) : AppColors.textMuted,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
-                    height: 1.1)),
-            Text(more ? '포인트 2 필요' : '포인트 $cost',
-                style: TextStyle(
-                    color: can ? const Color(0xFF0D2412) : AppColors.textMuted, fontSize: 9.5, fontWeight: FontWeight.w700)),
-          ]),
-        ),
-      );
-    }
-
-    final btn = button();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: SkillMasterFrame(
-        id: skill.name,
-        stage: stage,
-        child: GestureDetector(
-          key: Key('jobSkillTile_${skill.name}'),
-          behavior: HitTestBehavior.opaque,
-          onTap: onToggle,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1F1C40),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: open ? AppColors.goldBright : const Color(0xFF3A3468), width: 1.5),
-            ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Row(children: [
-                SkillArt.jobIcon(skill, size: 40, dim: lv == 0),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Wrap(spacing: 6, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      Text(info.name, style: const TextStyle(color: AppColors.text, fontSize: 13.5, fontWeight: FontWeight.w700)),
-                      Text(lv > 0 ? 'Lv.$lv' : '아직',
-                          style: TextStyle(
-                              color: lv > 0 ? AppColors.goldBright : AppColors.textMuted,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w900)),
-                      if (lv >= max && !pair)
-                        Text('MAX',
-                            key: Key('skillMax_${skill.name}'),
-                            style: const TextStyle(color: AppColors.goldBright, fontSize: 10.5, fontWeight: FontWeight.w900)),
-                      // 묶음 86 #433: 액티브(금색) · 패시브(초록) + 전투 / 생활
-                      KindTag(key: Key('skillKind_${skill.name}'), active: info.mode != SkillMode.passive),
-                      _Chip(info.isBattle ? '전투' : '생활', color: info.isBattle ? const Color(0xFFF2C3BD) : const Color(0xFFBFF0C6)),
-                    ]),
-                    const SizedBox(height: 3),
-                    Row(children: [
-                      for (var i = 0; i < max; i++)
-                        Container(
-                          width: 7,
-                          height: 7,
-                          margin: const EdgeInsets.only(right: 2),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: i < lv ? AppColors.gold : null,
-                            border: Border.all(color: AppColors.gold),
-                          ),
-                        ),
-                      const SizedBox(width: 4),
-                      if (info.mode != SkillMode.passive) _Chip('MP ${c.skillCost(skill, sub: sub)}', color: kJobMpColor),
-                      if (stage != null && MasteryRules.skillStageWord(stage) != null) ...[
-                        const SizedBox(width: 4),
-                        Flexible(child: _Chip(MasteryRules.skillStageWord(stage)!, key: Key('skillStage_${skill.name}'))),
-                      ],
-                    ]),
-                    const SizedBox(height: 2),
-                    Text(info.text,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
-                  ]),
-                ),
-                const SizedBox(width: 8),
-                // 묶음 92 #460: [칸에] [+ 강화 / 배우기] 가로로 나란히 (사이 10)
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  // 묶음 86 #433: 전투 스킬은 「칸에」 → 위 전투 칸을 누르면 끼움
-                  if (info.isBattle && lv > 0)
-                    _PutButton(key: Key('skillToSlot_${skill.name}'), onTap: onPutSlot, slot: slotOf(c, 'job:${skill.name}')),
-                  if (info.isBattle && lv > 0 && btn != null) const SizedBox(width: 10),
-                  if (btn != null) btn,
-                ]),
-              ]),
-              if (open) ...[
-                const SizedBox(height: 8),
-                const Divider(height: 1, color: Color(0xFF3A3468)),
-                const SizedBox(height: 8),
-                KText(info.text, key: Key('skillOpen_${skill.name}'), style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-                const SizedBox(height: 6),
-                Row(children: [
-                  for (var i = 1; i <= max; i++) ...[
-                    if (i > 1) const SizedBox(width: 4),
-                    Expanded(
-                      child: CustomPaint(
-                        painter: i == lv + 1 && !pair ? _DashedBox(color: const Color(0xFF6BD97A), solid: false) : null,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(10),
-                            color: i <= lv ? AppColors.gold.withValues(alpha: 0.12) : null,
-                            border: i <= lv
-                                ? Border.all(color: AppColors.gold)
-                                : i == lv + 1 && !pair
-                                    ? null
-                                    : Border.all(color: const Color(0xFF3A3468)),
-                          ),
-                          child: Text(
-                              i > lv && !JobRules.levelOpen(i, c.player.level.level)
-                                  ? 'Lv.${JobRules.levelOpensAt(i)}에\n열려요'
-                                  : 'Lv.$i\n${i == 1 ? '배우기' : up}',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  color: i <= lv
-                                      ? AppColors.goldBright
-                                      : i == lv + 1
-                                          ? const Color(0xFFBFF0C6)
-                                          : AppColors.textMuted,
-                                  fontSize: 10.5)),
-                        ),
-                      ),
-                    ),
-                  ],
-                ]),
-              ],
-            ]),
-          ),
-        ),
       ),
     );
   }

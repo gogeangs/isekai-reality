@@ -190,6 +190,11 @@ extension BattleTurns on Battle {
     lastResist = false;
     lastHealed = 0;
     lastMove = null;
+    // 묶음 99 #513: 시작 MP (희귀 장비) — 첫 차례에 한 번
+    if (startMp > 0 && onJobMp != null) {
+      onJobMp!(startMp);
+      startMp = 0;
+    }
     lastAllySkill = null;
     if (skillLockTurns > 0) skillLockTurns--;
     _ashMove();
@@ -251,7 +256,7 @@ extension BattleTurns on Battle {
       final crit = playerCrit + (firstStrike && floorTicks <= 1 ? 0.15 : 0);
       if (nextCrit || (crit > 0 && _rng.nextDouble() < crit)) {
         nextCrit = false;
-        dmg = (dmg * StatRules.critMultiplier).round();
+        dmg = (dmg * critMult).round();
         lastEvent = '치명타!';
         lastCrit = true;
       }
@@ -559,6 +564,12 @@ extension BattleTurns on Battle {
       if (heal > 0) playerHp = math.min(playerMaxHp, playerHp + heal);
       return;
     }
+    // 묶음 99 #513: 첫 피해 막기 (희귀 장비)
+    if (firstShield > 0) {
+      firstShield--;
+      lastEvent = '막아냈어요!';
+      return;
+    }
     lastTaken += taken;
     playerHp = math.max(0, playerHp - taken);
     // 묶음 97 #488: 반격 본능 — 맞으면 가끔 되받아침
@@ -595,7 +606,7 @@ extension BattleTurns on Battle {
             f.has(ModifierId.plagued) ||
             f.trait == MonsterTrait.poison) &&
         immuneTurns <= 0 &&
-        _rng.nextDouble() < 0.30) {
+        _statusRoll(0.30)) {
       poisonTurns = 3;
       burning = false;
       weakPoisoned = false;
@@ -604,7 +615,7 @@ extension BattleTurns on Battle {
     } else if (f.trait == MonsterTrait.weakPoison &&
         immuneTurns <= 0 &&
         poisonTurns <= 0 &&
-        _rng.nextDouble() < Battle.weakPoisonChance) {
+        _statusRoll(Battle.weakPoisonChance)) {
       poisonTurns = 2;
       burning = false;
       weakPoisoned = true;
@@ -615,7 +626,7 @@ extension BattleTurns on Battle {
         freezeImmune <= 0 &&
         !frozen &&
         playerHp > 0 &&
-        _rng.nextDouble() < Battle.freezeChance) {
+        _statusRoll(Battle.freezeChance)) {
       frozen = true;
       lastEvent = '얼어붙었어요!';
     }
@@ -623,14 +634,14 @@ extension BattleTurns on Battle {
         freezeImmune <= 0 &&
         !frozen &&
         playerHp > 0 &&
-        _rng.nextDouble() < Battle.petrifyChance) {
+        _statusRoll(Battle.petrifyChance)) {
       frozen = true;
       petrified = true;
       lastEvent = '돌로 굳었어요!';
     }
     if (f.trait == MonsterTrait.burn &&
         immuneTurns <= 0 &&
-        _rng.nextDouble() < 0.30) {
+        _statusRoll(0.30)) {
       poisonTurns = 3;
       burning = true;
       lastEvent = '화상!';
@@ -863,6 +874,8 @@ extension BattleTurns on Battle {
     if (attack != null && setAttack[attack] != null) d *= 1 + setAttack[attack]!;
     // 잿빛 왕의 유품 (묶음 34)
     if (ashDealt > 0 && foeIsAsh) d *= 1 + ashDealt;
+    // 묶음 99 #513: 장비 속성 피해
+    if (attack != null && elemBoost > 0) d *= 1 + elemBoost;
     if (m > 1) {
       lastEvent = Battle.superEffective;
       lastSuper = true;
@@ -895,6 +908,12 @@ extension BattleTurns on Battle {
     }
     foeHp = math.max(0, foeHp - damage);
     if (foeHp > 0) return;
+    // 묶음 99 #513: 쓰러뜨리면 HP (희귀 장비)
+    if (killHeal > 0 && playerHp > 0 && playerHp < playerMaxHp) {
+      final before = playerHp;
+      playerHp = math.min(playerMaxHp, playerHp + math.max(1, (playerMaxHp * killHeal).round()));
+      _healed(playerHp - before);
+    }
     phase = floor == floors.length - 1
         ? BattlePhase.cleared
         : BattlePhase.floorCleared;

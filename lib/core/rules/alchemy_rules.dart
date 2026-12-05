@@ -305,6 +305,16 @@ class AlchemyRules {
   static String keyOf(PotionId id, PotionQuality q) => '${id.name}${q.suffix}';
 
   /// 공격 속성 물약의 속성
+  /// 묶음 99 #509: 연금술사(주 · 보조)만 만드는 물약 — 능력 · 저항 · 공격 속성 · 특수.
+  /// 누구나: 회복 · 기력 · 직업 마나 · 상태 풀기 · 정령 물약
+  static bool alchemistOnly(PotionId id) {
+    if (id == PotionId.spiritPotion) return false;
+    return switch (info(id).kind) {
+      PotionKind.buff || PotionKind.resist || PotionKind.weapon || PotionKind.special => true,
+      _ => false,
+    };
+  }
+
   static PotionId weaponOf(Element e) => switch (e) {
         Element.fire => PotionId.weaponFire,
         Element.water => PotionId.weaponWater,

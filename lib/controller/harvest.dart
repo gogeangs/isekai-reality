@@ -375,6 +375,11 @@ extension HarvestOps on AppController {
     final hk = MasteryRules.harvestKind(s.kind);
     final hf = hk == null ? 0.0 : _detailFrac(MasteryRules.harvestKey(hk));
     final mats = {...rolled};
+    // 묶음 99 #513: 장비 「채집」 — 그 확률로 하나 더
+    if (mats.isNotEmpty && _random.nextDouble() < gear.exOf(ExtraRules.harvest)) {
+      final k = mats.keys.first;
+      mats[k] = mats[k]! + 1;
+    }
     if (mats.isNotEmpty && _masteryRoll(MasteryRules.harvestExtra * hf)) {
       final k = mats.keys.first;
       mats[k] = mats[k]! + 1;

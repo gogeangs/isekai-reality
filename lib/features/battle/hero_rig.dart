@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/rules/equipment_rules.dart';
+import '../../core/rules/tier_gear_rules.dart';
 
 /// 묶음 73 #261: 부위 애니메이션(HeroRig)은 그만 쓰고 통 그림(HeroSprite)으로 바꿨다.
 /// 무기 종류는 장비 성격·효과(화살 등)에 그대로 쓴다.
@@ -46,6 +47,9 @@ WeaponKind? weaponKindOf(EquipBase? base) => switch (base) {
       EquipBase.uniqTeoSpear ||
       EquipBase.baldrinSpear =>
         WeaponKind.spear,
+      // 묶음 99 #512: 단계 장비 무기
+      final b? when TierGearRules.weaponKindOf(b) != null =>
+        WeaponKind.values.byName(TierGearRules.weaponKindOf(b)!),
       _ => null,
     };
 

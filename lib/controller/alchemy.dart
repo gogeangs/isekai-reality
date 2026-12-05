@@ -38,14 +38,25 @@ extension AlchemyOps on AppController {
       !_jobs.awakened || mainJob == JobId.alchemist || subJobs.contains(JobId.alchemist);
 
   /// 레시피 책에 보이는 물약 (처음부터 공개 + 발견 + 쪽지)
+  /// 묶음 99 #509: 연금술사가 아니면 연금술사 물약은 숨김 (아는 것은 그대로 남음)
   List<PotionId> get knownRecipes => [
         for (final p in AlchemyRules.all)
           if ((p.public ||
                   _alc.discovered.contains(p.id.name) ||
                   _alc.noted.contains(p.id.name)) &&
-              (jobsOpen || !AlchemyRules.needsJobs(p.id)))
+              (jobsOpen || !AlchemyRules.needsJobs(p.id)) &&
+              canBrewKind(p.id))
             p.id,
       ];
+
+  /// 묶음 99 #509: 연금술사 물약을 만들 수 있는지 (직업 각성 전이거나 연금술사 주 · 보조)
+  bool get alchemistBrews => !_jobs.awakened || mainJob == JobId.alchemist || subJobs.contains(JobId.alchemist);
+  bool canBrewKind(PotionId id) => alchemistBrews || !AlchemyRules.alchemistOnly(id);
+
+  /// 연금술사가 아닐 때 레시피 책 아래 한 줄의 수 (연금술사만 만드는 물약 가짓수)
+  int get alchemistOnlyCount => alchemistBrews
+      ? 0
+      : [for (final p in AlchemyRules.all) if (AlchemyRules.alchemistOnly(p.id) && !AlchemyRules.rewardOnly(p.id)) p].length;
 
   /// 넣은 재료로 되는 물약 (마나 물약은 직업 각성 뒤에만)
   ({PotionId id, bool perfect})? _brewMatch(List<MaterialId> put) {
@@ -54,6 +65,8 @@ extension AlchemyOps on AppController {
     // 묶음 67 #273: 약초 7종은 모두 「약초」 칸에 맞음
     final m = AlchemyRules.match(AlchemyRules.asRecipe(base.isEmpty ? put : base));
     if (m != null && !jobsOpen && AlchemyRules.needsJobs(m.id)) return null;
+    // 묶음 99 #509: 연금술사가 아니면 연금술사 물약은 수상한 물약
+    if (m != null && !canBrewKind(m.id)) return null;
     // 묶음 42: 부탁 보상 레시피는 배우기 전엔 끓여도 되지 않는다
     if (m != null &&
         AlchemyRules.rewardOnly(m.id) &&
@@ -111,7 +124,8 @@ extension AlchemyOps on AppController {
             !AlchemyRules.rewardOnly(p.id) &&
             !_alc.discovered.contains(p.id.name) &&
             !_alc.noted.contains(p.id.name) &&
-            (jobsOpen || !AlchemyRules.needsJobs(p.id)))
+            (jobsOpen || !AlchemyRules.needsJobs(p.id)) &&
+            canBrewKind(p.id))
           p.id,
     ];
     if (unknown.isEmpty) return null;

@@ -4,6 +4,7 @@ import '../format.dart';
 import '../models/daily_record.dart';
 import 'alchemy_rules.dart';
 import 'equipment_rules.dart';
+import 'tier_gear_rules.dart';
 import 'harvest_rules.dart';
 import 'monsters.dart';
 import 'title_rules.dart';
@@ -138,6 +139,8 @@ class MasteryRules {
         EquipBase.baldrinSpear =>
           'spear',
         null => null,
+        // 묶음 99 #512: 단계 장비 무기는 그 종류
+        _ when TierGearRules.weaponKindOf(base) != null => TierGearRules.weaponKindOf(base),
         _ => EquipmentRules.info(base).slot == EquipSlot.weapon
             ? base.name
             : null,

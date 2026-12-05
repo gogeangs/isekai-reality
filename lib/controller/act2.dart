@@ -276,7 +276,7 @@ extension Act2Ops on AppController {
       uid: 'eq${a.nextId}',
       base: base,
       grade: grade,
-      extras: EquipmentRules.rollExtras(grade, _random),
+      extras: EquipmentRules.rollExtras(grade, _random, act: 2),
       element: element,
     );
     await _saveArmory(a.copyWith(nextId: a.nextId + 1));

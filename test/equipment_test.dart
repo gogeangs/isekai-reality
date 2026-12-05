@@ -54,7 +54,7 @@ void main() {
     test('등급 배수와 추가 능력 개수', () {
       final rng = Random(1);
       expect(EquipmentRules.rollExtras(EquipGrade.white, rng), isEmpty);
-      final purple = EquipmentRules.rollExtras(EquipGrade.purple, rng);
+      final purple = EquipmentRules.rollExtras(EquipGrade.purple, rng, legacy: true);
       expect(purple.values.fold<int>(0, (a, b) => a + b),
           inInclusiveRange(4, 6));
       final g = EquipmentRules.bonusOf(

@@ -4,11 +4,13 @@ import 'dart:math' as math;
 import '../models/armory.dart';
 import 'alchemy_rules.dart';
 import 'bag_rules.dart';
+import 'boss_gear_rules.dart';
 import 'building_rules.dart';
 import 'equipment_rules.dart';
 import 'job_rules.dart';
 import 'materials.dart';
 import 'region_rules.dart';
+import 'tier_gear_rules.dart';
 import 'town_rules.dart';
 
 /// 거래소에 올리는 것 (묶음 58 #229)
@@ -93,7 +95,52 @@ abstract final class MarketRules {
     EquipBase.baldrinFeet,
     EquipBase.baldrinAcc,
     for (final r in RegionRules.all) ...r.gear,
+    // 묶음 99 #512: 단계 장비 (은 · 흑철 · 미스릴)
+    for (final i in TierGearRules.infos) i.id,
+    // 묶음 99 #511: 보스 세트 (잿빛 왕의 유품은 빼고)
+    for (final set in BossGearRules.allSets)
+      if (bossTradable.contains(set.id)) for (final p in set.parts) p.$1,
   };
+
+  /// 묶음 99 #511: 거래소에 올릴 수 있는 보스 세트
+  static const Set<BossSet> bossTradable = {
+    BossSet.warden, BossSet.flame, BossSet.frost, BossSet.grove, BossSet.night, BossSet.storm, BossSet.sky, BossSet.party,
+  };
+
+  /// 묶음 99 #511: 보스 세트 기준 값 (강화 +0, 부위 배율 전) — 세트마다
+  static int bossSetBase(BossSet s) => switch (s) {
+        BossSet.warden => 600,
+        BossSet.flame => 700,
+        BossSet.frost => 800,
+        BossSet.grove => 900,
+        BossSet.night => 1000,
+        BossSet.storm => 1100,
+        BossSet.party => 1300,
+        BossSet.sky => 1500,
+        BossSet.ash => 0,
+      };
+
+  /// 부위 배율: 무기 1.3 · 몸 1.2 · 나머지 1
+  static double slotMult(EquipSlot s) => switch (s) {
+        EquipSlot.weapon => 1.3,
+        EquipSlot.body => 1.2,
+        _ => 1.0,
+      };
+
+  /// 보스 장비 한 부위의 기준 값 (강화 +0)
+  static int? bossValue(EquipBase b) {
+    final s = BossGearRules.setOf(b);
+    if (s == null || !bossTradable.contains(s)) return null;
+    return (bossSetBase(s) * slotMult(EquipmentRules.info(b).slot)).round();
+  }
+
+  /// 거래소 장비 기준 값: 보스 = 세트 값 · 그 밖 = 등급 값 × 단계 배율, 강화마다 +10%
+  static int equipBase(EquipItem e) {
+    final enh = 1 + 0.1 * e.enhance;
+    if (bossValue(e.base) case final v?) return (v * enh).round();
+    final g = BagRules.equipPrice(EquipItem(uid: '_', base: EquipBase.cap, grade: e.grade));
+    return (g * TierGearRules.marketMult(e.base) * enh).round();
+  }
 
   /// 사고팔 수 있는 가방 물건: 잡화상 물약만 (회복 · 기력 · 직업 기력). 공방 물약은 아직 안 됨
   static bool itemTradable(ShopItem i) {
@@ -138,7 +185,7 @@ abstract final class MarketRules {
             final i? => BagRules.itemPrice(i),
             null => 0,
           },
-        MarketKind.equip => equip == null ? 0 : BagRules.equipPrice(equip),
+        MarketKind.equip => equip == null ? 0 : equipBase(equip),
         MarketKind.egg => eggBase,
         MarketKind.alc => alcBase,
       };
@@ -187,6 +234,15 @@ abstract final class MarketRules {
           g.name: BagRules.equipPrice(EquipItem(uid: '_', base: EquipBase.cap, grade: g)),
       },
       'equipBases': [for (final b in EquipBase.values) if (equipBases.contains(b)) b.name],
+      // 묶음 99 #511 · #512: 보스 부위 값 · 단계 배율
+      'equipValue': {
+        for (final b in EquipBase.values)
+          if (bossValue(b) case final v?) b.name: v,
+      },
+      'equipMult': {
+        for (final b in EquipBase.values)
+          if (TierGearRules.marketMult(b) != 1) b.name: TierGearRules.marketMult(b),
+      },
       'equipNames': {
         for (final b in EquipBase.values)
           if (equipBases.contains(b)) b.name: EquipmentRules.info(b).name,

@@ -136,6 +136,9 @@ class _CodexScreenState extends State<CodexScreen> {
                 const SizedBox(height: 10),
                 _Fact(label: '전투 특징', value: m.traitText),
                 _Fact(label: '성향', value: m.tendencyName),
+                // 묶음 99 #513: 잡아 본 몬스터만 — 그 몬스터 장비에 잘 붙는 능력
+                if ((huntCounts[m.id] ?? 0) > 0 || purifiedMonsters.contains(m.id))
+                  _Fact(key: const Key('codexFavored'), label: '잘 나오는 능력', value: ExtraRules.favoredLine(m.id)),
                 // 묶음 77 #337: 인간형 몬스터 전용 장비
                 if (MonGearRules.gearOf(m.id) case final g?)
                   Padding(
@@ -357,7 +360,7 @@ class _CodexScreenState extends State<CodexScreen> {
 }
 
 class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value});
+  const _Fact({super.key, required this.label, required this.value});
 
   final String label;
   final String value;

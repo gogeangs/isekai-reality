@@ -154,7 +154,10 @@ void main() {
       addTearDown(tester.view.reset);
       late AppController c;
       await tester.runAsync(() async {
-        c = await startVillage(14);
+        // 묶음 99 #514: 강타 · 방어 태세는 각성 뒤 전투 칸 3 · 4 — 장인이면 금테
+        c = await startVillage(18, more: {
+          'jobs': {'awakened': true, 'v57': true, 'v31': true, 'main': 'warrior', 'owned': ['warrior']},
+        });
         await c.gainSkillUses({'bash': 300, 'stance': 12});
       });
       await tester.pumpWidget(MaterialApp(
@@ -162,13 +165,6 @@ void main() {
           home: SkillScreen(controller: c)));
       await tester.pump();
       expect(find.byKey(const Key('skillMaster_bash')), findsOneWidget);
-      // 묶음 78 #363: 단계 말은 버튼을 누르면 아래 설명에
-      await tester.tap(find.byKey(const Key('battleFixed_strike')));
-      await tester.pump();
-      expect(find.textContaining('장인'), findsWidgets);
-      await tester.tap(find.byKey(const Key('battleFixed_guard')));
-      await tester.pump();
-      expect(find.textContaining('익숙한'), findsWidgets);
       expect(find.byKey(const Key('skillMaster_stance')), findsNothing);
     });
   });

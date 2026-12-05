@@ -19,6 +19,7 @@ import '../smithy/equipment_view.dart';
 import '../village/tavern_screen.dart';
 import 'act3_town.dart';
 import 'lamp_turn_view.dart';
+import 'cart_mission.dart';
 import 'region_screens.dart';
 
 /// 3막에 들어간다 (마을의 다리 · 지도 「여정」): 처음이면 다리 장면부터
@@ -342,7 +343,7 @@ class _Act3ScreenState extends State<Act3Screen> {
             style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
       );
     }
-    final rode = c.cartRiddenToday;
+    final clues = c.cluesFound;
     return OrnatePanel(
       key: const Key('act3Road'),
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
@@ -350,70 +351,58 @@ class _Act3ScreenState extends State<Act3Screen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: [
-            // 묶음 98 #505: 길 막대를 누르면 오늘 채운 길 창
+            // 묶음 99 #518: 「○○ 가는 길 · 길의 단서 ○ / 3」 + 단서 칸 3개 (누르면 단서 창) · 아래 「또는 걸어서」 막대
             Expanded(
-              child: GestureDetector(
-                key: const Key('act3RoadTap'),
-                behavior: HitTestBehavior.opaque,
-                onTap: () => showRoadSheet(context, c),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [
-                    const Icon(Icons.directions_walk_rounded, color: AppColors.goldBright, size: 18),
-                    const SizedBox(width: 4),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                GestureDetector(
+                  key: const Key('act3ClueTap'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => showClueSheet(context, c),
+                  child: Row(children: [
                     Expanded(
-                      child: Text('「${next.name}」 가는 길',
-                          style: const TextStyle(color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                      // 두 줄: 「○○ 가는 길」 · 「길의 단서 ○ / 3」 (말줄임 없이)
+                      child: Column(
+                          key: const Key('act3ClueLine'),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${next.name} 가는 길',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
+                            Text('길의 단서 $clues / ${Act3Rules.clueCount}',
+                                style: const TextStyle(color: AppColors.goldBright, fontSize: 12, fontWeight: FontWeight.w700)),
+                          ]),
                     ),
-                    Text('${comma(r.steps.clamp(0, r.need))} / ${comma(r.need)}보',
-                        style: const TextStyle(color: AppColors.goldBright, fontSize: 12)),
-                  ]),
-                  const SizedBox(height: 4),
-                  GlowBar(ratio: r.steps / r.need, colors: BarColors.exp, height: 6),
-                ]),
-              ),
-            ),
-            const SizedBox(width: 8),
-            // 묶음 98 #505: 마차 타기 (하루 한 번 금화)
-            Opacity(
-              opacity: c.canRideCart ? 1 : 0.5,
-              child: GestureDetector(
-                key: const Key('rideCart'),
-                behavior: HitTestBehavior.opaque,
-                onTap: () async {
-                  if (rode) {
-                    showTopNotice(context, '오늘은 마차를 탔어요 · 내일 또');
-                    return;
-                  }
-                  if (!c.canRideCart) {
-                    showTopNotice(context, '금화가 모자라요');
-                    return;
-                  }
-                  final ok = await c.rideCart();
-                  if (!mounted || !ok) return;
-                  showTopNotice(context, '마차를 타고 길을 ${comma(Act3Rules.roadCart)}보 나아갔어요');
-                },
-                child: Container(
-                  width: 64,
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0x331A1424),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: rode ? const Color(0xFF47507E) : AppColors.gold),
-                  ),
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    const GameIcon('carriage', size: 30, fallback: Icons.airport_shuttle_rounded),
-                    Text(rode ? '오늘 탐' : '마차 타기',
-                        style: const TextStyle(color: AppColors.text, fontSize: 10.5, fontWeight: FontWeight.w700)),
-                    if (!rode)
-                      Row(mainAxisSize: MainAxisSize.min, children: [
-                        const GameIcon('gold', size: 11, fallback: Icons.monetization_on_rounded),
-                        const SizedBox(width: 2),
-                        Text(comma(c.cartGold), style: const TextStyle(color: AppColors.goldBright, fontSize: 10)),
-                      ]),
+                    for (var n = 1; n <= Act3Rules.clueCount; n++)
+                      Padding(
+                        padding: const EdgeInsets.only(left: 3),
+                        child: _ClueBox(found: c.clueFound(n), size: 22, key: Key('clueBox_$n')),
+                      ),
                   ]),
                 ),
-              ),
+                const SizedBox(height: 5),
+                GestureDetector(
+                  key: const Key('act3RoadTap'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => showRoadSheet(context, c),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    Row(children: [
+                      const Icon(Icons.directions_walk_rounded, color: AppColors.textMuted, size: 14),
+                      const SizedBox(width: 3),
+                      Expanded(
+                        child: Text('또는 걸어서 ${comma(r.steps.clamp(0, r.need))} / ${comma(r.need)}보',
+                            style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                      ),
+                    ]),
+                    const SizedBox(height: 3),
+                    GlowBar(ratio: r.steps / r.need, colors: BarColors.exp, height: 4),
+                  ]),
+                ),
+              ]),
             ),
+            const SizedBox(width: 8),
+            // 묶음 99 #518: 마차 임무 (탐색 · 호위)
+            CartChip(controller: c, onChanged: () => setState(() {})),
           ]),
           if (c.canEnterNext) ...[
             const SizedBox(height: 6),
@@ -429,12 +418,12 @@ class _Act3ScreenState extends State<Act3Screen> {
                 await showRegionArrive(context, c, reg);
               },
             ),
-          ] else if (r.steps >= r.need) ...[
+          ] else if (r.steps >= r.need || clues >= Act3Rules.clueCount) ...[
             const SizedBox(height: 4),
             KText(
                 !c.regionLit(c.currentRegion.id)
-                    ? '길이 뚫렸어요. 이 지역 등불을 켜면 들어갈 수 있어요.'
-                    : '길이 뚫렸어요. Lv.${next.level}이 되면 들어갈 수 있어요.',
+                    ? '길을 찾았어요. 이 지역 등불을 켜면 들어갈 수 있어요.'
+                    : '길을 찾았어요. Lv.${next.level}이 되면 들어갈 수 있어요.',
                 style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
           ],
         ],
@@ -443,7 +432,73 @@ class _Act3ScreenState extends State<Act3Screen> {
   }
 }
 
-/// 묶음 98 #505: 길 막대 창 — 오늘 채운 길 (걷기 · 싸움 · 지역 일 · 펫 · 마차) + 방법마다 한 줄
+/// 묶음 99 #518: 단서 칸 하나 (찾은 칸 금색)
+class _ClueBox extends StatelessWidget {
+  const _ClueBox({super.key, required this.found, this.size = 22});
+
+  final bool found;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: found ? kGoldGradient : null,
+          color: found ? null : const Color(0x331A1424),
+          border: Border.all(color: found ? AppColors.goldBright : const Color(0xFF47507E)),
+          boxShadow: found ? [BoxShadow(color: AppColors.goldBright.withValues(alpha: 0.5), blurRadius: 6)] : null,
+        ),
+        child: Icon(found ? Icons.explore_rounded : Icons.help_outline_rounded,
+            size: size * 0.66, color: found ? AppColors.goldInk : const Color(0xFF6A72A8)),
+      );
+}
+
+/// 묶음 99 #518: 단서 창 — 단서마다 찾았는지만 (어디서 찾는지는 보이지 않음)
+Future<void> showClueSheet(BuildContext context, AppController c) => showGameSheet<void>(
+      context: context,
+      builder: (sheet) {
+        final next = c.road.next;
+        return Padding(
+          key: const Key('clueSheet'),
+          padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text(next == null ? '길의 단서' : '${next.name} 가는 길', style: AppText.title(18)),
+            const SizedBox(height: 4),
+            const KText('단서 셋을 찾으면 다음 지역으로 가는 길이 열려요.',
+                style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+            const SizedBox(height: 12),
+            for (var n = 1; n <= Act3Rules.clueCount; n++)
+              Container(
+                key: Key('clueRow_$n'),
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xE61C2140),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: c.clueFound(n) ? AppColors.gold : const Color(0xFF3E4475)),
+                ),
+                child: Row(children: [
+                  _ClueBox(found: c.clueFound(n), size: 30),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text('단서 $n',
+                        style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w800)),
+                  ),
+                  Text(c.clueFound(n) ? '찾았어요' : '아직',
+                      style: TextStyle(
+                          color: c.clueFound(n) ? AppColors.goldBright : AppColors.textMuted,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700)),
+                ]),
+              ),
+          ]),
+        );
+      },
+    );
+
+/// 묶음 99 #518: 「또는 걸어서」 창 — 오늘 채운 걸음 (걷기 · 싸움 · 마차)
 Future<void> showRoadSheet(BuildContext context, AppController c) => showGameSheet<void>(
       context: context,
       builder: (sheet) {
@@ -453,46 +508,48 @@ Future<void> showRoadSheet(BuildContext context, AppController c) => showGameShe
           key: const Key('roadSheet'),
           padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(r.next == null ? '다음 지역 길' : '「${r.next!.name}」 가는 길', style: AppText.title(18)),
+            Text('또는 걸어서', style: AppText.title(18)),
             const SizedBox(height: 4),
+            const KText('단서를 다 못 찾아도 이만큼 가면 다음 지역이 열려요. 걷기 · 싸움 · 마차로 채워요.',
+                style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+            const SizedBox(height: 8),
             Text('${comma(r.steps.clamp(0, r.need))} / ${comma(r.need)}보',
                 style: const TextStyle(color: AppColors.goldBright, fontSize: 13, fontWeight: FontWeight.w700)),
             const SizedBox(height: 6),
             GlowBar(ratio: r.need == 0 ? 0 : r.steps / r.need, colors: BarColors.exp, height: 7),
             const SizedBox(height: 12),
-            Text('오늘 채운 길 · ${comma(today.values.fold(0, (a, b) => a + b))}보',
-                style: AppText.title(15)),
-            const SizedBox(height: 6),
-            for (final k in Act3Rules.roadSources)
-              Container(
-                key: Key('roadRow_$k'),
-                margin: const EdgeInsets.only(bottom: 6),
-                padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-                decoration: BoxDecoration(
-                  color: const Color(0xE61C2140),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: (today[k] ?? 0) > 0 ? AppColors.gold : const Color(0xFF3E4475)),
-                ),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [
-                    Expanded(
-                      child: Text(Act3Rules.roadSourceName(k),
-                          style: const TextStyle(color: AppColors.text, fontSize: 13.5, fontWeight: FontWeight.w800)),
-                    ),
-                    Text('${comma(today[k] ?? 0)}보',
-                        style: TextStyle(
-                            color: (today[k] ?? 0) > 0 ? AppColors.goldBright : AppColors.textMuted,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700)),
-                  ]),
-                  const SizedBox(height: 2),
-                  KText(Act3Rules.roadSourceLine(k),
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5, height: 1.3)),
-                ]),
-              ),
+            Text('오늘 · ${[for (final k in Act3Rules.roadSources) '${Act3Rules.roadSourceName(k)} ${comma(today[k] ?? 0)}'].join(' · ')}',
+                key: const Key('roadToday'),
+                style: const TextStyle(color: AppColors.text, fontSize: 13.5, fontWeight: FontWeight.w700)),
           ]),
         );
       },
+    );
+
+/// 묶음 99 #518: 단서 셋이 다 모였을 때 큰 알림
+Future<void> showRoadFound(BuildContext context, String line) => showDialog<void>(
+      context: context,
+      barrierColor: const Color(0xAA05060F),
+      builder: (d) => Dialog(
+        key: const Key('roadFound'),
+        backgroundColor: Colors.transparent,
+        child: OrnatePanel(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              for (var n = 0; n < Act3Rules.clueCount; n++)
+                const Padding(padding: EdgeInsets.symmetric(horizontal: 4), child: _ClueBox(found: true, size: 36)),
+            ]),
+            const SizedBox(height: 14),
+            Text(line, textAlign: TextAlign.center, style: AppText.title(19)),
+            const SizedBox(height: 6),
+            const KText('지도 아래에서 다음 지역으로 떠날 수 있어요.',
+                textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
+            const SizedBox(height: 14),
+            GoldButton(label: '좋아요', height: 44, onPressed: () => Navigator.of(d).pop()),
+          ]),
+        ),
+      ),
     );
 
 /// 동료 얼굴 (이야기 동료는 얼굴 그림, 이름 없는 동료는 직업 색 동그라미)
@@ -1261,7 +1318,15 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
   void initState() {
     super.initState();
     c.holdNoticesWhile(true);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _start());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      // 묶음 99 #518: 마차 임무에 나간 동료는 빈 자리
+      final away = [for (final a in c.partyAllies) if (c.cartAllies.contains(a.id)) a.name];
+      if (away.isNotEmpty && mounted) {
+        showTopNotice(context, '${away.join(' · ')} 마차 임무 중이에요 · 빈 자리로 싸워요',
+            icon: Icons.airport_shuttle_rounded);
+      }
+      _start();
+    });
   }
 
   @override
@@ -1307,8 +1372,8 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
     for (final line in c.takeAllyBroken()) {
       showTopNoticeQueued(context, line, icon: Icons.build_rounded);
     }
-    // 묶음 98 #505: 지역 일로 길이 크게 줄었으면 위 알림
-    if (c.takeRoadNotice() case final n?) showTopNoticeQueued(context, n, icon: Icons.directions_walk_rounded);
+    // 묶음 99 #518: 길의 단서 셋이 다 모이면 큰 알림
+    if (c.takeRoadFound() case final n?) await showRoadFound(context, n);
   }
 
   @override

@@ -1005,7 +1005,7 @@ class RareBookCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (s, shard, where) = book;
+    final (s, shard, _) = book;
     final info = JobRules.skill(s);
     final has = c.hasBook(s);
     final n = c.player.materialCount(shard);
@@ -1075,8 +1075,6 @@ class RareBookCard extends StatelessWidget {
           style: TextStyle(
               color: has ? const Color(0xFF7FD6A4) : AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w700),
         ),
-        const SizedBox(height: 2),
-        KText('얻는 곳 · $where', style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5, height: 1.3)),
         if (ready) ...[
           const SizedBox(height: 6),
           GoldButton(

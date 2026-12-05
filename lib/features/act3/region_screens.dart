@@ -31,11 +31,165 @@ Widget _face(String? asset, {double size = 44}) => ClipOval(
 const _sideReward = '모집권 ${RegionRules.sideTickets} · 금화 ${RegionRules.sideGold}';
 
 /// 지역 2~5 마을 (묶음 57 #243): 주민 4 · 여관 · 가게 · (셀레니아 경매장) · 의뢰판
-class RegionTownScreen extends StatelessWidget {
+class RegionTownScreen extends StatefulWidget {
   const RegionTownScreen({super.key, required this.controller, required this.region});
 
   final AppController controller;
   final RegionContent region;
+
+  @override
+  State<RegionTownScreen> createState() => _RegionTownScreenState();
+}
+
+/// 묶음 99 #517: 카드를 맡은 사람 (여관 · 가게 · 의뢰판) — 지역마다
+const _cardKeepers = {
+  Region.selenia: ('mir', 'oscar', 'eni'),
+  Region.elowin: ('arbel', 'doto', 'momo'),
+  Region.morval: ('marco', 'lucy', 'howden'),
+  Region.aurel: ('naomi', 'cord', 'tess'),
+};
+
+class _RegionTownScreenState extends State<RegionTownScreen> {
+  AppController get controller => widget.controller;
+  RegionContent get region => widget.region;
+
+  /// 묶음 99 #517: 지금 배경 위에 서 있는 사람 · 말풍선 (#504 야영지처럼)
+  RResident? _who;
+  String? _line;
+
+  bool _pending(RResident p) {
+    final c = controller;
+    final r = region;
+    return (p == r.residents.first && c.regionTalkPending(r)) ||
+        c.regionOffer(r, p) != null ||
+        r.quests.any((q) => q.giver == p.id && c.questReady(q));
+  }
+
+  RResident get _standing => _who ?? region.residents.where(_pending).firstOrNull ?? region.residents.first;
+
+  String _bubbleOf(RResident p) {
+    if (_who == p && _line != null) return _line!;
+    if (_pending(p)) return '저기요, 잠깐 이야기 좀 해요!';
+    return _strip(p.first);
+  }
+
+  void _stand(RResident p, [String? line]) => setState(() {
+        _who = p;
+        _line = line;
+      });
+
+  RResident? _keeper(int i) {
+    final ids = _cardKeepers[region.region];
+    if (ids == null) return null;
+    final id = switch (i) { 0 => ids.$1, 1 => ids.$2, _ => ids.$3 };
+    return region.residents.where((p) => p.id == id).firstOrNull;
+  }
+
+  Widget _card(Key key, int i, String line, Widget child) => GestureDetector(
+        key: key,
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          if (_keeper(i) case final p?) _stand(p, line);
+        },
+        child: child,
+      );
+
+  /// 배경 위에 서 있는 사람 + 말풍선 (누르면 지금 대화)
+  Widget _stage(BuildContext context, bool lit) {
+    final p = _standing;
+    return ClipRRect(
+      key: const Key('regionStage'),
+      borderRadius: BorderRadius.circular(14),
+      child: AspectRatio(
+        aspectRatio: 16 / 10,
+        child: LayoutBuilder(builder: (context, box) {
+          final w = box.maxWidth, h = box.maxHeight;
+          final npc = h * 0.78;
+          return Stack(fit: StackFit.expand, children: [
+            ColorFiltered(
+              colorFilter: lit
+                  ? const ColorFilter.mode(Color(0x00000000), BlendMode.dst)
+                  : const ColorFilter.mode(Color(0x55101024), BlendMode.srcATop),
+              child: Image.asset(region.town,
+                  fit: BoxFit.cover, errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF2A2C4A))),
+            ),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x00000000), Color(0x00000000), Color(0x660B0D26)],
+                  stops: [0, 0.6, 1],
+                ),
+              ),
+            ),
+            Positioned(
+              left: w * 0.02,
+              bottom: 0,
+              width: npc,
+              height: npc,
+              child: GestureDetector(
+                key: Key('regionNpc_${p.id}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _talk(context, p),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: Image.asset('assets/images/npc_${p.id}_stage.webp',
+                      key: ValueKey(p.id),
+                      fit: BoxFit.contain,
+                      alignment: Alignment.bottomCenter,
+                      errorBuilder: (_, __, ___) =>
+                          Align(alignment: Alignment.bottomCenter, child: _face(p.faceAsset, size: npc * 0.6))),
+                ),
+              ),
+            ),
+            Positioned(
+              left: w * 0.03,
+              bottom: 6,
+              child: IgnorePointer(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: const Color(0xCC1A1424),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppColors.gold.withValues(alpha: 0.7)),
+                  ),
+                  child: Text('${p.name} · ${p.role}',
+                      style: const TextStyle(color: AppColors.goldBright, fontSize: 11, fontWeight: FontWeight.w700)),
+                ),
+              ),
+            ),
+            Positioned(
+              left: w * 0.02 + npc * 0.78,
+              right: 10,
+              top: h * 0.12,
+              child: GestureDetector(
+                onTap: () => _talk(context, p),
+                child: Container(
+                  key: const Key('regionBubble'),
+                  padding: const EdgeInsets.fromLTRB(11, 8, 11, 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8EEDB),
+                    borderRadius: BorderRadius.circular(14),
+                    boxShadow: const [BoxShadow(color: Color(0x55000000), offset: Offset(0, 3), blurRadius: 4)],
+                  ),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    KText(_bubbleOf(p),
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(color: Color(0xFF3A2614), fontSize: 13, height: 1.4, fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 3),
+                    Text('▶ ${josa(p.name, '을/를')} 눌러 이야기하기',
+                        style: const TextStyle(color: Color(0xAA3A2614), fontSize: 11)),
+                  ]),
+                ),
+              ),
+            ),
+          ]);
+        }),
+      ),
+    );
+  }
 
   Future<void> _talk(BuildContext context, RResident p) async {
     final c = controller;
@@ -51,8 +205,6 @@ class RegionTownScreen extends StatelessWidget {
       if (q.giver == p.id && c.questReady(q)) {
         final ok = await c.reportQuest(r, q);
         if (!context.mounted || !ok) return;
-        // 묶음 98 #505: 지역 퀘스트로 길이 크게 줄었으면 (위 알림은 대화 뒤)
-        final road = c.takeRoadNotice();
         await showTalk(context, c, [(p.id, q.done)]);
         if (context.mounted) {
           showTopNotice(
@@ -61,7 +213,6 @@ class RegionTownScreen extends StatelessWidget {
                   ? '「${q.title}」 끝 · $_sideReward · 새 장소 「${r.hidden.name}」'
                   : '「${q.title}」 끝 · $_sideReward');
         }
-        if (road != null && context.mounted) showTopNoticeQueued(context, road, icon: Icons.directions_walk_rounded);
         return;
       }
     }
@@ -122,70 +273,60 @@ class RegionTownScreen extends StatelessWidget {
             children: [
               OrnateTopBar(title: r.townName, onBack: () => Navigator.of(context).maybePop()),
               const SizedBox(height: 8),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: AspectRatio(
-                  aspectRatio: 16 / 10,
-                  child: ColorFiltered(
-                    colorFilter: lit
-                        ? const ColorFilter.mode(Color(0x00000000), BlendMode.dst)
-                        : const ColorFilter.mode(Color(0x55101024), BlendMode.srcATop),
-                    child: Image.asset(r.town,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => const ColoredBox(color: Color(0xFF2A2C4A))),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text('사람들', style: AppText.title(16)),
-              const SizedBox(height: 6),
+              _stage(context, lit),
+              const SizedBox(height: 8),
+              // 이름 칩 (누르면 그 사람이 나와 말함 · 빨간 점 그대로)
               Row(children: [
-                for (final p in r.residents)
+                for (final (k, p) in r.residents.indexed) ...[
+                  if (k > 0) const SizedBox(width: 6),
                   Expanded(
                     child: GestureDetector(
                       key: Key('resident_${p.id}'),
-                      onTap: () => _talk(context, p),
-                      child: Column(children: [
-                        Stack(clipBehavior: Clip.none, children: [
-                          _face(p.faceAsset, size: 58),
-                          if ((p == r.residents.first && c.regionTalkPending(r)) ||
-                              c.regionOffer(r, p) != null ||
-                              r.quests.any((q) => q.giver == p.id && c.questReady(q)))
-                            const Positioned(
-                              right: -2,
-                              top: -4,
-                              child: CircleAvatar(
-                                radius: 9,
-                                backgroundColor: Color(0xFFE0533F),
-                                child: Text('!',
-                                    style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w900)),
-                              ),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _stand(p),
+                      child: Stack(clipBehavior: Clip.none, children: [
+                        Container(
+                          height: 34,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: _standing == p ? const Color(0x55E8C77A) : const Color(0xCC1A1424),
+                            borderRadius: BorderRadius.circular(17),
+                            border: Border.all(
+                                color: _standing == p ? AppColors.goldBright : AppColors.gold.withValues(alpha: 0.6),
+                                width: _standing == p ? 1.6 : 1),
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(p.name,
+                                style: const TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
+                          ),
+                        ),
+                        if (_pending(p))
+                          const Positioned(
+                            right: -2,
+                            top: -5,
+                            child: CircleAvatar(
+                              radius: 8,
+                              backgroundColor: Color(0xFFE0533F),
+                              child: Text('!', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
                             ),
-                        ]),
-                        const SizedBox(height: 4),
-                        Text(p.name,
-                            style: const TextStyle(
-                                color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
-                        Text(p.role,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
+                          ),
                       ]),
                     ),
                   ),
+                ],
               ]),
               const SizedBox(height: 12),
-              _inn(context),
+              // 묶음 99 #517: 카드를 누르면 맡은 사람이 나와 말함
+              _card(const Key('cardInn'), 0, '쉬어 가요. 하룻밤이면 여정 기력이 차요.', _inn(context)),
               const SizedBox(height: 10),
-              _shop(context),
+              _card(const Key('cardStall'), 1, '골라 봐요! 아르카 잡화상이랑 같은 값이에요.', _shop(context)),
               if (r.region == Region.selenia && lit) ...[
                 const SizedBox(height: 10),
                 _auction(context),
               ],
               const SizedBox(height: 10),
-              _board(context),
+              _card(const Key('cardBoard'), 2, '의뢰판에 붙은 일은 다 급한 일이에요. 하나씩 맡아 줘요.', _board(context)),
             ],
           );
         },
@@ -424,14 +565,11 @@ class RegionTownScreen extends StatelessWidget {
               onPressed: () async {
                 final ok = await c.reportQuest(r, q);
                 if (!ok || !context.mounted) return;
-                // 묶음 98 #505: 지역 퀘스트로 길이 크게 줄었으면 (위 알림은 대화 뒤)
-                final road = c.takeRoadNotice();
                 await showTalk(context, c, [(q.ally!.name, _strip(q.done))]);
                 if (context.mounted) {
                   showTopNotice(context,
                       '${Act3Rules.story(q.ally!).name} 스킬 ④ 「${Act3Rules.story(q.ally!).skills[3].name}」을 열 수 있어요');
                 }
-                if (road != null && context.mounted) showTopNoticeQueued(context, road, icon: Icons.directions_walk_rounded);
               },
             ),
           ],
@@ -449,6 +587,7 @@ String questProgText(AppController c, RQuest q) {
   }
   return switch (q.kind) {
     RQKind.walk => '${comma(c.questProg(q))} / ${comma(q.target)}보',
+    RQKind.escort => '마차 호위 ${c.questProg(q)} / ${q.target}번',
     RQKind.floor => '${q.target}층까지',
     RQKind.boss => '보스',
     _ => '${c.questProg(q)} / ${q.target}',

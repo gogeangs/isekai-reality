@@ -810,9 +810,11 @@ extension Act4Ops on AppController {
     final info = r.boss ?? GuildRules.giant;
     final lv = player.level.level;
     final f = BattleRules.fieldFoe(level: lv, monster: info.monster);
+    // 묶음 99 #516: 레이드 보스 차례마다 +7%
+    final order = giant ? GuildRules.raids.length : math.max(0, GuildRules.raids.indexWhere((x) => x.id == info.id));
     final foe = Foe(
       monster: info.monster,
-      maxHp: math.max(1, f.maxHp * 10),
+      maxHp: math.max(1, (f.maxHp * 10 * Act3Rules.regionPower(order)).round()),
       attack: math.max(1, (f.attack * 1.5).round()),
       defense: f.defense,
       speed: f.speed,

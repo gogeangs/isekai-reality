@@ -10,6 +10,8 @@ export 'convert_rules.dart';
 export 'dungeon_gauge_rules.dart';
 export 'element_rules.dart';
 export 'equipment_rules.dart';
+export 'extra_rules.dart';
+export 'tier_gear_rules.dart';
 export 'exp_rules.dart';
 export 'expedition_talk_rules.dart';
 export 'exploration_rules.dart';

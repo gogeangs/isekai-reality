@@ -42,8 +42,14 @@ function baseOf(kind, key, equip) {
   if (kind === 'egg') return CAT.eggBase;
   if (kind === 'alc') return Number((CAT.alcs || {})[key] || 0);
   if (kind === 'equip' && equip) {
+    const enh = 1 + 0.1 * (Number(equip.enhance) || 0);
+    // 묶음 99 #511: 보스 세트는 세트 · 부위 값
+    const v = (CAT.equipValue || {})[equip.base];
+    if (v) return Math.round(Number(v) * enh);
+    // 묶음 99 #512: 단계 장비는 등급 값 × 배율
     const g = Number(CAT.equipGradeBase[equip.grade] || 0);
-    return Math.round(g * (1 + 0.1 * (Number(equip.enhance) || 0)));
+    const m = Number((CAT.equipMult || {})[equip.base] || 1);
+    return Math.round(g * m * enh);
   }
   return 0;
 }

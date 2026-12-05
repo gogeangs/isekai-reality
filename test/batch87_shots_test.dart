@@ -268,7 +268,7 @@ void main() {
         await c.setLoadout(0, 'job:bookDoubleSlash');
       });
       await _page(tester, SkillScreen(key: ObjectKey('k$n'), controller: c));
-      await tester.tap(find.byKey(const Key('skillChip_common')));
+      await tester.tap(find.byKey(const Key('skillTab_2')));
       await _settle(tester, 3);
       await _shot(tester, '${n}_12_스킬_공용칸_전투칸');
       await _done(tester);

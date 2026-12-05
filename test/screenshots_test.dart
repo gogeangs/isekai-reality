@@ -857,10 +857,10 @@ void main() {
     }
     await _shot(tester, '48b_스킬_전투칸');
     // 묶음 86 #433: 탭 없이 한 화면 — 바로가기 칩으로
-    await tester.tap(find.byKey(const Key('skillChip_main')));
+    await tester.tap(find.byKey(const Key('skillTab_0')));
     await tester.pump(const Duration(milliseconds: 500));
     await _shot(tester, '48c_스킬_고유');
-    await tester.tap(find.byKey(const Key('skillChip_mastery')));
+    await tester.tap(find.byKey(const Key('skillTab_3')));
     await tester.pump(const Duration(milliseconds: 500));
     await _shot(tester, '48d_스킬_숙련');
   });

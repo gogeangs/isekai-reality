@@ -237,6 +237,16 @@ class ItemStats extends StatelessWidget {
       for (final k in StatKind.values)
         if ((mine[k] ?? 0) > 0 || (other?[k] ?? 0) > 0) k,
     ];
+    // 묶음 99 #513: 새 추가 능력 (숫자 보임) · 희귀 능력은 보라 줄
+    final news = [
+      for (final e in item.extras.entries)
+        if (StatKindInfo.parse(e.key) == null && !ExtraRules.isRare(e.key)) e,
+    ];
+    final rares = [
+      for (final e in item.extras.entries)
+        if (ExtraRules.isRare(e.key)) e,
+    ];
+    final others = other == null ? const <String, int>{} : compare!.extras;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -268,10 +278,39 @@ class ItemStats extends StatelessWidget {
                 ]),
             ]),
           ),
+        if (news.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Wrap(spacing: 8, runSpacing: 2, children: [
+              for (final e in news)
+                Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: ExtraRules.label(e.key, e.value)),
+                    if (other != null && e.value != (others[e.key] ?? 0))
+                      TextSpan(
+                          text: e.value > (others[e.key] ?? 0) ? ' ↑' : ' ↓',
+                          style: TextStyle(
+                              color: e.value > (others[e.key] ?? 0) ? _up : _down, fontWeight: FontWeight.w900)),
+                  ]),
+                  key: Key('extra_${e.key}'),
+                  style: TextStyle(color: AppColors.text, fontSize: fontSize, fontWeight: FontWeight.w700),
+                ),
+            ]),
+          ),
+        for (final e in rares)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(ExtraRules.label(e.key, e.value),
+                key: Key('extraRare_${e.key}'),
+                style: TextStyle(color: rareExtraColor, fontSize: fontSize, fontWeight: FontWeight.w800)),
+          ),
       ],
     );
   }
 }
+
+/// 묶음 99 #513: 희귀 능력 줄 (보라)
+const Color rareExtraColor = Color(0xFFC79BFF);
 
 /// 묶음 77 #337: 전투 결과 창에서 몬스터 전용 장비가 나왔을 때 — 그림 크게 + 「○○을 얻었어요!」
 /// (알 연출과 같은 자리)

@@ -98,7 +98,7 @@ void main() {
       expect(Act3Rules.openLevel, 21);
       expect(Act3Rules.bridgeScene, hasLength(4));
       expect([for (final l in Act3Rules.bridgeScene) l.$1], ['lian', 'garen', 'pet', 'lian']);
-      expect(Act3Rules.roadSteps, 50000);
+      expect(Act3Rules.roadSteps, 20000); // 묶음 99 #518
       expect(Act3Rules.energyMax, 100);
       expect(Act3Rules.energyField, 10);
       expect(Act3Rules.energyFloor, 20);

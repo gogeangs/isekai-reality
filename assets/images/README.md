@@ -676,3 +676,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-05 | hero_victory_merchant_male, hero_victory_merchant_female | #522 직업별 던전 승리 그림 — 상인 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
 | 2026-12-05 | hero_victory_tamer_male, hero_victory_tamer_female | #522 직업별 던전 승리 그림 — 조련사 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
 | 2026-12-06 | hero_victory_appraiser_male, hero_victory_appraiser_female | #522 직업별 던전 승리 그림 — 감정사 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) · 돋보기 · 안경 없는 판으로 확정 |
+| 2026-12-06 | hero_explorer_male, hero_explorer_female | #524 숨은 직업 탐험가 서 있는 그림 남 · 여 (768×1024 투명, 궁수 그림과 같은 크기 · 발끝 1004) |

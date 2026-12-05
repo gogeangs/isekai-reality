@@ -242,7 +242,7 @@ void main() {
               EquipItem(uid: 'eqM', base: EquipBase.darkironSword, grade: EquipGrade.blue, extras: const {'critD': 12, 'steal': 3}),
               EquipItem(uid: 'eqR', base: EquipBase.silverBody, grade: EquipGrade.orange, extras: const {'defP': 5, 'hpP': 6, 'goldP': 9, 'rShield': 1}),
             ], nextId: a.nextId + 3).toJson());
-        c = (await b52.start(c0.store as InMemoryRecordStore)).$1;
+        c = (await b56.start(store: c0.store as InMemoryRecordStore)).$1;
       });
       await _page(tester, SmithyScreen(key: UniqueKey(), controller: c));
       await _settle(tester, 4);
@@ -255,7 +255,13 @@ void main() {
       await _shot(tester, '${n}_14_대장간_미스릴_잠김알림');
       await _done(tester);
       await _page(tester, MarketScreen(key: UniqueKey(), controller: c, tab: 1));
-      await _settle(tester, 6);
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await _settle(tester, 3);
+      for (final t in ['좋아요', '알겠어요']) {
+        await _tapIf(tester, find.text(t), 3);
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      }
+      await _tapIf(tester, find.byKey(const Key('marketTab_1')), 3);
       await _tapIf(tester, find.byKey(const Key('marketCat_equip')), 4);
       await _mid(tester, find.byKey(const Key('own_eqW')), 0.2);
       await _shot(tester, '${n}_15_거래소_보스단계_올리기');
@@ -287,9 +293,15 @@ void main() {
       await tester.runAsync(() async {
         w = await t98.awakened();
         a = await t98.awakened(main: 'alchemist');
-        for (final x in [w, a]) {
-          await x.gainRawForTest({'gold': 2000});
+        Future<AppController> noted(AppController x) async {
+          await x.store.saveJson('alchemy', x.alchemy.copyWith(noted: const ['strength', 'resistFire', 'weaponFire', 'antidote', 'steps']).toJson());
+          final y = (await b52.start(x.store as InMemoryRecordStore)).$1;
+          await y.gainRawForTest({'gold': 2000});
+          return y;
         }
+
+        w = await noted(w);
+        a = await noted(a);
       });
       for (final (i, c, label) in [(19, w, '전사'), (20, a, '연금술사')]) {
         await _page(tester, AlchemyScreen(key: UniqueKey(), controller: c));
@@ -300,11 +312,10 @@ void main() {
         await _shot(tester, '${n}_${i}_레시피책_$label');
         await _done(tester);
       }
-      await _page(tester, JobPicker(key: UniqueKey(), controller: w, onPick: (_) {}));
+      await _page(tester, Scaffold(body: SafeArea(child: JobPicker(key: UniqueKey(), controller: w, onPick: (_) {}))));
       await _settle(tester, 4);
       await _tapIf(tester, find.byKey(const Key('jobTabCraft')));
-      final alc = find.textContaining('능력 · 저항 · 공격');
-      if (alc.evaluate().isNotEmpty) await _mid(tester, alc, 0.4);
+      await _tapIf(tester, find.byKey(const Key('jobPick_alchemist')));
       await _shot(tester, '${n}_21_직업고르기_연금술사설명');
       await _done(tester);
       // 작업대: 가마솥 · 증류기 · 제단 (넘기는 중 화살표 그대로)
@@ -313,8 +324,10 @@ void main() {
       await _shot(tester, '${n}_22_작업대_가마솥');
       final pages = find.byKey(const Key('benchPages'));
       final g = await tester.startGesture(tester.getCenter(pages));
-      await g.moveBy(const Offset(-150, 0));
-      await tester.pump(const Duration(milliseconds: 100));
+      for (var k = 0; k < 6; k++) {
+        await g.moveBy(const Offset(-30, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
       await _shot(tester, '${n}_23_작업대_넘기는중_화살표고정');
       await g.up();
       await _settle(tester, 4);
@@ -368,8 +381,6 @@ void main() {
                   Pet(uid: 'p1', species: PetSpecies.crow, name: '콩이', exp: t92.lv20, bornAt: DateTime(2026, 11, 1), bond: 29),
                   Pet(uid: 'p2', species: hero, name: '하늘', exp: 4200, bornAt: DateTime(2026, 11, 3), bond: 12),
                   Pet(uid: 'p3', species: PetSpecies.blackCat, name: '나비', exp: 900, bornAt: DateTime(2026, 11, 5)),
-                  Pet(uid: 'p4', species: PetSpecies.toad, name: '두꺼비', exp: 300, bornAt: DateTime(2026, 11, 6)),
-                  Pet(uid: 'p5', species: PetSpecies.values[4], name: '별이', exp: 100, bornAt: DateTime(2026, 11, 7)),
                 ],
                 companion: 'p1',
                 firstPet: 'p1',
@@ -468,11 +479,9 @@ void main() {
       for (final (i, female, win) in [(50, false, true), (51, true, true), (52, false, false)]) {
         late AppController c;
         await tester.runAsync(() async {
-          c = await startVillage(14, gains: {'dungeonKey': 3});
-          if (female) {
-            await c.store.saveProfile(c.profile.copyWith(look: HeroLook.female));
-            c = (await b52.start(c.store as InMemoryRecordStore)).$1;
-          }
+          final c0 = await startVillage(14);
+          if (female) await c0.store.saveProfile(c0.profile.copyWith(look: HeroLook.female));
+          c = (await b56.start(store: c0.store as InMemoryRecordStore, login: false)).$1;
         });
         await _page(tester, DungeonScreen(key: UniqueKey(), controller: c, tickInterval: const Duration(milliseconds: 150)));
         await _settle(tester, 3);

@@ -141,17 +141,17 @@ void main() {
       await _page(tester, SkillScreen(key: ObjectKey('s$n'), controller: c));
       await _shot(tester, '${n}_01_스킬_맨위_포인트_전투칸_칩');
       for (final (k, name) in [
-        ('skillChip_main', '02_주직업칸'),
-        ('skillChip_sub', '03_보조직업칸'),
-        ('skillChip_common', '04_공용칸'),
-        ('skillChip_mastery', '05_숙련칸'),
+        ('skillTab_0', '02_주직업칸'),
+        ('skillTab_1', '03_보조직업칸'),
+        ('skillTab_2', '04_공용칸'),
+        ('skillTab_3', '05_숙련칸'),
       ]) {
         await tester.tap(find.byKey(Key(k)));
         await _settle(tester, 3);
         await _shot(tester, '${n}_$name');
       }
       // 「칸에」 → 위 칸
-      await tester.tap(find.byKey(const Key('skillChip_common')));
+      await tester.tap(find.byKey(const Key('skillTab_2')));
       await _settle(tester, 3);
       await _mid(tester, find.byKey(const Key('skillToSlot_bookFirstAid')));
       await tester.tap(find.byKey(const Key('skillToSlot_bookFirstAid')));

@@ -412,10 +412,10 @@ void main() {
         if (battle.isNotEmpty) await c.setLoadout(0, 'job:${battle.first.name}');
       });
       await _page(tester, SkillScreen(key: UniqueKey(), controller: c));
-      await tester.tap(find.byKey(const Key('skillChip_main')));
+      await tester.tap(find.byKey(const Key('skillTab_0')));
       await _settle(tester, 3);
       await _shot(tester, '${n}_19_스킬_칸에_강화_MAX_칸1');
-      await tester.tap(find.byKey(const Key('skillChip_mastery')));
+      await tester.tap(find.byKey(const Key('skillTab_3')));
       await _settle(tester, 3);
       await _shot(tester, '${n}_20_숙련카드');
       await _done(tester);

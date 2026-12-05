@@ -297,10 +297,7 @@ void main() {
       await _settle(tester, 4);
       if (find.byKey(const Key('act3Road')).evaluate().isNotEmpty) await _mid(tester, find.byKey(const Key('act3Road')), 0.5);
       await _shot(tester, '${n}_12_길막대_마차타기');
-      await tester.tap(find.byKey(const Key('rideCart')));
-      await _settle(tester, 4);
-      await _shot(tester, '${n}_13_마차_탄뒤');
-      await _settle(tester, 15);
+      // 묶음 99 #518: 마차 타기는 마차 임무로 바뀜 (batch99_shots)
       await tester.tap(find.byKey(const Key('act3RoadTap')));
       await _settle(tester, 5);
       await _shot(tester, '${n}_14_길창_오늘채운길');

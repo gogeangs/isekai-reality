@@ -153,7 +153,8 @@ class EquipBaseInfo {
 }
 
 String _pct(double r) {
-  final v = r * 100;
+  // 0.14 × 100 = 14.000000000000002 같은 끝자리는 버림
+  final v = (r * 1000).round() / 10;
   return v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1);
 }
 

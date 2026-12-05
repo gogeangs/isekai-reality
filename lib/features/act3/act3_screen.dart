@@ -360,11 +360,18 @@ class _Act3ScreenState extends State<Act3Screen> {
                   onTap: () => showClueSheet(context, c),
                   child: Row(children: [
                     Expanded(
-                      child: Text('${next.name} 가는 길 · 길의 단서 $clues / ${Act3Rules.clueCount}',
+                      // 두 줄: 「○○ 가는 길」 · 「길의 단서 ○ / 3」 (말줄임 없이)
+                      child: Column(
                           key: const Key('act3ClueLine'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w700)),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('${next.name} 가는 길',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
+                            Text('길의 단서 $clues / ${Act3Rules.clueCount}',
+                                style: const TextStyle(color: AppColors.goldBright, fontSize: 12, fontWeight: FontWeight.w700)),
+                          ]),
                     ),
                     for (var n = 1; n <= Act3Rules.clueCount; n++)
                       Padding(

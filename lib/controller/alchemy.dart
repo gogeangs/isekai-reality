@@ -872,7 +872,15 @@ extension AlchemyOps on AppController {
     return total.inMinutes >= ProcessRules.rushFromMinutes && left >= const Duration(minutes: 1);
   }
 
-  bool canRushProcessByAd(bool smithy) => adsReady && canRushProcess(smithy) && !(processJob(smithy)?.adUsed ?? true);
+  /// 묶음 101 #529: 오늘 「바로」 광고를 더 볼 수 있는 횟수 (하루 5번 · 자정에 다시)
+  int get processRushAdsLeft {
+    final today = DailyRecord.dayKeyOf(_clock());
+    final used = _alc.rushAdDay == today ? _alc.rushAds : 0;
+    return math.max(0, ProcessRules.rushAdsPerDay - used);
+  }
+
+  /// 광고로 바로 완료 (묶음 101: 가공마다 한 번 → 하루 5번)
+  bool canRushProcessByAd(bool smithy) => adsReady && canRushProcess(smithy) && processRushAdsLeft > 0;
 
   /// 하위 재료를 상위 재료로 바꾼다 — 묶음 100 #527: 시간이 걸림 (재료 · 금화는 지금 빠짐)
   Future<bool> process(ProcessRecipe r) =>
@@ -911,7 +919,7 @@ extension AlchemyOps on AppController {
     return j;
   });
 
-  /// 바로 완료 (마석 1개 또는 광고 — 광고는 한 가공에 한 번)
+  /// 바로 완료 (마석 1개 또는 광고 — 묶음 101 #529: 광고는 하루 5번)
   Future<bool> rushProcess(bool smithy, {bool byAd = false}) async {
     if (byAd && (!canRushProcessByAd(smithy) || !await _watchAd('process_rush'))) return false;
     return _serial(() async {
@@ -923,10 +931,16 @@ extension AlchemyOps on AppController {
         await _save(today.copyWith(
             spends: DailyRecord.addCounts(today.spends, {Wallet.manaStone: ProcessRules.rushStones})));
       }
-      await _saveAlc(_alc.copyWith(processJobs: {
-        ..._alc.processJobs,
-        smithy ? 'smithy' : 'workshop': j.done(_clock(), ad: byAd),
-      }));
+      final today = DailyRecord.dayKeyOf(_clock());
+      await _saveAlc(_alc.copyWith(
+        processJobs: {
+          ..._alc.processJobs,
+          smithy ? 'smithy' : 'workshop': j.done(_clock(), ad: byAd),
+        },
+        // 묶음 101 #529: 본 광고는 오늘 횟수에 (자정이 지나면 다시 0부터)
+        rushAdDay: byAd ? today : null,
+        rushAds: byAd ? (_alc.rushAdDay == today ? _alc.rushAds : 0) + 1 : null,
+      ));
       unawaited(notifier?.cancel(smithy ? 262 : 261));
       _notify();
       return true;

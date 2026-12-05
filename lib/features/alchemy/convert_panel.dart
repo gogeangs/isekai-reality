@@ -10,6 +10,7 @@ import '../town/material_view.dart';
 import 'craft_grid.dart';
 import 'alchemy_screen.dart' show PotionIcon;
 import '../../theme/top_notice.dart';
+import '../../theme/bench_feedback.dart';
 
 /// 공방 변환 (11-11 #74): 변환대 1칸 · 상위 변환 · 같은 등급 교환 · 마석 정제 · 분해.
 /// 묶음 97 #491: 변환대는 얇은 한 줄 · 아래 탭 4개 · 탭 안 3열 격자 (되는 것 먼저)
@@ -31,7 +32,11 @@ class _ConvertPanelState extends State<ConvertPanel> {
   AppController get c => widget.controller;
   int _tab = ConvertPanel.lastTab;
 
-  void _snack(BuildContext context, String text) => showTopNotice(context, text);
+  /// 묶음 101 #528: 변환대 카드 (시작하면 반짝)
+  final _card = GlobalKey<BenchPulseState>();
+
+  /// 묶음 101 #528: 이유 · 바로 끝난 결과는 누른 칸 근처에
+  void _snack(BuildContext cell, String text) => showNearNotice(cell, text);
 
   /// 돌아가는 중일 때 흐린 버튼의 이유
   String? _busyLine() {
@@ -41,16 +46,23 @@ class _ConvertPanelState extends State<ConvertPanel> {
     return '변환대가 돌아가는 중이에요';
   }
 
-  Future<void> _start(BuildContext context, ConvertPlan p) async {
+  /// [cell] 은 누른 칸 — 묶음 101 #528: 시작 알림은 위가 아니라 칸에서 변환대로 재료가 날아가고 카드가 반짝
+  Future<void> _start(BuildContext cell, ConvertPlan p) async {
     final ok = await c.startConvert(p);
-    if (!context.mounted) return;
-    _snack(
-        context,
-        !ok
-            ? '재료나 금화가 모자라요.'
-            : p.minutes == 0
-                ? '분해했어요. ${_outLabel(p)}'
-                : '변환대에 올렸어요. ${p.minutes}분 뒤에 꺼낼 수 있어요.');
+    if (!cell.mounted) return;
+    if (!ok) {
+      _snack(cell, '재료나 금화가 모자라요.');
+    } else if (p.minutes == 0) {
+      _snack(cell, '분해했어요. ${_outLabel(p)}');
+    } else {
+      final from = p.give.keys.isEmpty ? null : p.give.keys.first;
+      await benchStarted(cell,
+          card: _card,
+          stage: BenchStage.artOf(context),
+          icon: from == null
+              ? const GameIcon('mana_stone', size: 40, fallback: Icons.diamond_rounded)
+              : MaterialIcon(from, size: 40));
+    }
   }
 
   static String _outLabel(ConvertPlan p) => [
@@ -81,8 +93,8 @@ class _ConvertPanelState extends State<ConvertPanel> {
       time: '${p.minutes}분',
       button: button,
       ready: ok,
-      onTap: () => _start(context, p),
-      onDisabledTap: busy == null ? null : () => _snack(context, busy),
+      onTapAt: (cell) => _start(cell, p),
+      onDisabledTapAt: busy == null ? null : (cell) => _snack(cell, busy),
     );
   }
 
@@ -146,8 +158,8 @@ class _ConvertPanelState extends State<ConvertPanel> {
                         '${ConvertRules.isRare(m) ? ConvertRules.exchangeMinutesRare : ConvertRules.exchangeMinutesCommon}분',
                     button: '교환',
                     ready: free(),
-                    onTap: () => _pickExchange(context, m),
-                    onDisabledTap: busy == null ? null : () => _snack(context, busy),
+                    onTapAt: (cell) => _pickExchange(cell, m),
+                    onDisabledTapAt: busy == null ? null : (cell) => _snack(cell, busy),
                   ),
                 ),
           ]),
@@ -184,7 +196,7 @@ class _ConvertPanelState extends State<ConvertPanel> {
                   extra: '→ ${_outLabel(ConvertRules.decomposePotion(e.key))}',
                   button: '분해',
                   ready: true,
-                  onTap: () => _confirmDecompose(context, ConvertRules.decomposePotion(e.key), c.potionName(e.key)),
+                  onTapAt: (cell) => _confirmDecompose(cell, ConvertRules.decomposePotion(e.key), c.potionName(e.key)),
                 ),
           ],
           '공방에서 만든 물약이 있으면 여기에 보여요.'
@@ -193,7 +205,7 @@ class _ConvertPanelState extends State<ConvertPanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _JobCard(controller: c),
+        BenchPulse(key: _card, child: _JobCard(controller: c)),
         const SizedBox(height: 10),
         // 탭 4개
         Row(key: const Key('convTabs'), children: [
@@ -282,8 +294,8 @@ class _ConvertPanelState extends State<ConvertPanel> {
                       gold: p.gold,
                       time: '${p.minutes}분',
                       ready: c.canConvert(p),
-                      onDisabledTap: () => showTopNotice(
-                          sheet, c.player.gold < p.gold ? '금화가 모자라요' : _busyLine() ?? '지금은 바꿀 수 없어요'),
+                      onDisabledTapAt: (pick) => showNearNotice(
+                          pick, c.player.gold < p.gold ? '금화가 모자라요' : _busyLine() ?? '지금은 바꿀 수 없어요'),
                       onTap: () async {
                         Navigator.of(sheet).pop();
                         await _start(context, p);
@@ -367,7 +379,7 @@ class _JobCard extends StatelessWidget {
               ),
             )
           else
-            Text('${job.readyAt.difference(c.now).inMinutes + 1}분',
+            Text('${(job.readyAt.difference(c.now).inSeconds + 59) ~/ 60}분',
                 key: const Key('convertLeft'),
                 style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontWeight: FontWeight.w700)),
         ],

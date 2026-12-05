@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
+import '../../theme/bench_feedback.dart';
 import 'package:flutter/material.dart' hide Element;
 import 'package:flutter/services.dart';
 
@@ -428,7 +430,7 @@ Widget _art(String name, String fallback, double size) => Image.asset(
           errorBuilder: (_, __, ___) => Icon(Icons.science_rounded, size: size * 0.6, color: AppColors.goldBright)),
     );
 
-class _StationPage extends StatelessWidget {
+class _StationPage extends StatefulWidget {
   const _StationPage({
     required this.size,
     required this.label,
@@ -447,22 +449,33 @@ class _StationPage extends StatelessWidget {
   final bool dim;
 
   @override
-  Widget build(BuildContext context) => ListView(
-        key: Key('stationScroll_$art'),
+  State<_StationPage> createState() => _StationPageState();
+}
+
+class _StationPageState extends State<_StationPage> {
+  /// 묶음 101 #528: 무대 그림 (일을 시작하면 재료가 이쪽으로 날아감)
+  final _artKey = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) => BenchStage(art: _artKey, child: ListView(
+        key: Key('stationScroll_${widget.art}'),
         padding: const EdgeInsets.symmetric(horizontal: 2),
         children: [
           Center(
-            child: SizedBox(
-              key: Key('benchArt_$art'),
-              width: size,
-              height: size,
-              child: Opacity(opacity: dim ? 0.45 : 1, child: _art(art, fallback, size)),
+            child: KeyedSubtree(
+              key: _artKey,
+              child: SizedBox(
+                key: Key('benchArt_${widget.art}'),
+                width: widget.size,
+                height: widget.size,
+                child: Opacity(opacity: widget.dim ? 0.45 : 1, child: _art(widget.art, widget.fallback, widget.size)),
+              ),
             ),
           ),
           const SizedBox(height: 8),
-          child,
+          widget.child,
         ],
-      );
+      ));
 }
 
 class _BuyPage extends StatelessWidget {
@@ -519,6 +532,9 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
 
   /// 거품 · 불 · 반짝임 · 떠 있는 재료 흔들림
   late final AnimationController _loop = AnimationController(vsync: this, duration: const Duration(seconds: 3));
+
+  /// 묶음 101 #528: 끓이기 시작하면 솥이 반짝 (재료는 이미 솥 안)
+  final _pot = GlobalKey<BenchPulseState>();
 
   /// 시험(pumpAndSettle)에서는 늘 도는 움직임을 멈춘다
   static bool disabledForTests = const bool.fromEnvironment('FLUTTER_TEST') ||
@@ -708,7 +724,11 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
       if (ok) _put.clear();
     });
     widget.bus.changed();
-    if (!ok) showTopNotice(context, '끓이지 못했어요.');
+    if (!ok) {
+      showTopNotice(context, '끓이지 못했어요.');
+    } else {
+      unawaited(benchStarted(context, card: _pot));
+    }
   }
 
   Future<void> _collect() async {
@@ -919,7 +939,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
         padding: EdgeInsets.zero,
         children: [
           // 묶음 99 #508: 솥 그림이 맨 위 (머리 「‹ 가마솥 1 / 3 ›」는 판 밖에 붙어 있음)
-          Center(child: potArea),
+          Center(child: BenchPulse(key: _pot, radius: 200, child: potArea)),
           const SizedBox(height: 8),
           // 「만들어질 물약」 띠
           _ForecastBand(

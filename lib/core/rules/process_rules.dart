@@ -219,14 +219,14 @@ class ProcessRules {
 
   /// 묶음 100 #527: 가공에 걸리는 시간 (분, 직업 할인 전)
   /// 공방: 약초 진액 · 정제 에센스 5분, 빛나는 코어 30분 / 대장간: 철 주괴 · 단단한 목재 · 무두질한 가죽 5분,
-  /// 은 주괴 10분, 흑철 주괴 30분, 미스릴 주괴 1시간, 빛바랜 룬석 10분
+  /// 은 주괴 10분, 흑철 주괴 30분, 미스릴 주괴 1시간, 빛바랜 룬석 30분 (묶음 101 #529: 10 → 30)
   static int minutesOf(ProcessRecipe r) => switch (r.output) {
         MaterialId.herbExtract || MaterialId.essence => 5,
         MaterialId.ironIngot || MaterialId.hardWood || MaterialId.tannedLeather => 5,
         MaterialId.silverIngot => 10,
         MaterialId.darkIronIngot => 30,
         MaterialId.mithrilIngot => 60,
-        MaterialId.runeStone => 10,
+        MaterialId.runeStone => 30,
         _ => 30, // 빛나는 코어
       };
 
@@ -238,6 +238,9 @@ class ProcessRules {
 
   /// 바로 완료 값: 마석 1개 (원정 바로 돌아오기와 같은 값)
   static const int rushStones = 1;
+
+  /// 묶음 101 #529: 「바로」 광고는 하루 5번까지 (자정에 다시 · 공방 · 대장간 합쳐서)
+  static const int rushAdsPerDay = 5;
 
   static String bench(ProcessRecipe r) => r.smithy ? 'smithy' : 'workshop';
 

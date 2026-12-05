@@ -44,25 +44,31 @@ void _phone(WidgetTester t, {bool big = false}) {
 
 void main() {
   group('#307 직업별 주인공 그림', () {
-    test('표: 전투 6 · 생산 · 히든은 가까운 전투 직업 · 직업 없음은 null', () {
+    test('표: 전투 6 · 생산 · 숨은 8은 자기 그림(묶음 100 #524) · 나머지 히든은 가까운 전투 직업 · 직업 없음은 null', () {
       expect(JobRules.heroArtJob(null), isNull);
       for (final j in JobRules.combatArtJobs) {
         expect(JobRules.heroArtJob(j), j);
       }
       expect(JobRules.heroArtJob(JobId.blacksmith), JobId.blacksmith);
-      expect(JobRules.heroArtJob(JobId.allCrafter), JobId.warrior);
+      expect(JobRules.heroArtJob(JobId.allCrafter), JobId.allCrafter);
+      expect(JobRules.statPairJob(JobId.allCrafter), JobId.warrior);
       expect(JobRules.heroArtJob(JobId.herbalist), JobId.herbalist);
-      expect(JobRules.heroArtJob(JobId.ashHunter), JobId.archer);
+      expect(JobRules.heroArtJob(JobId.ashHunter), JobId.ashHunter);
+      expect(JobRules.statPairJob(JobId.ashHunter), JobId.archer);
       expect(JobRules.heroArtJob(JobId.alchemist), JobId.alchemist);
-      expect(JobRules.heroArtJob(JobId.archaeologist), JobId.mage);
-      expect(JobRules.heroArtJob(JobId.pilgrim), JobId.priest);
+      expect(JobRules.heroArtJob(JobId.archaeologist), JobId.archaeologist);
+      expect(JobRules.statPairJob(JobId.archaeologist), JobId.mage);
+      expect(JobRules.heroArtJob(JobId.pilgrim), JobId.pilgrim);
+      expect(JobRules.statPairJob(JobId.pilgrim), JobId.priest);
       expect(JobRules.heroArtJob(JobId.merchant), JobId.merchant);
-      expect(JobRules.heroArtJob(JobId.nightWalker), JobId.rogue);
+      expect(JobRules.heroArtJob(JobId.nightWalker), JobId.nightWalker);
+      expect(JobRules.statPairJob(JobId.nightWalker), JobId.rogue);
       expect(JobRules.heroArtJob(JobId.tamer), JobId.tamer);
-      expect(JobRules.heroArtJob(JobId.gateHeir), JobId.knight);
+      expect(JobRules.heroArtJob(JobId.gateHeir), JobId.gateHeir);
+      expect(JobRules.statPairJob(JobId.gateHeir), JobId.knight);
       for (final j in JobId.values) {
         final a = JobRules.heroArtJob(j)!;
-        for (final f in ['hero_${a.name}_male', 'hero_${a.name}_attack_female']) {
+        for (final f in ['hero_${a.name}_male', 'hero_${a.name}_attack_female', 'hero_victory_${a.name}_female']) {
           expect(File('assets/images/$f.webp').existsSync(), isTrue, reason: f);
         }
       }
@@ -76,7 +82,7 @@ void main() {
       expect(none.heroJobArt, isNull);
     });
 
-    testWidgets('전투: 대기 = 직업 그림 1칸, 승리 · 지침은 그대로', (tester) async {
+    testWidgets('전투: 대기 = 직업 그림 1칸, 승리는 직업 승리 그림(묶음 100 #522)', (tester) async {
       await tester.pumpWidget(const MaterialApp(
           home: Column(children: [
         SizedBox(height: 200, child: HeroSprite(look: HeroLook.female, pose: HeroPose.idle, job: 'archer')),
@@ -90,7 +96,7 @@ void main() {
       expect(assets, [
         'assets/images/hero_archer_attack_female.webp',
         'assets/images/hero_mage_attack_male.webp',
-        'assets/images/hero_victory_male.webp',
+        'assets/images/hero_victory_mage_male.webp',
       ]);
       expect(find.byKey(const Key('heroFrame_0')), findsOneWidget);
       expect(find.byKey(const Key('heroFrame_3')), findsOneWidget);

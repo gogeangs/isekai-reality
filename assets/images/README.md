@@ -665,3 +665,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-05 | npc_naomi_stage, npc_tess_stage | #517 3막 마을 NPC 무대 그림 — 나오미 · 테스 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |
 | 2026-12-05 | npc_cord_stage, npc_pin_stage | #517 3막 마을 NPC 무대 그림 — 코드 · 핀 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |
 | 2026-12-05 | hero_victory_warrior_male, hero_victory_warrior_female | #522 직업별 던전 승리 그림 — 전사 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-05 | hero_victory_knight_male, hero_victory_knight_female | #522 직업별 던전 승리 그림 — 기사 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |

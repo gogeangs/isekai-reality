@@ -625,11 +625,21 @@ class AppController extends ChangeNotifier {
   }
 
   /// 묶음 100 #520: 기력 · HP 저장은 차례로 — 늘 「지금」 _vitals 를 씀 (늦게 끝난 옛 저장이 새 것을 덮지 않게)
-  Future<void> _vitalsSaving = Future<void>.value();
-  Future<void> _saveVitals() {
-    final f = _vitalsSaving.then((_) => store.saveVitals(_vitals));
-    _vitalsSaving = f.catchError((Object _) {});
-    return f;
+  /// (끝난 Future 에 잇지 않음 — 다른 Zone 에서 만든 컨트롤러도 멈추지 않게)
+  Future<void>? _vitalsSaving;
+  Future<void> _saveVitals() async {
+    while (_vitalsSaving != null) {
+      try {
+        await _vitalsSaving;
+      } catch (_) {}
+    }
+    final f = store.saveVitals(_vitals);
+    _vitalsSaving = f;
+    try {
+      await f;
+    } finally {
+      if (identical(_vitalsSaving, f)) _vitalsSaving = null;
+    }
   }
 
   /// 레벨업 연출을 닫았을 때

@@ -137,8 +137,15 @@ void main() {
     test('숨은 8직업은 자기 그림 · 주 능력치는 예전 짝 그대로', () {
       for (final j in JobRules.hiddenArtJobs) {
         expect(JobRules.heroArtJob(j), j);
-        expect(JobRules.mainStat(j), JobRules.mainStat(JobRules.statPairJob(j)!), reason: j.name);
       }
+      // 주 능력치 표는 그대로 (묶음 77 #341)
+      const was = {
+        JobId.adventurer: StatKind.strength, JobId.allCrafter: StatKind.strength,
+        JobId.gateHeir: StatKind.vitality, JobId.pilgrim: StatKind.vitality,
+        JobId.explorer: StatKind.agility, JobId.ashHunter: StatKind.agility,
+        JobId.archaeologist: StatKind.intellect, JobId.nightWalker: StatKind.luck,
+      };
+      was.forEach((j, s) => expect(JobRules.mainStat(j), s, reason: j.name));
       expect(JobRules.heroArtJob(JobId.hunter), JobId.archer, reason: '그 밖 히든은 그대로');
     });
 

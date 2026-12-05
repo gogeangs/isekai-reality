@@ -228,7 +228,10 @@ extension AlchemyOps on AppController {
 
   /// 묶음 86 #429: 다 끓은 가마솥 · 다 된 변환대가 있는지 (마을 연금술 공방 · 아래 「마을」 빨간 점)
   bool get alchemyReady =>
-      featureOpen(Feature.alchemy) && (_alc.brews.keys.any(brewReady) || convertReady);
+      featureOpen(Feature.alchemy) && (_alc.brews.keys.any(brewReady) || convertReady || processReady(false));
+
+  /// 묶음 100 #527: 다 된 대장간 가공 (마을 대장간 빨간 점)
+  bool get smithyProcessReady => processReady(true);
 
   bool brewReady(int slot) {
     final b = _alc.brews[slot];
@@ -505,7 +508,7 @@ extension AlchemyOps on AppController {
         _vitals = _vitals.copyWith(
             hp: math.min(maxHp, hp + (maxHp * e.amount / 100).round()),
             lastMaxHp: maxHp);
-        await store.saveVitals(_vitals);
+        await _saveVitals();
       } else {
         a = a.copyWith(buffs: [
           for (final b in a.buffs)
@@ -536,13 +539,13 @@ extension AlchemyOps on AppController {
         _vitals = _vitals.copyWith(
             hp: math.min(maxHp, hp + (maxHp * info.hpRatio * m).round()),
             lastMaxHp: maxHp);
-        await store.saveVitals(_vitals);
+        await _saveVitals();
       case PotionKind.mana:
         await refreshVitals();
         if (mp >= mpMax) return '이미 가득해요';
         _vitals = _vitals.copyWith(
             mp: math.min(mpMax, mp + (mpMax * info.mpRatio * m).round()));
-        await store.saveVitals(_vitals);
+        await _saveVitals();
       case PotionKind.care:
         return '전투 중에만 마실 수 있어요';
       case PotionKind.buff:
@@ -840,11 +843,41 @@ extension AlchemyOps on AppController {
   // ───────────── 재료 가공 (11-11 #59)
 
   bool canProcess(ProcessRecipe r) =>
-      player.gold >= r.gold && ProcessRules.use(r, player.materials) != null;
+      processJob(r.smithy) == null && player.gold >= r.gold && ProcessRules.use(r, player.materials) != null;
 
-  /// 하위 재료를 상위 재료로 바꾼다 (바로 끝남)
+  // ───────────── 묶음 100 #527: 가공에 걸리는 시간 (판마다 하나 · 재료 · 금화는 시작할 때)
+
+  /// 그 판(대장간이면 true)에서 진행 중인 가공
+  ProcessJob? processJob(bool smithy) => _alc.processJobs[smithy ? 'smithy' : 'workshop'];
+
+  bool processReady(bool smithy) {
+    final j = processJob(smithy);
+    return j != null && !_clock().isBefore(j.readyAt);
+  }
+
+  /// 직업 할인 뒤 걸리는 시간 (공방 연금술사 · 대장간 대장장이 절반)
+  int processMinutes(ProcessRecipe r) {
+    final job = r.smithy ? JobId.blacksmith : JobId.alchemist;
+    final has = _jobs.awakened && (mainJob == job || subJobs.contains(job));
+    final m = ProcessRules.minutesOf(r);
+    return has ? (m * (1 - ProcessRules.jobTime)).round() : m;
+  }
+
+  /// 바로 완료가 보이는 가공 (30분 이상 · 1분 넘게 남음)
+  bool canRushProcess(bool smithy) {
+    final j = processJob(smithy);
+    if (j == null) return false;
+    final total = j.readyAt.difference(j.startedAt);
+    final left = j.readyAt.difference(_clock());
+    return total.inMinutes >= ProcessRules.rushFromMinutes && left >= const Duration(minutes: 1);
+  }
+
+  bool canRushProcessByAd(bool smithy) => adsReady && canRushProcess(smithy) && !(processJob(smithy)?.adUsed ?? true);
+
+  /// 하위 재료를 상위 재료로 바꾼다 — 묶음 100 #527: 시간이 걸림 (재료 · 금화는 지금 빠짐)
   Future<bool> process(ProcessRecipe r) =>
       _serial(() async {
+    if (processJob(r.smithy) != null) return false;
     final use = ProcessRules.use(r, player.materials);
     if (use == null || player.gold < r.gold) return false;
     final today = await _todayRecord();
@@ -854,10 +887,51 @@ extension AlchemyOps on AppController {
         if (r.gold > 0) Wallet.gold: r.gold,
       }),
     ));
-    // 묶음 72 #305: 만든 재료도 가방에 들어가는 만큼만 (묶음 91: 남으면 우편함)
-    await _admitBag({r.output.name: r.count});
+    final now = _clock();
+    final ready = now.add(Duration(minutes: processMinutes(r)));
+    await _saveAlc(_alc.copyWith(processJobs: {
+      ..._alc.processJobs,
+      ProcessRules.bench(r): ProcessJob(recipe: r.id, output: r.output.name, count: r.count, startedAt: now, readyAt: ready),
+    }));
+    unawaited(notifier?.schedule(r.smithy ? 262 : 261, ready, '가공이 끝났어요',
+        '${r.smithy ? '대장간' : '연금술 공방'}에서 ${Materials.info(r.output).name}${josa(Materials.info(r.output).name, '을/를').substring(Materials.info(r.output).name.length)} 꺼내 가세요!'));
+    _notify();
     return true;
   });
+
+  /// 다 된 가공을 꺼낸다 (가방에 들어가는 만큼, 남으면 우편함)
+  Future<ProcessJob?> collectProcess(bool smithy) =>
+      _serial(() async {
+    final j = processJob(smithy);
+    if (j == null || !processReady(smithy)) return null;
+    await _saveAlc(_alc.copyWith(processJobs: {..._alc.processJobs}..remove(smithy ? 'smithy' : 'workshop')));
+    // 묶음 72 #305: 만든 재료도 가방에 들어가는 만큼만 (묶음 91: 남으면 우편함)
+    await _admitBag({j.output: j.count});
+    _notify();
+    return j;
+  });
+
+  /// 바로 완료 (마석 1개 또는 광고 — 광고는 한 가공에 한 번)
+  Future<bool> rushProcess(bool smithy, {bool byAd = false}) async {
+    if (byAd && (!canRushProcessByAd(smithy) || !await _watchAd('process_rush'))) return false;
+    return _serial(() async {
+      final j = processJob(smithy);
+      if (j == null || !canRushProcess(smithy)) return false;
+      if (!byAd) {
+        if (player.manaStones < ProcessRules.rushStones) return false;
+        final today = await _todayRecord();
+        await _save(today.copyWith(
+            spends: DailyRecord.addCounts(today.spends, {Wallet.manaStone: ProcessRules.rushStones})));
+      }
+      await _saveAlc(_alc.copyWith(processJobs: {
+        ..._alc.processJobs,
+        smithy ? 'smithy' : 'workshop': j.done(_clock(), ad: byAd),
+      }));
+      unawaited(notifier?.cancel(smithy ? 262 : 261));
+      _notify();
+      return true;
+    });
+  }
 
   /// 공방 물약을 버린다
   /// 묶음 97 #494: 공방 물약을 잡화상에 판다 (넣은 재료 파는 값보다 조금 더, 좋음 · 최상은 더)

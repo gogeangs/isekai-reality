@@ -118,7 +118,7 @@ extension VitalsOps on AppController {
       if (_jobs.awakened) {
         await _setJobMp(math.min(jobMpMax, jobMp + (jobMpMax * InnRules.adGain).round()));
       }
-      await store.saveVitals(_vitals);
+      await _saveVitals();
       await refreshVitals();
       _notify();
       return true;
@@ -274,26 +274,23 @@ extension VitalsOps on AppController {
     }
 
     // 묶음 81 #373: 여관에 있는 동안 시간당 20%씩 (원정 나간 동안은 멈춤, 상한 없음)
+    // 묶음 100 #520: 여기까지는 await 없이 계산만 — 처음 읽은 _vitals 를 await 뒤에 통째로 덮어쓰지 않게
+    int? innJob;
+    var innCount = false;
     if (v.restStartedAt != null) {
       final (nv, job) = _innGain(v, now, curHp);
       v = nv;
       curHp = v.hp ?? curHp;
       changed = true;
-      if (job != null) await _setJobMp(job);
+      innJob = job;
       final full = curHp >= max &&
           (v.mp ?? mpMax) >= mpMax &&
-          (!_jobs.awakened || jobMp >= jobMpMax);
+          (!_jobs.awakened || (job ?? jobMp) >= jobMpMax);
       // 그날 실제로 1시간 넘게 회복했거나 셋 다 가득 → 「쉬었다」 (체크인마다 하루 한 번)
       final day = DailyRecord.dayKeyOf(now);
       if (v.restCounted != day && (v.restSec >= InnRules.restedAfter.inSeconds || full)) {
         v = v.copyWith(restCounted: day);
-        _vitals = v;
-        await store.saveVitals(v);
-        final rec = await _todayRecord();
-        await store.upsert(_withQuests(rec.copyWith(restsCompleted: rec.restsCompleted + 1)));
-        _history = await store.loadHistory();
-        // 묶음 45 #231: 마르타 — 여관에서 쉬고 나서
-        await _smallTrigger(Npc.marta);
+        innCount = true;
       }
       if (full && !v.restFullSeen) {
         v = v.copyWith(restFullSeen: true);
@@ -302,17 +299,28 @@ extension VitalsOps on AppController {
     }
 
     _vitals = v;
+    if (innJob != null) await _setJobMp(innJob);
+    if (innCount) {
+      await _saveVitals();
+      final rec = await _todayRecord();
+      await store.upsert(_withQuests(rec.copyWith(restsCompleted: rec.restsCompleted + 1)));
+      _history = await store.loadHistory();
+      // 묶음 45 #231: 마르타 — 여관에서 쉬고 나서
+      await _smallTrigger(Npc.marta);
+    }
     // 묶음 81 #375: 잿빛 틈 · 섬에서 돌아온 펫
     if (_settleTrips()) changed = true;
-    if (changed) await store.saveVitals(_vitals);
+    if (changed) await _saveVitals();
     _scheduleInnFull();
 
     // 묶음 23 #172: 도착하면 싸움 결과를 정하고(기록·보상 저장), 돌아오면 결과 카드.
     // 바로 돌아오기 등으로 둘이 한꺼번에 지나도 결과는 한 번만 정한다
     // 묶음 82 #381: 도착 순서대로 (하나의 HP · MP를 나눠 씀)
-    for (final ex in [...v.expeditions]..sort((a, b) => a.arriveAt.compareTo(b.arriveAt))) {
-      if (!ex.decided && !now.isBefore(ex.arriveAt)) {
-        await _resolveExpedition(ex);
+    for (final ex in [..._vitals.expeditions]..sort((a, b) => a.arriveAt.compareTo(b.arriveAt))) {
+      // 묶음 100 #520: 앞 원정을 정하는 동안 바뀌었을 수 있어 지금 것을 다시 봄
+      final cur = _vitals.expeditions.where((e) => e.spawnId == ex.spawnId && e.petUid == ex.petUid).firstOrNull;
+      if (cur != null && !cur.decided && !now.isBefore(cur.arriveAt)) {
+        await _resolveExpedition(cur);
       }
     }
     var backNow = false;
@@ -330,7 +338,7 @@ extension VitalsOps on AppController {
               ? e.returned()
               : e,
       ]);
-      await store.saveVitals(_vitals);
+      await _saveVitals();
       // 튜토리얼 원정은 돌아왔을 때 Lv.2
       for (final ex in arrived) {
         if (ex.spawnId == AppController.tutorialExpeditionId &&
@@ -369,7 +377,7 @@ extension VitalsOps on AppController {
     await refreshVitals();
     final now = _clock();
     _vitals = _vitals.copyWith(restStartedAt: now, restAt: now);
-    await store.saveVitals(_vitals);
+    await _saveVitals();
     // 여관에 들르면 지친 상태가 바로 풀린다 (11-11 #75)
     if (_tiredUntil != null) await _setTired(null);
     // 묶음 42 #226: 마르타 친해지기 · 부탁 (연속 휴식 · 걷고 와서 쉬기)
@@ -390,7 +398,7 @@ extension VitalsOps on AppController {
     if (!resting) return;
     final full = innFull;
     _stopResting();
-    await store.saveVitals(_vitals);
+    await _saveVitals();
     if (full) await _innRested();
     _notify();
   });

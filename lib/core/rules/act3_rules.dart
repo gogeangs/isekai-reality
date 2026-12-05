@@ -355,7 +355,7 @@ class Act3Rules {
 
   /// 묶음 99 #516: 지역마다 몬스터 HP · 공격 · 경험치를 앞 지역보다 +7% (발드린 1 → 아우렐 × 1.31)
   /// 4막 레이드 보스 · 5막 영지도 차례마다 같은 배율
-  static const double stepPower = 1.07;
+  static const double stepPower = 1.05; // 묶음 100 #521: 1.07 → 1.05
   static double regionPower(int index) => math.pow(stepPower, index).toDouble();
 
   /// 묶음 98 #502: 3막 싸움 경험치 (필드 · 성벽길 · 둥지 · 사건 · 보스 · 갈림길 이야기) 기본값 배율 — 약 40% 낮춤

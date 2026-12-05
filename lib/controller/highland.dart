@@ -583,7 +583,7 @@ extension HighlandOps on AppController {
         if (t != null) {
           await _consumePotionKeys(t.potionsUsed);
           _vitals = _vitals.copyWith(hp: t.hp, lastMaxHp: maxHp);
-          await store.saveVitals(_vitals);
+          await _saveVitals();
           if (_jobs.awakened) await _setJobMp(t.mp);
         }
         await _spendBattleBuffs();

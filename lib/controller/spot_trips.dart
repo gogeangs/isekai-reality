@@ -129,7 +129,7 @@ extension SpotTripOps on AppController {
           trips: [..._vitals.trips.where((t) => t.kind != kind), trip],
           compassReady: false,
         );
-        await store.saveVitals(_vitals);
+        await _saveVitals();
         unawaited(notifier?.schedule(NotifyId.trip, arrive, tripArrivedLine(trip), '싸우러 가자'));
         _notify();
         return ExpeditionCheck.ok;
@@ -152,7 +152,7 @@ extension SpotTripOps on AppController {
     _vitals = _vitals.copyWith(trips: [
       for (final x in _vitals.trips) x.kind == t.kind ? x.copy(arrivalSeen: true) : x,
     ]);
-    await store.saveVitals(_vitals);
+    await _saveVitals();
     _notify();
   }
 
@@ -164,7 +164,7 @@ extension SpotTripOps on AppController {
     _vitals = _vitals.copyWith(trips: [
       for (final x in _vitals.trips) x.kind == kind ? x.copy(foughtAt: now) : x,
     ]);
-    await store.saveVitals(_vitals);
+    await _saveVitals();
   }
 
   /// 돌아온 원정 · 자리가 바뀐 원정을 정리한다 (refreshVitals 에서)

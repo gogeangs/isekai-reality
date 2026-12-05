@@ -273,6 +273,8 @@ class _VillageScreenState extends State<VillageScreen> {
         Facility.garden => controller.gardenReady > 0,
         // 묶음 86 #429: 다 끓은 가마솥
         Facility.alchemy => controller.alchemyReady,
+        // 묶음 100 #527: 다 된 대장간 가공
+        Facility.smithy => controller.smithyProcessReady,
         // 묶음 91 #453: 새로 온 동료
         Facility.tavern => controller.hasNewAllies,
         _ => false,

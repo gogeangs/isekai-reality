@@ -613,7 +613,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               if (_tab != tVillage &&
                   ((controller.questRewardsReady > 0 &&
                           controller.questRewardsReady != _seenRewards) ||
-                      controller.alchemyReady))
+                      controller.alchemyReady ||
+                      controller.smithyProcessReady))
                 tVillage,
             },
             onTap: (i) {

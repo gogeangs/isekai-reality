@@ -46,7 +46,7 @@ extension ExpeditionOps on AppController {
       for (final e in _vitals.expeditions)
         e.spawnId == ex.spawnId && e.petUid == ex.petUid ? done : e,
     ]);
-    await store.saveVitals(_vitals);
+    await _saveVitals();
     unawaited(notifier?.cancel(_notifyIdFor(ex.petUid)));
     await refreshVitals();
     _notify();
@@ -95,7 +95,7 @@ extension ExpeditionOps on AppController {
           gains: {...today.gains, 'exp': (today.gains['exp'] ?? 0) + exp}));
     }
     _markAd(ex, 'double');
-    await store.saveVitals(_vitals);
+    await _saveVitals();
     final t2 = await _todayRecord();
     await _save(t2.copyWith(counters: DailyRecord.addCounts(t2.counters, {_doubleKey: 1})));
     _notify();
@@ -330,7 +330,7 @@ extension ExpeditionOps on AppController {
             PetRules.maxBond, pet.bond + _bondGain(pet, PetRules.bondPerSnack)),
       )));
     }
-    await store.saveVitals(_vitals);
+    await _saveVitals();
     // 묶음 45 #232: 엘리엘의 별빛 플라스크 → 물약을 마셔도 가끔 병이 남음
     final potion = info.hpRatio > 0 || info.mpRatio > 0 || info.jobMpRatio > 0;
     if (potion && _bottleKept) return UseCheck.ok;
@@ -594,7 +594,7 @@ extension ExpeditionOps on AppController {
       expeditions: [..._vitals.expeditions, ex],
       compassReady: false, // 나침반은 한 번 쓰면 끝
     );
-    await store.saveVitals(_vitals);
+    await _saveVitals();
     final today = await _todayRecord();
     await _save(today.copyWith(
         counters: DailyRecord.addCounts(today.counters, {'expedition': 1})));
@@ -634,7 +634,7 @@ extension ExpeditionOps on AppController {
       if (r != null) await _creditRest(r, auto: true);
     }
     _vitals = _vitals.copyWith(expeditions: keep);
-    await store.saveVitals(_vitals);
+    await _saveVitals();
     _notify();
   }
   int get lastExpeditionExp => _lastExpeditionExp;
@@ -666,7 +666,7 @@ extension ExpeditionOps on AppController {
         else
           e,
     ]);
-    await store.saveVitals(_vitals);
+    await _saveVitals();
   }
 
   /// 묶음 82 #381: 따라간 주인공 — 전투 칸 직업 스킬을 MP로 자동 (모자라면 보통 공격 · 정령 일격만)
@@ -785,7 +785,7 @@ extension ExpeditionOps on AppController {
     final mpLost = math.max(0, jm0 - jm);
     if (!tut) {
       _vitals = _vitals.copyWith(hp: battle.playerHp, lastMaxHp: maxHp);
-      await store.saveVitals(_vitals);
+      await _saveVitals();
     }
     if (awake && jm != jm0) await _setJobMp(jm);
     // 지면 직접 졌을 때와 같은 벌 (지친 상태 · 장비 더 닳음)
@@ -904,7 +904,7 @@ extension ExpeditionOps on AppController {
     // 묶음 33 #185: 골렘 → 져도 기력을 돌려받음
     if (!cleared && pet != null && PetRules.keepsMpOnLoss(pet.species)) {
       _vitals = _vitals.copyWith(mp: math.min(mpMax, mp + ex.mpCost));
-      await store.saveVitals(_vitals);
+      await _saveVitals();
     }
     // 묶음 31: 길잡이 먼 곳의 보물 → 먼 원정에서 이기면 재료를 더 (숨김)
     if (cleared &&
@@ -945,7 +945,7 @@ extension ExpeditionOps on AppController {
       for (final e in _vitals.expeditions)
         e.spawnId == ex.spawnId && e.petUid == ex.petUid ? done : e,
     ]);
-    await store.saveVitals(_vitals);
+    await _saveVitals();
   }
 
   /// 지금까지 정화한 몬스터 종류 (도감)

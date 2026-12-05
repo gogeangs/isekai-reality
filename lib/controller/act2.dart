@@ -204,7 +204,7 @@ extension Act2Ops on AppController {
         await _saveAct2();
         await _consumePotionKeys(t.potionsUsed);
         _vitals = _vitals.copyWith(hp: t.hp, lastMaxHp: maxHp);
-        await store.saveVitals(_vitals);
+        await _saveVitals();
         if (_jobs.awakened) await _setJobMp(t.mp);
         await _spendBattleBuffs();
         return _ashOutcome(a, t.won);

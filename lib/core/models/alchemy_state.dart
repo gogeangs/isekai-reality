@@ -134,6 +134,58 @@ class ConvertJob {
   }
 }
 
+/// 묶음 100 #527: 가공 하나 (공방 증류기 · 대장간, 판마다 한 번에 하나)
+class ProcessJob {
+  const ProcessJob({
+    required this.recipe,
+    required this.output,
+    required this.count,
+    required this.startedAt,
+    required this.readyAt,
+    this.adUsed = false,
+  });
+
+  /// ProcessRecipe.id
+  final String recipe;
+
+  /// 나오는 재료 이름 · 개수
+  final String output;
+  final int count;
+  final DateTime startedAt;
+  final DateTime readyAt;
+
+  /// 광고로 바로 완료를 썼는지 (한 가공에 한 번)
+  final bool adUsed;
+
+  ProcessJob done(DateTime now, {bool ad = false}) => ProcessJob(
+      recipe: recipe, output: output, count: count, startedAt: startedAt, readyAt: now, adUsed: adUsed || ad);
+
+  Map<String, dynamic> toJson() => {
+        'recipe': recipe,
+        'output': output,
+        'count': count,
+        'startedAt': startedAt.toIso8601String(),
+        'readyAt': readyAt.toIso8601String(),
+        if (adUsed) 'adUsed': true,
+      };
+
+  static ProcessJob? fromJson(Object? j) {
+    if (j is! Map) return null;
+    final s = DateTime.tryParse(j['startedAt'] as String? ?? '');
+    final r = DateTime.tryParse(j['readyAt'] as String? ?? '');
+    final out = j['output'];
+    if (s == null || r == null || out is! String) return null;
+    return ProcessJob(
+      recipe: j['recipe'] as String? ?? '',
+      output: out,
+      count: (j['count'] as num?)?.toInt() ?? 1,
+      startedAt: s,
+      readyAt: r,
+      adUsed: j['adUsed'] == true,
+    );
+  }
+}
+
 /// 부르는 물약으로 나온 몬스터
 class CalledSpawn {
   const CalledSpawn(
@@ -182,10 +234,14 @@ class AlchemyState {
     this.autoMp = 0,
     this.saved = const [],
     this.convert,
+    this.processJobs = const {},
     this.mastery = 0,
     this.luckNoteDay,
     this.luckNoteWeek,
   });
+
+  /// 묶음 100 #527: 가공 판마다 진행 중인 것 ('workshop' 공방 증류기 · 'smithy' 대장간)
+  final Map<String, ProcessJob> processJobs;
 
   /// 묶음 75 #326: 「우연」 레시피 쪽지를 받은 날 (하루 1장까지)
   final String? luckNoteDay;
@@ -258,6 +314,7 @@ class AlchemyState {
     int? autoMp,
     ConvertJob? convert,
     bool clearConvert = false,
+    Map<String, ProcessJob>? processJobs,
     int? mastery,
     String? luckNoteDay,
     String? luckNoteWeek,
@@ -278,6 +335,7 @@ class AlchemyState {
         autoMp: autoMp ?? this.autoMp,
         saved: saved,
         convert: clearConvert ? null : (convert ?? this.convert),
+        processJobs: processJobs ?? this.processJobs,
         mastery: mastery ?? this.mastery,
         luckNoteDay: luckNoteDay ?? this.luckNoteDay,
         luckNoteWeek: luckNoteWeek ?? this.luckNoteWeek,
@@ -311,6 +369,7 @@ class AlchemyState {
         'autoMp': autoMp,
         'saved': saved,
         if (convert != null) 'convert': convert!.toJson(),
+        if (processJobs.isNotEmpty) 'process': {for (final e in processJobs.entries) e.key: e.value.toJson()},
         'mastery': mastery,
         if (luckNoteDay != null) 'luckNoteDay': luckNoteDay,
         if (luckNoteWeek != null) 'luckNoteWeek': luckNoteWeek,
@@ -356,6 +415,11 @@ class AlchemyState {
           Map<String, dynamic>.from(s as Map),
       ],
       convert: ConvertJob.fromJson(j['convert']),
+      processJobs: {
+        if (j['process'] case final Map m)
+          for (final e in m.entries)
+            if (ProcessJob.fromJson(e.value) case final p?) '${e.key}': p,
+      },
       mastery: (j['mastery'] as num?)?.toInt() ?? 0,
     );
   }

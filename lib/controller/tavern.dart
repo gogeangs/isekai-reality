@@ -178,7 +178,7 @@ extension TavernOps on AppController {
           ((stew ? TavernRules.stewMp : 0) + (knot ? TavernRules.knotMp : 0));
       if (add > 0 && mp < mpMax) {
         _vitals = _vitals.copyWith(mp: math.min(mpMax, mp + add));
-        await store.saveVitals(_vitals);
+        await _saveVitals();
       }
     }
     if (purse) {

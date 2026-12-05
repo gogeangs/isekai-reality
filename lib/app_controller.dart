@@ -615,22 +615,21 @@ class AppController extends ChangeNotifier {
   /// 채우기 전 값을 돌려준다 (막대가 차오르는 연출용).
   Future<({int hp, int maxHp, int mp, int mpMax})> levelUpHeal() async {
     final before = (hp: hp, maxHp: maxHp, mp: mp, mpMax: mpMax);
-    _vitals = Vitals(
-      hp: null,
-      lastMaxHp: maxHp,
-      mp: null,
-      mpAt: _clock(),
-      stepsDay: _vitals.stepsDay,
-      stepsCounted: _vitals.stepsCounted,
-      restStartedAt: _vitals.restStartedAt,
-      expeditions: _vitals.expeditions,
-      compassReady: _vitals.compassReady,
-    );
-    await store.saveVitals(_vitals);
+    // 묶음 100 #520: 새로 만들지 않고 HP · 기력만 바꿈 (원정 · 잿빛 틈 · 여관 진행 · 나침반 등은 그대로)
+    _vitals = _vitals.copyWith(hp: maxHp, lastMaxHp: maxHp, mp: mpMax, mpAt: _clock());
+    await _saveVitals();
     await _fillJobMp(); // 묶음 30: 새 MP도 가득
     if (_tiredUntil != null) await _setTired(null);
     notifyListeners();
     return before;
+  }
+
+  /// 묶음 100 #520: 기력 · HP 저장은 차례로 — 늘 「지금」 _vitals 를 씀 (늦게 끝난 옛 저장이 새 것을 덮지 않게)
+  Future<void> _vitalsSaving = Future<void>.value();
+  Future<void> _saveVitals() {
+    final f = _vitalsSaving.then((_) => store.saveVitals(_vitals));
+    _vitalsSaving = f.catchError((Object _) {});
+    return f;
   }
 
   /// 레벨업 연출을 닫았을 때

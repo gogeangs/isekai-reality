@@ -347,7 +347,7 @@ extension Act3RegionOps on AppController {
             if (trap) {
               final lost = math.max(1, (maxHp * BaldrinRules.trapHp).round());
               _vitals = _vitals.copyWith(hp: math.max(1, hp - lost));
-              await store.saveVitals(_vitals);
+              await _saveVitals();
               _notify();
               return BranchResult(hpLost: lost, text: '상자를 여는 순간 화살이 튀어나왔어요! 함정이었어요.');
             }

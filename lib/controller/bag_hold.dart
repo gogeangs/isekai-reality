@@ -203,7 +203,7 @@ extension BagHoldOps on AppController {
           for (final x in _vitals.expeditions)
             x.spawnId == e.spawnId && x.petUid == e.petUid ? x.copy(clearOver: true) : x,
         ]);
-        await store.saveVitals(_vitals);
+        await _saveVitals();
         if (sell) await _creditRest(r, auto: auto);
         _notify();
         return sell ? r.gold : 0;

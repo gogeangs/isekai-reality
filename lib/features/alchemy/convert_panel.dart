@@ -37,7 +37,8 @@ class _ConvertPanelState extends State<ConvertPanel> {
   String? _busyLine() {
     final job = c.convertJob;
     if (job == null || c.convertReady) return null;
-    return '변환대가 돌아가는 중 · ${job.readyAt.difference(c.now).inMinutes + 1}분 뒤 비어요';
+    // 묶음 100 #526: 남은 시간은 위 진행 카드에 — 흐린 버튼을 누르면 이 한 줄만
+    return '변환대가 돌아가는 중이에요';
   }
 
   Future<void> _start(BuildContext context, ConvertPlan p) async {
@@ -96,6 +97,11 @@ class _ConvertPanelState extends State<ConvertPanel> {
       for (final m in ConvertRules.rares)
         if ((owned[m] ?? 0) > 0) m,
     ];
+    // 상위 변환은 몬스터 재료 그대로 (교환에서 빠진 광석도 상위 변환은 됨)
+    final ups = [
+      for (final m in ConvertRules.upgradeMap.keys)
+        if ((owned[m] ?? 0) > 0) m,
+    ];
     final busy = _busyLine();
     List<Widget> readyFirst(List<(bool, Widget)> cells) => [
           for (final x in cells)
@@ -108,7 +114,7 @@ class _ConvertPanelState extends State<ConvertPanel> {
       0 => (
           '같은 재료 ${ConvertRules.upgradeCount}개 → 그 몬스터의 귀한 재료 1개',
           readyFirst([
-            for (final m in commons)
+            for (final m in ups)
               if (ConvertRules.upgrade(m) case final p?)
                 (
                   free() && c.canConvert(p),
@@ -218,19 +224,6 @@ class _ConvertPanelState extends State<ConvertPanel> {
         ]),
         const SizedBox(height: 8),
         KText(note, key: const Key('convNote'), style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-        if (busy != null && _tab != 3)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Row(children: [
-              const Icon(Icons.hourglass_top_rounded, size: 14, color: AppColors.goldBright),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(busy,
-                    key: const Key('convBusy'),
-                    style: const TextStyle(color: AppColors.goldBright, fontSize: 12, fontWeight: FontWeight.w700)),
-              ),
-            ]),
-          ),
         const SizedBox(height: 8),
         if (cells.isEmpty && empty.isNotEmpty) _Hint(empty) else CraftGrid(key: Key('convGrid_$_tab'), cells: cells),
         const SizedBox(height: 12),

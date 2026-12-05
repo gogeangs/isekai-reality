@@ -119,7 +119,10 @@ class HeroSprite extends StatelessWidget {
 
   String get _asset => _jobSheet
       ? 'assets/images/hero_${job}_attack_${look.name}.webp'
-      : 'assets/images/hero_${pose.name}_${look.name}.webp';
+      // 묶음 100 #522: 이긴 모습도 직업 그림이 있으면 그 직업 승리 그림
+      : pose == HeroPose.victory && job != null
+          ? 'assets/images/hero_victory_${job}_${look.name}.webp'
+          : 'assets/images/hero_${pose.name}_${look.name}.webp';
 
   @override
   Widget build(BuildContext context) {

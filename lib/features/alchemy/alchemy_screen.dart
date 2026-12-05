@@ -748,11 +748,18 @@ class _ProcessPanelState extends State<ProcessPanel> {
       ...list.where((r) => !c.canProcess(r)),
     ];
     var focusUsed = false;
+    final job = c.processJob(widget.smithy);
+    final busyText = widget.smithy ? '대장간이 가공하는 중이에요' : '증류기가 돌아가는 중이에요';
     return OrnatePanel(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(widget.smithy ? '대장간 가공' : '공방 가공', style: AppText.title(19)),
+          // 묶음 100 #527: 진행 카드 (이름 · 막대 · 남은 시간 / 다 되면 「꺼내기」 · 30분 넘는 것은 「바로」)
+          if (job != null) ...[
+            const SizedBox(height: 8),
+            ProcessJobCard(controller: c, smithy: widget.smithy),
+          ],
           const SizedBox(height: 8),
           CraftGrid(cells: [
             for (final r in sorted)
@@ -776,15 +783,21 @@ class _ProcessPanelState extends State<ProcessPanel> {
                             r.anyOf.fold<int>(0, (t, m) => t + p.materialCount(m)), r.anyCount),
                     ],
                     gold: r.gold,
+                    time: processTimeLabel(c.processMinutes(r)),
                     ready: ok,
                     focused: focused,
                     button: '가공',
                     onTap: () async {
                       final done = await c.process(r);
                       if (!context.mounted) return;
-                      showTopNotice(context,
-                          done ? '${josa(Materials.info(r.output).name, '을/를')} 만들었어요.' : '재료나 금화가 모자라요.');
+                      showTopNotice(
+                          context,
+                          done
+                              ? '${josa(Materials.info(r.output).name, '을/를')} 올렸어요. ${processTimeLabel(c.processMinutes(r))} 뒤에 꺼낼 수 있어요.'
+                              : '재료나 금화가 모자라요.');
                     },
+                    // 도는 동안은 흐린 버튼 — 누르면 한 줄
+                    onDisabledTap: job == null ? null : () => showTopNotice(context, busyText),
                   ),
                 );
               }(),
@@ -794,6 +807,189 @@ class _ProcessPanelState extends State<ProcessPanel> {
     );
   }
 }
+
+/// 묶음 100 #527: 가공 시간 「5분 · 1시간」
+String processTimeLabel(int minutes) =>
+    minutes >= 60 ? (minutes % 60 == 0 ? '${minutes ~/ 60}시간' : '${minutes ~/ 60}시간 ${minutes % 60}분') : '$minutes분';
+
+/// 묶음 100 #527: 가공 진행 카드 — 변환대 카드와 같은 모양 + 30분 넘는 가공은 오른쪽 「바로」
+class ProcessJobCard extends StatelessWidget {
+  const ProcessJobCard({super.key, required this.controller, required this.smithy});
+
+  final AppController controller;
+  final bool smithy;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final job = c.processJob(smithy);
+    if (job == null) return const SizedBox.shrink();
+    final ready = c.processReady(smithy);
+    final out = Materials.byName(job.output);
+    final name = out == null ? job.output : Materials.info(out).name;
+    final left = job.readyAt.difference(c.now);
+    return Container(
+      key: Key('processCard_${smithy ? 'smithy' : 'workshop'}'),
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsets.fromLTRB(10, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: const Color(0xE61A1636),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: ready ? AppColors.goldBright : AppColors.gold.withValues(alpha: 0.6), width: 1.3),
+      ),
+      child: Row(children: [
+        if (out != null) MaterialIcon(out, size: 32) else const SizedBox(width: 32),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text(job.count > 1 ? '$name ×${job.count}' : name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: AppColors.text, fontSize: 13.5, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            GlowBar(
+              ratio: () {
+                final total = job.readyAt.difference(job.startedAt).inSeconds;
+                final done = c.now.difference(job.startedAt).inSeconds;
+                return total <= 0 ? 1.0 : (done / total).clamp(0.0, 1.0);
+              }(),
+              colors: BarColors.exp,
+              height: 6,
+            ),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        if (ready)
+          SizedBox(
+            width: 92,
+            child: GoldButton(
+              key: Key('collectProcess_${smithy ? 'smithy' : 'workshop'}'),
+              label: '꺼내기',
+              height: 40,
+              onPressed: () async {
+                final j = await c.collectProcess(smithy);
+                if (j == null || !context.mounted) return;
+                showTopNotice(context, '$name${j.count > 1 ? ' ${j.count}개' : ''}를 가방에 넣었어요.');
+              },
+            ),
+          )
+        else ...[
+          Text(processTimeLabel(left.inMinutes + 1),
+              key: Key('processLeft_${smithy ? 'smithy' : 'workshop'}'),
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontWeight: FontWeight.w700)),
+          if (c.canRushProcess(smithy)) _ProcessRushChip(controller: c, smithy: smithy),
+        ],
+      ]),
+    );
+  }
+}
+
+/// #473 처럼 작은 금색 「바로」 + 마석 · 광고 표시. 둘 다 못 쓰면 흐리게(누르면 창에서 이유)
+class _ProcessRushChip extends StatelessWidget {
+  const _ProcessRushChip({required this.controller, required this.smithy});
+
+  final AppController controller;
+  final bool smithy;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final byAd = c.canRushProcessByAd(smithy);
+    final dim = c.player.manaStones < ProcessRules.rushStones && !byAd;
+    final chip = Column(mainAxisSize: MainAxisSize.min, children: [
+      Container(
+        height: 24,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(gradient: kGoldGradient, borderRadius: BorderRadius.circular(12)),
+        child: const Row(mainAxisSize: MainAxisSize.min, children: [
+          Icon(Icons.bolt_rounded, size: 15, color: AppColors.goldInk),
+          SizedBox(width: 1),
+          Text('바로', style: TextStyle(color: AppColors.goldInk, fontSize: 12.5, fontWeight: FontWeight.w900)),
+        ]),
+      ),
+      const SizedBox(height: 2),
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        const GameIcon('mana_stone', size: 12),
+        if (byAd) ...[
+          const SizedBox(width: 3),
+          const Icon(Icons.play_circle_fill_rounded, size: 12, color: AppColors.textMuted),
+        ],
+      ]),
+    ]);
+    return GestureDetector(
+      key: Key('processRush_${smithy ? 'smithy' : 'workshop'}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => showProcessRushSheet(context, c, smithy),
+      child: Container(
+        constraints: const BoxConstraints(minWidth: 52, minHeight: 44),
+        padding: const EdgeInsets.only(left: 8),
+        alignment: Alignment.center,
+        child: dim ? Opacity(opacity: 0.4, child: chip) : chip,
+      ),
+    );
+  }
+}
+
+/// 「서두를까?」 창 — [마석 1개로 바로 완료] [광고 보고 바로 완료] 기다릴게
+Future<void> showProcessRushSheet(BuildContext context, AppController c, bool smithy) => showGameSheet<void>(
+      context: context,
+      builder: (d) => ListenableBuilder(
+        listenable: c,
+        builder: (d, _) {
+          final short = c.player.manaStones < ProcessRules.rushStones;
+          final byAd = c.canRushProcessByAd(smithy);
+          Future<void> go({bool ad = false}) async {
+            final ok = await c.rushProcess(smithy, byAd: ad);
+            if (!d.mounted) return;
+            if (ok) {
+              Navigator.pop(d);
+              if (context.mounted) showTopNotice(context, '가공이 끝났어요! 꺼내 가세요.');
+            } else if (ad) {
+              showTopNotice(d, '광고를 끝까지 보지 못해 그대로예요.');
+            }
+          }
+
+          return Padding(
+            key: const Key('processRushSheet'),
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 12),
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Text(smithy ? '서두를까? 불을 더 세게 지펴 볼게!' : '서두를까? 증류기를 더 세게 돌려 볼게!',
+                  textAlign: TextAlign.center, style: AppText.title(16, color: AppColors.text)),
+              const SizedBox(height: 14),
+              GoldButton(
+                key: const Key('processRushMana'),
+                label: '마석 ${ProcessRules.rushStones}개로 바로 완료',
+                height: 52,
+                fontSize: 17,
+                leading: const GameIcon('mana_stone', size: 22),
+                onPressed: short || !c.canRushProcess(smithy) ? null : () => go(),
+              ),
+              if (short) ...[
+                const SizedBox(height: 4),
+                const Text('마석이 모자라요',
+                    key: Key('processRushShort'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.danger, fontSize: 14, fontWeight: FontWeight.w700)),
+              ],
+              const SizedBox(height: 8),
+              if (byAd)
+                AdButton(key: const Key('processRushAd'), label: '광고 보고 바로 완료', onPressed: () => go(ad: true))
+              else if (c.adsReady)
+                const Text('이번 가공은 광고를 이미 봤어요',
+                    key: Key('processRushAdUsed'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
+              const SizedBox(height: 4),
+              TextButton(
+                key: const Key('processRushWait'),
+                onPressed: () => Navigator.pop(d),
+                child: const Text('기다릴게', style: TextStyle(fontSize: 14)),
+              ),
+            ]),
+          );
+        },
+      ),
+    );
 
 /// 묶음 75 #318: 오른쪽 위 둥근 「레시피」 버튼
 class _RecipeButton extends StatelessWidget {

@@ -217,6 +217,37 @@ class ProcessRules {
         label: '독 코어 3 + 금화 50'),
   ];
 
+  /// 묶음 100 #527: 가공에 걸리는 시간 (분, 직업 할인 전)
+  /// 공방: 약초 진액 · 정제 에센스 5분, 빛나는 코어 30분 / 대장간: 철 주괴 · 단단한 목재 · 무두질한 가죽 5분,
+  /// 은 주괴 10분, 흑철 주괴 30분, 미스릴 주괴 1시간, 빛바랜 룬석 10분
+  static int minutesOf(ProcessRecipe r) => switch (r.output) {
+        MaterialId.herbExtract || MaterialId.essence => 5,
+        MaterialId.ironIngot || MaterialId.hardWood || MaterialId.tannedLeather => 5,
+        MaterialId.silverIngot => 10,
+        MaterialId.darkIronIngot => 30,
+        MaterialId.mithrilIngot => 60,
+        MaterialId.runeStone => 10,
+        _ => 30, // 빛나는 코어
+      };
+
+  /// 직업(공방 연금술사 · 대장간 대장장이)이면 절반 (변환 제단 alchemistTime 과 같은 값)
+  static const double jobTime = 0.5;
+
+  /// 바로 완료는 걸리는 시간(직업 할인 뒤)이 이만큼 이상인 가공만
+  static const int rushFromMinutes = 30;
+
+  /// 바로 완료 값: 마석 1개 (원정 바로 돌아오기와 같은 값)
+  static const int rushStones = 1;
+
+  static String bench(ProcessRecipe r) => r.smithy ? 'smithy' : 'workshop';
+
+  static ProcessRecipe? byId(String id) {
+    for (final r in all) {
+      if (r.id == id) return r;
+    }
+    return null;
+  }
+
   /// 가진 재료로 쓸 것 (아무거나 재료는 많은 것부터). 모자라면 null.
   static Map<MaterialId, int>? use(
       ProcessRecipe r, Map<MaterialId, int> have) {

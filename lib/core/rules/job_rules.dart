@@ -647,7 +647,7 @@ class JobRules {
         }
       }
     }
-    final art = heroArtJob(j);
+    final art = statPairJob(j);
     return art == null || art == j ? StatKind.strength : mainStat(art);
   }
 
@@ -663,9 +663,26 @@ class JobRules {
     JobId.warrior, JobId.archer, JobId.mage, JobId.priest, JobId.rogue, JobId.knight,
     // 묶음 77 #342
     JobId.blacksmith, JobId.alchemist, JobId.herbalist, JobId.appraiser, JobId.merchant, JobId.tamer,
+    // 묶음 100 #524: 숨은 직업 8은 자기 그림
+    ...hiddenArtJobs,
+  ];
+
+  /// 묶음 100 #524: 전용 그림(서 있기 · 공격 6칸 · 승리)이 있는 숨은 직업
+  static const List<JobId> hiddenArtJobs = [
+    JobId.explorer, JobId.pilgrim, JobId.archaeologist, JobId.adventurer,
+    JobId.nightWalker, JobId.gateHeir, JobId.ashHunter, JobId.allCrafter,
   ];
 
   static JobId? heroArtJob(JobId? j) => switch (j) {
+        null => null,
+        // 묶음 100 #524: 숨은 직업 8은 자기 그림
+        JobId.explorer || JobId.pilgrim || JobId.archaeologist || JobId.adventurer ||
+        JobId.nightWalker || JobId.gateHeir || JobId.ashHunter || JobId.allCrafter => j,
+        _ => statPairJob(j),
+      };
+
+  /// 그림이 없던 때의 짝 직업 (주 능력치 바탕은 이 짝을 그대로 따름 — 그림이 바뀌어도 세기는 그대로)
+  static JobId? statPairJob(JobId? j) => switch (j) {
         null => null,
         // 묶음 77 #342: 생산 6직업은 자기 그림
         JobId.blacksmith || JobId.alchemist || JobId.herbalist || JobId.appraiser ||

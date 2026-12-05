@@ -90,15 +90,18 @@ class _SkillScreenState extends State<SkillScreen> with TickerProviderStateMixin
                   _slotBar(),
                   _tabRow(tabs),
                   Expanded(
-                    child: ListView(
+                    child: SingleChildScrollView(
                       key: const Key('skillScroll'),
                       padding: const EdgeInsets.fromLTRB(14, 10, 14, 40),
-                      children: switch (_tab) {
-                        0 when main != null => _jobTree(main),
-                        1 when sub != null => _jobTree(sub, sub: true),
-                        2 => _commonGrid(),
-                        _ => _masterySection(),
-                      },
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: switch (_tab) {
+                          0 when main != null => _jobTree(main),
+                          1 when sub != null => _jobTree(sub, sub: true),
+                          2 => _commonGrid(),
+                          _ => _masterySection(),
+                        },
+                      ),
                     ),
                   ),
                 ]),
@@ -221,6 +224,20 @@ class _SkillScreenState extends State<SkillScreen> with TickerProviderStateMixin
                 ),
                 child: e == null ? _btnArt('btn_skill_empty', 40) : ClipOval(child: _entryIcon(e, size: 52)),
               ),
+              // 묶음 75 #325: 강타 · 방어 태세가 장인이면 금테
+              if (e != null && e.startsWith('base:') && c.skillStageOf(e.substring(5)) == MasteryStage.master)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      key: Key('skillMaster_${e.substring(5)}'),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: AppColors.goldBright, width: 2.5),
+                        boxShadow: [BoxShadow(color: AppColors.gold.withValues(alpha: 0.35), blurRadius: 10)],
+                      ),
+                    ),
+                  ),
+                ),
               Positioned(top: -4, left: -4, child: _Badge('$label')),
             ]),
             const SizedBox(height: 3),

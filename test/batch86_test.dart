@@ -183,7 +183,7 @@ void main() {
       expect(c.mainJob, JobId.warrior);
     });
 
-    testWidgets('#433 스킬 한 화면: 탭 없음 · 포인트 · 전투 칸 · 칩 · 공용 · 숙련 · 「칸에」', (tester) async {
+    testWidgets('#433 → #514 스킬 화면: 탭 · 포인트 · 전투 칸 · 공용 동그라미 · 자세히 창 칸', (tester) async {
       tester.view.physicalSize = const Size(1179, 2556);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
@@ -196,18 +196,20 @@ void main() {
       });
       await tester.pumpWidget(MaterialApp(home: SkillScreen(controller: c)));
       await tester.pump(const Duration(milliseconds: 300));
+      // 묶음 99 #514: 탭(주 직업 · 공용 · 숙련) · 보조 없으면 보조 탭 없음
       expect(find.byKey(const Key('skillTab_1')), findsNothing);
       expect(find.byKey(const Key('skillPointsLeft')), findsOneWidget);
-      expect(find.byKey(const Key('skillChip_common')), findsOneWidget);
+      expect(find.byKey(const Key('skillTab_2')), findsOneWidget);
       expect(find.byKey(const Key('skillSlot_3')), findsOneWidget);
+      // 공용 탭 → 동그라미 → 자세히 창 「칸 3」(저장 0)
+      await tester.tap(find.byKey(const Key('skillTab_2')));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.byKey(const Key('jobSkillTile_bookDoubleSlash')));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       expect(find.byType(KindTag), findsWidgets);
-      // 공용 칸으로 가서 「칸에」 → 칸 1
-      await tester.tap(find.byKey(const Key('skillChip_common')));
-      await tester.pump(const Duration(milliseconds: 500));
-      await showMid(tester, find.byKey(const Key('skillToSlot_bookDoubleSlash')));
-      await tester.tap(find.byKey(const Key('skillToSlot_bookDoubleSlash')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('skillSlot_0')));
+      await tester.tap(find.byKey(const Key('skillSlotBtn_3')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
       expect(c.battleSlots[0], 'job:bookDoubleSlash');

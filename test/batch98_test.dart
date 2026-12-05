@@ -74,13 +74,7 @@ void main() {
   });
 
   group('#500 희귀 책 조각 하루 한도', () {
-    test('확률은 묶음 97의 절반쯤 · 책장은 그대로', () {
-      expect(BookDropRules.bossMeteor, 0.15);
-      expect(BookDropRules.lampGuard, 0.25);
-      expect(BookDropRules.nightShadow, 0.05);
-      expect(BookDropRules.chestLucky, 0.25);
-      expect(BookDropRules.guardianWind, 0.2);
-      expect(BookDropRules.gardenEarth, 0.08);
+    test('책장은 그대로 · 하루 한도 1 (확률은 묶음 99 #515)', () {
       expect(BookDropRules.fieldPage, 0.06);
       expect(BookDropRules.shardPerDay, 1);
     });
@@ -237,34 +231,7 @@ void main() {
       expect(c.roadToday[Act3Rules.srcFight], Act3Rules.roadFieldWin);
     });
 
-    test('마차: 하루 한 번 금화 · 길 +1,500 · 다음 날 다시', () async {
-      final c = await t95.act3With();
-      await c.gainRawForTest({'gold': 2000});
-      final g = c.player.gold;
-      final s = c.road.steps;
-      expect(c.canRideCart, isTrue);
-      expect(await c.rideCart(), isTrue);
-      expect(c.player.gold, g - c.cartGold);
-      expect(c.road.steps, s + Act3Rules.roadCart);
-      expect(c.cartRiddenToday, isTrue);
-      expect(await c.rideCart(), isFalse);
-      final c2 = await restartAt(c.store as InMemoryRecordStore, b52.t0.add(const Duration(days: 1)));
-      expect(c2.cartRiddenToday, isFalse);
-      expect(c2.roadToday[Act3Rules.srcCart], isNull);
-    });
-
-    test('펫 원정: 거리만큼 (나는 펫은 더) · 하루 한도', () {
-      expect(Act3Rules.roadPet(1000, fly: false), 300);
-      expect(Act3Rules.roadPet(1000, fly: true), 450);
-      expect(Act3Rules.roadPetDay, 1000);
-    });
-
-    test('하루 3.5천 보 + 여정 기력 다 쓰는 사람: 지역마다 약 5~6일', () {
-      // 걷기 3,500 · 기력 35 + 천막 30 = 싸움 6.5번 · 마차 · 펫 한도 · 등불 처음 한 번
-      const day = 3500 + 6.5 * Act3Rules.roadFieldWin + Act3Rules.roadCart + Act3Rules.roadPetDay;
-      final days = (Act3Rules.roadSteps - Act3Rules.roadLampFirst) / day;
-      expect(days, inInclusiveRange(4.5, 6.5));
-    });
+    // 묶음 99 #518: 마차 타기 · 펫 원정 길 · 지역 일 길은 마차 임무 · 길의 단서로 바뀜 (batch99_test)
   });
 
   group('#499 천막 여관', () {

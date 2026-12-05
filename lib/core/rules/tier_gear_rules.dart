@@ -143,16 +143,18 @@ abstract final class TierGearRules {
       TierPart.staff => (EquipSlot.weapon, w - 0.02, 0.0, 0.0, 0.0, 0.0, 1, '스킬 게이지가 빨리 차올라요'),
       TierPart.bow => (EquipSlot.weapon, w - 0.01, 0.0, 0.0, 0.04, 0.0, 0, '멀리서 먼저 쏴요'),
     };
+    // 소수 끝자리 (0.15 - 0.01 = 0.1399…) 정리
+    double r3(double v) => (v * 1000).round() / 1000;
     return EquipBaseInfo(
       id: base,
       name: _names[t]![p.index],
       slot: slot,
       recipe: {t.ingot!: ingots(p), ...actMats(t, p)},
       gold: gold(t, p),
-      attack: attack,
-      reduce: reduce,
-      maxHp: maxHp,
-      crit: crit,
+      attack: r3(attack),
+      reduce: r3(reduce),
+      maxHp: r3(maxHp),
+      crit: r3(crit),
       speed: speed,
       skillFaster: faster,
       trait: trait,

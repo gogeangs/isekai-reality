@@ -56,8 +56,9 @@ void main() {
       await c.acceptQuest(q);
       expect(c.embersFound, 1, reason: '받을 때 있는 아우렐 불씨');
       c = await r57.reload(c, (s) => s.copyWith(prog: {...s.prog, q.id: q.target}));
-      expect(c.questReady(q), isFalse, reason: '걸음만 채우면 안 끝남');
-      expect(questProgText(c, q), '불씨 1/5 · 걸음 8,000/8,000');
+      expect(c.questReady(q), isFalse, reason: '호위만 채우면 안 끝남');
+      // 묶음 99 #518: 걸음 대신 마차 호위
+      expect(questProgText(c, q), startsWith('불씨 1/5'));
       for (final g in [Region.baldrin, Region.selenia, Region.elowin, Region.morval]) {
         await c.travelTo(g);
       }
@@ -183,10 +184,14 @@ void main() {
       expect(MarketRules.equipBases, contains(EquipBase.dagger));
       expect(MarketRules.equipBases, contains(EquipBase.seleniaHead));
       for (final no in [
-        EquipBase.wardenHead, EquipBase.ashCrown, EquipBase.martaScarf,
-        EquipBase.seleniaAxe, EquipBase.uniqTeoCloak, EquipBase.partyWeapon, EquipBase.skyHead, EquipBase.lianKnot,
+        EquipBase.ashCrown, EquipBase.martaScarf,
+        EquipBase.seleniaAxe, EquipBase.uniqTeoCloak, EquipBase.lianKnot,
       ]) {
         expect(MarketRules.equipBases.contains(no), isFalse, reason: no.name);
+      }
+      // 묶음 99 #511: 보스 세트는 올릴 수 있음
+      for (final yes in [EquipBase.wardenHead, EquipBase.partyWeapon, EquipBase.skyHead]) {
+        expect(MarketRules.equipBases, contains(yes));
       }
       // 묶음 59: 첫 무기 종류도 대장간에서 만든 건 팔 수 있음 (받은 것만 막음)
       expect(MarketRules.equipBases, contains(EquipBase.ironSword));

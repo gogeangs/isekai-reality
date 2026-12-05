@@ -54,7 +54,8 @@ extension SmithyOps on AppController {
       rare == null &&
       firstWeaponFree &&
       EquipmentRules.info(base).slot == EquipSlot.weapon &&
-      !EquipmentRules.isBossGear(base);
+      !EquipmentRules.isBossGear(base) &&
+      !TierGearRules.isTier(base);
 
   /// 만들 수 있는지 (재료·마석). [rare] 는 더 넣을 귀한 재료.
   CraftCheck canCraft(EquipBase base, {MaterialId? rare}) {

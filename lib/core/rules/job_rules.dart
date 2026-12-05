@@ -528,7 +528,7 @@ class JobRules {
         '채집 자리가 더 멀리서 보여요',
         [JobSkill.thornVine, JobSkill.pollenCloud, JobSkill.bountyTouch, JobSkill.harvestSense, JobSkill.rootPull, JobSkill.sproutCare]),
     JobInfo(JobId.alchemist, '연금술사', JobKind.basic, [Mastery.alchemy],
-        '능력 · 저항 · 공격 물약을 만들 수 있어요 · 가마솥이 더 빨리 끓어요',
+        '능력 · 저항 · 공격 물약을 만들 수 있어요 · 가마솥이 더 빨리 끓고, 레시피 쪽지를 더 자주 찾아요',
         [JobSkill.potionThrow, JobSkill.acidFlask, JobSkill.quickBrew, JobSkill.recipeHunch, JobSkill.instantBrew, JobSkill.specialSale]),
     JobInfo(JobId.warrior, '전사', JobKind.basic, [Mastery.combat],
         '강타가 더 세고 더 빨리 차요',

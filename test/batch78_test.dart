@@ -44,62 +44,66 @@ Future<void> showMid(WidgetTester tester, Finder f) async {
 
 void main() {
   // 묶음 86 #433: 스킬 화면은 탭 없이 한 화면 — 아래 시험은 새 화면에 맞춤
+  // 묶음 99 #514: 새 스킬 화면 (탭 · 나무 · 자세히 창)
   group('#363 전투 칸', () {
-    testWidgets('전투 칸 4개 + 펫 · 「칸에」 → 칸 누르기 · 늘 있는 버튼 설명', (tester) async {
+    testWidgets('전투 칸 4개 · 빈 칸 누르면 안내 · 자세히 창에서 칸 고르기', (tester) async {
       _phone(tester);
       late AppController c;
       await tester.runAsync(() async => c = await _job('warrior', learned: {'cleave': 1}));
       await tester.pumpWidget(_host(SkillScreen(controller: c)));
       await tester.pump();
-      for (final k in ['skillSlot_2', 'skillSlot_3', 'skillSlot_0', 'skillSlot_1', 'battleFixed_pet']) {
+      for (final k in ['skillSlot_2', 'skillSlot_3', 'skillSlot_0', 'skillSlot_1']) {
         expect(find.byKey(Key(k)), findsOneWidget, reason: k);
       }
       expect(find.byKey(const Key('battleSlotHint')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('battleFixed_pet')));
+      await tester.tap(find.byKey(const Key('skillSlot_0')));
       await tester.pump();
       expect(find.byKey(const Key('battleSlotToast')), findsOneWidget);
-      // 칸 1에 내려베기 넣기 (다른 칸에 있으면 옮김)
-      await showMid(tester, find.byKey(const Key('skillToSlot_cleave')));
-      await tester.tap(find.byKey(const Key('skillToSlot_cleave')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('skillSlot_0')));
+      await tester.tap(find.byKey(const Key('jobSkillTile_cleave')));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.tap(find.byKey(const Key('skillSlotBtn_3')));
       for (var i = 0; i < 5; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
         await tester.pump(const Duration(milliseconds: 50));
       }
       expect(c.battleLoadout.first, 'job:cleave');
       expect(c.battleSlots.where((e) => e == 'job:cleave'), hasLength(1));
-      expect(find.byKey(const Key('battleSlotToast')), findsOneWidget);
       await tester.pump(const Duration(seconds: 3));
     });
   });
 
   group('#364 고유 스킬', () {
-    testWidgets('남은 포인트 · 바로 강화 · 펼침 Lv 칸 · 잠김 「Lv.25에 열려요」', (tester) async {
+    testWidgets('남은 포인트 · 자세히 창 강화 · 잠김 「Lv.25에 열려요」', (tester) async {
       _phone(tester);
       late AppController c;
       await tester.runAsync(() async => c = await _job('warrior', learned: {'cleave': 3, 'ironWall': 1}));
       await tester.pumpWidget(_host(SkillScreen(controller: c, tab: 1)));
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const Key('skillPointsLeft')), findsOneWidget);
-      expect(find.byKey(const Key('skillLocked_cleave')), findsOneWidget);
-      expect(find.text('Lv.25에\n열려요'), findsWidgets);
+      expect(find.byKey(const Key('skillCircleState_cleave')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('jobSkillTile_cleave')));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byKey(const Key('skillOpen_cleave')), findsOneWidget);
+      expect(find.text('Lv.25에 열려요'), findsOneWidget);
+      expect(find.byKey(const Key('skillSlotBtn_1')), findsOneWidget);
+      Navigator.of(tester.element(find.byKey(const Key('skillOpen_cleave')))).pop();
+      await tester.pump(const Duration(milliseconds: 500));
       final before = c.skillPointsLeft;
-      await showMid(tester, find.byKey(const Key('skillRaise_ironWall')));
+      await tester.tap(find.byKey(const Key('jobSkillTile_ironWall')));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       await tester.tap(find.byKey(const Key('skillRaise_ironWall')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
       await tester.pump();
       expect(c.skillLevel(JobSkill.ironWall), 2);
       expect(c.skillPointsLeft, before - 1);
-      await showMid(tester, find.byKey(const Key('jobSkillTile_cleave')));
-      await tester.tap(find.byKey(const Key('jobSkillTile_cleave')));
-      await tester.pump();
-      expect(find.byKey(const Key('skillOpen_cleave')), findsOneWidget);
-      expect(find.byKey(const Key('skillToSlot_cleave')), findsOneWidget);
       await tester.pump(const Duration(seconds: 3));
     });
 
-    testWidgets('보조 직업 칸은 Lv.20 보조가 있을 때만', (tester) async {
+    testWidgets('보조 직업 탭은 Lv.20 보조가 있을 때만', (tester) async {
       _phone(tester);
       late AppController a;
       late AppController b;
@@ -109,10 +113,12 @@ void main() {
       });
       await tester.pumpWidget(_host(SkillScreen(key: const ValueKey('a'), controller: a)));
       await tester.pump();
-      expect(find.byKey(const Key('skillChip_sub')), findsNothing);
+      expect(find.byKey(const Key('skillTab_1')), findsNothing);
       await tester.pumpWidget(_host(SkillScreen(key: const ValueKey('b'), controller: b)));
       await tester.pump();
-      expect(find.byKey(const Key('skillChip_sub')), findsOneWidget);
+      expect(find.byKey(const Key('skillTab_1')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('skillTab_1')));
+      await tester.pump();
       expect(find.byKey(const Key('skillTraitHalf')), findsOneWidget);
       await tester.pump(const Duration(seconds: 3));
     });

@@ -916,7 +916,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
       final next = _nextEmpty;
       return ListView(
         key: Key('cauldronScroll_${widget.slot}'),
-        padding: const EdgeInsets.symmetric(horizontal: 2),
+        padding: EdgeInsets.zero,
         children: [
           // 묶음 99 #508: 솥 그림이 맨 위 (머리 「‹ 가마솥 1 / 3 ›」는 판 밖에 붙어 있음)
           Center(child: potArea),

@@ -354,7 +354,7 @@ void main() {
       await tester.runAsync(() async => await c.startConvert(ConvertRules.upgrade(MaterialId.slimeJelly)!));
       await altar();
       await _shot(tester, '${n}_22_변환중_시간줄없음');
-      await _tapIf(tester, find.byWidgetPredicate((w) => w.key is ValueKey<String> && '${(w.key as ValueKey).value}'.startsWith('convUp_')), 3);
+      await _tapIf(tester, find.text('변환').first, 2);
       await _shot(tester, '${n}_23_변환중_흐린버튼알림');
       await _done(tester);
       // 공방 가공 (5분 · 바로 없음)
@@ -371,6 +371,7 @@ void main() {
       await _shot(tester, '${n}_25_공방가공_30분_바로');
       await _done(tester);
       // 대장간 미스릴 주괴 1시간 → 바로 → 서두를까 창 → 다 됨
+      c.watchAd = (_) async => true; // 광고 버튼까지 보이게
       await tester.runAsync(() async => await c.process(ProcessRules.byId('mithrilIngot')!));
       await _page(tester, _panel(ProcessPanel(key: UniqueKey(), controller: c, smithy: true)));
       await _shot(tester, '${n}_26_대장간가공_1시간_시간표시');

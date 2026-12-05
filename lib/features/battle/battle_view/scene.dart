@@ -416,7 +416,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 450),
                         child: ColorFiltered(
-                          key: ValueKey('${foe.monster.name}_${foe.reveal}_$cleared'),
+                          key: ValueKey('${widget.floorLabel}_${foe.monster.name}_${foe.reveal}_$cleared'),
                           colorFilter: ColorFilter.mode(
                               Colors.white.withValues(alpha: flash * 0.75),
                               BlendMode.srcATop),

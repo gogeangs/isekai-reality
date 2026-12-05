@@ -1,3 +1,4 @@
+import 'dart:async';
 import '../village/npc_header.dart';
 import '../../theme/game_sheet.dart';
 import 'package:flutter/material.dart' hide Element;
@@ -813,15 +814,44 @@ String processTimeLabel(int minutes) =>
     minutes >= 60 ? (minutes % 60 == 0 ? '${minutes ~/ 60}시간' : '${minutes ~/ 60}시간 ${minutes % 60}분') : '$minutes분';
 
 /// 묶음 100 #527: 가공 진행 카드 — 변환대 카드와 같은 모양 + 30분 넘는 가공은 오른쪽 「바로」
-class ProcessJobCard extends StatelessWidget {
+class ProcessJobCard extends StatefulWidget {
   const ProcessJobCard({super.key, required this.controller, required this.smithy});
 
   final AppController controller;
   final bool smithy;
 
   @override
+  State<ProcessJobCard> createState() => _ProcessJobCardState();
+}
+
+class _ProcessJobCardState extends State<ProcessJobCard> {
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    // 남은 시간 · 막대가 앱을 다시 그리지 않아도 줄어들게 (다 되면 꺼내기로)
+    _tick = Timer.periodic(const Duration(seconds: 10), (_) {
+      if (mounted) setState(() {});
+    });
+    widget.controller.addListener(_changed);
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    widget.controller.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final c = controller;
+    final c = widget.controller;
+    final smithy = widget.smithy;
     final job = c.processJob(smithy);
     if (job == null) return const SizedBox.shrink();
     final ready = c.processReady(smithy);
@@ -874,7 +904,7 @@ class ProcessJobCard extends StatelessWidget {
             ),
           )
         else ...[
-          Text(processTimeLabel(left.inMinutes + 1),
+          Text(processTimeLabel((left.inSeconds + 59) ~/ 60),
               key: Key('processLeft_${smithy ? 'smithy' : 'workshop'}'),
               style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontWeight: FontWeight.w700)),
           if (c.canRushProcess(smithy)) _ProcessRushChip(controller: c, smithy: smithy),

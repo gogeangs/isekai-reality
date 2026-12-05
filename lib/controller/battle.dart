@@ -85,7 +85,7 @@ extension BattleOps on AppController {
       hp = math.min(maxHp, hp + math.max(1, (maxHp * JobRules.earthBreathHeal(eb)).round()));
     }
     _vitals = _vitals.copyWith(hp: hp, lastMaxHp: maxHp);
-    await store.saveVitals(_vitals);
+    await _saveVitals();
     _notify();
   });
 
@@ -509,7 +509,7 @@ extension BattleOps on AppController {
       final (v, job) = _innGain(_vitals, _clock(), hp);
       if (job != null) unawaited(_setJobMp(job));
       _vitals = v.copyWith(clearRest: true);
-      unawaited(store.saveVitals(_vitals));
+      unawaited(_saveVitals());
       unawaited(notifier?.cancel(NotifyId.rest));
       _innNotifyAt = null;
     }

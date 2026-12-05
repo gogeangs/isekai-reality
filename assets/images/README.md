@@ -663,3 +663,48 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-05 | npc_lucy_stage, npc_marco_stage | #517 3막 마을 NPC 무대 그림 — 루시 · 마르코 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |
 | 2026-12-05 | npc_naomi_stage, npc_tess_stage | #517 3막 마을 NPC 무대 그림 — 나오미 · 테스 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |
 | 2026-12-05 | npc_cord_stage, npc_pin_stage | #517 3막 마을 NPC 무대 그림 — 코드 · 핀 (512 투명 png, 같은 비율 · 아래 끝 맞춤) |
+| 2026-12-05 | hero_victory_warrior_male, hero_victory_warrior_female | #522 직업별 던전 승리 그림 — 전사 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-05 | hero_victory_knight_male, hero_victory_knight_female | #522 직업별 던전 승리 그림 — 기사 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-05 | hero_victory_archer_male, hero_victory_archer_female | #522 직업별 던전 승리 그림 — 궁수 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-05 | hero_victory_mage_male, hero_victory_mage_female | #522 직업별 던전 승리 그림 — 마법사 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-05 | hero_victory_priest_male, hero_victory_priest_female | #522 직업별 던전 승리 그림 — 사제 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-05 | hero_victory_rogue_male, hero_victory_rogue_female | #522 직업별 던전 승리 그림 — 도적 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-05 | hero_victory_blacksmith_male, hero_victory_blacksmith_female | #522 직업별 던전 승리 그림 — 대장장이 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-05 | hero_victory_alchemist_male, hero_victory_alchemist_female | #522 직업별 던전 승리 그림 — 연금술사 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-05 | hero_victory_herbalist_male, hero_victory_herbalist_female | #522 직업별 던전 승리 그림 — 채집가 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-05 | hero_victory_merchant_male, hero_victory_merchant_female | #522 직업별 던전 승리 그림 — 상인 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-05 | hero_victory_tamer_male, hero_victory_tamer_female | #522 직업별 던전 승리 그림 — 조련사 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-06 | hero_victory_appraiser_male, hero_victory_appraiser_female | #522 직업별 던전 승리 그림 — 감정사 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) · 돋보기 · 안경 없는 판으로 확정 |
+| 2026-12-06 | hero_explorer_male, hero_explorer_female | #524 숨은 직업 탐험가 서 있는 그림 남 · 여 (768×1024 투명, 궁수 그림과 같은 크기 · 발끝 1004) |
+| 2026-12-06 | hero_victory_explorer_male, hero_victory_explorer_female | #524 숨은 직업 탐험가 승리 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-06 | hero_explorer_attack_male | #524 숨은 직업 탐험가 공격 6칸 · 남(굽은 칼 바람 베기+연두 바람 궤적), 3840×800(칸 640×800), 발 바닥선 780, 넷째 칸 궤적이 칸에 들어가게 궁수 공격보다 약 12% 작게 · 서 있는 자리 조금 왼쪽 |
+| 2026-12-06 | hero_explorer_attack_female | #524 숨은 직업 탐험가 공격 6칸 · 여(굽은 칼 바람 베기+연두 궤적), 3840×800(칸 640×800), 발 바닥선 780, 남자 탐험가 공격과 같은 비율(궁수보다 약 12% 작게) |
+| 2026-12-06 | hero_pilgrim_male, hero_pilgrim_female | #524 숨은 직업 순례자 서 있는 그림 남 · 여 (768×1024 투명, 사제 그림과 같은 크기 · 발끝 1004) |
+| 2026-12-06 | hero_victory_pilgrim_male, hero_victory_pilgrim_female | #524 숨은 직업 순례자 승리 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-06 | hero_pilgrim_attack_male | #524 숨은 직업 순례자 공격 6칸 · 남(등불 지팡이 휘둘러 금빛 별빛), 3840×800(칸 640×800), 발 바닥선 780, 사제 공격보다 약 12% 작게 · 빨간·노란 테두리 번짐과 흩어진 점 제거, 번진 빛 궤적은 얇게 |
+| 2026-12-06 | hero_pilgrim_attack_female | #524 숨은 직업 순례자 공격 6칸 · 여(등불 지팡이 휘둘러 금빛 궤적), 3840×800(칸 640×800), 발 바닥선 780, 남자 순례자 공격과 같은 비율 · 빨간·노란 테두리 번짐 제거 |
+| 2026-12-06 | hero_archaeologist_male, hero_archaeologist_female | #524 숨은 직업 고고학자 서 있는 그림 남 · 여 (768×1024 투명, 모자 없는 도적 그림 키에 맞춤 · 발끝 1004) |
+| 2026-12-06 | hero_victory_archaeologist_male, hero_victory_archaeologist_female | #524 숨은 직업 고고학자 승리 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-06 | hero_archaeologist_attack_male | #524 숨은 직업 고고학자 공격 6칸 · 남(곡괭이 내리찍기+흙먼지 · 금빛 문양), 3840×800(칸 640×800), 발 바닥선 780, 숨은 직업 공격끼리 같은 키(첫 칸 키 560) |
+| 2026-12-06 | hero_pilgrim_attack_male, hero_pilgrim_attack_female | #524 순례자 공격 다시 맞춤 — 사제 지팡이 키 때문에 작게 나와서 숨은 직업 공격끼리 같은 키(첫 칸 키 560)로 키움 |
+| 2026-12-06 | hero_archaeologist_attack_female | #524 숨은 직업 고고학자 공격 6칸 · 여(곡괭이 내리찍기+돌 조각 · 금빛 문양), 3840×800(칸 640×800), 발 바닥선 780, 첫 칸 키 560 |
+| 2026-12-06 | hero_adventurer_male, hero_adventurer_female | #524 숨은 직업 모험가 서 있는 그림 남 · 여 (768×1024 투명, 전사 · 도적 그림과 같은 키 · 발끝 1004) |
+| 2026-12-06 | hero_victory_adventurer_male, hero_victory_adventurer_female | #524 숨은 직업 모험가 승리 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-06 | hero_adventurer_attack_female | #524 숨은 직업 모험가 공격 6칸 · 여(검 내려베기+보라 궤적), 3840×800(칸 640×800), 발 바닥선 780, 첫 칸 키 560 |
+| 2026-12-06 | hero_nightWalker_male, hero_nightWalker_female | #524 숨은 직업 밤의 산책자 서 있는 그림 남 · 여 (768×1024 투명, 도적 그림과 같은 키 · 발밑 보라 발자국 끝 1004, 번진 보라 빛은 얇게) |
+| 2026-12-06 | hero_adventurer_attack_male | #524 숨은 직업 모험가 공격 6칸 · 남(검 내려베기+보라 궤적, 다시 그린 판), 3840×800(칸 640×800), 발 바닥선 780, 넷째 칸 궤적이 칸에 들어가게 첫 칸 키 약 540 |
+| 2026-12-06 | hero_victory_nightWalker_male, hero_victory_nightWalker_female | #524 숨은 직업 밤의 산책자 승리 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-06 | hero_nightWalker_attack_male | #524 숨은 직업 밤의 산책자 공격 6칸 · 남(초승달 단검 X자 베기+보라 궤적), 3840×800(칸 640×800), 발 바닥선 780, 첫 칸 키 560 |
+| 2026-12-06 | hero_nightWalker_attack_female | #524 숨은 직업 밤의 산책자 공격 6칸 · 여(초승달 단검 X자 베기+보라 궤적), 3840×800(칸 640×800), 칸마다 발 바닥선 780, 첫 칸 키 560 |
+| 2026-12-06 | hero_gateHeir_male, hero_gateHeir_female | #524 숨은 직업 문지기의 후계자 서 있는 그림 남 · 여 (768×1024 투명, 기사 · 도적 그림과 같은 키 · 발끝 1004) |
+| 2026-12-06 | hero_victory_gateHeir_male, hero_victory_gateHeir_female | #524 숨은 직업 문지기의 후계자 승리 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-06 | hero_gateHeir_attack_male | #524 숨은 직업 문지기의 후계자 공격 6칸 · 남(황금 열쇠 내리치기+빛나는 돌문), 3840×800(칸 640×800), 칸마다 발 바닥선 780, 첫 칸 키 560 |
+| 2026-12-06 | hero_gateHeir_attack_female | #524 숨은 직업 문지기의 후계자 공격 6칸 · 여(황금 열쇠 내리치기+빛나는 돌문), 3840×800(칸 640×800), 칸마다 발 바닥선 780, 첫 칸 키 560 |
+| 2026-12-06 | hero_ashHunter_male, hero_ashHunter_female | #524 숨은 직업 잿빛 사냥꾼 서 있는 그림 남 · 여 (768×1024 투명, 도적 · 궁수 그림과 같은 키 · 발끝 1004, 빨간 번짐 제거) |
+| 2026-12-06 | hero_victory_ashHunter_male, hero_victory_ashHunter_female | #524 숨은 직업 잿빛 사냥꾼 승리 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-06 | hero_ashHunter_attack_male | #524 숨은 직업 잿빛 사냥꾼 공격 6칸 · 남(검은 활 쏘기+금빛 화살 · 잿빛 연기), 3840×800(칸 640×800), 칸마다 발 바닥선 780, 넷째 칸 화살이 칸에 들어가게 첫 칸 키 약 543 |
+| 2026-12-06 | hero_ashHunter_attack_female | #524 숨은 직업 잿빛 사냥꾼 공격 6칸 · 여(검은 활 쏘기+금빛 화살 · 잿빛 연기), 3840×800(칸 640×800), 칸마다 발 바닥선 780, 남자 판과 같은 비율(첫 칸 키 약 543) |
+| 2026-12-06 | hero_allCrafter_male, hero_allCrafter_female | #524 숨은 직업 만물 장인 서 있는 그림 남 · 여 (768×1024 투명, 전사 · 도적 그림과 같은 키 · 발끝 1004, 빨간 번짐 제거) |
+| 2026-12-06 | hero_victory_allCrafter_male, hero_victory_allCrafter_female | #524 숨은 직업 만물 장인 승리 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
+| 2026-12-06 | hero_allCrafter_attack_male | #524 숨은 직업 만물 장인 공격 6칸 · 남(큰 망치 내려찍기+불꽃 궤적), 3840×800(칸 640×800), 칸마다 발 바닥선 780, 첫 칸 키 560 |
+| 2026-12-06 | hero_allCrafter_attack_female | #524 숨은 직업 만물 장인 공격 6칸 · 여(큰 망치 내려찍기+불꽃 궤적), 3840×800(칸 640×800), 칸마다 발 바닥선 780, 첫 칸 키 560 · 두꺼운 빨간 테두리 번짐 제거, 번진 불빛은 얇게 |

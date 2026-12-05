@@ -344,7 +344,7 @@ extension NpcSmallOps on AppController {
         _vitals = _vitals.copyWith(
             hp: math.min(maxHp, hp + (maxHp * NpcSmallRules.flaskHp * k).round()),
             lastMaxHp: maxHp);
-        await store.saveVitals(_vitals);
+        await _saveVitals();
       }
     }
     if (hasRelic(Npc.dorgun)) {

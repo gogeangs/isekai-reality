@@ -82,9 +82,34 @@ class ConvertRules {
     return m;
   }();
 
-  /// 교환할 수 있는 일반 재료·귀한 재료 (몬스터 재료)
-  static List<MaterialId> get commons => upgradeMap.keys.toList();
-  static List<MaterialId> get rares => {...upgradeMap.values}.toList();
+  /// 묶음 100 #525: 채집 자리 · 밭에서 나오는 재료도 교환에 (몬스터 재료와 한데 섞음)
+  static const List<MaterialId> gatherCommons = [
+    MaterialId.shadeMushroom, MaterialId.poisonMushroom, // 버섯
+    MaterialId.springPetal, MaterialId.summerPetal, MaterialId.autumnPetal, MaterialId.winterPetal, // 꽃잎
+    MaterialId.gortRoot, MaterialId.silvaFern, MaterialId.mireaGrass, MaterialId.zephiraLeaf, MaterialId.noctiGrass, // 약초
+  ];
+  static const List<MaterialId> gatherRares = [
+    MaterialId.moonMushroom, MaterialId.sunPollen, MaterialId.breezeBloom, MaterialId.dewHerb,
+    MaterialId.mandragora, MaterialId.sturdyKnot, MaterialId.riverPearl,
+  ];
+
+  /// 교환에서 빼는 것: 광석 (몬스터가 떨어뜨려도)
+  static const Set<MaterialId> noExchange = {MaterialId.ironShard};
+
+  /// 교환할 수 있는 일반 재료·귀한 재료 (몬스터 재료 + 채집 재료)
+  static List<MaterialId> get commons => [
+        for (final m in upgradeMap.keys)
+          if (!noExchange.contains(m)) m,
+        for (final m in gatherCommons)
+          if (!upgradeMap.containsKey(m)) m,
+      ];
+  static List<MaterialId> get rares => [
+        ...{
+          for (final m in upgradeMap.values)
+            if (!noExchange.contains(m)) m,
+          ...gatherRares,
+        },
+      ];
 
   static bool isRare(MaterialId m) => Materials.info(m).rare;
 

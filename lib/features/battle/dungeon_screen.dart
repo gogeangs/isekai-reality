@@ -463,7 +463,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
                   maxHeight: 230,
                   child: Image.asset(
                       cleared
-                          ? victoryHeroAsset(_c.profile.look)
+                          ? victoryHeroAsset(_c.profile.look, job: _c.heroJobArt)
                           : 'assets/images/hero_idle_${_c.profile.look == HeroLook.female ? 'female' : 'male'}.webp',
                       height: 230,
                       fit: BoxFit.contain,
@@ -632,9 +632,11 @@ const double _bannerH = 280 * 302 / 760;
 /// 축하 배경 (묶음 34 확인 답: 사람 없는 새 그림)
 const String victoryBackground = 'assets/images/bg_victory.webp';
 
-/// 각성자 성별 축하 그림
-String victoryHeroAsset(HeroLook look) =>
-    'assets/images/hero_victory_${look == HeroLook.female ? 'female' : 'male'}.webp';
+/// 각성자 축하 그림 — 묶음 100 #522 · #524: 직업 그림 짝(JobRules.heroArtJob)이 있으면 그 직업 승리 그림, 없으면(각성 전) 성별 그림
+String victoryHeroAsset(HeroLook look, {String? job}) {
+  final g = look == HeroLook.female ? 'female' : 'male';
+  return job == null ? 'assets/images/hero_victory_$g.webp' : 'assets/images/hero_victory_${job}_$g.webp';
+}
 
 /// 도감 칩 (작게 한 줄)
 class _MonsterChip extends StatelessWidget {

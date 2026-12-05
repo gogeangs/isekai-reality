@@ -33,8 +33,8 @@ void main() {
   group('#516 지역마다 몬스터 세기 · 경험치 +7%', () {
     test('지역 배율', () {
       expect(Act3Rules.regionPower(0), 1);
-      expect(Act3Rules.regionPower(1), closeTo(1.07, 1e-9));
-      expect(Act3Rules.regionPower(4), closeTo(math.pow(1.07, 4), 1e-9));
+      expect(Act3Rules.regionPower(1), closeTo(Act3Rules.stepPower, 1e-9));
+      expect(Act3Rules.regionPower(4), closeTo(math.pow(Act3Rules.stepPower, 4), 1e-9));
     });
   });
 

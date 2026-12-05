@@ -105,8 +105,9 @@ void main() {
   });
 
   group('공방 (앱)', () {
-    Future<AppController> start(Map<String, int> gains, {DateTime? at}) async {
+    Future<AppController> start(Map<String, int> gains, {DateTime? at, List<DateTime>? clock}) async {
       var now = at ?? DateTime(2026, 11, 11, 14);
+      clock?.add(now);
       final c = AppController(
         area: KoreaArea.area,
         store: InMemoryRecordStore(
@@ -119,7 +120,7 @@ void main() {
         ),
         health: FakeHealthSource(stepsByDay: {'2026-11-11': 3000}),
         location: FakeLocationSource(),
-        clock: () => now,
+        clock: () => clock == null ? now : clock.last,
         random: Random(1),
       );
       await c.init();
@@ -201,11 +202,17 @@ void main() {
     });
 
     test('가공과 가마솥 늘리기', () async {
-      final c = await start({'ironShard': 7, 'labyrinthStone': 5});
+      final t = <DateTime>[];
+      final c = await start({'ironShard': 7, 'labyrinthStone': 5}, clock: t);
       final ingot = ProcessRules.all.firstWhere((r) => r.id == 'ingot');
       expect(await c.process(ingot), isTrue);
-      expect(c.player.materialCount(MaterialId.ironIngot), 1);
+      // 묶음 100 #527: 재료는 바로 빠지고 5분 뒤 꺼냄
       expect(c.player.materialCount(MaterialId.ironShard), 4);
+      expect(c.player.materialCount(MaterialId.ironIngot), 0);
+      expect(await c.process(ingot), isFalse, reason: '한 판에 하나');
+      t.add(t.last.add(const Duration(minutes: 5)));
+      expect(await c.collectProcess(true), isNotNull);
+      expect(c.player.materialCount(MaterialId.ironIngot), 1);
       expect(c.cauldronGold, 500);
       expect(await c.buyCauldron(), isTrue);
       expect(c.alchemy.cauldrons, 2);

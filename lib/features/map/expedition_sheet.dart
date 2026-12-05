@@ -35,7 +35,7 @@ String expeditionReason(ExpeditionCheck c) => switch (c) {
       ExpeditionCheck.noHp => 'HP가 없어 따라갈 수 없어요 · 걷거나 여관에서 쉬어요',
     };
 
-/// 묶음 82 #381: 「주인공도 함께 가요 · HP ○ / ○ · MP ○ / ○」 + 상대 어려움 · HP 낮음
+/// 묶음 82 #381: 상대 어려움 · HP 낮음 (묶음 100 #523: 주인공 HP · MP 줄은 뺌)
 class _HeroGoes extends StatelessWidget {
   const _HeroGoes({required this.controller, required this.odds});
   final AppController controller;
@@ -51,21 +51,12 @@ class _HeroGoes extends StatelessWidget {
       2 => ('어려워요', const Color(0xFFFF8A7A)),
       _ => ('', AppColors.textMuted),
     };
+    // 묶음 100 #523: 「주인공도 함께 가요 · HP · MP」 줄은 뺌 (규칙은 그대로) — 상대 어려움 · HP 낮음만
+    if (label.isEmpty && !(low && c.hp > 0)) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        const GameIcon('vitality', size: 16),
-        const SizedBox(width: 4),
-        Flexible(
-          child: KText(
-              '주인공도 함께 가요 · HP ${comma(c.hp)} / ${comma(c.maxHp)}'
-              '${c.jobsOpen ? ' · MP ${comma(c.jobMp)} / ${comma(c.jobMpMax)}' : ''}',
-              key: const Key('expHeroLine'),
-              style: const TextStyle(color: AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w700)),
-        ),
-      ]),
       if (label.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.only(top: 2),
+          padding: const EdgeInsets.only(top: 4),
           child: Text('상대 · $label',
               key: Key('expOdds_$odds'), style: TextStyle(color: color, fontSize: 12.5, fontWeight: FontWeight.w800)),
         ),
@@ -347,20 +338,15 @@ class _SpawnSheetState extends State<SpawnSheet> {
                                 '돌아오기까지 ${_minutes(plan.oneWay * 2)}'
                                 '${c.compassReady ? ' (나침반으로 절반)' : ''}'),
                       ],
-                      // 묶음 82 #381: 주인공도 따라가 싸움 (튜토리얼 원정은 그대로)
-                      if (!AppController.isTutorialSpawn(spawn.id)) ...[
-                        const SizedBox(height: 4),
-                        _HeroGoes(controller: c, odds: _odds(c, chosen)),
+                      // 묶음 82 #381 → 100 #523: 상대 어려움 · HP 낮음만 (주인공 줄 · 회색 설명은 뺌, 규칙은 그대로)
+                      if (!AppController.isTutorialSpawn(spawn.id))
+                        _HeroGoes(controller: c, odds: _odds(c, chosen))
+                      else ...[
+                        const SizedBox(height: 6),
+                        KText('${c.farewellDone ? '펫' : '정령'}이 싸우고 무사히 돌아와요.',
+                            key: const Key('expHeroText'),
+                            style: const TextStyle(color: AppColors.textMuted, fontSize: 12, height: 1.35)),
                       ],
-                      const SizedBox(height: 6),
-                      KText(
-                        AppController.isTutorialSpawn(spawn.id)
-                            ? '${c.farewellDone ? '펫' : '정령'}이 싸우고 무사히 돌아와요.'
-                            : '주인공도 따라가 함께 싸워요. 지금 HP · MP로 싸우고 줄어든 만큼 그대로예요. '
-                                '지면 기력을 쓰고 지쳐서 돌아와요.',
-                        key: const Key('expHeroText'),
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12, height: 1.35),
-                      ),
                       if (plan.check != ExpeditionCheck.ok) ...[
                         const SizedBox(height: 6),
                         Text(expeditionReason(plan.check),

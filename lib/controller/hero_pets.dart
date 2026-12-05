@@ -161,7 +161,7 @@ extension HeroPetOps on AppController {
           mp: math.min(mpMax, mp + PetRules.stagMp * k),
           lastMaxHp: maxHp,
         );
-        await store.saveVitals(_vitals);
+        await _saveVitals();
       }
     }
     await _savePets(p.copyWith(heroDay: day, heroWalk: today.steps));

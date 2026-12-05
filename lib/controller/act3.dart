@@ -923,7 +923,7 @@ extension Act3Ops on AppController {
         if (!t.isOver) return const Act3FightResult(won: false);
         await _consumePotionKeys(t.potionsUsed);
         _vitals = _vitals.copyWith(hp: t.hp, lastMaxHp: maxHp);
-        await store.saveVitals(_vitals);
+        await _saveVitals();
         if (_jobs.awakened) await _setJobMp(t.mp);
         await _spendBattleBuffs();
         // 묶음 95 #482: 함께 싸운 동료(둘) 장비가 닳음

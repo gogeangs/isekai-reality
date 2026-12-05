@@ -880,11 +880,11 @@ extension JobOps on AppController {
                 ? e.shortened(e.returnAt.difference(now) ~/ 2, now)
                 : e,
         ]);
-        await store.saveVitals(_vitals);
+        await _saveVitals();
       case JobSkill.lightResonance:
         final add = (mpMax * JobRules.resonance * skillPower(s)).round();
         _vitals = _vitals.copyWith(mp: math.min(mpMax, mp + add), mpAt: now);
-        await store.saveVitals(_vitals);
+        await _saveVitals();
       case JobSkill.eggWarm:
         // 품은 알 하나의 남은 부화 시간 절반 (광고와 따로)
         var done = false;
@@ -904,7 +904,7 @@ extension JobOps on AppController {
         final add = (maxHp * JobRules.firstAid).round();
         _vitals =
             _vitals.copyWith(hp: math.min(maxHp, hp + add), lastMaxHp: maxHp);
-        await store.saveVitals(_vitals);
+        await _saveVitals();
       case JobSkill.bigPack:
         await _saveJobs(_jobs.copyWith(marks: {
           ..._jobs.marks,
@@ -1434,7 +1434,7 @@ extension JobOps on AppController {
     final calm = commonLevel(JobSkill.bookCalmMind);
     if (calm > 0 && mp < mpMax) {
       _vitals = _vitals.copyWith(mp: math.min(mpMax, mp + math.max(1, (mpMax * JobRules.calmMindMp(calm)).round())));
-      unawaited(store.saveVitals(_vitals));
+      unawaited(_saveVitals());
     }
     // 묶음 31 #198: 전투 칸에 낀 숙련 스킬 (스킬 페이지가 열린 뒤)
     if (_jobs.pageOpen) {

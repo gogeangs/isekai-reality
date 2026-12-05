@@ -409,12 +409,18 @@ class _DungeonScreenState extends State<DungeonScreen> {
       BulssiLine(line: line, mood: cleared ? SpiritMood.cheer : SpiritMood.worried),
       const SizedBox(height: 8),
       // 묶음 33 #203·#204: 낮은 축하 그림 — 배경 위에 각성자(성별)와 지금 동행(정령·펫)을 겹쳐 그림
+      // 묶음 99 #507: 띠(배너)는 그림 위 따로 — 각성자 머리를 가리지 않게 (띠 아래 10부터 그림)
       SizedBox(
-        height: 190,
+        key: const Key('victoryScene'),
+        height: _bannerH + 160,
         child: Stack(
           alignment: Alignment.bottomCenter,
           children: [
-            Positioned.fill(
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              top: _bannerH * 0.45,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(16),
                 child: ShaderMask(
@@ -474,9 +480,11 @@ class _DungeonScreenState extends State<DungeonScreen> {
               child: _victoryBuddy(cleared),
             ),
             Positioned(
-              top: 4,
+              key: const Key('victoryBanner'),
+              top: 0,
               left: 0,
               right: 0,
+              height: _bannerH,
               child: Center(
                 child: ArtBanner(
                   asset: 'assets/images/banner_clear.webp',
@@ -617,6 +625,9 @@ class _DungeonScreenState extends State<DungeonScreen> {
         width: 70, errorBuilder: (_, __, ___) => Image.asset(spiritAsset(kind), width: 70));
   }
 }
+
+/// 묶음 99 #507: 결과 띠 높이 (너비 280 · 그림 비율 760 / 302)
+const double _bannerH = 280 * 302 / 760;
 
 /// 축하 배경 (묶음 34 확인 답: 사람 없는 새 그림)
 const String victoryBackground = 'assets/images/bg_victory.webp';

@@ -692,3 +692,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-06 | hero_adventurer_male, hero_adventurer_female | #524 숨은 직업 모험가 서 있는 그림 남 · 여 (768×1024 투명, 전사 · 도적 그림과 같은 키 · 발끝 1004) |
 | 2026-12-06 | hero_victory_adventurer_male, hero_victory_adventurer_female | #524 숨은 직업 모험가 승리 남 · 여 (768×1024 투명, 지금 승리 그림과 같은 크기 · 발끝 975) |
 | 2026-12-06 | hero_adventurer_attack_female | #524 숨은 직업 모험가 공격 6칸 · 여(검 내려베기+보라 궤적), 3840×800(칸 640×800), 발 바닥선 780, 첫 칸 키 560 |
+| 2026-12-06 | hero_nightWalker_male, hero_nightWalker_female | #524 숨은 직업 밤의 산책자 서 있는 그림 남 · 여 (768×1024 투명, 도적 그림과 같은 키 · 발밑 보라 발자국 끝 1004, 번진 보라 빛은 얇게) |

@@ -322,7 +322,9 @@ void main() {
       await _settle(tester, 2);
       await _shot(tester, '${n}_13_훈련중_알림');
       await _done(tester);
-    });
+    },
+        // 묶음 99 #510 · #514: 펫 · 스킬 화면이 바뀌어 예전 캡처는 쉼 (새 화면은 batch99_shots)
+        skip: true);
 
     testWidgets('b85 $n: 4 아래 탭 4개 · 프로필 도감 · 도감', (tester) async {
       _device(tester, d);

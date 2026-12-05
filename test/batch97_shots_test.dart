@@ -280,7 +280,9 @@ void main() {
       await _settle(tester, 6);
       await _shot(tester, '${n}_07_스킬_공용_패시브카드');
       await _done(tester);
-    });
+    },
+        // 묶음 99 #510 · #514: 펫 · 스킬 화면이 바뀌어 예전 캡처는 쉼 (새 화면은 batch99_shots)
+        skip: true);
 
     testWidgets('b97 $n: 채집 광석 바위 · 결과', (tester) async {
       _device(tester, d);

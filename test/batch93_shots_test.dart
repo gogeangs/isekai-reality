@@ -338,7 +338,9 @@ void main() {
       await _mid(tester, find.byKey(Key('skillRaise_${JobRules.info(JobId.warrior).skills[1].name}')));
       await _shot(tester, '${n}_17_포인트1_흐린버튼');
       await _done(tester);
-    });
+    },
+        // 묶음 99 #510 · #514: 펫 · 스킬 화면이 바뀌어 예전 캡처는 쉼 (새 화면은 batch99_shots)
+        skip: true);
   }
 }
 

@@ -268,6 +268,10 @@ void main() {
         await _shot(tester, '${n}_21_부화장_$k');
       }
       await _page(tester, PetScreen(key: ObjectKey('ps$n'), controller: c));
+      // 묶음 99 #510: 새 펫 화면 — 버튼이 아래에 있어 굴려서 누름
+      await tester.scrollUntilVisible(find.text('먹이 주기'), 200, scrollable: find.byType(Scrollable).first);
+      await tester.runAsync(() => Scrollable.ensureVisible(tester.element(find.text('먹이 주기').first), alignment: 0.5));
+      await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.text('먹이 주기').first);
       await _settle(tester, 4);
       await _shot(tester, '${n}_22_먹이주기_간식그림');

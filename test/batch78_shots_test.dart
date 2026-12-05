@@ -167,7 +167,9 @@ void main() {
       }
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
-    });
+    },
+        // 묶음 99 #510 · #514: 펫 · 스킬 화면이 바뀌어 예전 캡처는 쉼 (새 화면은 batch99_shots)
+        skip: true);
 
     testWidgets('b78 $n: 2 스킬 고유 · 숙련', (tester) async {
       _device(tester, d);

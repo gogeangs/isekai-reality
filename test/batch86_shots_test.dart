@@ -170,7 +170,9 @@ void main() {
       await _settle(tester, 4);
       await _shot(tester, '${n}_08_다시나누기_뒤');
       await _done(tester);
-    });
+    },
+        // 묶음 99 #510 · #514: 펫 · 스킬 화면이 바뀌어 예전 캡처는 쉼 (새 화면은 batch99_shots)
+        skip: true);
 
     testWidgets('b86 $n: 2 레벨업 +3 · 직업 숙련 열림', (tester) async {
       _device(tester, d);

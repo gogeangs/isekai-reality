@@ -282,7 +282,9 @@ void main() {
       await _page(tester, PetScreen(key: UniqueKey(), controller: rich));
       await _shot(tester, '${n}_09_진화끝_카드');
       await _done(tester);
-    });
+    },
+        // 묶음 99 #510 · #514: 펫 · 스킬 화면이 바뀌어 예전 캡처는 쉼 (새 화면은 batch99_shots)
+        skip: true);
 
     testWidgets('b92 $n: 2 진화한 펫 · 빨간 점', (tester) async {
       _device(tester, d);

@@ -7,7 +7,7 @@ import 'monsters.dart';
 import 'rule_constants.dart';
 import 'battle_rules.dart';
 
-/// 3막 다리 너머 탐험 (묶음 52 #243): 틀 — 열리는 때 · 걸음(다음 지역 길 · 여정 기력) · 지역 ·
+/// 3막 다리 너머 탐험: 틀 — 열리는 때 · 걸음(다음 지역 길 · 여정 기력) · 지역
 /// 동료(이야기 동료 · 이름 없는 동료 · 모집권) · 지역 1 필드 사냥과 전리품.
 /// 숫자는 개발이 정한 숨은 값(처음 값, 테스트로 조정). 화면엔 문장만 — 동료 능력치만 숫자로 보여 줌.
 
@@ -65,7 +65,7 @@ enum AllyRace { elf, dwarf, fairy, dragonkin, catfolk, foxfolk, merfolk, starchi
 enum AllyJob { warrior, archer, mage, priest, rogue, knight }
 
 /// 이야기 동료 (이번 묶음: 리안 · 가렌. 나머지는 그 지역 묶음에서)
-/// 묶음 57: 니아 · 바르칸(셀레니아) · 포포(엘로윈) · 세라(모르발) · 테오(아우렐)
+/// 니아 · 바르칸(셀레니아) · 포포(엘로윈) · 세라(모르발) · 테오(아우렐)
 enum StoryAlly { lian, garen, nia, barkan, popo, sera, teo }
 
 /// 동료 스킬이 하는 일 (숨은 규칙, 화면엔 문장만)
@@ -150,7 +150,7 @@ class Act3Rules {
 
   // ───────────── 걸음: 다음 지역 길 · 여정 기력
 
-  // ───────────── 묶음 99 #518: 다음 지역 길 = 「길의 단서」 3개 (또는 걸어서 2만 보)
+  // ───────────── 다음 지역 길 = 「길의 단서」 3개 (또는 걸어서 2만 보)
 
   /// 단서 수 · 못 찾아도 넘어가는 걸음
   static const int clueCount = 3;
@@ -181,7 +181,7 @@ class Act3Rules {
   static const int roadDenWin = 1500;
   static const int roadLampWin = 2000;
 
-  // ───────────── 묶음 99 #518: 마차 임무 (탐색 · 호위)
+  // ───────────── 마차 임무 (탐색 · 호위)
 
   /// 하루 2번 · 금화 (지역마다 오름) · 돌아오는 시간
   static const int cartPerDay = 2;
@@ -204,11 +204,11 @@ class Act3Rules {
 
 
 
-  /// 묶음 95 #482 · 96 #484: 3막 싸움 한 번에 내 장비가 닳는 만큼
+  /// 96 3막 싸움 한 번에 내 장비가 닳는 만큼
   /// (필드 · 성벽길 · 둥지 · 사건 = 내 필드 사냥 1, 요새 층 · 보스 = 내 던전 2). 지면 내 장비 +2는 따로(_defeated)
   static int fightWear(bool dungeon) => dungeon ? EquipmentRules.dungeonWear : EquipmentRules.fieldWear;
 
-  /// 묶음 96 #484: 동료 장비는 내 장비의 절반만 닳음
+  /// 동료 장비는 내 장비의 절반만 닳음 (#484)
   static const double allyWearRate = 0.5;
 
   /// 동료 장비 하나가 [n](내 장비가 닳는 값)만큼 싸운 뒤: (새 내구도, 남은 몫)
@@ -226,8 +226,8 @@ class Act3Rules {
   static const int energyMax = 100;
   static const int energyPerStep = 10; // 1,000보마다
   static const int energyStepUnit = 1000;
-  static const int energyField = 10; // 필드 사냥 1번 (묶음 90 #447: 5 → 10)
-  static const int energyFloor = 20; // 던전 한 층 · 숨은 보스 (묶음 90 #447: 10 → 20)
+  static const int energyField = 10; // 필드 사냥 1번 (5 → 10) (#447)
+  static const int energyFloor = 20; // 던전 한 층 · 숨은 보스 (10 → 20) (#447)
 
   /// 모집권: 5,000보마다 1장 (하루 2장까지) · 광고 하루 1장 · 던전 끝 1 · 서브 1 · 등불 5
   static const int ticketSteps = 5000;
@@ -323,14 +323,14 @@ class Act3Rules {
   // ───────────── 필드 몬스터 (지역 1, 정통 판타지)
 
   /// 그 레벨 필드 몬스터 대비 (동료 둘이 함께 싸우니 조금 세게)
-  /// 묶음 87 #438: 요새 층 · 중간 보스 · 숨은 보스 세기 (지역 0~4마다, HP · 공격 모두 ×).
+  /// 요새 층 · 중간 보스 · 숨은 보스 세기 (지역 0~4마다, HP · 공격 모두 ×).
   /// (나) 새 기준 + 이야기 동료 둘이 그 지역 레벨에서 층 90% · 중간 보스 80% · 숨은 보스 40% 이기게.
   /// 필드는 그대로(거의 안 짐), 심층은 그대로(이 배수 없음).
   static const List<double> floorTune = [2.58, 2.6, 2.56, 2.43, 2.22];
   static const List<double> midTune = [2.58, 2.45, 2.26, 2.02, 1.73];
   static const List<double> hiddenTune = [2.06, 1.81, 1.54, 1.63, 1.39];
 
-  /// 묶음 88 #440: 3막 적 레벨은 내 레벨을 따라오되 지역 레벨 + 5까지만
+  /// 3막 적 레벨은 내 레벨을 따라오되 지역 레벨 + 5까지만 (#440)
   static const int foeLevelCap = 5;
   static int foeLevel(int level, int regionLevel) => math.min(math.max(level, regionLevel), regionLevel + foeLevelCap);
 
@@ -348,12 +348,12 @@ class Act3Rules {
     );
   }
 
-  /// 묶음 99 #516: 지역마다 몬스터 HP · 공격 · 경험치를 앞 지역보다 +7% (발드린 1 → 아우렐 × 1.31)
+  /// 지역마다 몬스터 HP · 공격 · 경험치를 앞 지역보다 +7% (발드린 1 → 아우렐 × 1.31) (#516)
   /// 4막 레이드 보스 · 5막 영지도 차례마다 같은 배율
-  static const double stepPower = 1.05; // 묶음 100 #521: 1.07 → 1.05
+  static const double stepPower = 1.05; // 1.07 → 1.05 (#521)
   static double regionPower(int index) => math.pow(stepPower, index).toDouble();
 
-  /// 묶음 98 #502: 3막 싸움 경험치 (필드 · 성벽길 · 둥지 · 사건 · 보스 · 갈림길 이야기) 기본값 배율 — 약 40% 낮춤
+  /// 3막 싸움 경험치 (필드 · 성벽길 · 둥지 · 사건 · 보스 · 갈림길 이야기) 기본값 배율 — 약 40% 낮춤 (#502)
   static const double expCut = 0.6;
 
   /// 필드 사냥 보상 (경험치 · 금화 · 장비): 경험치는 필드 몬스터 한 마리의 2배
@@ -369,7 +369,7 @@ class Act3Rules {
 
   static int allyExpToNext(int level) => 40 + level * 4;
 
-  /// 묶음 97 #485: 뒤처진 동료는 더 빨리 — 주인공보다 5 이상 낮으면 ×2 · 10 이상 ×3 · 15 이상 ×4 (숨은 값)
+  /// 뒤처진 동료는 더 빨리 — 주인공보다 5 이상 낮으면 ×2 · 10 이상 ×3 · 15 이상 ×4 (숨은 값)
   static int allyCatchUp(int allyLevel, int heroLevel) {
     final gap = heroLevel - allyLevel;
     if (gap >= 15) return 4;
@@ -458,7 +458,7 @@ class Act3Rules {
               AllySkillInfo('신병 다섯의 함성', '아군 모두 공격·방어가 크게 오르고 강타가 바로 차요', AllySkillKind.rally, power: 1.5),
             ],
           ),
-        // 묶음 57 #243 지역 2~5 이야기 동료
+        // 지역 2~5 이야기 동료
         StoryAlly.nia => (
             name: '니아',
             image: 'assets/images/ally_nia.webp',
@@ -537,10 +537,10 @@ class Act3Rules {
       };
 
   /// 가렌 스킬 ④는 동료 퀘스트 「신병 다섯의 명부」로 열림 (지역 1 묶음)
-  /// 묶음 57: 이야기 동료 ④는 그 동료 퀘스트를 끝내야 (리안은 처음부터)
+  /// 이야기 동료 ④는 그 동료 퀘스트를 끝내야 (리안은 처음부터)
   static bool lockedByQuest(StoryAlly a, int slot) => a != StoryAlly.lian && slot == 3;
 
-  /// 직업에 잘 맞는 무기 (묶음 53 확정: 전사 검·도끼 / 궁수 활 / 마법사·사제 지팡이 / 도적 단검 / 기사 검·창).
+  /// 직업에 잘 맞는 무기 (확정: 전사 검·도끼 / 궁수 활 / 마법사·사제 지팡이 / 도적 단검 / 기사 검·창).
   /// 활은 아직 활 장비가 없어 지역 5 「여명의 불꽃 활」 때 더함
   static const Map<AllyJob, Set<String>> jobWeapons = {
     AllyJob.warrior: {'sword', 'axe'},

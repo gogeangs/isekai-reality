@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// HP·정령 MP·여관 휴식 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// HP·정령 MP·여관 휴식 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension VitalsOps on AppController {
 
   /// 전투용 최대 HP (장비 포함)
@@ -8,25 +8,25 @@ extension VitalsOps on AppController {
     final p = player;
     final base = Battle.playerMaxHpWith(
         level: p.level.level, stats: combatStats, gear: gear);
-    // 묶음 81 #373: 여관 ★3 — 가득 찬 뒤 일어나면 잠시 최대가 조금 늘어요 (숨김)
+    // 여관 ★3 — 가득 찬 뒤 일어나면 잠시 최대가 조금 늘어요 (숨김)
     return innBoostOn ? (base * InnRules.star3Max).round() : base;
   }
 
   /// 지금 HP (전투 사이에 이어진다. 0이면 싸울 수 없다)
   int get hp => math.min(maxHp, _vitals.hp ?? maxHp);
 
-  /// 기력 (정령·펫이 원정에 쓴다, #183)
+  /// 기력 (정령·펫이 원정에 쓴다)
   int get mp => math.min(mpMax, _vitals.mp ?? mpMax);
 
-  /// 기력 최대치: 기본 60 + 펫 보너스 (지능은 빠짐, #183). 저장된 값이 더 크면
+  /// 기력 최대치: 기본 60 + 펫 보너스 (지능은 빠짐). 저장된 값이 더 크면
   /// [mp] 가 새 최대치까지만 보여 준다.
-  /// 묶음 66 #270: 60 + 2 × (레벨 − 1) + 펫 보너스
+  /// 60 + 2 × (레벨 − 1) + 펫 보너스
   int get mpMax {
     final base = VitalRules.levelMp(player.level.level) + PetRules.mpMaxBonus(_pets.pets.length);
     return innBoostOn ? (base * InnRules.star3Max).round() : base;
   }
 
-  /// 시간당 MP 회복: 레벨 기력의 1/6 + 펫 보너스 (두 번째 펫부터 +2, 11-11 #38). 소수는 분 단위로 셈
+  /// 시간당 MP 회복: 레벨 기력의 1/6 + 펫 보너스 (두 번째 펫부터 +2). 소수는 분 단위로 셈
   double get mpRegenPerHour =>
       VitalRules.levelMpPerHour(player.level.level) + PetRules.mpRegenBonus(_pets.pets.length);
 
@@ -34,7 +34,7 @@ extension VitalsOps on AppController {
   DateTime? get restStartedAt => _vitals.restStartedAt;
   bool get resting => _vitals.restStartedAt != null;
 
-  // ───────────── 여관 (묶음 81 #373 · #371: 있는 동안 시간당 20%씩, 상한 없음)
+  // ───────────── 여관 (있는 동안 시간당 20%씩, 상한 없음)
 
   /// 원정 나간 펫이 있어 여관 회복이 멈췄는지 (밖의 회복은 그대로)
   bool get innPaused {
@@ -53,7 +53,7 @@ extension VitalsOps on AppController {
   bool get canInnAd =>
       adsReady && resting && !innPaused && !innFull && _vitals.restAds < InnRules.adsPerRest;
 
-  /// 묶음 91 #457: 이번 휴식에서 남은 「광고 보고 1시간 쉬기」 횟수
+  /// 이번 휴식에서 남은 「광고 보고 1시간 쉬기」 횟수
   int get innAdsLeft => math.max(0, InnRules.adsPerRest - _vitals.restAds);
 
   /// 버튼을 보일지 (다 쓴 뒤에도 흐리게 보임)
@@ -143,7 +143,7 @@ extension VitalsOps on AppController {
         jobsOpen ? 'HP · MP · 기력이 가득 찼어요' : 'HP · 기력이 가득 찼어요'));
   }
 
-  /// 진행 중이거나 결과를 아직 보지 않은 원정 (펫마다 하나, 11-11 #38)
+  /// 진행 중이거나 결과를 아직 보지 않은 원정 (펫마다 하나)
   List<Expedition> get expeditions => _vitals.expeditions;
 
   /// 데리고 다니는 동료(정령 또는 동행 펫)의 원정
@@ -155,7 +155,7 @@ extension VitalsOps on AppController {
     return null;
   }
 
-  /// 묶음 25 #166: 지도·상태 정령 배지의 원정 대사 (원정 중이 아니면 null)
+  /// 지도·상태 정령 배지의 원정 대사 (원정 중이 아니면 null)
   String? get expeditionTalk => BulssiLines.expedition(expedition,
       playerName: _profile.name.trim(), now: now);
 
@@ -192,25 +192,25 @@ extension VitalsOps on AppController {
     _refreshing = true;
     try {
       await _refreshVitals();
-      // 묶음 56: 앱을 켜는 중(기록을 다 읽기 전)에는 여기까지만. 마을 · 주점 · 하이랜드 · 3막 기록을
+      // 앱을 켜는 중(기록을 다 읽기 전)에는 여기까지만. 마을 · 주점 · 하이랜드 · 3막 기록을
       // 읽기 전에 저장하면 빈 기록으로 덮어쓴다 (예: 8,000보 넘긴 날 처음 켤 때 마을 기록이 지워짐)
       if (!_ready) return;
-      // 묶음 43 #228: 끝난 펫 훈련
+      // 끝난 펫 훈련
       await _settlePetTraining();
-      // 묶음 45 #232: 걸으면 듣는 전용 아이템 · 전용 퀘스트 다음 단계
+      // 걸으면 듣는 전용 아이템 · 전용 퀘스트 다음 단계
       await _relicWalk();
       await _advanceRelics();
-      // 묶음 49 #235: 여명 — 이른 아침 걸음으로 HP·기력
+      // 여명 — 이른 아침 걸음으로 HP·기력
       await _heroWalk();
-      // 묶음 58: 마레 — 물가를 걸으면 가끔 귀한 재료
+      // 마레 — 물가를 걸으면 가끔 귀한 재료
       await _mareWalk();
-      // 묶음 50 #146: 걸음으로 하늘 깃털 · 다음 섬 알림
+      // 걸음으로 하늘 깃털 · 다음 섬 알림
       await _highlandWalk();
-      // 묶음 51: 고기 스튜 · 리안의 배낭 매듭 · 바르칸의 동전 주머니
+      // 고기 스튜 · 리안의 배낭 매듭 · 바르칸의 동전 주머니
       await _tavernWalk();
-      // 묶음 52 #243: 3막 — 다음 지역 길 · 여정 기력 · 모집권
+      // 3막 — 다음 지역 길 · 여정 기력 · 모집권
       await _act3Walk();
-      // 묶음 45 #231: 마르타 — 하루 8,000보를 넘긴 날 (하루 한 번)
+      // 마르타 — 하루 8,000보를 넘긴 날 (하루 한 번)
       final today = player.today;
       if (today != null &&
           today.steps >= NpcSmallRules.martaSteps &&
@@ -223,7 +223,7 @@ extension VitalsOps on AppController {
         await _smallTrigger(Npc.marta);
       }
     } catch (e, st) {
-      // 묶음 16 #124: 시간에 따른 갱신이 실패해도 앱은 계속 (오류만 남긴다)
+      // 시간에 따른 갱신이 실패해도 앱은 계속 (오류만 남긴다)
       await _logStartError(e, st);
     } finally {
       _refreshing = false;
@@ -273,8 +273,8 @@ extension VitalsOps on AppController {
       changed = true;
     }
 
-    // 묶음 81 #373: 여관에 있는 동안 시간당 20%씩 (원정 나간 동안은 멈춤, 상한 없음)
-    // 묶음 100 #520: 여기까지는 await 없이 계산만 — 처음 읽은 _vitals 를 await 뒤에 통째로 덮어쓰지 않게
+    // 여관에 있는 동안 시간당 20%씩 (원정 나간 동안은 멈춤, 상한 없음)
+    // 여기까지는 await 없이 계산만 — 처음 읽은 _vitals 를 await 뒤에 통째로 덮어쓰지 않게
     int? innJob;
     var innCount = false;
     if (v.restStartedAt != null) {
@@ -305,19 +305,19 @@ extension VitalsOps on AppController {
       final rec = await _todayRecord();
       await store.upsert(_withQuests(rec.copyWith(restsCompleted: rec.restsCompleted + 1)));
       _history = await store.loadHistory();
-      // 묶음 45 #231: 마르타 — 여관에서 쉬고 나서
+      // 마르타 — 여관에서 쉬고 나서
       await _smallTrigger(Npc.marta);
     }
-    // 묶음 81 #375: 잿빛 틈 · 섬에서 돌아온 펫
+    // 잿빛 틈 · 섬에서 돌아온 펫
     if (_settleTrips()) changed = true;
     if (changed) await _saveVitals();
     _scheduleInnFull();
 
-    // 묶음 23 #172: 도착하면 싸움 결과를 정하고(기록·보상 저장), 돌아오면 결과 카드.
+    // 도착하면 싸움 결과를 정하고(기록·보상 저장), 돌아오면 결과 카드.
     // 바로 돌아오기 등으로 둘이 한꺼번에 지나도 결과는 한 번만 정한다
-    // 묶음 82 #381: 도착 순서대로 (하나의 HP · MP를 나눠 씀)
+    // 도착 순서대로 (하나의 HP · MP를 나눠 씀)
     for (final ex in [..._vitals.expeditions]..sort((a, b) => a.arriveAt.compareTo(b.arriveAt))) {
-      // 묶음 100 #520: 앞 원정을 정하는 동안 바뀌었을 수 있어 지금 것을 다시 봄
+      // 앞 원정을 정하는 동안 바뀌었을 수 있어 지금 것을 다시 봄
       final cur = _vitals.expeditions.where((e) => e.spawnId == ex.spawnId && e.petUid == ex.petUid).firstOrNull;
       if (cur != null && !cur.decided && !now.isBefore(cur.arriveAt)) {
         await _resolveExpedition(cur);
@@ -354,10 +354,10 @@ extension VitalsOps on AppController {
     await _jobSteps();
     await _checkAura();
     await _checkBoardEggs();
-    // 묶음 48 #230: 주간 의뢰를 모두 끝낸 주 → 빛나는 씨앗
+    // 주간 의뢰를 모두 끝낸 주 → 빛나는 씨앗
     await _checkGardenGlow();
     await _checkWalkEvents();
-    // 묶음 54: 다 고친 건물 (기록을 다 읽은 뒤에만)
+    // 다 고친 건물 (기록을 다 읽은 뒤에만)
     if (_ready) await _settleBuildings();
     _notify();
   }
@@ -370,7 +370,7 @@ extension VitalsOps on AppController {
   }
 
   /// 여관에 체크인한다. 언제든, 하루 여러 번. 이미 쉬는 중이면 false.
-  /// 묶음 81 #373: 일어나기 전까지 시간당 20%씩 (4시간 상한 없음)
+  /// 일어나기 전까지 시간당 20%씩 (4시간 상한 없음)
   Future<bool> restAtInn() =>
       _serial(() async {
     if (resting) return false;
@@ -378,9 +378,9 @@ extension VitalsOps on AppController {
     final now = _clock();
     _vitals = _vitals.copyWith(restStartedAt: now, restAt: now);
     await _saveVitals();
-    // 여관에 들르면 지친 상태가 바로 풀린다 (11-11 #75)
+    // 여관에 들르면 지친 상태가 바로 풀린다
     if (_tiredUntil != null) await _setTired(null);
-    // 묶음 42 #226: 마르타 친해지기 · 부탁 (연속 휴식 · 걷고 와서 쉬기)
+    // 마르타 친해지기 · 부탁 (연속 휴식 · 걷고 와서 쉬기)
     await _npcUse(Npc.marta);
     await _npcRested();
     _innNotifyAt = null;
@@ -389,8 +389,8 @@ extension VitalsOps on AppController {
     return true;
   });
 
-  /// 일어나기. 그때까지 찬 HP·기력은 그대로 (묶음 15 #107).
-  /// 묶음 81 #373: 여관 ★3 — 가득 찬 뒤 일어나면 잠시 HP · 기력 최대가 조금 늘어요
+  /// 일어나기. 그때까지 찬 HP·기력은 그대로 .
+  /// 여관 ★3 — 가득 찬 뒤 일어나면 잠시 HP · 기력 최대가 조금 늘어요
   Future<void> stopResting() =>
       _serial(() async {
     if (!resting) return;

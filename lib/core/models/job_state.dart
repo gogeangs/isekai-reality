@@ -1,6 +1,6 @@
 import '../rules/job_rules.dart';
 
-/// 직업 각성·새 MP·직업 스킬 (묶음 30 #55·#183). 따로 저장한다 ('jobs').
+/// 직업 각성·새 MP·직업 스킬 . 따로 저장한다 ('jobs').
 class JobState {
   const JobState({
     this.awakened = false,
@@ -35,7 +35,7 @@ class JobState {
     this.books = const [],
   });
 
-  // ───────────── 묶음 57 #249 직업 개편
+  // ───────────── 직업 개편
 
   /// 개편 저장 방식으로 옮겼는지
   final bool v57;
@@ -49,17 +49,17 @@ class JobState {
   /// 찾은 특별 짝 (id)
   final List<String> pairs;
 
-  /// 묶음 85 #414: 직업 숙련 (직업 → 넣은 포인트)
+  /// 직업 숙련 (직업 → 넣은 포인트)
   final Map<String, int> drill;
   int drillOf(JobId j) => drill[j.name] ?? 0;
 
-  /// 묶음 85 #420: 각성 뒤 칸 3 · 4 (강타 · 방어 태세 자리). 비어 있으면 기본값 ('base:bash' · 'base:stance')
+  /// 각성 뒤 칸 3 · 4 (강타 · 방어 태세 자리). 비어 있으면 기본값 ('base:bash' · 'base:stance')
   final List<String> extra;
 
-  /// 묶음 86 #425: 산 스킬북 (공용 스킬 이름). 다시 나누기 · 직업 바꾸기에도 Lv.1로 남음
+  /// 산 스킬북 (공용 스킬 이름). 다시 나누기 · 직업 바꾸기에도 Lv.1로 남음
   final List<String> books;
 
-  // ───────────── 묶음 31 #195~#198
+  // ───────────── ~
 
   /// 배운 직업 스킬과 단계 (1~3). ① 공격 스킬은 직업을 얻으면 Lv.1
   final Map<String, int> learned;
@@ -70,7 +70,7 @@ class JobState {
   /// 전투 화면 스킬 칸 2개 ('job:<스킬>' · 'mastery:<숙련도>')
   final List<String> loadout;
 
-  /// 묶음 31 저장 방식으로 옮겼는지
+  /// 저장 방식으로 옮겼는지
   final bool v31;
 
   /// 스킬 페이지가 열렸는지 (첫 숙련된 또는 Lv.15 각성), 「새로 열렸어요」 안내를 마쳤는지

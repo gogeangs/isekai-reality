@@ -14,7 +14,7 @@ import 'hatchery.dart';
 import '../../data/sound/bgm.dart';
 import 'npc_header.dart';
 
-/// 펫 쉼터 (묶음 35): Lv.11 첫 펫과 함께 열린다.
+/// 펫 쉼터: Lv.11 첫 펫과 함께 열린다.
 /// 알 부화장(품은 알을 둥지에 놓인 모습으로, 규칙은 가방과 같다) +
 /// 원정에서 지친 펫 쉬게 하기(쉼터에서 쉬면 그때부터 15분 뒤 풀림).
 class ShelterScreen extends StatefulWidget {
@@ -34,7 +34,7 @@ class _ShelterScreenState extends State<ShelterScreen> {
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.night); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.night);
     // 남은 시간이 흐르게
     _tick = Timer.periodic(const Duration(seconds: 20), (_) {
       if (mounted) setState(() {});
@@ -44,7 +44,7 @@ class _ShelterScreenState extends State<ShelterScreen> {
   @override
   void dispose() {
     _tick?.cancel();
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 
@@ -83,13 +83,13 @@ class _ShelterScreenState extends State<ShelterScreen> {
                     onBack: () => Navigator.of(context).maybePop(),
                   ),
                   const SizedBox(height: 6),
-                  // 묶음 38 #213: 정령 띠 대신 마을 사람이 안내
+                  // 정령 띠 대신 마을 사람이 안내
                   NpcHeader(
                       controller: c,
                       npc: Npc.lumi,
                       guide: VillageRules.shelterGuide),
                   const SizedBox(height: 10),
-                  // ───── 알 부화장 (묶음 69 #285)
+                  // ───── 알 부화장
                   HatcheryPanel(controller: c),
                   const SizedBox(height: 10),
                   // ───── 지친 펫

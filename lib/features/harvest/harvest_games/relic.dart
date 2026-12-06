@@ -71,7 +71,7 @@ class _RelicGameState extends State<_RelicGame> with _Clock {
                   key: const Key('brushArea'),
                   onPanUpdate: (d) => _brush(d.localPosition, size),
                   onTapDown: (d) => _brush(d.localPosition, size),
-                  // 묶음 48: 흙판 그림(칸 전체)을 구덩이 모양으로 잘라 덮개로 씀
+                  // 흙판 그림(칸 전체)을 구덩이 모양으로 잘라 덮개로 씀
                   child: ClipPath(
                     key: const Key('relicPit'),
                     clipper: _PitClipper(),

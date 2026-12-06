@@ -7,7 +7,7 @@ import '../pets/pet_art.dart';
 import 'spirit_art.dart';
 
 
-/// 불씨의 빛 색 (묶음 14 A4: 날씨 대신 계절): 여름 황금, 봄 분홍, 가을 주황, 겨울 흰색, 밤 보라
+/// 불씨의 빛 색 (A4: 날씨 대신 계절): 여름 황금, 봄 분홍, 가을 주황, 겨울 흰색, 밤 보라
 enum BulssiMood { gold, spring, night, snow, autumn }
 
 extension BulssiMoodColor on BulssiMood {
@@ -24,7 +24,7 @@ class BulssiMoods {
   BulssiMoods._();
 
   /// 밤(저녁 8시 ~ 아침 6시)은 보라, 그 밖에는 황금. 기기 시간만 쓴다
-  /// (날씨 기능은 묶음 13에서 뺐다).
+  /// (날씨 기능은 에서 뺐다).
   static BulssiMood of({required DateTime now}) {
     final night = now.hour >= 20 || now.hour < 6;
     if (night) return BulssiMood.night;
@@ -50,10 +50,10 @@ class BulssiScope extends InheritedWidget {
     required super.child,
   });
 
-  /// 묶음 92 #459: 진화한 동행 펫
+  /// 진화한 동행 펫
   final PetEvo? petEvo;
 
-  /// 정령이 떠난 뒤 데리고 다니는 펫 (11-11 #38). 있으면 그림·빛이 펫으로 바뀐다.
+  /// 정령이 떠난 뒤 데리고 다니는 펫 . 있으면 그림·빛이 펫으로 바뀐다.
   final PetSpecies? petSpecies;
   final bool petAdult;
 
@@ -113,7 +113,7 @@ class CompanionArt extends StatelessWidget {
   }
 }
 
-/// 묶음 72 더하기: 전투 무대의 동행 (펫이면 전투용 펫 그림, 아니면 정령 전투 그림)
+/// 더하기: 전투 무대의 동행 (펫이면 전투용 펫 그림, 아니면 정령 전투 그림)
 class BattleCompanion extends StatelessWidget {
   const BattleCompanion({super.key, this.size = 54});
 
@@ -137,7 +137,7 @@ class BattleCompanion extends StatelessWidget {
   }
 }
 
-/// 원정에 쓰는 힘의 이름 (#183: 모든 레벨에서 「기력」)
+/// 원정에 쓰는 힘의 이름 (모든 레벨에서 「기력」)
 String mpLabel(BuildContext context) => '기력';
 
 /// 던전 스킬 이름: 정령의 일격, 또는 동행 펫의 스킬

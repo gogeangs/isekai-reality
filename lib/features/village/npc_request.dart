@@ -8,7 +8,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import 'npc_header.dart';
 
-/// 묶음 42 #226: 마을 사람 부탁 · 사연 화면 조각들
+/// 마을 사람 부탁 · 사연 화면 조각들
 
 const Color _ok = Color(0xFF7FD48A);
 
@@ -28,12 +28,12 @@ String npcGiftLabel(AppController c, String k, int v) {
 
 String npcRewardLabel(AppController c, NpcRequest r) => [
       for (final e in r.gifts.entries) npcGiftLabel(c, e.key, e.value),
-      // 묶음 48 #230: 포포 2·3번 부탁은 약초밭이 한 칸 넓어짐
+      // 포포 2·3번 부탁은 약초밭이 한 칸 넓어짐
       if (r.npc == Npc.popo && (r.index == 1 || r.index == 2)) '약초밭 한 칸 더',
       if (r.special != null) '특별한 선물',
     ].join(' · ');
 
-/// 묶음 45: 부탁 종류마다 색 (큰 부탁 금빛 · 작은 부탁 하늘빛 · 특별한 부탁 보랏빛)
+/// 부탁 종류마다 색 (큰 부탁 금빛 · 작은 부탁 하늘빛 · 특별한 부탁 보랏빛)
 ({List<Color> fill, Color edge, Color glow, Color ink, String label}) askLook(
         AskKind k) =>
     switch (k) {
@@ -61,7 +61,7 @@ String npcRewardLabel(AppController c, NpcRequest r) => [
     };
 
 /// 시설 맨 위 마을 사람 아래 한 줄: 부탁마다 「부탁 듣기」 · 진행 · 「다 했어요」
-/// (묶음 45: 큰 부탁 · 특별한 부탁 · 작은 부탁이 함께 있을 수 있다)
+/// (큰 부탁 · 특별한 부탁 · 작은 부탁이 함께 있을 수 있다)
 class NpcRequestBar extends StatelessWidget {
   const NpcRequestBar({super.key, required this.controller, required this.npc});
 
@@ -291,7 +291,7 @@ _AskView? _viewOf(AppController c, Npc npc, AskKind kind) {
 }
 
 /// 부탁 창: 얼굴 · 부탁 말 · 할 일(진행) · 보상 · 「받기」·「나중에」 (받은 뒤엔 진행만).
-/// 묶음 45: 작은 부탁 · 특별한 부탁도 같은 창 (이름 옆 표시, 특별한 부탁은 단계)
+/// 작은 부탁 · 특별한 부탁도 같은 창 (이름 옆 표시, 특별한 부탁은 단계)
 Future<void> showNpcRequestSheet(BuildContext context, AppController c, Npc npc,
     {AskKind kind = AskKind.big}) {
   if (_viewOf(c, npc, kind) == null) return Future.value();
@@ -848,7 +848,7 @@ Future<void> showNpcSpecialDialog(BuildContext context, NpcSpecial sp) =>
     );
 
 /// 상태 탭 의뢰 칸: 받은 마을 사람 부탁 (마을 사람 얼굴로 게시판 의뢰와 구분).
-/// 묶음 45: 작은 부탁 · 특별한 부탁(단계 진행)도 함께
+/// 작은 부탁 · 특별한 부탁(단계 진행)도 함께
 class NpcRequestPanel extends StatelessWidget {
   const NpcRequestPanel({super.key, required this.controller});
 

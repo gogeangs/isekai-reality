@@ -103,8 +103,8 @@ void main() {
   group('#535 ② ③ 그림 · 패키지', () {
     test('지운 그림 14장 · 남긴 그림', () {
       for (final n in [
-        'badge_gate', 'deco_autumnLeaves', 'deco_springTree', 'deco_summerChime', 'deco_winterSnowman',
-        'icon_study', 'icon_sun', 'logo_small',
+        // 계절 꾸미기 4장은 묶음 104 #537에서 계절 상품으로 되살림
+        'badge_gate', 'icon_study', 'icon_sun', 'logo_small',
       ]) {
         expect(File('assets/images/$n.webp').existsSync(), isFalse, reason: n);
       }

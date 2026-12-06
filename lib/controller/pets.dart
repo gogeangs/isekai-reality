@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 정령 이별·펫·정령 편지 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 정령 이별·펫·정령 편지 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension PetsOps on AppController {
 
   PetState get pets => _pets;
@@ -8,17 +8,17 @@ extension PetsOps on AppController {
   /// 정령이 떠났는지 (Lv.11)
   bool get farewellDone => _pets.farewellDone;
 
-  /// 묶음 84 #397: 가방 · 부화장 · 거래소에 보이는 알 (정령과 이별하기 전 숨은 알은 아무 데도 안 보임)
+  /// 가방 · 부화장 · 거래소에 보이는 알 (정령과 이별하기 전 숨은 알은 아무 데도 안 보임)
   List<PetEgg> get bagEggs => _pets.farewellDone ? _pets.eggs : const [];
 
   /// 데리고 다니는 펫 (정령이 떠나기 전에는 null)
-  /// 묶음 43 #228: 훈련장에서 훈련 중인 펫은 동행·던전에 안 나온다
+  /// 훈련장에서 훈련 중인 펫은 동행·던전에 안 나온다
   Pet? get companionPet => _pets.farewellDone &&
           !petInTraining(_pets.companion)
       ? _pets.companionPet
       : null;
 
-  /// 빛 조각에서 태어난 첫 펫 (묶음 29 #182). 이 펫만 말을 한다
+  /// 빛 조각에서 태어난 첫 펫 . 이 펫만 말을 한다
   Pet? get firstPet {
     final uid = _pets.firstPet;
     return uid == null ? null : _pets.byUid(uid);
@@ -39,7 +39,7 @@ extension PetsOps on AppController {
     _notify();
   }
 
-  /// 이별 컷신·첫 펫을 보여 줄 때인지 (묶음 29 #182): Lv.11 이상, 아직 첫 펫이 없음.
+  /// 이별 컷신·첫 펫을 보여 줄 때인지: Lv.11 이상, 아직 첫 펫이 없음.
   /// 정령이 아직 함께면 정령 원정이 끝난 뒤에. 예전 이별을 이미 본 계정도 한 번.
   bool get farewellPending =>
       _pets.firstPet == null &&
@@ -51,13 +51,13 @@ extension PetsOps on AppController {
   PetSpecies get firstPetSpecies => PetRules.firstPetFrom(elementScores,
       alchemyTop: alchemyIsTop);
 
-  /// 큰 숙련도 중 연금술이 1등인지 (묶음 32 #189: 첫 펫·알 호문쿨루스)
+  /// 큰 숙련도 중 연금술이 1등인지 (첫 펫·알 호문쿨루스)
   bool get alchemyIsTop => _topMastery() == Mastery.alchemy;
 
-  /// 기운 공명 (묶음 32 #191): 펫 속성 = 내 주 속성
+  /// 기운 공명: 펫 속성 = 내 주 속성
   bool petResonant(Pet p) => PetRules.resonant(p.species, mainElement);
 
-  /// 원정 보내기 창 「잘 맞아요」 (묶음 32 #188): 그 목표에 특기가 맞는 펫 · 공명 펫.
+  /// 원정 보내기 창 「잘 맞아요」: 그 목표에 특기가 맞는 펫 · 공명 펫.
   /// 물가 → 두꺼비 · 밤 → 검은 고양이 · 먼 목표 → 까마귀 · 강한 몬스터 → 부엉이 ·
   /// 먼 원정·기력이 많이 드는 원정 → 꼬마 도마뱀. 호문쿨루스는 표시 없이 무난
   bool petSuits(Pet p, FieldSpawn spawn) {
@@ -74,7 +74,7 @@ extension PetsOps on AppController {
       PetSpecies.lizard =>
         far || VitalRules.expeditionCost(dist) >= PetRules.costlyMp,
       PetSpecies.homunculus => false,
-      // 묶음 33 #185 희귀 펫
+      // 희귀 펫
       PetSpecies.kelpie => _waterside(route),
       PetSpecies.griffin => far,
       PetSpecies.drake =>
@@ -82,14 +82,14 @@ extension PetsOps on AppController {
       PetSpecies.direwolf =>
         spawn.modifiers.isNotEmpty || Monsters.info(spawn.monster).isBoss,
       PetSpecies.mimic || PetSpecies.golem => false,
-      // 묶음 49 #235 영웅 펫
+      // 영웅 펫
       PetSpecies.wolf || PetSpecies.stag => far,
       PetSpecies.whale => _waterside(route) ||
           VitalRules.expeditionCost(dist) >= PetRules.costlyMp,
       PetSpecies.panther => FieldMonsterRules.isNight(_clock()),
       PetSpecies.phoenix || PetSpecies.turtle =>
         spawn.modifiers.isNotEmpty || Monsters.info(spawn.monster).isBoss,
-      // 묶음 57 #244 전설 펫
+      // 전설 펫
       PetSpecies.pegasus || PetSpecies.unicorn => far,
       PetSpecies.leviathan => _waterside(route) ||
           VitalRules.expeditionCost(dist) >= PetRules.costlyMp,
@@ -105,7 +105,7 @@ extension PetsOps on AppController {
     var x = n.toDouble();
     if (petResonant(p)) x *= PetRules.resonanceBond;
     x *= 1 + JobRules.tamerBond * jobTrait(JobId.tamer);
-    x *= lumiBond; // 묶음 42 #226: 루미와 단짝이면 친밀도 더 (숨김)
+    x *= lumiBond; // 루미와 단짝이면 친밀도 더 (숨김)
     final whole = x.floor();
     return whole + (_random.nextDouble() < x - whole ? 1 : 0);
   }
@@ -125,7 +125,7 @@ extension PetsOps on AppController {
       bornAt: now,
     );
     final first = !p.farewellDone;
-    // 묶음 82 #386: 숨은 알이 보이게 되는 순간 — 가방에 자리가 없으면 우편함으로 (「21 / 20」이 되지 않게)
+    // 숨은 알이 보이게 되는 순간 — 가방에 자리가 없으면 우편함으로 (「21 / 20」이 되지 않게)
     var eggs = p.eggs;
     if (first) {
       final loose = [for (final e in eggs) if (e.incubatedAt == null) e];
@@ -162,7 +162,7 @@ extension PetsOps on AppController {
             ]
           : null,
     ));
-    // 묶음 34: Lv.12 이상이면 이별 뒤 바로 잿빛 틈 한마디
+    // Lv.12 이상이면 이별 뒤 바로 잿빛 틈 한마디
     _checkAct2();
     return pet;
   }
@@ -186,7 +186,7 @@ extension PetsOps on AppController {
     return (met: met, days: math.max(1, days), monsters: monsters);
   }
 
-  /// 묶음 75 #334: 알을 얻는 순간 등급을 정한다 (Lv 조건 · 안 나오면 오르는 확률은 예전 부화 때 값 그대로).
+  /// 알을 얻는 순간 등급을 정한다 (Lv 조건 · 안 나오면 오르는 확률은 예전 부화 때 값 그대로).
   /// 돌려주는 PetState 에는 안 나온 횟수가 반영돼 있다
   (EggGrade, PetState) _rollEgg(PetState p) {
     final heroOn = player.level.level >= PetRules.heroLevel;
@@ -207,7 +207,7 @@ extension PetsOps on AppController {
 
   /// 확률로 알 하나 (Lv.11 전에는 한 번만, 정령이 떠난 뒤에는 [chance])
   Future<bool> _maybeEgg(double chance, String source) async {
-    // 묶음 78 #361: 정령이 떠난 뒤 사냥 · 던전 알은 하루 1개까지 — 한도에 닿으면 굴리지 않음
+    // 정령이 떠난 뒤 사냥 · 던전 알은 하루 1개까지 — 한도에 닿으면 굴리지 않음
     final hunt = _pets.farewellDone && (source == 'field' || source == 'dungeon');
     if (hunt && (player.today?.counters[PetRules.huntEggKey] ?? 0) >= PetRules.huntEggsPerDay) return false;
     if (_random.nextDouble() >= chance) return false;
@@ -216,9 +216,9 @@ extension PetsOps on AppController {
       await _save(t.copyWith(counters: DailyRecord.addCounts(t.counters, {PetRules.huntEggKey: 1})));
     }
     final (grade, rolled) = _rollEgg(_pets);
-    // 묶음 84 #397: 이별 전 숨은 알은 결과 창 · 띠에도 안 보임 (이별 장면에서 처음)
+    // 이별 전 숨은 알은 결과 창 · 띠에도 안 보임 (이별 장면에서 처음)
     if (_pets.farewellDone) _battleEgg = grade;
-    // 묶음 91 #454: 정령이 떠난 뒤 가방이 가득하면 다른 아이템처럼 우편함으로.
+    // 정령이 떠난 뒤 가방이 가득하면 다른 아이템처럼 우편함으로.
     // 떠나기 전 숨은 알은 그대로 (보이지 않아서)
     if (_pets.farewellDone && bagFree <= 0) {
       await _savePets(rolled.copyWith(firstEggFound: true));
@@ -235,7 +235,7 @@ extension PetsOps on AppController {
     return true;
   }
 
-  /// 묶음 75 #327: 방금 끝난 전투(필드 · 던전 · 잿빛 분신)에서 얻은 알 등급. 결과 창이 보여 주면
+  /// 방금 끝난 전투(필드 · 던전 · 잿빛 분신)에서 얻은 알 등급. 결과 창이 보여 주면
   /// 위쪽 띠 · 알 창은 띄우지 않는다 (한 번 쓰고 비움)
   EggGrade? takeBattleEgg() {
     final g = _battleEgg;
@@ -275,11 +275,11 @@ extension PetsOps on AppController {
   /// 알을 품는다 (정령이 떠난 뒤에만, 한 번에 하나)
   Future<bool> incubateEgg(String eggId) async {
     if (!_pets.farewellDone) return false;
-    // 묶음 54: 펫 쉼터 ★3 → 알 두 개를 함께
+    // 펫 쉼터 ★3 → 알 두 개를 함께
     if (!canIncubateMore) return false;
     if (_pets.eggs.any((e) => e.id == eggId && e.incubatedAt != null)) return false;
     final now = _clock();
-    // 묶음 42 #226: 루미의 둥지 장식 → 알이 조금 더 빨리 깨어남 (품은 때를 앞당겨 둠)
+    // 루미의 둥지 장식 → 알이 조금 더 빨리 깨어남 (품은 때를 앞당겨 둠)
     final at = hasLumiNest
         ? now.subtract(PetRules.hatchTime * NpcRules.nestFaster)
         : now;
@@ -336,7 +336,7 @@ extension PetsOps on AppController {
     return true;
   });
 
-  /// 광고로 남은 시간 절반 (알 하나에 한 번, 묶음 32 #187)
+  /// 광고로 남은 시간 절반 (알 하나에 한 번)
   bool canAdHalveEgg(PetEgg e) =>
       adsReady &&
       e.incubatedAt != null &&
@@ -379,7 +379,7 @@ extension PetsOps on AppController {
     });
   }
 
-  /// 묶음 81 #372: 펫이 가득(3마리, 넘쳐 있어도) — 알을 깨울 수 없음
+  /// 펫이 가득(3마리, 넘쳐 있어도) — 알을 깨울 수 없음
   bool get petsFull => _pets.pets.length >= PetRules.maxPets;
 
   /// 펫이 가득일 때 알 부화장 · 가방 알 창 한 줄
@@ -394,7 +394,7 @@ extension PetsOps on AppController {
       if (e.id == eggId) egg = e;
     }
     if (egg == null || !eggReady(egg)) return null;
-    // 묶음 75 #334: 등급은 얻을 때 정했다 — 그 등급 안에서 종류만
+    // 등급은 얻을 때 정했다 — 그 등급 안에서 종류만
     final s = species ??
         PetRules.speciesOfGrade(_random, egg.grade,
             element: ElementRules.parse(egg.element), alchemyTop: alchemyIsTop);
@@ -404,7 +404,7 @@ extension PetsOps on AppController {
       uid: 'pet${p.nextId}',
       species: s,
       // 영웅 펫은 정해진 이름으로 (펫 탭에서 바꿀 수 있음)
-      // 묶음 51: 마을 사람 이름(리안 등)은 펫 이름으로 쓰지 않는다
+      // 마을 사람 이름(리안 등)은 펫 이름으로 쓰지 않는다
       name: hero
           ? PetRules.heroName(s)
           : name.trim().isEmpty || npcNameReserved(name)
@@ -421,7 +421,7 @@ extension PetsOps on AppController {
     return pet;
   }
 
-  /// 묶음 30: 조련사 → 펫 성장, 문지기의 후계자 → 첫 펫 성장 (숨김)
+  /// 조련사 → 펫 성장, 문지기의 후계자 → 첫 펫 성장 (숨김)
   int _petGrowth(String uid, int exp) {
     if (exp <= 0) return exp;
     var f = 1 + JobRules.tamerGrowth * jobTrait(JobId.tamer);
@@ -448,7 +448,7 @@ extension PetsOps on AppController {
     if (pet == null || today == null) return;
     final day = today.dayKey;
     final counted = _pets.stepsDay == day ? _pets.stepsCounted : 0;
-    // 승객 모드 (11-11 #61): 차 안의 걸음은 펫 경험치에 세지 않는다
+    // 승객 모드: 차 안의 걸음은 펫 경험치에 세지 않는다
     if (passengerMode) {
       await _savePets(_pets.copyWith(
           stepsDay: day, stepsCounted: math.max(counted, today.steps)));
@@ -461,7 +461,7 @@ extension PetsOps on AppController {
       }
       return;
     }
-    // 묶음 31: 함께 달리기 → 잠시 동안 걸음 경험치 두 배 + 조금 더 친해짐 (숨김)
+    // 함께 달리기 → 잠시 동안 걸음 경험치 두 배 + 조금 더 친해짐 (숨김)
     final run = skillTimedOn(JobSkill.runTogether);
     var exp = _petGrowth(pet.uid, gained * PetRules.expPer100Steps);
     var bond = pet.bond;
@@ -497,7 +497,7 @@ extension PetsOps on AppController {
     final given = _pets.boardEggWeeks.length;
     if (due <= given) return;
     var p = _pets;
-    // 묶음 47 #240 · 묶음 75 #327: 의뢰 보상 알은 가방이 가득하면 우편함에 (등급은 얻는 순간)
+    // 의뢰 보상 알은 가방이 가득하면 우편함에 (등급은 얻는 순간)
     var free = bagFree;
     final mailed = <String, int>{};
     var bagged = 0;
@@ -534,14 +534,14 @@ extension PetsOps on AppController {
     await _savePets(_pets.copyWith(companion: uid));
   }
 
-  /// 묶음 99 #510: 동행 그만두기 (펫 없이 다님)
+  /// 동행 그만두기 (펫 없이 다님)
   Future<void> stopCompanion() async {
     if (_pets.companion == null) return;
     await _savePets(PetState.fromJson({..._pets.toJson(), 'companion': null}));
   }
 
   /// 펫 이름을 바꾼다 (무료)
-  /// 이름을 바꿨으면 true. 마을 사람 이름(리안 등)은 쓸 수 없다 (묶음 51)
+  /// 이름을 바꿨으면 true. 마을 사람 이름(리안 등)은 쓸 수 없다
   Future<bool> renamePet(String uid, String name) async {
     final pet = _pets.byUid(uid);
     if (pet == null || name.trim().isEmpty || npcNameReserved(name) || NameRules.banned(name)) return false;
@@ -563,7 +563,7 @@ extension PetsOps on AppController {
         spends: DailyRecord.addCounts(today.spends, {m.name: 1})));
     final base =
         Materials.info(m).rare ? PetRules.expRareFood : PetRules.expCommonFood;
-    // 같은 속성 재료는 경험치 1.5배 (11-11 #63)
+    // 같은 속성 재료는 경험치 1.5배
     final same = pet.element != null && Materials.elementOf(m) == pet.element;
     await _givePetExp(
         uid, same ? (base * PetRules.sameElementFood).round() : base,
@@ -586,21 +586,21 @@ extension PetsOps on AppController {
 
   /// 자연으로 돌려보낸다: 마석 (5 + 레벨 × 2) + 좋아하던 재료 3개.
   /// 마지막 한 마리와 원정 중인 펫은 돌려보낼 수 없다.
-  /// 묶음 85 #409: 보낼 수 없는 까닭 (보낼 수 있으면 null). 첫 펫도 보낼 수 있다
+  /// 보낼 수 없는 까닭 (보낼 수 있으면 null). 첫 펫도 보낼 수 있다
   String? releaseBlock(String uid) {
     if (_pets.pets.length <= 1) return '마지막 한 마리는 보낼 수 없어요';
     if (isAway(uid) || petInTraining(uid)) return '원정(훈련) 중이라 지금은 보낼 수 없어요';
     return null;
   }
 
-  /// 묶음 85 #409: 정령이 남긴 첫 펫인지 (보내면 말하는 펫이 데리고 다니는 펫으로 바뀜)
+  /// 정령이 남긴 첫 펫인지 (보내면 말하는 펫이 데리고 다니는 펫으로 바뀜)
   bool isFirstPet(String uid) => uid == _pets.firstPet;
 
   Future<bool> releasePet(String uid) =>
       _serial(() async {
     final pet = _pets.byUid(uid);
     if (pet == null || releaseBlock(uid) != null) return false;
-    // 묶음 85 #409: 첫 펫도 보낼 수 있음 — 저장된 첫 펫 uid는 그대로 (이별 장면이 다시 나오지 않게)
+    // 첫 펫도 보낼 수 있음 — 저장된 첫 펫 uid는 그대로 (이별 장면이 다시 나오지 않게)
     await _grant(0, PetRules.releaseMana(pet.level),
         {pet.info.favorite: PetRules.releaseMaterials});
     final rest = [for (final p in _pets.pets) if (p.uid != uid) p];
@@ -652,7 +652,7 @@ extension PetsOps on AppController {
         continue;
       }
       if (!_letterDue(l)) continue;
-      // 11-11 #65: 편지와 선물은 우편함으로 (편지 탭에 계속 남는다)
+      // 편지와 선물은 우편함으로 (편지 탭에 계속 남는다)
       await _sendMail(MailItem(
         id: 'spirit_${l.id}',
         kind: MailKind.letter,

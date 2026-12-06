@@ -37,7 +37,7 @@ class TrialResult {
   final bool title;
 }
 
-/// 마을 새 건물 「훈련장」 (묶음 43 #228): 연습 · 하루 훈련 · 펫 훈련 · 시련.
+/// 마을 새 건물 「훈련장」: 연습 · 하루 훈련 · 펫 훈련 · 시련.
 /// 경험치는 주지 않는다. 훈련 전투는 HP가 가득 찬 채 시작하고, 끝나도 지금 HP·장비 내구도는 그대로
 /// (시련에서 마신 물약만 쓴다)
 extension TrainingOps on AppController {
@@ -49,7 +49,7 @@ extension TrainingOps on AppController {
   String get _trainingWeek =>
       DailyRecord.dayKeyOf(TownRules.weekStart(_clock()));
 
-  /// 오늘 하루 훈련을 다 했는지 (묶음 54: 훈련장 ★2 → 한 번 더)
+  /// 오늘 하루 훈련을 다 했는지 (훈련장 ★2 → 한 번 더)
   bool get dailyTrainingDone =>
       _training.dailyDay == _today &&
       (!_star(Building.training, 2) || _buildings.trainExtraDay == _today);
@@ -116,13 +116,13 @@ extension TrainingOps on AppController {
     return b;
   }
 
-  /// 연습을 마침: 가렌 부탁 셈(강타 · 방어 태세 · 스킬)과 친해지기 + 묶음 75 #324 연습 기록
+  /// 연습을 마침: 가렌 부탁 셈(강타 · 방어 태세 · 스킬)과 친해지기 + 연습 기록
   Future<PracticeResult> finishPractice(Battle b, {DummyKind kind = DummyKind.normal, Element? element}) async {
     if (b.bashes > 0) await _npcTally(NpcTally.practiceBash);
     if (b.stances > 0) await _npcTally(NpcTally.practiceStance);
     if (b.skillsUsed > 0) await _npcTally(NpcTally.practiceSkill);
     await _npcUse(Npc.garen);
-    // 묶음 75 #325: 연습은 스킬 숙련도 0.2 · 스킬마다 하루 2까지
+    // 연습은 스킬 숙련도 0.2 · 스킬마다 하루 2까지
     var skillFull = false;
     if (!b.skillsCounted) {
       b.skillsCounted = true;
@@ -180,7 +180,7 @@ extension TrainingOps on AppController {
         final got = gifts.isEmpty ? <String>[] : await _applyGifts(gifts);
         await _npcTally(NpcTally.dailyTraining);
         await _npcUse(Npc.garen);
-        // 묶음 45 #231: 가렌 — 하루 훈련 3판을 넘겼을 때
+        // 가렌 — 하루 훈련 3판을 넘겼을 때
         if (n >= 3) await _smallTrigger(Npc.garen);
         _notify();
         return DailyTrainingResult(cleared: n, got: got);
@@ -239,7 +239,7 @@ extension TrainingOps on AppController {
     final p = _pets.byUid(uid);
     await _saveTraining(_training.copyWith(clearPet: true));
     if (p == null) return;
-    // 묶음 54: 훈련장 ★3 → 펫 훈련 효과 조금 더 (숨김)
+    // 훈련장 ★3 → 펫 훈련 효과 조금 더 (숨김)
     await _givePetExp(
         uid,
         _star(Building.training, 3)
@@ -301,7 +301,7 @@ extension TrainingOps on AppController {
               counters: DailyRecord.addCounts(today.counters, {TitleRules.trialCounter: 1})));
         }
         if (n >= 10) await _npcTally(NpcTally.trial10);
-        // 묶음 45 #231: 가렌 — 시련 기록을 넘었을 때
+        // 가렌 — 시련 기록을 넘었을 때
         if (newBest && n > 0) await _smallTrigger(Npc.garen);
         await _npcUse(Npc.garen);
         _notify();

@@ -111,7 +111,7 @@ class _Avatar extends StatelessWidget {
   }
 }
 
-/// 묶음 75 #324: 연습 허수아비 — 가득 찬 금빛 줄 「끝없는 허수아비 ∞」 (맞을 때 살짝 번쩍)
+/// 연습 허수아비 — 가득 찬 금빛 줄 「끝없는 허수아비 ∞」 (맞을 때 살짝 번쩍)
 class _EndlessDummy extends StatelessWidget {
   const _EndlessDummy({required this.beat, this.element});
 
@@ -180,7 +180,7 @@ class _HpColumn extends StatelessWidget {
               Text(note!, style: const TextStyle(color: AppColors.danger, fontSize: 12)),
             ],
             const SizedBox(width: 8),
-            // 묶음 85 #415: 가로 가득 막대 · 숫자는 이름 줄 오른쪽 (넘치면 글자를 줄임)
+            // 가로 가득 막대 · 숫자는 이름 줄 오른쪽 (넘치면 글자를 줄임)
             Expanded(
               child: Align(
                 alignment: Alignment.centerRight,
@@ -213,7 +213,7 @@ Widget _tinted(Color? c, Widget child, {double alpha = 0.32}) => c == null
         colorFilter: ColorFilter.mode(c.withValues(alpha: alpha), BlendMode.srcATop),
         child: child);
 
-/// 상태 이상 (11-11 #81). 그림이 오기 전에는 아이콘.
+/// 상태 이상 . 그림이 오기 전에는 아이콘.
 enum _Status { poison, burn, frozen, dazzle, bound, stance }
 
 extension on _Status {
@@ -274,7 +274,7 @@ class _StatusIcons extends StatelessWidget {
       ]);
 }
 
-/// 배경 위 시간 색감·속성 입자·밤 반딧불 (11-11 #81, 그림 없이 코드로)
+/// 배경 위 시간 색감·속성 입자·밤 반딧불 (그림 없이 코드로)
 class _AmbientPainter extends CustomPainter {
   _AmbientPainter({required this.t, this.element, this.hour});
 
@@ -381,7 +381,7 @@ class _AmbientPainter extends CustomPainter {
       old.hour != hour;
 }
 
-/// 충전 중·잠긴 버튼 그림은 어둡게 (묶음 35)
+/// 충전 중·잠긴 버튼 그림은 어둡게
 Widget _dimmed(bool dim, Widget child) => dim
     ? ColorFiltered(
         colorFilter: const ColorFilter.matrix([
@@ -393,7 +393,7 @@ Widget _dimmed(bool dim, Widget child) => dim
         child: child)
     : child;
 
-/// 묶음 52 #243: 전투 화면 동료 칸 — 얼굴 · 이름 · HP 막대 · 끼운 스킬 버튼(게이지가 차면 누름)
+/// 전투 화면 동료 칸 — 얼굴 · 이름 · HP 막대 · 끼운 스킬 버튼(게이지가 차면 누름)
 class _AllyCard extends StatelessWidget {
   const _AllyCard({super.key, required this.ally, this.look, this.onSkill});
 
@@ -491,7 +491,7 @@ class _AllyCard extends StatelessWidget {
   }
 }
 
-/// 묶음 85 #415: 몬스터 머리 위 이름(수식어 색) · 속성 · HP 막대 · 작은 숫자.
+/// 몬스터 머리 위 이름(수식어 색) · 속성 · HP 막대 · 작은 숫자.
 /// 맞으면 막대가 하얗게 번쩍이고, 줄어든 만큼 흰 자국이 남았다가 따라 줄어든다. 보스는 막대가 더 큼
 class _FoeHud extends StatefulWidget {
   const _FoeHud({

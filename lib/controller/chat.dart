@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 묶음 68 #275: 대화 한 줄
+/// 대화 한 줄
 class ChatLine {
   const ChatLine({required this.id, this.uid, this.name = '', this.title = '', this.level = 0, required this.text, this.kind = 'user', required this.at, this.face = ''});
 
@@ -16,7 +16,7 @@ class ChatLine {
         face: '${j['face'] ?? ''}',
       );
 
-  /// 묶음 75 #335: 말한 사람의 프로필 사진 그림 이름
+  /// 말한 사람의 프로필 사진 그림 이름
   final String face;
 
   final String id;
@@ -49,7 +49,7 @@ class ChatPerson {
         face: '${j['face'] ?? ''}',
       );
 
-  /// 묶음 75 #335: 프로필 사진 그림 이름 (없으면 주인공 얼굴)
+  /// 프로필 사진 그림 이름 (없으면 주인공 얼굴)
   final String face;
 
   final String uid, name, title, look, guild;
@@ -91,12 +91,12 @@ class ChatMe {
     this.firstHello = false,
   });
 
-  /// 묶음 70 #291: 내가 초대한 친구 수 · 보상을 받은 수 (5명까지)
+  /// 내가 초대한 친구 수 · 보상을 받은 수 (5명까지)
   final int invited;
   final int invitePaid;
   final int inviteMax;
 
-  /// 묶음 70 #292: 「세계」에 처음 인사했는지
+  /// 「세계」에 처음 인사했는지
   final bool firstHello;
 
   factory ChatMe.fromJson(Map<String, dynamic> j) => ChatMe(
@@ -154,10 +154,10 @@ extension ChatOps on AppController {
   String? get chatError => _chatError;
   bool get chatOpen => _cloud.signedIn && arcaApi != null && cloudAuth != null;
 
-  /// 묶음 70 #291: 친구 (목록 · 신청 · 초대)는 Lv.8부터
+  /// 친구 (목록 · 신청 · 초대)는 Lv.8부터
   bool get friendsOpen => chatOpen && player.level.level >= ChatRules.friendLevel;
 
-  /// 묶음 70 #292: 「세계」 · 친구 1:1 · 상태 화면 말풍선은 Lv.11부터
+  /// 「세계」 · 친구 1:1 · 상태 화면 말풍선은 Lv.11부터
   bool get worldOpen => chatOpen && player.level.level >= ChatRules.serverLevel;
   List<ChatLine> chatLines(String room) => _chatLines[room] ?? const [];
   bool chatMore(String room) => _chatMoreRooms.contains(room);
@@ -178,7 +178,7 @@ extension ChatOps on AppController {
           'level': player.level.level,
           'title': equippedTitle == null ? '' : TitleRules.info(equippedTitle!).name,
           'look': _profile.look.name,
-          'face': avatarFace, // 묶음 75 #335: 프로필 사진
+          'face': avatarFace, // 프로필 사진
           ...await _socialSteps(),
           'device': await deviceId(),
         },
@@ -274,7 +274,7 @@ extension ChatOps on AppController {
       _notify();
       return false;
     }
-    // 묶음 70 #292: 「세계」 첫 인사 → 숨은 칭호 「첫 인사」 (우편은 서버가)
+    // 「세계」 첫 인사 → 숨은 칭호 「첫 인사」 (우편은 서버가)
     if (j['firstHello'] == true) await _skyTitle(TitleId.firstHello);
     await readChat(room);
     return true;
@@ -295,7 +295,7 @@ extension ChatOps on AppController {
     await _save(today.copyWith(counters: DailyRecord.addCounts(today.counters, {k: 1})));
   }
 
-  /// 묶음 70 #291: 초대 링크로 들어왔으면 (로그인한 뒤) 초대한 사람과 바로 친구.
+  /// 초대 링크로 들어왔으면 (로그인한 뒤) 초대한 사람과 바로 친구.
   /// 로그인 전이면 코드를 남겨 두었다가 로그인하면. 친구가 되면 초대한 사람 이름
   Future<String?> claimInvite() async {
     var code = _pendingFriendCode;
@@ -366,7 +366,7 @@ extension ChatOps on AppController {
     return sendChat(room, ChatRules.partyInviteLine(p.name, p.code));
   }
 
-  /// 묶음 70 #292: 「세계」 안내 (정령과 이별 → 이름 → 쉼터 안내 뒤, 상태 화면에 들어오면 한 번)
+  /// 「세계」 안내 (정령과 이별 → 이름 → 쉼터 안내 뒤, 상태 화면에 들어오면 한 번)
   bool get chatTourPending =>
       _tourHold.contains('chatTour') ||
       player.level.level >= ChatRules.serverLevel &&
@@ -387,7 +387,7 @@ extension ChatOps on AppController {
   /// 첫 펫 (「세계」 안내에서 말하는 펫)
   Pet? get chatTourPet => _pets.firstPet == null ? null : _pets.byUid(_pets.firstPet!);
 
-  /// 묶음 70 #291: Lv.8 친구 장면 (한 번)
+  /// Lv.8 친구 장면 (한 번)
   bool get friendSceneSeen => _village.contains('friendScene');
   Future<void> markFriendScene() => _markVillage(['friendScene']);
 

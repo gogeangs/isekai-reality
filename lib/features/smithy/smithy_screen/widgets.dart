@@ -214,7 +214,7 @@ class _NeedWrap extends StatelessWidget {
             '마석',
             p.manaStones,
             info.manaStones),
-      // 묶음 99 #512: 단계 장비는 금화도
+      // 단계 장비는 금화도
       if (info.gold > 0)
         need(const GameIcon('gold', size: 18, fallback: Icons.monetization_on_rounded), '금화', p.gold, info.gold),
     ]);
@@ -314,7 +314,7 @@ class _RecipeCard extends StatelessWidget {
                         ),
                     ]),
                 Text(
-                    // 묶음 26 #178: 어울리는 직업은 직업이 생긴 뒤에 (지금은 숨김)
+                    // 어울리는 직업은 직업이 생긴 뒤에 (지금은 숨김)
                     '${EquipmentRules.slotLabel(info.slot)} · ${info.statLabel}'
                     '${info.job == null || !LockedJobPanel.jobsVisible ? '' : ' · 어울리는 직업 ${info.job}'}',
                     style: const TextStyle(
@@ -609,7 +609,7 @@ class _FirstToolPanel extends StatelessWidget {
 }
 
 
-/// 묶음 99 #512: 장비 단계 칩 (철 · 은 · 흑철 · 미스릴) — 안 열린 단계는 자물쇠 + 「○막 이야기가 열리면」
+/// 장비 단계 칩 (철 · 은 · 흑철 · 미스릴) — 안 열린 단계는 자물쇠 + 「○막 이야기가 열리면」
 class _TierChip extends StatelessWidget {
   const _TierChip({super.key, required this.tier, required this.open, required this.selected, required this.onTap});
 
@@ -657,7 +657,7 @@ class _TierChip extends StatelessWidget {
       );
 }
 
-/// 묶음 102 #533: 대장간 가공 판 위의 화로 (증류기 · 변환 제단 판과 같은 크기).
+/// 대장간 가공 판 위의 화로 (증류기 · 변환 제단 판과 같은 크기).
 /// 가공이 도는 동안 불이 살짝 밝아짐 (가마솥 반짝과 같은 정도)
 class ForgeStage extends StatefulWidget {
   const ForgeStage({super.key, required this.controller});

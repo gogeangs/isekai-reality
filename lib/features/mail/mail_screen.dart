@@ -16,8 +16,8 @@ import '../smithy/equipment_view.dart' show EquipIcon, equipGradeColor;
 import '../town/bag_sheet.dart' show bagIconAsset;
 import '../town/material_view.dart' show MaterialIcon;
 
-/// 우편함 (11-11 #65, #100): 선물과 편지를 한 목록으로. 물건이 든 편지는 30일 안에 받기,
-/// 받은 뒤 편지는 계속 보관. 필터: 전체 / 공지 (묶음 15 #117: 물건 든 편지는 선물 상자 표시로)
+/// 우편함: 선물과 편지를 한 목록으로. 물건이 든 편지는 30일 안에 받기
+/// 받은 뒤 편지는 계속 보관. 필터: 전체 / 공지 (물건 든 편지는 선물 상자 표시로)
 class MailScreen extends StatefulWidget {
   const MailScreen({super.key, required this.controller});
 
@@ -75,7 +75,7 @@ class _MailScreenState extends State<MailScreen> {
                     cur.equips.isNotEmpty ||
                     cur.taken.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  // 묶음 75 #333: 선물을 그림 칸으로 (받은 것은 흐리게)
+                  // 선물을 그림 칸으로 (받은 것은 흐리게)
                   OrnatePanel(
                     key: const Key('mailGifts'),
                     child: Column(
@@ -121,7 +121,7 @@ class _MailScreenState extends State<MailScreen> {
     );
   }
 
-  /// 묶음 75 #336: 한 쪽 15통 · 지금 쪽
+  /// 한 쪽 15통 · 지금 쪽 (#336)
   static const int perPage = 15;
   int _page = 0;
   final _scroll = ScrollController();
@@ -251,7 +251,7 @@ class _MailScreenState extends State<MailScreen> {
                           style: const TextStyle(color: AppColors.textMuted)),
                     )
                   else
-                    // 큰 금테 판 하나 안에 한 줄씩 (11-11 #88) — 판 안에서만 내려간다
+                    // 큰 금테 판 하나 안에 한 줄씩 — 판 안에서만 내려간다
                     Flexible(
                       child: OrnatePanel(
                         key: const Key('mailList'),
@@ -289,7 +289,7 @@ class _MailScreenState extends State<MailScreen> {
   }
 }
 
-/// 묶음 75 #336: 「‹ 1 2 3 ›」 (지금 쪽 금색, 많으면 「‹ 1 … 4 5 6 … 12 ›」, 누르는 칸 44 이상)
+/// 「‹ 1 2 3 ›」 (지금 쪽 금색, 많으면 「‹ 1 … 4 5 6 … 12 ›」, 누르는 칸 44 이상)
 class MailPager extends StatelessWidget {
   const MailPager(
       {super.key,
@@ -400,7 +400,7 @@ class _MailRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = mail;
     final unread = !m.read;
-    // 11-11 #100: 모두 편지. 공지만 확성기, 물건이 들어 있으면 작은 선물 상자
+    // 모두 편지. 공지만 확성기, 물건이 들어 있으면 작은 선물 상자
     final icon = m.kind == MailKind.notice
         ? Icons.campaign_rounded
         : unread
@@ -420,7 +420,7 @@ class _MailRow extends StatelessWidget {
           SizedBox(
             width: 34,
             child: Stack(clipBehavior: Clip.none, children: [
-              // 묶음 75 #333: 선물 우편은 첫 선물 그림(32) + 여럿이면 「+N」
+              // 선물 우편은 첫 선물 그림(32) + 여럿이면 「+N」
               if (m.hasGifts)
                 KeyedSubtree(
                     key: const Key('mailGiftMark'),
@@ -497,10 +497,10 @@ class _RedDot extends StatelessWidget {
       );
 }
 
-/// 묶음 47 #237: 마을 「길드」는 「조합」으로 이름이 바뀜 — 예전에 받은 편지 글도 새 이름으로
+/// 마을 「길드」는 「조합」으로 이름이 바뀜 — 예전에 받은 편지 글도 새 이름으로
 String mailText(String s) => s.replaceAll('길드', '조합');
 
-/// 묶음 75 #333: 선물 칸 하나 (열쇠 · 개수 · 장비 · 이미 받았는지)
+/// 선물 칸 하나 (열쇠 · 개수 · 장비 · 이미 받았는지)
 class GiftCellData {
   const GiftCellData(this.key, this.count, {this.equip, this.taken = false});
   final String key;
@@ -593,7 +593,7 @@ Widget giftArt(AppController c, GiftCellData g, {double size = 56}) {
   };
 }
 
-/// 묶음 75 #333: 선물 칸 격자 (가방 칸 모양 56 · 한 줄 5칸 · 아래 이름)
+/// 선물 칸 격자 (가방 칸 모양 56 · 한 줄 5칸 · 아래 이름)
 class GiftGrid extends StatelessWidget {
   const GiftGrid({super.key, required this.controller, required this.mail});
 

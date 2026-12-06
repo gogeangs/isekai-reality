@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import '../geo/geo.dart';
 
-/// 장소 종류 (묶음 13 C7): OpenStreetMap 으로 미리 만든 100m 격자
+/// 장소 종류 (C7): OpenStreetMap 으로 미리 만든 100m 격자
 enum LandKind { village, park, forest, water, sea, mountain, city }
 
 /// 장소 종류 격자 (assets/data/place_grid.bin 을 풀어 둔 것).

@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 묶음 65 (2/2) #252 많이 걸은 날: 발자국 경험치 · 열쇠 조각 · 걸음 상자.
+/// (2/2) 많이 걸은 날: 발자국 경험치 · 열쇠 조각 · 걸음 상자.
 /// 혼자 하는 보상이라 서버 확인은 없고, 하루 기록(걸음 · counters)에서 다시 계산한다.
 extension WalkRewardOps on AppController {
   static const _footSeen = 'walkSeen:foot';
@@ -68,13 +68,13 @@ extension WalkRewardOps on AppController {
         for (final (_, t) in chests) {
           if (t > best) best = t;
           final (lo, hi) = WalkRewardRules.chestGold[t];
-          // 묶음 97 #488: 큰 걸음 → 걸음 보상 조금 더
+          // 큰 걸음 → 걸음 보상 조금 더
           final ls = commonLevel(JobSkill.bookLongStride);
           final g = lo + _random.nextInt(hi - lo + 1);
-          // 묶음 99 #513: 장비 「걸음 보상」
+          // 장비 「걸음 보상」
           final wb = (ls > 0 ? JobRules.longStrideBonus(ls) : 0) + gear.exOf(ExtraRules.walk);
           gifts[Wallet.gold] = (gifts[Wallet.gold] ?? 0) + (wb > 0 ? (g * (1 + wb)).round() : g);
-          // 묶음 97 #488: 첫 걸음 상자에 낡은 책장
+          // 첫 걸음 상자에 낡은 책장
           if (t == 0) gifts[MaterialId.oldPage.name] = (gifts[MaterialId.oldPage.name] ?? 0) + BookDropRules.stepPages;
           for (var i = 0; i < WalkRewardRules.chestMats[t]; i++) {
             final m = _chestMaterial();

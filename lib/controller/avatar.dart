@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 묶음 75 #335: 프로필 사진 고르기 (1단계 · 게임 속 그림에서)
+/// 프로필 사진 고르기 (1단계 · 게임 속 그림에서)
 enum AvatarTab {
   hero('주인공'),
   pet('펫'),

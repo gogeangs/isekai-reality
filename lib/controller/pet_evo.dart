@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 묶음 92 #459: 진화 갈래 하나의 비용 (가진 수 / 필요 수)
+/// 진화 갈래 하나의 비용 (가진 수 / 필요 수)
 class EvoCost {
   const EvoCost({required this.stones, required this.gems, this.gem});
 
@@ -18,7 +18,7 @@ class EvoCost {
   bool get ok => stoneOk && gemOk;
 }
 
-/// 묶음 92 #459: 펫 진화 (일반 · 희귀 12종, Lv.20에 두 갈래 중 하나, 한 번 고르면 끝)
+/// 펫 진화 (일반 · 희귀 12종, Lv.20에 두 갈래 중 하나, 한 번 고르면 끝)
 extension PetEvoOps on AppController {
   static const List<MaterialId> _allGems = [
     MaterialId.gemFire,
@@ -91,7 +91,7 @@ extension PetEvoOps on AppController {
         return true;
       });
 
-  /// 묶음 92 #459: 진화의 돌을 얻는다 (가방 넣기 규칙 그대로 — 가득하면 우편함). 얻었으면 true
+  /// 진화의 돌을 얻는다 (가방 넣기 규칙 그대로 — 가득하면 우편함). 얻었으면 true
   Future<bool> _giveEvoStone(String title) async {
     await _admitBag({MaterialId.evoStone.name: 1}, title: title);
     return true;

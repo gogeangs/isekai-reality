@@ -13,7 +13,7 @@ import '../town/material_view.dart';
 import '../../data/sound/bgm.dart';
 import 'pet_art.dart';
 
-/// 묶음 92 #459: 진화 갈래 속성 이름 (현자 갈래는 「현자」)
+/// 진화 갈래 속성 이름 (현자 갈래는 「현자」)
 String evoTag(PetEvo e) => e.element?.label ?? '현자';
 
 /// 「진화하기」 → 두 갈래 카드(SE는 위아래) → 「이 모습으로 진화」 → 확인 창 → 연출
@@ -208,7 +208,7 @@ class _EvoCard extends StatelessWidget {
               gem == null ? '속성 보석 (아무거나)' : Materials.info(gem).name,
               cost.gems,
               PetRules.evoGems),
-          // 묶음 93 #466: 보석이 모자라면 얻는 곳
+          // 보석이 모자라면 얻는 곳
           if (!cost.gemOk)
             Padding(
               padding: const EdgeInsets.only(top: 3),
@@ -244,7 +244,7 @@ class _PetEvolveSceneState extends State<PetEvolveScene> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.story);
     if (widget.at != null) {
       _a.value = widget.at!;
     } else {
@@ -255,7 +255,7 @@ class _PetEvolveSceneState extends State<PetEvolveScene> with SingleTickerProvid
   @override
   void dispose() {
     _a.dispose();
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 

@@ -26,12 +26,12 @@ String harvestReason(HarvestCheck c) => switch (c) {
 String _left(Duration d) =>
     d.inMinutes >= 60 ? '${d.inHours}시간 ${d.inMinutes % 60}분' : '${d.inMinutes + 1}분';
 
-/// 지도에서 채집 자리를 눌렀을 때 (11-11 #56)
+/// 지도에서 채집 자리를 눌렀을 때
 Future<void> showHarvestSheet(
     BuildContext context, AppController c, HarvestSpot spot) async {
-  // 묶음 31: 길 찾기 보물 상자 (도구 없이 연다)
+  // 길 찾기 보물 상자 (도구 없이 연다)
   if (c.isTreasure(spot)) return _showTreasure(context, c, spot);
-  // 묶음 20 #4: 새로 시작한 사람은 채집 도구를 만들어야 채집할 수 있다
+  // 새로 시작한 사람은 채집 도구를 만들어야 채집할 수 있다
   if (c.harvestNeedsTool) {
     final name = HarvestRules.toolName(spot.info.tool);
     showTopNotice(context, '${josa(name, '이/가')} 필요해요. 대장간에서 만들 수 있어요',
@@ -61,13 +61,13 @@ class HarvestSheet extends StatelessWidget {
     showTopNotice(context, grade == HarvestGrade.quick
             ? '채집했어요! $line'
             : '${gradeLabel(grade)} $line');
-    // 고대 유물: 옛 이야기 한 조각 (11-11 #83)
+    // 고대 유물: 옛 이야기 한 조각
     final lore = c.lastRelicLore;
     if (spot.kind == HarvestKind.relic && lore != null) {
       showTopNotice(context, '옛 이야기 · $lore',
           icon: Icons.menu_book_rounded, duration: const Duration(seconds: 6));
     }
-    // 묶음 28 #181: 고대 유물 예언 조각 (처음 세 번)
+    // 고대 유물 예언 조각 (처음 세 번)
     final piece = c.takeProphecy();
     if (piece != null && context.mounted) {
       await showProphecy(context, piece);
@@ -131,7 +131,7 @@ class HarvestSheet extends StatelessWidget {
                     ),
                   ]),
                   const SizedBox(height: 14),
-                  // 묶음 30 #55: 풍요의 손길 · 발굴
+                  // 풍요의 손길 · 발굴
                   JobSkillBar(controller: c, places: [
                     spot.kind == HarvestKind.relic
                         ? SkillPlace.relic
@@ -177,7 +177,7 @@ class HarvestSheet extends StatelessWidget {
                                             sound: c.sound,
                                             onStart: () =>
                                                 c.markHarvestGameSeen(spot.kind),
-                                            // 묶음 46: 결과 연출에서 받은 재료를 보여 주려고 화면 안에서 채집을 마친다
+                                            // 결과 연출에서 받은 재료를 보여 주려고 화면 안에서 채집을 마친다
                                             resolve: (p) => c.harvestAt(
                                                 spot, p.grade,
                                                 rare: p.rare),
@@ -208,7 +208,7 @@ class HarvestSheet extends StatelessWidget {
       );
 }
 
-/// 채집 도구 목록·수리·등급·속성 — 묶음 70 #302: 다섯 가지 모두 대장간 「수리」 탭
+/// 채집 도구 목록·수리·등급·속성 — 다섯 가지 모두 대장간 「수리」 탭
 class ToolRepairPanel extends StatelessWidget {
   const ToolRepairPanel({super.key, required this.controller});
 
@@ -258,7 +258,7 @@ class ToolRepairPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 묶음 20 #157: 채집이 열리기 전(새로 시작한 사람은 첫 도구를 만들기 전)에는 숨김
+    // 채집이 열리기 전(새로 시작한 사람은 첫 도구를 만들기 전)에는 숨김
     if (!controller.featureOpen(Feature.harvest) ||
         !controller.harvestToolsReady) {
       return const SizedBox.shrink();
@@ -267,7 +267,7 @@ class ToolRepairPanel extends StatelessWidget {
     const tools = HarvestTool.values;
     return OrnatePanel(
       key: const Key('toolRepairPanel'),
-      // 묶음 71: 어두운 판 위에서도 또렷하게 (금빛 글자 · 못 누르면 흐린 글자)
+      // 어두운 판 위에서도 또렷하게 (금빛 글자 · 못 누르면 흐린 글자)
       child: TextButtonTheme(
         data: TextButtonThemeData(
           style: ButtonStyle(
@@ -353,7 +353,7 @@ class ToolRepairPanel extends StatelessWidget {
 }
 
 
-/// 예언 조각 (묶음 28 #181): 양피지가 펼쳐지고 → 글귀 → 정령 한마디
+/// 예언 조각: 양피지가 펼쳐지고 → 글귀 → 정령 한마디
 Future<void> showProphecy(BuildContext context, int index) =>
     showDialog<void>(
       context: context,
@@ -461,7 +461,7 @@ Future<void> _showTreasure(
               final p = c.lastPoint;
               final near = p != null &&
                   spot.point.distanceTo(p) <= HarvestRules.reachM;
-              // 묶음 58: 등불을 켠 3막 지역 재료
+              // 등불을 켠 3막 지역 재료
               final reg = c.regionOfSpot(spot);
               final title = reg == null ? '숨은 보물 상자' : '${Act3Rules.region(reg.region).name}의 재료';
               final sub = reg == null

@@ -1,16 +1,16 @@
 part of '../app_controller.dart';
 
-/// 설정·불씨 색 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 설정·불씨 색 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension SettingsOps on AppController {
 
-  // ───────────────────────────────────────────── 불씨 색 (11-11 묶음 13: 날씨 기능은 뺐다. 기기 시간만)
+  // ───────────────────────────────────────────── 불씨 색 (11-11: 날씨 기능은 뺐다. 기기 시간만)
 
   /// 불씨 빛 색 (낮 황금, 밤 보라)
   BulssiMood get bulssiMood => BulssiMoods.of(now: _clock());
   int get renameCost => _profile.renames == 0 ? 0 : AppController.renameGold;
 
-  /// 이미 쓰는 이름인지 (11-11 #72): 마을 사람·정령·펫 이름과 겹치면 안 된다.
-  /// (다른 모험가와의 중복 확인은 서버가 생기면 #49에서 더한다)
+  /// 이미 쓰는 이름인지: 마을 사람·정령·펫 이름과 겹치면 안 된다.
+  /// (다른 모험가와의 중복 확인은 서버가 생기면 에서 더한다)
   bool nameTaken(String name) {
     final n = name.trim();
     if (n.isEmpty) return false;
@@ -19,7 +19,7 @@ extension SettingsOps on AppController {
       MailRules.mina,
       MailRules.dorgun,
       MailRules.eliel,
-      // 묶음 35: 마을 사람 7명
+      // 마을 사람 7명
       for (final n in VillageRules.npcs) n.name,
       _profile.spiritName,
       for (final p in _pets.pets) p.name,
@@ -43,7 +43,7 @@ extension SettingsOps on AppController {
     return true;
   });
 
-  // 정령 이름·종류는 각성 때 정하면 바꿀 수 없다 (11-11 #53)
+  // 정령 이름·종류는 각성 때 정하면 바꿀 수 없다
 
   /// 테스트 결과 모으기용 하루별 기록 (CSV). 위치 좌표·이름은 넣지 않는다.
   String exportRecordsCsv() {
@@ -74,11 +74,11 @@ extension SettingsOps on AppController {
     return b.toString();
   }
 
-  /// 묶음 97 #486: 레벨 곡선을 바꾸기 전 계정 — 켤 때 한 번만, 예전 표의 레벨 · 그 레벨 안 진행 비율을 지키도록
+  /// 레벨 곡선을 바꾸기 전 계정 — 켤 때 한 번만, 예전 표의 레벨 · 그 레벨 안 진행 비율을 지키도록
   /// 새 표와의 차이를 오늘 기록에 더해 둔다 (배율 없이). 레벨 · 스킬 포인트 · 3막 진행은 그대로
   Future<void> _migrateLevel97() => _migrateCurve(AppController._level97Key, 97, LevelRules.fixKey);
 
-  /// 묶음 98 #502: 0.04 표 → 0.06 표 (켤 때 한 번, 'level97'과 따로)
+  /// 0.04 표 → 0.06 표 (켤 때 한 번, 'level97'과 따로)
   Future<void> _migrateLevel98() => _migrateCurve(AppController._level98Key, 98, LevelRules.fixKey98);
 
   /// 레벨 표를 [curve] 차례로 옮김 — 앞 표의 레벨 · 진행 비율 그대로 (그날 기록 [key]에 더함)

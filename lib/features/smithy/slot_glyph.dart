@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/rules/rules.dart';
 
-/// 장비 칸 아이콘 (11-11 #98): 게임풍 모양 (검·가죽 장갑·반지·투구·가슴 갑옷·부츠).
+/// 장비 칸 아이콘: 게임풍 모양 (검·가죽 장갑·반지·투구·가슴 갑옷·부츠).
 /// 그림(slot_<부위>.png)이 들어오면 그것을 쓰고, 없으면 선으로 그린다.
 /// 색·밝기는 부르는 쪽이 정한다 (빈 칸은 예전과 같은 흐린 색).
 class SlotGlyph extends StatelessWidget {

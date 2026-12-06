@@ -1,4 +1,4 @@
-/// 묶음 75 #335: 그림이 있는 칭호 배지 (assets/images/title_*.webp). 그림을 더하면 여기에도 더한다
+/// 그림이 있는 칭호 배지 (assets/images/title_*.webp). 그림을 더하면 여기에도 더한다
 /// (test/batch75_test 가 파일과 맞는지 살핀다)
 const Set<String> kTitleArt = {
   'title_alchemyAdept',

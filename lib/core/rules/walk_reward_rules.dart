@@ -1,6 +1,6 @@
-/// 묶음 65 (2/2) #252 많이 걸은 날 · #254 높은 레벨 경험치 (숫자는 화면에 안 보임)
+/// (2/2) 많이 걸은 날 · 높은 레벨 경험치 (숫자는 화면에 안 보임)
 ///
-/// 1만 보를 넘긴 걸음에도 보상(열쇠는 하루 4개 = 1만 보까지). 묶음 69: 날짜 기준 없이 모든 기록에.
+/// 1만 보를 넘긴 걸음에도 보상(열쇠는 하루 4개 = 1만 보까지). 날짜 기준 없이 모든 기록에.
 class WalkRewardRules {
   WalkRewardRules._();
 
@@ -66,7 +66,7 @@ class WalkRewardRules {
   /// 은 · 금 상자에 가끔 돋보기 · 물약 (숨김)
   static const List<double> chestItemChance = [0, 0.35, 0.7];
 
-  // ───────────── #254 높은 레벨 경험치
+  // ───────────── 높은 레벨 경험치
 
   /// Lv.21부터 모든 경험치 × (1 + 0.03 × (레벨 − 21))
   static const int highFrom = 21;
@@ -74,7 +74,7 @@ class WalkRewardRules {
 
   static double levelMult(int level) => level <= highFrom ? 1 : 1 + highStep * (level - highFrom);
 
-  // ───────────── 묶음 66 #265 몬스터 사냥 경험치 (잡는 순간의 레벨)
+  // ───────────── 몬스터 사냥 경험치 (잡는 순간의 레벨)
 
   /// 몬스터 처치 경험치 × (1 + 0.05 × (레벨 − 1)), 마지막에 반올림 (숨은 값)
   static const double huntStep = 0.05;

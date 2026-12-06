@@ -19,6 +19,14 @@ on:
         description: "실제 광고 단위 쓰기 (출시 빌드만 켜기. 끄면 Google 시험 광고)"
         type: boolean
         default: false
+      runner:
+        description: "Mac 서버 (비우면 저장소 변수 IOS_RUNNER, 없으면 macos-latest)"
+        type: string
+        default: ""
+      xcode:
+        description: "Xcode 버전 앞자리 (예: 27. 비우면 저장소 변수 IOS_XCODE, 없으면 서버 기본)"
+        type: string
+        default: ""
   push:
     branches: [main]
     paths:
@@ -38,7 +46,8 @@ concurrency:
 
 jobs:
   testflight:
-    runs-on: macos-latest
+    # #539: 2027년 4월부터 iOS 27 SDK(Xcode 27) 이상이 필요 — 서버 · Xcode 를 고를 수 있게
+    runs-on: ${{ inputs.runner || vars.IOS_RUNNER || 'macos-latest' }}
     timeout-minutes: 60
     env:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -105,6 +114,25 @@ jobs:
             git merge --abort || true
             echo "::warning::그림 합치기 충돌. 이번 빌드는 그림 없이 진행합니다."
           fi
+
+      - name: Xcode 고르기
+        if: steps.check.outputs.ready == 'true'
+        shell: bash
+        env:
+          WANT: ${{ inputs.xcode || vars.IOS_XCODE || '' }}
+        run: |
+          sw_vers || true
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          if [ -n "$WANT" ]; then
+            pick=$(ls -d /Applications/Xcode_${WANT}*.app 2>/dev/null | grep -viE "beta|rc" | sort -V | tail -1)
+            [ -z "$pick" ] && pick=$(ls -d /Applications/Xcode_${WANT}*.app 2>/dev/null | sort -V | tail -1)
+            if [ -z "$pick" ]; then
+              echo "::error::Xcode ${WANT} 이 이 서버에 없어요."; exit 1
+            fi
+            sudo xcode-select -s "$pick/Contents/Developer"
+          fi
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
 
       - uses: subosito/flutter-action@v2
         if: steps.check.outputs.ready == 'true'

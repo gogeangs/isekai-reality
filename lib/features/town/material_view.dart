@@ -67,7 +67,7 @@ class MaterialIcon extends StatelessWidget {
         MaterialId.manaOre => Icons.diamond_rounded,
         MaterialId.sturdyKnot => Icons.forest_rounded,
         MaterialId.riverPearl => Icons.circle_rounded,
-        // 속성 마석 (11-11 #74): 마석 모양
+        // 속성 마석: 마석 모양
         MaterialId.stoneFire ||
         MaterialId.stoneWater ||
         MaterialId.stoneWind ||
@@ -79,7 +79,7 @@ class MaterialIcon extends StatelessWidget {
         MaterialId.stoneMetal ||
         MaterialId.stonePoison =>
           Icons.hexagon_rounded,
-        // 보스 전용 재료 (11-11 #75)
+        // 보스 전용 재료
         MaterialId.bossWardenHeart => Icons.favorite_rounded,
         MaterialId.bossKingOrb => Icons.local_fire_department_rounded,
         MaterialId.bossFrostFang => Icons.ac_unit_rounded,
@@ -87,7 +87,7 @@ class MaterialIcon extends StatelessWidget {
         MaterialId.bossQueenWing => Icons.dark_mode_rounded,
         MaterialId.bossThunderFeather => Icons.bolt_rounded,
         MaterialId.bossShard => Icons.extension_rounded,
-        // 11-11 #83 채집 2
+        // 채집 2
         MaterialId.shadeMushroom ||
         MaterialId.poisonMushroom ||
         MaterialId.moonMushroom =>
@@ -171,7 +171,7 @@ class MaterialIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final info = Materials.info(id);
-    // 묶음 98 #501: 희귀 스킬북 — 스킬북 그림 위에 보라 · 금 테두리
+    // 희귀 스킬북 — 스킬북 그림 위에 보라 · 금 테두리
     if (JobRules.isRareBookItem(id)) {
       return SizedBox(
         width: size,
@@ -328,7 +328,7 @@ class MaterialGrid extends StatelessWidget {
   }
 }
 
-/// 보상 칸 (11-11 #51): 전투·던전·원정 결과가 같이 쓴다.
+/// 보상 칸: 전투·던전·원정 결과가 같이 쓴다.
 /// 네모 칸 안에 그림, 아래에 이름과 개수. [showExp] 이면 경험치 칸도.
 class RewardItems extends StatelessWidget {
   const RewardItems(
@@ -337,7 +337,7 @@ class RewardItems extends StatelessWidget {
   final HuntReward reward;
   final bool showExp;
 
-  /// 묶음 73 #310: 광고로 더 받은 몫 — 칸마다 ×2 도장, 숫자가 [progress](0~1)만큼 늘어남
+  /// 광고로 더 받은 몫 — 칸마다 ×2 도장, 숫자가 [progress](0~1)만큼 늘어남
   final HuntReward? plus;
   final double progress;
 
@@ -456,7 +456,7 @@ class RewardItems extends StatelessWidget {
   }
 }
 
-/// 얻은 것 한 줄 (묶음 33 #203): 넘치면 옆으로 넘기고, 누르면 이름
+/// 얻은 것 한 줄: 넘치면 옆으로 넘기고, 누르면 이름
 class RewardStrip extends StatelessWidget {
   const RewardStrip({super.key, required this.reward});
 

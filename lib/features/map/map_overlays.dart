@@ -1,9 +1,9 @@
 part of 'map_screen.dart';
 
-// 지도 위에 얹는 것들 (묶음 21: map_screen 에서 나눔): 정령 배지, 물약 줄, 던전 줄,
+// 지도 위에 얹는 것들 (map_screen 에서 나눔): 정령 배지, 물약 줄, 던전 줄
 // 발견·몬스터 카드, 지도 키가 없을 때 요약, 원정 목록, 돋보기 버튼
 
-/// 지도 구석 정령 말풍선 (묶음 16 #126). 말이 바뀌면 다시 나오고, 잠시 뒤 접힌다.
+/// 지도 구석 정령 말풍선 . 말이 바뀌면 다시 나오고, 잠시 뒤 접힌다.
 /// 누르면 바로 접는다.
 class _SpiritCorner extends StatefulWidget {
   const _SpiritCorner({required this.controller});
@@ -18,11 +18,11 @@ class _SpiritCornerState extends State<_SpiritCorner> {
   String _current() {
     final c = widget.controller;
     final p = c.player;
-    // 묶음 25 #166: 원정 중이면 원정 대사가 먼저 (HP 30% 아래 경고만 그보다 앞)
+    // 원정 중이면 원정 대사가 먼저 (HP 30% 아래 경고만 그보다 앞)
     final low = c.maxHp > 0 && c.hp / c.maxHp < 0.3;
     final away = low ? null : c.expeditionTalk;
     if (away != null) return away;
-    // 묶음 27 #176: 숙련도 대사 (단계가 오를 때 · 가끔 성향)
+    // 숙련도 대사 (단계가 오를 때 · 가끔 성향)
     final mastery = low ? null : c.masteryTalk;
     if (mastery != null) return mastery;
     return c.statusLifeLine ??
@@ -39,7 +39,7 @@ class _SpiritCornerState extends State<_SpiritCorner> {
 
   @override
   Widget build(BuildContext context) {
-    // 묶음 20 #158: 금테 배지 + 오른쪽 말풍선 (꼬리는 배지 쪽). 폭은 우편·설정 버튼 앞까지
+    // 금테 배지 + 오른쪽 말풍선 (꼬리는 배지 쪽). 폭은 우편·설정 버튼 앞까지
     final w = MediaQuery.sizeOf(context).width;
     final c = widget.controller;
     final rush = c.rushableExpedition;
@@ -53,7 +53,7 @@ class _SpiritCornerState extends State<_SpiritCorner> {
   }
 }
 
-/// 묶음 77 #354: 지도 오른쪽 「기력 ○ / ○」 칩 · 누르면 기력 막대 (+ 직업 각성 뒤 지도 스킬)
+/// 지도 오른쪽 「기력 ○ / ○」 칩 · 누르면 기력 막대 (+ 직업 각성 뒤 지도 스킬)
 class _JobMapButton extends StatelessWidget {
   const _JobMapButton({required this.controller});
 
@@ -149,7 +149,7 @@ class _JobMapButton extends StatelessWidget {
   }
 }
 
-/// 지금 걸린 물약 (11-11 #76): 작은 아이콘 + 남은 시간·전투·걸음
+/// 지금 걸린 물약: 작은 아이콘 + 남은 시간·전투·걸음
 class _BuffBar extends StatelessWidget {
   const _BuffBar({required this.controller, required this.buffs});
 
@@ -164,7 +164,7 @@ class _BuffBar extends StatelessWidget {
           runSpacing: 4,
           alignment: WrapAlignment.center,
           children: [
-            // 지친 상태 (11-11 #75): 패배 뒤 1시간, 여관에서 쉬면 풀림
+            // 지친 상태: 패배 뒤 1시간, 여관에서 쉬면 풀림
             if (controller.tired) TiredBadge(controller: controller),
             for (final b in buffs)
               Container(
@@ -192,7 +192,7 @@ class _BuffBar extends StatelessWidget {
       );
 }
 
-/// 「지친 상태」 표시 (11-11 #75). 누르면 정령(펫)의 한마디.
+/// 「지친 상태」 표시 . 누르면 정령(펫)의 한마디.
 class TiredBadge extends StatelessWidget {
   const TiredBadge({super.key, required this.controller});
 
@@ -222,7 +222,7 @@ class TiredBadge extends StatelessWidget {
       );
 }
 
-/// 지도 아래 던전 띠: 열쇠 · 게이지 · [던전 열기] (11-11 #68)
+/// 지도 아래 던전 띠: 열쇠 · 게이지 · [던전 열기]
 class DungeonStrip extends StatelessWidget {
   const DungeonStrip({super.key, required this.gauge, this.onOpen});
 
@@ -246,7 +246,7 @@ class DungeonStrip extends StatelessWidget {
             key: const Key('stripKeys'),
             style: const TextStyle(
                 color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w700)),
-        // 묶음 65 #252: 열쇠 조각 (두 개가 모이면 열쇠)
+        // 열쇠 조각 (두 개가 모이면 열쇠)
         if (gauge.shards > 0) ...[
           const SizedBox(width: 6),
           Image.asset('assets/images/item_keyShard.webp',
@@ -303,7 +303,7 @@ class DungeonStrip extends StatelessWidget {
   }
 }
 
-/// 묶음 87 #436: 던전 띠 위 「문 앞 · 잿빛 군주」 금색 한 줄 + 빨간 점 (본체를 쓰러뜨리면 사라짐)
+/// 던전 띠 위 「문 앞 · 잿빛 군주」 금색 한 줄 + 빨간 점 (본체를 쓰러뜨리면 사라짐)
 class KingGateLine extends StatelessWidget {
   const KingGateLine({super.key, required this.onTap});
 
@@ -506,7 +506,7 @@ class _ExpeditionList extends StatelessWidget {
                     color: AppColors.gold),
                 onTap: () => showSpawnSheet(context, c, s),
               ),
-            // 채집 자리 (11-11 #56): 가까운 3곳
+            // 채집 자리: 가까운 3곳
             for (final h in (c.harvestSpots.toList()
                   ..sort((a, b) => a.point
                       .distanceTo(c.lastPoint ?? a.point)
@@ -533,8 +533,8 @@ class _ExpeditionList extends StatelessWidget {
   }
 }
 
-/// 지도 돋보기 버튼 (묶음 19 #154): 오늘 무료 감정이 남아 있으면 금빛 점
-/// 묶음 52 #243: 3막 「여정」 버튼 (다리 너머 지역 화면으로)
+/// 지도 돋보기 버튼: 오늘 무료 감정이 남아 있으면 금빛 점
+/// 3막 「여정」 버튼 (다리 너머 지역 화면으로)
 class _JourneyButton extends StatelessWidget {
   const _JourneyButton({required this.controller});
 

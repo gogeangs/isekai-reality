@@ -7,7 +7,7 @@ import 'harvest_rules.dart';
 import 'mastery_rules.dart';
 import 'materials.dart';
 
-/// 직업 전용 규칙 (11-11 #74). 직업 각성(#55)이 생기기 전에는 데이터만 있고
+/// 직업 전용 규칙 . 직업 각성이 생기기 전에는 데이터만 있고
 /// 화면에는 「직업 각성 뒤 열림」으로 잠가 둔다.
 
 /// 연금술사 숙련도 단계
@@ -60,8 +60,6 @@ class AlchemistRules {
   static const int convertPoints = 1;
   static const int bestBonusPoints = 2;
 
-  static const int homunculusChangeStones = 3;
-
   static const List<AlchemistAbilityInfo> abilities = [
     AlchemistAbilityInfo(AlchemistAbility.recipeSave, '순서 기록·레시피 저장', 15,
         AlchemistRank.apprentice),
@@ -75,23 +73,10 @@ class AlchemistRules {
         '대가 물약 (부활 물약 · 경험의 영약)', 40, AlchemistRank.master),
   ];
 
-  static AlchemistRank rankOf(int points) {
-    var r = AlchemistRank.apprentice;
-    for (final x in AlchemistRank.values) {
-      if (points >= x.need) r = x;
-    }
-    return r;
-  }
 
-  /// 호문쿨루스에게 속성 마석을 먹였을 때 생기는 속성 (바꾸려면 3개)
-  static Element? homunculusElement(Element? now, Element fed, int count) {
-    if (now == null) return count >= 1 ? fed : null;
-    if (now == fed) return now;
-    return count >= homunculusChangeStones ? fed : now;
-  }
 }
 
-/// 대장간 장비 속성 작업 (11-11 #74, 확정본)
+/// 대장간 장비 속성 작업 (확정본)
 enum SmithAction { apply, change, extract, upgrade }
 
 extension SmithActionLabel on SmithAction {
@@ -148,9 +133,9 @@ class SmithRules {
   static const String failLine = '망치질이 빗나갔어요. 코어는 돌려드릴게요.';
 }
 
-// ═════════════════════════════ 직업 각성 (묶음 30 #55 · 묶음 31 #193~#198)
+// ═════════════════════════════ 직업 각성 (~)
 //
-// Lv.15에 숨은 숙련도(#176)를 바탕으로 직업을 고른다. 직업마다 저절로 되는 고유 기술
+// Lv.15에 숨은 숙련도를 바탕으로 직업을 고른다. 직업마다 저절로 되는 고유 기술
 // 하나 + 스킬 트리(기본 ①→②·③→④, 복합·숨은 ①→②). ①은 공격 스킬(직업을 얻으면 열림),
 // 나머지는 Lv.15부터 레벨마다 2점씩 받는 스킬 포인트로 연다·강화한다(Lv.1~3).
 // 숙련도 단계마다 숙련 스킬(패시브 24 · 액티브 8)이 생긴다. 화면에 배수·%·확률 없음.
@@ -162,18 +147,18 @@ enum JobId {
   herbalist,
   alchemist,
   warrior,
-  // 묶음 102 #530: 탐험가 · 감정사 지움 (저장된 이름은 읽을 때 무시 → 각성 전으로)
+  // 탐험가 · 감정사 지움 (저장된 이름은 읽을 때 무시 → 각성 전으로)
   tamer,
   merchant,
   // 복합
-  // 묶음 102 #530 · 103 #535: 은퇴 직업(무기 장인 · 룬 대장장이 · 치유사 · 사냥꾼 · 마수 기사 · 물약 상인 등)은 지움
+  // 103 은퇴 직업(무기 장인 · 룬 대장장이 · 치유사 · 사냥꾼 · 마수 기사 · 물약 상인 등)은 지움
   adventurer,
   // 숨은
   nightWalker,
   gateHeir,
   ashHunter,
   allCrafter,
-  // 묶음 57 #249: 새 전투 직업 (궁수 = 옛 사냥꾼 · 사제 = 옛 치유사 · 기사 = 옛 마수 기사 자리)
+  // 새 전투 직업 (궁수 = 옛 사냥꾼 · 사제 = 옛 치유사 · 기사 = 옛 마수 기사 자리)
   archer,
   mage,
   priest,
@@ -181,7 +166,7 @@ enum JobId {
   knight,
 }
 
-enum JobKind { basic, complex, hidden }
+enum JobKind { basic, hidden }
 
 /// 직업 스킬을 쓰는 곳
 enum SkillPlace {
@@ -200,11 +185,11 @@ enum SkillPlace {
   expeditionSend,
   anywhere,
 
-  /// 묶음 86 #425: 공용 생활 스킬 (늘 켜짐 · 누르는 곳 없음)
+  /// 공용 생활 스킬 (늘 켜짐 · 누르는 곳 없음)
   passive,
 }
 
-/// 직업 스킬 (이름은 저장 키. 묶음 30 스킬 이름은 그대로 두고 더한다)
+/// 직업 스킬 (이름은 저장 키. 스킬 이름은 그대로 두고 더한다)
 enum JobSkill {
   // 대장장이
   hotHammer, focusForge, masterTouch, quickRepair,
@@ -214,7 +199,7 @@ enum JobSkill {
   potionThrow, quickBrew, recipeHunch, instantBrew,
   // 전사
   rush, ironWall, warCry, drill,
-  // (묶음 102 #530: 탐험가 · 감정사 스킬 지움)
+  // (탐험가 · 감정사 스킬 지움)
   // 조련사
   chargeOrder, cheer, snackPouch, eggWarm,
   // 상인
@@ -229,14 +214,14 @@ enum JobSkill {
   jointAttack, runTogether,
   windBlade,
   poisonFlask, specialSale,
-  // 묶음 77 #346: 공격형 숨은 이명 전용
+  // 공격형 숨은 이명 전용
   spellbladeSlash,
   // 숨은
   shadowSlash, moonWalk,
   gatekeeperLight, lightResonance,
   ashPurge, ashTrack,
   artisanCombo, artisanIntuition,
-  // 묶음 57 #249: 새 스킬 32
+  // 새 스킬 32
   cleave, lastStand, // 전사
   rapidShot, trapArrow, starfallArrow, // 궁수
   elementBolt, manaShield, elementBurst, grandMagic, manaSense, // 마법사
@@ -245,10 +230,10 @@ enum JobSkill {
   shieldBash, guard, taunt, lanceCharge, paladinOath, // 기사
   anvilDrop, acidFlask, pollenCloud, scaleWeight, whistleSignal, // 생산 두 번째 공격
   sproutCare, // 채집가
-  // 묶음 86 #425: 조합 스킬북 공용 스킬 8
+  // 조합 스킬북 공용 스킬 8
   bookFirstAid, bookDoubleSlash, bookPurify, bookAimCrit, // 전투
   bookQuickStep, bookGatherKnack, bookHaggle, bookSturdy, // 생활 (늘 켜짐)
-  // 묶음 97 #488: 새 보통 책 6 (패시브) · 희귀 책 6 (유성 베기만 액티브)
+  // 새 보통 책 6 (패시브) · 희귀 책 6 (유성 베기만 액티브)
   bookCalmMind, bookLongStride, bookSturdyShield, bookCareful, bookCounter, bookPacking,
   bookMeteor, bookGuardOath, bookShadowStep, bookLuckyHand, bookWindRide, bookEarthBreath,
 }
@@ -267,7 +252,7 @@ enum SkillMode {
   /// 전투 화면 버튼
   battle,
 
-  /// 묶음 86 #425: 늘 켜짐 (공용 생활 스킬)
+  /// 늘 켜짐 (공용 생활 스킬)
   passive,
 }
 
@@ -311,11 +296,11 @@ class JobInfo {
   final List<JobSkill> skills;
 
 
-  /// 묶음 76 #341: 이 직업 스킬이 세지는 스탯 (한 곳에서: [JobRules.mainStat])
+  /// 이 직업 스킬이 세지는 스탯 (한 곳에서: [JobRules.mainStat])
   StatKind get mainStat => JobRules.mainStat(id);
 }
 
-/// 숙련 스킬 (#197): 큰 숙련도 8가지 × 단계 4개. 익숙한·능숙한·장인은 패시브,
+/// 숙련 스킬: 큰 숙련도 8가지 × 단계 4개. 익숙한·능숙한·장인은 패시브
 /// 숙련된은 액티브 공격(MP 없이 몇 턴마다)
 class MasterySkillInfo {
   const MasterySkillInfo(this.mastery, this.stage, this.name, this.text,
@@ -345,15 +330,15 @@ class JobRules {
   static const double subTrait = 0.5;
   static const double apprenticeTrait = 0.5;
 
-  // ───────────── 스킬 포인트·레벨 (#195·#196, 숨은 값)
+  // ───────────── 스킬 포인트·레벨 (숨은 값)
 
-  /// 묶음 86 #431: 한 주머니 — Lv.15부터 레벨이 오를 때마다 포인트 (Lv.15 = 첫 몫). 주 · 보조 · 직업 숙련 · 공용 스킬에 나눠 씀
-  /// 묶음 93 #464: 3 → 2점
+  /// 한 주머니 — Lv.15부터 레벨이 오를 때마다 포인트 (Lv.15 = 첫 몫). 주 · 보조 · 직업 숙련 · 공용 스킬에 나눠 씀
+  /// 3 → 2점
   static int pointsFor(int level) =>
       level >= awakenLevel ? pointsPerLevel * (level - awakenLevel + 1) : 0;
   static const int pointsPerLevel = 2;
 
-  /// 묶음 93 #464: 그 단계로 올리는 데 드는 포인트 (1~3단계 1점 · 4 · 5단계 2점 → 스킬 하나 7점)
+  /// 그 단계로 올리는 데 드는 포인트 (1~3단계 1점 · 4 · 5단계 2점 → 스킬 하나 7점)
   static int stepCost(int toLevel) => toLevel >= 4 ? 2 : 1;
 
   /// 1단계부터 [lv] 단계까지 든 포인트 ([freeFirst] 면 첫 단계는 무료)
@@ -365,11 +350,11 @@ class JobRules {
     return n;
   }
 
-  /// 묶음 86 #423: 내 레벨에서 열린 가장 높은 스킬 단계 (Lv.15~24 = 3 · 25~34 = 4 · 35~ = 5)
+  /// 내 레벨에서 열린 가장 높은 스킬 단계 (Lv.15~24 = 3 · 25~34 = 4 · 35~ = 5)
   static int openMaxLevel(int playerLevel) =>
       playerLevel >= levelOpensAt(5) ? 5 : playerLevel >= levelOpensAt(4) ? 4 : 3;
 
-  /// 묶음 85 #414: 스킬 단계 5까지 (4단계는 Lv.25, 5단계는 Lv.35에 열림)
+  /// 스킬 단계 5까지 (4단계는 Lv.25, 5단계는 Lv.35에 열림) (#414)
   static const int maxSkillLevel = 5;
   static int levelOpensAt(int skillLv) => switch (skillLv) { 4 => 25, 5 => 35, _ => 0 };
   static bool levelOpen(int skillLv, int playerLevel) => playerLevel >= levelOpensAt(skillLv);
@@ -380,7 +365,7 @@ class JobRules {
   /// 생활 스킬은 단계마다 MP 덜 듦 (Lv.2 -15% · Lv.3 -30% · Lv.4 -40% · Lv.5 -50%)
   static double levelMpCut(int lv) => switch (lv) { <= 1 => 1.0, 2 => 0.85, 3 => 0.70, 4 => 0.60, _ => 0.50 };
 
-  /// 묶음 85 #414: 직업 숙련 — 스킬을 모두 끝까지 올린 뒤 남는 포인트. 1점 = 그 직업 스킬 세기 +1%, 최대 +30%
+  /// 직업 숙련 — 스킬을 모두 끝까지 올린 뒤 남는 포인트. 1점 = 그 직업 스킬 세기 +1%, 최대 +30% (#414)
   static const double drillPer = 0.01;
   static const int drillMax = 30;
 
@@ -390,7 +375,7 @@ class JobRules {
     for (final j in jobs) {
       if (j.skills.contains(s)) return j.id;
     }
-    // 묶음 77: 숨은 이명 전용 스킬은 그 이명의 주 직업
+    // 숨은 이명 전용 스킬은 그 이명의 주 직업
     for (final p in JobPairRules.specials) {
       if (p.skill == s) return p.main;
     }
@@ -412,7 +397,7 @@ class JobRules {
     return c.round();
   }
 
-  // ───────────── 새 MP (#183)
+  // ───────────── 새 MP
   /// 최대 MP = 30 + 지능 × 2
   static int maxMp(int intellect) => 30 + intellect * 2;
 
@@ -458,16 +443,16 @@ class JobRules {
   static const double coinTossGold = 10;
 
   // ───────────── 숨은 직업 조건
-  /// 묶음 77 #345
+  /// (#345)
   static const int nightWalkerSteps = 500000;
   static const int gateHeirDays = 180;
 
   /// 밤 (오후 7시 ~ 새벽 6시)
-  static bool isNight(DateTime t) => HarvestRules.isNight(t); // 묶음 69: 밤은 19~6시 하나로
+  static bool isNight(DateTime t) => HarvestRules.isNight(t); // 밤은 19~6시 하나로
 
   static const List<JobInfo> jobs = [
     JobInfo(JobId.blacksmith, '대장장이', JobKind.basic, [Mastery.smith],
-        // 묶음 75 #322: 보스 장비는 대장장이만
+        // 보스 장비는 대장장이만
         '내가 만들거나 고친 장비가 천천히 닳아요 · 보스 장비를 만들 수 있어요',
         [JobSkill.hotHammer, JobSkill.anvilDrop, JobSkill.focusForge, JobSkill.masterTouch, JobSkill.quickRepair, JobSkill.masterBlade, JobSkill.runeCarve]),
     JobInfo(JobId.herbalist, '채집가', JobKind.basic, [Mastery.harvest],
@@ -485,7 +470,8 @@ class JobRules {
     JobInfo(JobId.merchant, '상인', JobKind.basic, [Mastery.trade],
         '오늘의 의뢰가 하나 더 붙어요',
         [JobSkill.coinToss, JobSkill.scaleWeight, JobSkill.bargain, JobSkill.knack, JobSkill.regular, JobSkill.bigPack]),
-    JobInfo(JobId.adventurer, '모험가', JobKind.complex,
+    // 숨은 직업 가운데 모험가만 숙련 두 가지(전투 · 거래)를 함께 봄 — 「곧 열릴 것 같은 직업」에 나옴
+    JobInfo(JobId.adventurer, '모험가', JobKind.hidden,
         [Mastery.combat, Mastery.trade], '조합·긴급 의뢰와 던전 보상이 늘어요',
         [JobSkill.counterSlash, JobSkill.negotiate]),
     JobInfo(JobId.nightWalker, '밤의 산책자', JobKind.hidden, [],
@@ -498,7 +484,7 @@ class JobRules {
     JobInfo(JobId.allCrafter, '만물 장인', JobKind.hidden, [],
         '보조 직업의 고유 기술도 온전히 써요',
         [JobSkill.artisanCombo, JobSkill.artisanIntuition]),
-    // 묶음 57 #249: 새 전투 직업
+    // 새 전투 직업
     JobInfo(JobId.archer, '궁수', JobKind.basic, [Mastery.combat],
         '주변에 사냥감이 더 많이 보여요',
         [JobSkill.vitalStrike, JobSkill.rapidShot, JobSkill.trapArrow, JobSkill.windBlade, JobSkill.starfallArrow, JobSkill.track]),
@@ -518,7 +504,7 @@ class JobRules {
 
   static JobInfo info(JobId id) => jobs[id.index];
 
-  /// 묶음 76 #341: 직업마다 주 스탯 — 직업 공격 스킬(회복 포함) 바탕 = 2.5×Lv + 5×주 스탯.
+  /// 직업마다 주 스탯 — 직업 공격 스킬(회복 포함) 바탕 = 2.5×Lv + 5×주 스탯.
   static StatKind mainStat(JobId j) {
     switch (j) {
       case JobId.warrior || JobId.blacksmith:
@@ -531,7 +517,7 @@ class JobRules {
         return StatKind.intellect;
       case JobId.rogue || JobId.merchant:
         return StatKind.luck;
-      // 묶음 77 #341: 히든 직업 표
+      // 히든 직업 표
       case JobId.adventurer || JobId.allCrafter:
         return StatKind.strength;
       case JobId.gateHeir:
@@ -549,24 +535,23 @@ class JobRules {
     return base(stats.of(main)) / math.max(1.0, base(stats.strength));
   }
 
-  /// 묶음 76 #307: 직업별 주인공 그림 (전투 6직업). 생산 · 히든 직업은 분신 그림과 같은 짝으로
+  /// 직업별 주인공 그림 (전투 6직업). 생산 · 히든 직업은 분신 그림과 같은 짝으로
   /// 가까운 전투 직업 그림 (전용 그림이 오면 이 표만 바꾼다). 직업이 없으면 null (맨손 새 주인공)
   static const List<JobId> combatArtJobs = [
     JobId.warrior, JobId.archer, JobId.mage, JobId.priest, JobId.rogue, JobId.knight,
-    // 묶음 77 #342
     JobId.blacksmith, JobId.alchemist, JobId.herbalist, JobId.merchant, JobId.tamer,
-    // 묶음 100 #524: 숨은 직업은 자기 그림 (묶음 102 #530: 5가지)
+    // 숨은 직업은 자기 그림 (5가지)
     ...hiddenArtJobs,
   ];
 
-  /// 묶음 100 #524: 전용 그림(서 있기 · 공격 6칸 · 승리)이 있는 숨은 직업
+  /// 전용 그림(서 있기 · 공격 6칸 · 승리)이 있는 숨은 직업
   static const List<JobId> hiddenArtJobs = [
     JobId.adventurer, JobId.nightWalker, JobId.gateHeir, JobId.ashHunter, JobId.allCrafter,
   ];
 
   static JobId? heroArtJob(JobId? j) => switch (j) {
         null => null,
-        // 묶음 100 #524: 숨은 직업은 자기 그림
+        // 숨은 직업은 자기 그림
         JobId.adventurer ||
         JobId.nightWalker || JobId.gateHeir || JobId.ashHunter || JobId.allCrafter => j,
         _ => statPairJob(j),
@@ -575,7 +560,7 @@ class JobRules {
   /// 그림이 없던 때의 짝 직업 (주 능력치 바탕은 이 짝을 그대로 따름 — 그림이 바뀌어도 세기는 그대로)
   static JobId? statPairJob(JobId? j) => switch (j) {
         null => null,
-        // 묶음 77 #342: 생산 6직업은 자기 그림
+        // 생산 6직업은 자기 그림
         JobId.blacksmith || JobId.alchemist || JobId.herbalist ||
         JobId.merchant || JobId.tamer => j,
         JobId.warrior || JobId.adventurer || JobId.allCrafter => JobId.warrior,
@@ -738,7 +723,7 @@ class JobRules {
         mode: SkillMode.battle, attack: true),
     JobSkillInfo(JobSkill.artisanIntuition, '장인의 직감', SkillPlace.anywhere,
         '다음에 쓰는 스킬 MP가 줄어요', 10),
-    // ───── 묶음 57 #249: 새 스킬 32
+    // ───── 새 스킬 32
     JobSkillInfo(JobSkill.cleave, '내려베기', _b, '온 힘으로 내려베어 크게 다치게 해요', 20,
         mode: SkillMode.battle, attack: true),
     JobSkillInfo(JobSkill.lastStand, '결사의 일격', _b, 'HP가 낮을수록 아주 세게 쳐요', 30,
@@ -798,7 +783,7 @@ class JobRules {
         mode: SkillMode.battle, attack: true),
     JobSkillInfo(JobSkill.sproutCare, '새싹 돌보기', SkillPlace.anywhere,
         '오늘 약초밭이 조금 빨리 자라요', 20, mode: SkillMode.instant),
-    // 묶음 86 #425: 공용 스킬 (스킬북)
+    // 공용 스킬 (스킬북)
     JobSkillInfo(JobSkill.bookFirstAid, '응급 처치', _b, 'HP를 조금 되찾아요', 15, mode: SkillMode.battle),
     JobSkillInfo(JobSkill.bookDoubleSlash, '두 번 베기', _b, '빠르게 두 번 베어요', 20,
         mode: SkillMode.battle, attack: true),
@@ -814,7 +799,7 @@ class JobRules {
         mode: SkillMode.passive),
     JobSkillInfo(JobSkill.bookSturdy, '튼튼한 몸', SkillPlace.passive, '최대 HP가 조금 늘어요', 0,
         mode: SkillMode.passive),
-    // 묶음 97 #488: 새 보통 책
+    // 새 보통 책
     JobSkillInfo(JobSkill.bookCalmMind, '마음 다잡기', SkillPlace.passive, '싸움을 시작할 때 MP가 조금 차요', 0,
         mode: SkillMode.passive),
     JobSkillInfo(JobSkill.bookLongStride, '큰 걸음', SkillPlace.passive, '걸음 보상을 조금 더 받아요', 0,
@@ -827,7 +812,7 @@ class JobRules {
         mode: SkillMode.passive),
     JobSkillInfo(JobSkill.bookPacking, '짐 꾸리기 요령', SkillPlace.passive, '가방이 두 칸 늘어요', 0,
         mode: SkillMode.passive),
-    // 묶음 97 #488: 희귀 책 (조각 10장)
+    // 희귀 책 (조각 10장)
     JobSkillInfo(JobSkill.bookMeteor, '유성 베기', _b, '하늘에서 떨어지듯 크게 베어요', 30,
         mode: SkillMode.battle, attack: true),
     JobSkillInfo(JobSkill.bookGuardOath, '수호의 맹세', SkillPlace.passive, 'HP가 많이 줄었을 때 큰 피해를 한 번 막아요', 0,
@@ -842,7 +827,7 @@ class JobRules {
         mode: SkillMode.passive),
   ];
 
-  // ───────────── 묶음 86 #425: 조합 스킬북 (공용 스킬, 숨은 값)
+  // ───────────── 조합 스킬북 (공용 스킬, 숨은 값)
 
   /// 스킬북 (스킬 · 금화). 한 권 한 번만
   static const List<(JobSkill, int)> books = [
@@ -854,7 +839,7 @@ class JobRules {
     (JobSkill.bookGatherKnack, 900),
     (JobSkill.bookHaggle, 700),
     (JobSkill.bookSturdy, 1200),
-    // 묶음 97 #488: 새 보통 책 (그 막이 열리면)
+    // 새 보통 책 (그 막이 열리면)
     (JobSkill.bookCalmMind, 800),
     (JobSkill.bookLongStride, 900),
     (JobSkill.bookSturdyShield, 1400),
@@ -863,7 +848,7 @@ class JobRules {
     (JobSkill.bookPacking, 2000),
   ];
 
-  /// 묶음 97 #488: 보통 책이 조합에 나오는 막 (1막 = 각성 뒤 바로)
+  /// 보통 책이 조합에 나오는 막 (1막 = 각성 뒤 바로)
   static int bookAct(JobSkill s) => switch (s) {
         JobSkill.bookSturdyShield || JobSkill.bookCareful => 2,
         JobSkill.bookCounter || JobSkill.bookPacking => 3,
@@ -888,10 +873,10 @@ class JobRules {
 
   static bool isRareBook(JobSkill s) => rareBooks.any((b) => b.$1 == s);
 
-  /// 묶음 98 #500: 희귀 책 조각인지
+  /// 희귀 책 조각인지
   static bool isShard(MaterialId m) => rareBooks.any((b) => b.$2 == m);
 
-  /// 묶음 98 #501: 희귀 스킬북 아이템 (가방) ↔ 스킬
+  /// 희귀 스킬북 아이템 (가방) ↔ 스킬
   static MaterialId? rareItemOf(JobSkill s) => switch (s) {
         JobSkill.bookMeteor => MaterialId.rareBookMeteor,
         JobSkill.bookGuardOath => MaterialId.rareBookGuardOath,
@@ -924,7 +909,7 @@ class JobRules {
   static double haggleCut(int lv) => 0.03 * lv;
   static double sturdyHp(int lv) => 0.02 * lv;
 
-  // 묶음 97 #488: 새 책 수치 (숨은 값, 단계 [lv] = 1~5)
+  // 새 책 수치 (숨은 값, 단계 [lv] = 1~5)
   static double calmMindMp(int lv) => 0.04 + 0.02 * (lv - 1);
   static double longStrideBonus(int lv) => 0.05 + 0.025 * (lv - 1);
   static double sturdyShieldCut(int lv) => 0.03 + 0.015 * (lv - 1);
@@ -946,36 +931,14 @@ class JobRules {
   };
   static JobSkillInfo skill(JobSkill s) => _skillById[s]!;
 
-  /// 묶음 30 에서 빠진 스킬 (예전 저장 키 → 같은 자리 새 스킬. 없으면 null)
+  /// 에서 빠진 스킬 (예전 저장 키 → 같은 자리 새 스킬. 없으면 null)
   static JobSkill? legacySkill(String name) => switch (name) {
         'powerStrike' => JobSkill.warCry, // 힘의 일격 → 전투 함성
         'wanderingMarket' => JobSkill.bigPack, // 떠돌이 장터 → 큰 짐 보따리
         _ => parseSkill(name),
       };
 
-  /// 열린 직업 (숨은 직업 조건은 [hidden] 으로 받는다)
-  static Set<JobId> unlocked(MasteryStage Function(Mastery) stage,
-      {Set<JobId> hidden = const {}}) {
-    final out = <JobId>{...hidden};
-    for (final j in jobs) {
-      switch (j.kind) {
-        case JobKind.basic:
-          if (stage(j.masteries.single).index >= MasteryStage.skilled.index) {
-            out.add(j.id);
-          }
-        case JobKind.complex:
-          if (j.masteries.every(
-              (m) => stage(m).index >= MasteryStage.expert.index)) {
-            out.add(j.id);
-          }
-        case JobKind.hidden:
-          break;
-      }
-    }
-    return out;
-  }
-
-  /// 묶음 90 #450: 그 직업이 열리기까지 얼마나 왔는지 (0~1, 「곧 열릴 것 같은 직업」과 같은 기준)
+  /// 그 직업이 열리기까지 얼마나 왔는지 (0~1, 「곧 열릴 것 같은 직업」과 같은 기준)
   static double progressOf(double Function(Mastery) value, JobId id) {
     final j = info(id);
     if (j.masteries.isEmpty) return 0;
@@ -989,7 +952,7 @@ class JobRules {
     return (1 - left / j.masteries.length).clamp(0.0, 1.0);
   }
 
-  /// 길드 「곧 열릴 것 같은 직업」 (#192): 아직 없는 기본·복합 직업 중 조건에
+  /// 길드 「곧 열릴 것 같은 직업」: 아직 없는 직업 중 숙련 조건이 있는 것(기본 직업 · 모험가)에서
   /// 가장 가까운 것 2~3개. [value] 는 큰 숙련도 값 (화면엔 숫자 없음)
   static List<JobId> nearJobs(double Function(Mastery) value,
       Set<JobId> owned) {
@@ -1006,7 +969,7 @@ class JobRules {
 
     final list = [
       for (final j in jobs)
-        if (j.kind != JobKind.hidden && !owned.contains(j.id) ) j,
+        if (j.masteries.isNotEmpty && !owned.contains(j.id)) j,
     ]..sort((a, b) => need(a).compareTo(need(b)));
     return [for (final j in list.take(3)) j.id];
   }
@@ -1017,7 +980,7 @@ class JobRules {
   static const String awakenLine = '이제 너만의 길을 찾을 때야. 조합에 가 보자!';
   static String newJobLine(String job) => '새 길이 열렸어! $job, 조합에서 확인해 봐.';
 
-  // ───────────── 숙련 스킬 (#197)
+  // ───────────── 숙련 스킬
 
   /// 액티브 숙련 스킬이 차는 턴 (강타처럼, MP 없음)
   static const int masteryActiveTicks = 7;
@@ -1067,16 +1030,6 @@ class JobRules {
   static MasterySkillInfo masteryActive(Mastery m) =>
       masterySkill(m, MasteryStage.expert);
 
-  /// 지금 단계에서 가진 숙련 스킬: 가장 높은 패시브 하나(앞 단계는 새 것으로 바뀜) +
-  /// 숙련된 이상이면 액티브
-  static List<MasterySkillInfo> masterySkillsAt(Mastery m, MasteryStage st) {
-    if (st == MasteryStage.clumsy) return const [];
-    final passive = st == MasteryStage.expert ? MasteryStage.skilled : st;
-    return [
-      masterySkill(m, passive),
-      if (st.index >= MasteryStage.expert.index) masteryActive(m),
-    ];
-  }
 }
 
 /// 조사 붙이기 (규칙 파일에서 쓰는 작은 도움)

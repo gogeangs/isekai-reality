@@ -16,7 +16,7 @@ import 'npc_header.dart';
 import '../../data/sound/bgm.dart';
 import 'village_screen.dart' show SoftDot;
 
-/// 마을 새 건물 「훈련장」 (묶음 43 #228): 가렌 · 탭 4개(연습 · 하루 훈련 · 펫 훈련 · 시련).
+/// 마을 새 건물 「훈련장」: 가렌 · 탭 4개(연습 · 하루 훈련 · 펫 훈련 · 시련).
 /// 위쪽(뒤로 가기 · 가렌 · 탭)은 붙어 있고 아래 내용만 굴러간다 (잡화상·대장간과 같은 방식)
 class TrainingScreen extends StatefulWidget {
   const TrainingScreen({super.key, required this.controller, this.tab = 0});
@@ -32,7 +32,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.town); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.town);
   }
 
   AppController get c => widget.controller;
@@ -224,7 +224,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                         ),
                       ),
                   ]),
-                  // 묶음 75 #324: 이 허수아비에게 잘 듣는 속성 (배율은 숨김)
+                  // 이 허수아비에게 잘 듣는 속성 (배율은 숨김)
                   const SizedBox(height: 6),
                   KText('잘 듣는 속성: ${ElementRules.beats(_element).map((e) => e.label).join(' · ')}',
                       key: const Key('dummyBeats'),
@@ -285,7 +285,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
         key: const Key('dailyStart'),
         label: done
             ? '오늘 훈련 끝 · 내일 다시'
-            // 묶음 54: 훈련장 ★2 → 한 번 더
+            // 훈련장 ★2 → 한 번 더
             : c.dailyTrainingExtra
                 ? '한 번 더 훈련하기'
                 : '하루 훈련 시작',
@@ -483,7 +483,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
 
   @override
   void dispose() {
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 }
@@ -668,7 +668,7 @@ class _TrainingBattleScreenState extends State<TrainingBattleScreen> {
         tickInterval: widget.tickInterval,
         playerName: _c.profile.name,
         look: _c.profile.look,
-        heroJob: _c.heroJobArt, // 묶음 76 #307
+        heroJob: _c.heroJobArt,
         vibrate: _c.vibrate,
         sound: _c.sound,
         hour: _c.now.hour,
@@ -678,7 +678,7 @@ class _TrainingBattleScreenState extends State<TrainingBattleScreen> {
         onFastChanged: _c.setFastBattle,
         onAutoChanged: (hp, cure) => _c.setAutoUse(hpPercent: hp, cure: cure),
         floorLabelOf: _floorLabel,
-        // 묶음 75 #324: 연습 — 「끝없는 허수아비 ∞」 · 연습 기록 · 속성 허수아비는 「효과 좋음 / 잘 안 들어요」
+        // 연습 — 「끝없는 허수아비 ∞」 · 연습 기록 · 속성 허수아비는 「효과 좋음 / 잘 안 들어요」
         practiceHud: _practice,
         elementHints: _practice && widget.dummy == DummyKind.element,
         counterOf: switch (widget.mode) {
@@ -744,7 +744,7 @@ class _TrainingBattleScreenState extends State<TrainingBattleScreen> {
               Text(comma(_dealt),
                   key: const Key('practiceDealt'),
                   style: AppText.title(30, color: AppColors.text)),
-              // 묶음 75 #324: 연습 기록
+              // 연습 기록
               if (_practiceResult case final r?) ...[
                 const SizedBox(height: 8),
                 if (r.newRecord)

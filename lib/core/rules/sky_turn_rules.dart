@@ -4,7 +4,7 @@ import 'ash_turn_rules.dart' show AshTurnSkill;
 import 'battle_rules.dart';
 import 'highland_rules.dart';
 
-/// 묶음 83 #389: 하이랜드 수호자 턴제.
+/// 하이랜드 수호자 턴제.
 ///
 /// 흐름: 내 명령 하나 → 펫이 따라 한 번(자동) → 수호자 차례. 수호자 옆 말풍선이 「다음 턴에 할 일」을
 /// 미리 알려 주고(큰 기술은 붉은 테 + 이름), 그걸 보고 맞는 명령을 고르는 게 핵심.
@@ -88,7 +88,7 @@ class SkyTurnRules {
   static const double wallCut = 0.4;
   static const int wallTurns = 2;
 
-  /// 묶음 85 #408: 새 기준 각성자 공격으로 (레벨 배수 없이 — 평균 턴 10~14 그대로)
+  /// 새 기준 각성자 공격으로 (레벨 배수 없이 — 평균 턴 10~14 그대로)
   static int foeMaxHp(int level) => math.max(1,
       (BattleRules.baselineAttack(level) * foeHpBase * HighlandRules.guardianHp).round());
   static int foeHit(int level) => math.max(1,

@@ -1,7 +1,7 @@
 import '../models/daily_record.dart';
 
-/// 속성 10종 (11-11 #63). 무속성은 null.
-/// 이름은 저장 기록의 키라 바꾸지 않는다 (앞의 6개는 11-11 #57 물약 때부터 있던 것).
+/// 속성 10종 . 무속성은 null.
+/// 이름은 저장 기록의 키라 바꾸지 않는다 (앞의 6개는 물약 때부터 있던 것).
 enum Element { fire, water, wind, earth, light, dark, ice, thunder, metal, poison }
 
 extension ElementName on Element {
@@ -22,7 +22,7 @@ extension ElementName on Element {
   String get asset => 'assets/images/icon_el_$name.webp';
 }
 
-/// 속성 상성 (11-11 #63 확정). 숫자는 게임에 보여 주지 않는다.
+/// 속성 상성 (확정). 숫자는 게임에 보여 주지 않는다.
 class ElementRules {
   ElementRules._();
 
@@ -128,7 +128,7 @@ class ElementRules {
   /// 걷기 속성 점수 (1,000보마다, 숨은 값)
   static const double stepScore = 0.5;
 
-  /// 묶음 32 #189: 그 밖에 쌓이는 곳 (숨은 값)
+  /// 그 밖에 쌓이는 곳 (숨은 값) (#189)
   static const double waterScore = 1; // 물가 채집·물가 장소
   static const double oreScore = 0.5; // 광석 채집 → 금속
   static const double woodScore = 0.5; // 나무·약초 채집 → 대지
@@ -153,7 +153,7 @@ class ElementRules {
   static Map<Element, double> scoresFrom(List<DailyRecord> history) {
     final out = <Element, double>{};
     for (final r in history) {
-      // 묶음 32 #189: 밤 1,000보마다 어둠 0.5 · 이른 아침 1,000보마다 빛 0.5 (예전 기록 포함)
+      // 밤 1,000보마다 어둠 0.5 · 이른 아침 1,000보마다 빛 0.5 (예전 기록 포함)
       final night = r.nightSteps ~/ 1000, dawn = r.dawnSteps ~/ 1000;
       if (night > 0) {
         out[Element.dark] = (out[Element.dark] ?? 0) + night * stepScore;

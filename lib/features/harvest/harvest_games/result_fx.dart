@@ -180,7 +180,7 @@ class _FxPainter extends CustomPainter {
   bool shouldRepaint(_FxPainter o) => o.k != k;
 }
 
-/// 묶음 48: 유물 구덩이 모양 (조금 울퉁불퉁한 둥근 구덩이)
+/// 유물 구덩이 모양 (조금 울퉁불퉁한 둥근 구덩이)
 class _PitClipper extends CustomClipper<Path> {
   @override
   Path getClip(Size size) {

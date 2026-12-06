@@ -5,7 +5,7 @@ import 'equipment_rules.dart';
 import 'modifier_rules.dart';
 import 'monsters.dart';
 
-/// 묶음 77 #337: 인간형 몬스터 전용 장비.
+/// 인간형 몬스터 전용 장비.
 /// 지도 Lv.11 단계부터 나오는 인간형 13종이 드물게 떨어뜨린다 (Lv.1~10 몬스터는 재료만).
 /// 대장간에서 강화 · 수리 · 속성은 되지만 만들 수는 없다. 팔기 · 거래 됨.
 class MonGearRules {

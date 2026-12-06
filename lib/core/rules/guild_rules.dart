@@ -4,7 +4,7 @@ import 'materials.dart';
 import 'monsters.dart';
 import 'title_rules.dart';
 
-/// 4막 「길드 창설」 (#246 · 묶음 59). 숫자는 숨은 값(처음 값), 화면엔 문장만.
+/// 4막 「길드 창설」 . 숫자는 숨은 값(처음 값), 화면엔 문장만.
 /// 서버(firebase/functions/src/guild.js)와 같은 값은 그쪽이 판정한다.
 
 /// 장면 한 장 (그림 · 말하는 이 · 대사)
@@ -281,19 +281,38 @@ abstract final class GuildRules {
     'goldLights': '금빛 등불 줄',
     'goldFountain': '금빛 분수',
   };
-  /// 그림 이름 (서버 이름과 다른 셋은 들어온 그림 이름으로)
+  /// 그림 이름 (서버 이름과 다른 것은 들어온 그림 이름으로)
   static String decoImage(String id) => 'assets/images/deco_${const {
         'plaque': 'nameplate',
         'lights': 'lanternString',
         'statue': 'petStatue',
         'goldLights': 'lanternString',
         'goldFountain': 'fountain',
+        'spring': 'springTree',
+        'summer': 'summerChime',
+        'autumn': 'autumnLeaves',
+        'winter': 'winterSnowman',
       }[id] ?? id}.webp';
 
-  /// 묶음 61: 회관 공사 한 번에 쓰는 금고 금화 (금화 10당 회관 점수 1)
+  /// 계절 꾸미기는 그 계절(한국 시간 달)에만 판다. 이미 들인 꾸미기는 철이 지나도 그대로
+  static const Map<String, List<int>> decoSeasons = {
+    'spring': [3, 4, 5],
+    'summer': [6, 7, 8],
+    'autumn': [9, 10, 11],
+    'winter': [12, 1, 2],
+  };
+
+  /// 계절 꾸미기인지
+  static bool seasonalDeco(String id) => decoSeasons.containsKey(id);
+
+  /// 지금 팔 수 있는지 (계절 꾸미기가 아니면 늘)
+  static bool decoInSeason(String id, DateTime now) =>
+      decoSeasons[id]?.contains(now.month) ?? true;
+
+  /// 회관 공사 한 번에 쓰는 금고 금화 (금화 10당 회관 점수 1)
   static const int treasuryHallStep = 1000;
 
-  /// 묶음 61: 금고 상점 꾸미기 (있는 그림을 금빛으로)
+  /// 금고 상점 꾸미기 (있는 그림을 금빛으로)
   static bool goldDeco(String id) => id.startsWith('gold');
 
   /// 금고 상점 (금고 금화로만, 길드장 · 부길드장)
@@ -404,6 +423,7 @@ abstract final class GuildRules {
         'not_yours' => '우리 길드 영지가 아니에요',
         'siege_lock' => '공성전 중에는 바꿀 수 없어요',
         'owned' => '이미 있어요',
+        'out_of_season' => '이 계절이 지나 팔지 않아요',
         'shared' => '이번 공성전 몫은 이미 나눠 줬어요',
         'no_users' => '이번 공성전에 공성권을 쓴 길드원이 없어요',
         'bad_amount' => '그 금화로는 할 수 없어요',

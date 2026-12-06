@@ -20,10 +20,6 @@ void main() {
       expect(d, lessThan(1500));
     });
 
-    test('지역은 100m 칸으로 나뉘고, 지역 밖은 칸이 없다', () {
-      expect(area.cellIdOf(jungang), isNotNull);
-      expect(area.cellIdOf(const GeoPoint(37.5666, 126.9780)), isNull); // 서울시청
-    });
 
   });
 

@@ -1,9 +1,9 @@
 import '../../core/models/mail_state.dart';
 import '../../core/rules/mail_rules.dart';
 
-/// 운영 우편(공지·보상)을 가져오는 곳 (11-11 #65).
+/// 운영 우편(공지·보상)을 가져오는 곳 .
 /// 1차: 앱 업데이트에 담은 목록 ([bundledMail], 이 파일 아래).
-/// 2차: 서버 우편 (#49 서버 작업 때 [ServerMailSource] 를 채운다).
+/// 2차: 서버 우편 (서버 작업 때 [ServerMailSource] 를 채운다).
 abstract class MailSource {
   Future<List<MailItem>> fetch(DateTime now);
 }

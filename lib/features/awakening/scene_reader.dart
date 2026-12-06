@@ -6,7 +6,7 @@ import '../../theme/app_colors.dart';
 import '../act3/act3_town.dart' show speakerOf;
 import 'awakening_screen.dart' show IllustratedScene, SceneWho;
 
-/// 묶음 102 #531: 그림 한 장 위에 대사 몇 줄을 다시 읽는 화면 (「흑등의 장부」 읽기 등). 기록을 남기지 않음
+/// 그림 한 장 위에 대사 몇 줄을 다시 읽는 화면 (「흑등의 장부」 읽기 등). 기록을 남기지 않음
 class IllustratedLines extends StatefulWidget {
   const IllustratedLines({super.key, required this.controller, required this.image, required this.place, required this.lines});
 

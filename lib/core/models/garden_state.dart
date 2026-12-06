@@ -1,4 +1,4 @@
-/// 약초밭 한 칸에 심은 씨앗 (묶음 48 #230)
+/// 약초밭 한 칸에 심은 씨앗
 class GardenPlot {
   const GardenPlot({required this.seed, required this.day, required this.steps, this.at});
 
@@ -9,7 +9,7 @@ class GardenPlot {
   final String day;
   final int steps;
 
-  /// 묶음 66 #266: 심은 시각(ms, 서버 시각 기준). 이 시각부터 흐른 시간으로 자란다.
+  /// 심은 시각(ms, 서버 시각 기준). 이 시각부터 흐른 시간으로 자란다.
   /// 예전 칸(걸음으로 자라던 칸)은 null → 처음 열 때 남은 걸음 비율대로 시각을 정해 둔다
   final int? at;
 
@@ -26,7 +26,7 @@ class GardenPlot {
   }
 }
 
-/// 약초밭 기록 (묶음 48 #230). 따로 저장한다 ('garden').
+/// 약초밭 기록 . 따로 저장한다 ('garden').
 class GardenState {
   const GardenState({
     this.plots = const {},

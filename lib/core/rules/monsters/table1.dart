@@ -1,6 +1,6 @@
 part of '../monsters.dart';
 
-/// 몬스터 표 앞쪽 (묶음 79: monsters.dart 에서 옮김, 순서 그대로)
+/// 몬스터 표 앞쪽 (monsters.dart 에서 옮김, 순서 그대로)
 const List<MonsterInfo> _monsterTable1 = [
   MonsterInfo(
     id: MonsterId.ashSlime,
@@ -280,7 +280,7 @@ const List<MonsterInfo> _monsterTable1 = [
     retired: true, // 지도에는 안 나옴
     codexOnly: true, // 도감에는 맨 앞 칸
   ),
-  // 묶음 34 2막: 잿빛 틈의 분신 다섯 · 던전 끝 「문 앞」의 본체 (도감·지도 밖)
+  // 2막: 잿빛 틈의 분신 다섯 · 던전 끝 「문 앞」의 본체 (도감·지도 밖)
   MonsterInfo(
     id: MonsterId.ashRage,
     element: Element.fire,
@@ -346,7 +346,7 @@ const List<MonsterInfo> _monsterTable1 = [
     isBoss: true,
     retired: true,
   ),
-  // 묶음 50 #146 하이랜드: 옛 왕국이 만든 석상들 (지도 밖 · 도감 끝 칸)
+  // 하이랜드: 옛 왕국이 만든 석상들 (지도 밖 · 도감 끝 칸)
   MonsterInfo(
     id: MonsterId.guardWind,
     element: Element.wind,
@@ -423,7 +423,7 @@ const List<MonsterInfo> _monsterTable1 = [
     codexOnly: true,
     highland: true,
   ),
-  // 묶음 52 #243 3막 지역 1 발드린 관문 (저쪽 세계에서만, 지도·도감 밖)
+  // 3막 지역 1 발드린 관문 (저쪽 세계에서만, 지도·도감 밖)
   MonsterInfo(
     id: MonsterId.goblinRaider,
     element: Element.earth,
@@ -483,7 +483,7 @@ const List<MonsterInfo> _monsterTable1 = [
     isBoss: true,
     retired: true,
   ),
-  // 묶음 56 #236: 파티 보스 4 (도감에는 안 나옴 · 그림이 오기 전엔 비슷한 그림으로)
+  // 파티 보스 4 (도감에는 안 나옴 · 그림이 오기 전엔 비슷한 그림으로)
   MonsterInfo(
     id: MonsterId.partyGolem,
     element: Element.earth,
@@ -538,7 +538,7 @@ const List<MonsterInfo> _monsterTable1 = [
     hp: 2.1,
     attack: 1.1,
   ),
-  // 묶음 57 #243 3막 지역 2~5
+  // 3막 지역 2~5
   MonsterInfo(
     id: MonsterId.orcMerc,
     element: Element.metal,

@@ -13,10 +13,10 @@ import 'road_mask.dart';
 import 'rule_constants.dart';
 import 'title_rules.dart';
 
-/// 하이랜드 (묶음 50 #146): 하늘에 떠오르는 섬 다섯. 순서는 바람·번개·빛·얼음·물 (비문 자리 순서)
+/// 하이랜드: 하늘에 떠오르는 섬 다섯. 순서는 바람·번개·빛·얼음·물 (비문 자리 순서)
 enum Isle { wind, thunder, light, ice, water }
 
-/// 수호자의 특별한 공격 (숨은 규칙, 화면에는 문장만). 묶음 83: 턴제에서 예고 → 다음 턴
+/// 수호자의 특별한 공격 (숨은 규칙, 화면에는 문장만). 턴제에서 예고 → 다음 턴
 enum SkyMove {
   /// 회오리: 몇 턴 동안 두 번씩 움직인다
   whirl,
@@ -75,7 +75,7 @@ class IsleInfo {
   String get marker => 'assets/images/map_highland_${id.name}.webp';
 }
 
-/// 하이랜드 규칙 (묶음 50 #146). 숫자는 개발이 정한 숨은 값, 화면에는 보이지 않는다.
+/// 하이랜드 규칙 . 숫자는 개발이 정한 숨은 값, 화면에는 보이지 않는다.
 class HighlandRules {
   HighlandRules._();
 
@@ -164,7 +164,7 @@ class HighlandRules {
     MaterialId.fallsPearl,
   ];
 
-  // ───────────── 대사 (기획 #146 그대로)
+  // ───────────── 대사 (기획 그대로)
 
   /// 처음 하늘에 섬이 뜰 때 짧은 장면 (주인공 · 첫 펫)
   static const String scene = 'assets/images/scene_highland_first.webp';
@@ -239,7 +239,7 @@ class HighlandRules {
   static const int unbeatenWeight = 3;
 
   /// 첫 섬은 바람 고정. 그 뒤엔 무작위 (못 쓰러뜨린 섬이 더 잘), 같은 날 아침·저녁은 서로 다른 섬.
-  /// 묶음 95 #475: [mustUnbeaten]이면 아직 수호자를 못 쓰러뜨린 섬 중에서만 (없으면 지금처럼)
+  /// [mustUnbeaten]이면 아직 수호자를 못 쓰러뜨린 섬 중에서만 (없으면 지금처럼)
   static Isle pickIsle({
     required String slot,
     required bool first,
@@ -264,7 +264,7 @@ class HighlandRules {
     return pool[rng.nextInt(pool.length)];
   }
 
-  /// 묶음 95 #475: 저녁 섬은 그날 아침 섬이 못 깬 섬이 아니었으면 (아침을 못 봤어도) 못 깬 섬으로
+  /// 저녁 섬은 그날 아침 섬이 못 깬 섬이 아니었으면 (아침을 못 봤어도) 못 깬 섬으로
   static bool eveningMustUnbeaten({
     required bool evening,
     required bool amSameDay,
@@ -336,7 +336,7 @@ class HighlandRules {
   static int feathersFor(int steps, {bool set2 = false}) =>
       math.min(featherDayCap, steps ~/ (set2 ? featherStepsSet2 : featherSteps));
 
-  // ───────────── 구름 걷기 석상 병사 (묶음 83 #389, 판은 sky_walk_rules)
+  // ───────────── 구름 걷기 석상 병사 (판은 sky_walk_rules)
 
   /// 석상 병사: 그 레벨 필드 몬스터 대비 체력·공격 · 이기면 하늘 돌 조각 1~2
   static const double soldierHp = 1.3;
@@ -386,7 +386,7 @@ class HighlandRules {
     );
   }
 
-  // ───────────── 특별한 공격 세기 (숨김 · 묶음 83 부터 턴제 sky_turn_rules 에서 씀)
+  // ───────────── 특별한 공격 세기 (숨김 · 부터 턴제 sky_turn_rules 에서 씀)
 
   /// 회오리: 몇 턴마다 · 그 턴 몇 번 움직임
   static const int whirlEvery = 6;
@@ -421,7 +421,7 @@ class HighlandRules {
     Element.water,
   };
 
-  /// 묶음 84 #398: 하늘 돌 조각은 1.5배 (구름 걷기로 더 많이 모여서) — 무기 12 · 머리 6 · 몸 9 · 손 5 · 발 5 · 장신구 6 = 43
+  /// 하늘 돌 조각은 1.5배 (구름 걷기로 더 많이 모여서) — 무기 12 · 머리 6 · 몸 9 · 손 5 · 발 5 · 장신구 6 = 43
   /// 세트 부위 → 그 부위 결정 (장신구는 결정 다섯 하나씩) · 하늘 돌 조각 · 금화
   static ({Map<MaterialId, int> mats, int gold}) partCost(EquipSlot s) =>
       switch (s) {

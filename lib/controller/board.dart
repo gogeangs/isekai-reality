@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 의뢰 게시판 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 의뢰 게시판 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension BoardOps on AppController {
 
   /// 지금 시각의 게시판 (날짜가 바뀌었거나 기다리던 의뢰가 올라왔으면 반영)
@@ -8,7 +8,7 @@ extension BoardOps on AppController {
       BoardRules.refresh(_board, _clock(),
           npcs: _openNpcNames, regions: _boardRegions, extra: boardExtraSlots);
 
-  /// 묶음 58: 지역 의뢰가 붙는 곳 — 3막이 열리면 발드린, 그 밖은 등불을 켠 지역
+  /// 지역 의뢰가 붙는 곳 — 3막이 열리면 발드린, 그 밖은 등불을 켠 지역
   List<String> get _boardRegions => [
         if (act3Open) 'baldrin',
         if (act3Open)
@@ -48,7 +48,7 @@ extension BoardOps on AppController {
     await _npcUse(Npc.hart);
   });
 
-  /// 받을 수 있는 의뢰 보상 수 (묶음 16 #130 마을 탭 빨간 점)
+  /// 받을 수 있는 의뢰 보상 수 (마을 탭 빨간 점)
   int get questRewardsReady {
     var n = 0;
     final b = board;
@@ -79,18 +79,18 @@ extension BoardOps on AppController {
     final slots = [...b.slots];
     slots[slot] =
         ErrandSlot(readyAt: _clock().add(_errandCooldown));
-    // 묶음 45 #231: 마을 사람 쪽지 → 그 사람 친밀도 + 경험치 조금 (금화 없음)
+    // 마을 사람 쪽지 → 그 사람 친밀도 + 경험치 조금 (금화 없음)
     if (t.npc != null) {
       await _count('errandDone');
       await _saveBoard(b.copyWith(slots: slots, doneToday: b.doneToday + 1));
       await _boardNoteDone(t);
       return true;
     }
-    // 묶음 97 #488: 의뢰 보상에 가끔 낡은 책장
+    // 의뢰 보상에 가끔 낡은 책장
     final reward = {...t.materials};
     _addDrop(reward, MaterialId.oldPage, BookDropRules.questPage);
     await _grant(await _knackGold(errandGold(t.gold)), t.manaStones, reward, title: '의뢰 보상: ${t.title}');
-    // 묶음 53: 3막 지역 의뢰 → 모집권
+    // 3막 지역 의뢰 → 모집권
     if (t.tickets > 0) {
       _act3 = _act3.copyWith(tickets: _act3.tickets + t.tickets);
       await _saveAct3();
@@ -104,7 +104,7 @@ extension BoardOps on AppController {
     return true;
   });
 
-  /// 의뢰 협상(묶음 30): 아직 받지 않았거나 받은 길드 의뢰 하나를 다른 의뢰로
+  /// 의뢰 협상: 아직 받지 않았거나 받은 길드 의뢰 하나를 다른 의뢰로
   Future<bool> _swapGuildErrand(int slot) async {
     final b = board;
     if (slot < 0 || slot >= b.slots.length) return false;
@@ -182,7 +182,7 @@ extension BoardOps on AppController {
   }
 
   /// 금화·마석은 늘 받고, 재료는 가방에 들어가는 만큼.
-  /// 묶음 47 #240: 남는 재료는 [over] 대로 (의뢰 보상은 우편함)
+  /// 남는 재료는 [over] 대로 (의뢰 보상은 우편함)
   Future<void> _grant(int gold, int manaStones, Map<MaterialId, int> materials,
       {String? title}) async {
     final kept = await _fitBag(materials, title: title);

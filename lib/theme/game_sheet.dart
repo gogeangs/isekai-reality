@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// 묶음 98 #497: 아래에서 올라오는 창 — 내용이 길어도 나갈 수 있게
+/// 아래에서 올라오는 창 — 내용이 길어도 나갈 수 있게 (#497)
 /// 최대 높이 화면의 약 85% (위에 화면이 보이고 빈 곳을 누르면 닫힘) · 맨 위 끌어 내리기 손잡이 ·
 /// 오른쪽 위 ✕ (누르는 범위 44) · SafeArea 안 · 안은 스크롤 · [bottom] 큰 버튼은 맨 아래 고정
 const double gameSheetMaxRatio = 0.85;

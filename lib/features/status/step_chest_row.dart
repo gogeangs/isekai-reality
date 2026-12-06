@@ -5,7 +5,7 @@ import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 
-/// 묶음 65 #252: 홈 「걸음 상자가 도착했어요」 → 눌러 열기 (그날 안 열면 다음 날도 남음)
+/// 홈 「걸음 상자가 도착했어요」 → 눌러 열기 (그날 안 열면 다음 날도 남음)
 class StepChestRow extends StatelessWidget {
   const StepChestRow({super.key, required this.controller});
 

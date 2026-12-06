@@ -47,7 +47,7 @@ class PlayerProfile {
     this.avatarHinted = false,
   });
 
-  /// 묶음 75 #335: 프로필 사진 ('hero' · 'pet:<uid>' · 'npc:marta' · 'ally:lian' · 'title:<id>')
+  /// 프로필 사진 ('hero' · 'pet:<uid>' · 'npc:marta' · 'ally:lian' · 'title:<id>')
   final String avatar;
 
   /// 「프로필 사진을 바꿀 수 있어!」 를 말했는지
@@ -70,7 +70,7 @@ class PlayerProfile {
   /// 플레이어가 고른 대표 칭호 ([TitleId] 이름). 없으면 자동.
   final String? equippedTitle;
 
-  /// 내 이름을 바꾼 횟수 (11-11 #53: 처음 1번 무료, 그다음 금화)
+  /// 내 이름을 바꾼 횟수 (처음 1번 무료, 그다음 금화)
   final int renames;
 
   PlayerProfile copyWith({
@@ -153,7 +153,7 @@ abstract class RecordStore {
   /// 모든 기록·프로필·탐험 기록을 지운다 (데이터 동의 철회)
   Future<void> clearAll();
 
-  /// 묶음 55 #245: 기록 전체 (백업용). 값은 문자열 또는 문자열 목록.
+  /// 기록 전체 (백업용). 값은 문자열 또는 문자열 목록.
   /// 로그인 · 서버 시간 같은 이 휴대폰만의 값([loadSide])은 들어가지 않는다
   Future<Map<String, Object>> exportAll();
 
@@ -184,7 +184,7 @@ class SnapshotKeys {
 
 /// 테스트·예시용 메모리 저장소
 class InMemoryRecordStore implements RecordStore {
-  /// 묶음 97 #486: 메모리 저장소는 새 레벨 표로 만든 계정 ([legacyLevel]이면 예전 표 계정 — 한 번 옮기기 시험)
+  /// 메모리 저장소는 새 레벨 표로 만든 계정 ([legacyLevel]이면 예전 표 계정 — 한 번 옮기기 시험)
   InMemoryRecordStore(
       {PlayerProfile? profile,
       List<DailyRecord>? history,
@@ -315,7 +315,7 @@ class SharedPrefsRecordStore implements RecordStore {
     try {
       return Vitals.fromJson(Map<String, dynamic>.from(jsonDecode(raw) as Map));
     } catch (_) {
-      // 묶음 16 #124: 못 읽으면 원본은 따로 남기고 처음 상태로 (앱은 켜진다)
+      // 못 읽으면 원본은 따로 남기고 처음 상태로 (앱은 켜진다)
       await _keepBroken(_vitalsKey, raw);
       return const Vitals();
     }
@@ -493,7 +493,7 @@ class SharedPrefsRecordStore implements RecordStore {
   }
 }
 
-/// 묶음 55 #245: 서버 기록으로 바꾼 뒤 예전 컨트롤러가 더는 쓰지 못하게 막는 저장소
+/// 서버 기록으로 바꾼 뒤 예전 컨트롤러가 더는 쓰지 못하게 막는 저장소
 class RetirableStore implements RecordStore {
   RetirableStore(this.inner);
 

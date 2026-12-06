@@ -19,7 +19,7 @@ import 'pet_art.dart';
 /// 컷신 한 줄: 그림 · 말하는 이(null 이면 내레이션) · 대사
 typedef FarewellLine = ({String image, String? speaker, bool hero, String line});
 
-/// Lv.11 정령의 이별 컷신과 첫 펫 (묶음 29 #182).
+/// Lv.11 정령의 이별 컷신과 첫 펫 .
 /// 장면 5개(그림 + 대사 넘기기) → 빛 조각 → 알 → 깨어남 → 이름 짓기 → 첫 펫 한마디.
 /// 건너뛰기 없음. 이름을 지을 때 저장하므로, 도중에 앱을 끄면 처음부터 다시 본다.
 class FarewellScreen extends StatefulWidget {
@@ -96,14 +96,14 @@ class FarewellScreen extends StatefulWidget {
         PetSpecies.kelpie => '물결',
         PetSpecies.mimic => '덥석',
         PetSpecies.golem => '바위',
-        // 묶음 49 #235 영웅 펫은 정해진 이름
+        // 영웅 펫은 정해진 이름
         PetSpecies.wolf ||
         PetSpecies.turtle ||
         PetSpecies.panther ||
         PetSpecies.whale ||
         PetSpecies.phoenix ||
         PetSpecies.stag ||
-        // 묶음 57 #244 전설 펫도 정해진 이름
+        // 전설 펫도 정해진 이름
         PetSpecies.pegasus ||
         PetSpecies.behemoth ||
         PetSpecies.nightmare ||
@@ -127,7 +127,7 @@ class _FarewellScreenState extends State<FarewellScreen>
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.story);
   }
 
   AppController get c => widget.controller;
@@ -160,7 +160,7 @@ class _FarewellScreenState extends State<FarewellScreen>
   void dispose() {
     _hatch.dispose();
     _name.dispose();
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 
@@ -204,7 +204,7 @@ class _FarewellScreenState extends State<FarewellScreen>
 
   Widget _scene() {
     final l = _lines[_line];
-    // 묶음 69 #284: 정령이 말하는 줄은 정령 대사창 (주인공 줄 · 마지막 이야기 글은 그대로)
+    // 정령이 말하는 줄은 정령 대사창 (주인공 줄 · 마지막 이야기 글은 그대로)
     if (l.speaker != null && !l.hero) {
       return FarewellTalkScene(
         key: ValueKey('farewell$_line'),
@@ -222,7 +222,7 @@ class _FarewellScreenState extends State<FarewellScreen>
       key: ValueKey('farewell$_line'),
       image: l.image,
       speaker: l.speaker,
-      // 묶음 81 #376: 주인공은 오른쪽 얼굴, 정령은 이름 칩만
+      // 주인공은 오른쪽 얼굴, 정령은 이름 칩만
       who: l.hero ? SceneWho.hero(c.profile.look) : const SceneWho.name(),
       line: l.line,
       lineKey: 'farewell-$_line',
@@ -497,14 +497,14 @@ Future<void> showHatchSheet(
               ] else ...[
                 Center(
                     child: born!.legend
-                        // 묶음 57 #244: 전설 펫은 무지갯빛으로 흔들리며 깨어남
+                        // 전설 펫은 무지갯빛으로 흔들리며 깨어남
                         ? LegendReveal(child: PetArt.of(born!, size: 150))
                         : PetArt.of(born!, size: 150)),
                 const SizedBox(height: 8),
                 Text('${born!.info.name} ${born!.name}${josa(born!.name, '이/가').substring(born!.name.length)} 태어났어요!',
                     textAlign: TextAlign.center,
                     style: AppText.title(19, color: AppColors.goldBright)),
-                // 묶음 49 #235: 영웅 펫은 깨어날 때 한 줄
+                // 영웅 펫은 깨어날 때 한 줄
                 if (born!.legend)
                   Padding(
                     key: const Key('legendBorn'),
@@ -539,7 +539,7 @@ Future<void> showHatchSheet(
 }
 
 
-/// 묶음 57 #244: 전설 펫이 깨어날 때 — 무지갯빛 테두리가 돌며 흔들림 (짧게)
+/// 전설 펫이 깨어날 때 — 무지갯빛 테두리가 돌며 흔들림 (짧게)
 class LegendReveal extends StatelessWidget {
   const LegendReveal({super.key, required this.child});
   final Widget child;

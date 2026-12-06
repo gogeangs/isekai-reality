@@ -1,6 +1,6 @@
 part of '../battle_view.dart';
 
-/// 내 스킬 작은 버튼 (강타 · 방어 태세, 11-11 #75)
+/// 내 스킬 작은 버튼 (강타 · 방어 태세)
 class _MiniSkill extends StatelessWidget {
   const _MiniSkill({
     super.key,
@@ -16,10 +16,10 @@ class _MiniSkill extends StatelessWidget {
     this.artFrame,
   });
 
-  /// 묶음 35: 버튼 그림 (btn_○○). 있으면 아이콘 대신 둥근 그림
+  /// 버튼 그림 (btn_○○). 있으면 아이콘 대신 둥근 그림
   final String? art;
 
-  /// 묶음 35: 스킬 그림 (종류 테두리 안 70%). [art] 보다 먼저
+  /// 스킬 그림 (종류 테두리 안 70%). [art] 보다 먼저
   final Widget? artFrame;
 
   final String label;
@@ -146,7 +146,7 @@ class _MiniSkill extends StatelessWidget {
   }
 }
 
-/// 묶음 76 #338: 강한 공격 예고 동안 「방어 태세」 자리의 「막기!」 버튼.
+/// 강한 공격 예고 동안 「방어 태세」 자리의 「막기!」 버튼.
 /// 1.15배 · 금빛으로 숨쉬고, 둘레 고리가 예고 시간만큼 차오른다 (끝 완벽한 막기 구간은 금색).
 /// 판정은 전투 화면 전체 Listener([_BattleViewState._onPointer])가 한다 — 이 버튼은 누르는 자리일 뿐
 class _GuardButton extends StatefulWidget {
@@ -328,7 +328,7 @@ class _SkillOrb extends StatelessWidget {
                           ]
                         : null,
                   ),
-                  // 묶음 35: 펫 버튼 그림 (충전 중엔 어둡게)
+                  // 펫 버튼 그림 (충전 중엔 어둡게)
                   child: ClipOval(
                     child: _dimmed(
                         !ready,

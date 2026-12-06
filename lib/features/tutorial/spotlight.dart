@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
 
-/// 튜토리얼 누를 곳 안내 (묶음 18 #148): 화면을 어둡게 덮고 [hole] 만 동그랗게 밝게.
+/// 튜토리얼 누를 곳 안내: 화면을 어둡게 덮고 [hole] 만 동그랗게 밝게.
 /// 밝은 곳을 누르면 [onTap], 나머지는 눌리지 않는다. 손가락이 톡톡 + 「눌러 보세요」.
 class Spotlight extends StatelessWidget {
   const Spotlight({

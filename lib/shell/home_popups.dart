@@ -1,19 +1,19 @@
 part of '../app.dart';
 
-/// 홈 화면 위에 차례로 뜨는 창·띠 (묶음 21: app.dart 에서 나눔).
-/// 순서는 #131: 레벨업 → 칭호 → 원정 → 편지(그 밖). 튜토리얼 중에는 모아 둔다.
+/// 홈 화면 위에 차례로 뜨는 창·띠 (app.dart 에서 나눔).
+/// 순서는 레벨업 → 칭호 → 원정 → 편지(그 밖). 튜토리얼 중에는 모아 둔다.
 extension _ShellPopups on _HomeShellState {
   /// 확인하지 않은 레벨업이 있으면 화면이 그려진 뒤 연출을 띄운다
   void _maybeShowLevelUp() {
     final pending = widget.controller.pendingLevelUp;
-    // 묶음 14 B6: 전투·던전 결과 화면을 닫은 뒤에 띄운다 (결과 글자와 겹치지 않게)
+    // B6: 전투·던전 결과 화면을 닫은 뒤에 띄운다 (결과 글자와 겹치지 않게)
     if (pending == null || _popupBusy || widget.controller.holdNotices) {
       return;
     }
     _levelUpShowing = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      // #102 레벨 업하면 HP·기력 가득 (창과 함께 한 번)
+      // 레벨 업하면 HP·기력 가득 (창과 함께 한 번)
       final before = await widget.controller.levelUpHeal();
       if (!mounted) return;
       await showDialog<void>(
@@ -29,13 +29,13 @@ extension _ShellPopups on _HomeShellState {
         ),
       );
       await widget.controller.acknowledgeLevelUp();
-      // 묶음 57: 「기록 지키기」 — 정령이 로그인을 권함 (로그인 → 백업 동의)
+      // 「기록 지키기」 — 정령이 로그인을 권함 (로그인 → 백업 동의)
       final ask = widget.controller.loginAskFor(pending.from, pending.to);
       if (ask != null && mounted) {
         await widget.controller.markLoginAsked(ask);
         if (mounted) await _keepRecord(ask);
       }
-      // 묶음 70 #291: Lv.8 친구 장면 (로그인 안 했으면 「기록 지키기」와 함께)
+      // Lv.8 친구 장면 (로그인 안 했으면 「기록 지키기」와 함께)
       if (mounted &&
           pending.from < ChatRules.friendLevel &&
           pending.to >= ChatRules.friendLevel &&
@@ -48,13 +48,13 @@ extension _ShellPopups on _HomeShellState {
     });
   }
 
-  /// 묶음 70 #291: Lv.8 친구 장면 — 정령 한마디 → (로그인 안 했으면) 기록 지키기 → 친구 화면 안내
+  /// Lv.8 친구 장면 — 정령 한마디 → (로그인 안 했으면) 기록 지키기 → 친구 화면 안내
   Future<void> _friendScene() async {
     final c = widget.controller;
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      barrierColor: const Color(0xF2050614), // 묶음 72: 뒤 화면 글자가 비치지 않게
+      barrierColor: const Color(0xF2050614), // 뒤 화면 글자가 비치지 않게
       builder: (d) => SpiritLineAlert(
         key: const Key('friendScene'),
         spiritName: c.firstSpiritName,
@@ -80,7 +80,7 @@ extension _ShellPopups on _HomeShellState {
       barrierDismissible: false,
       barrierColor: line != null ? const Color(0xF2050614) : null,
       builder: (d) => line != null
-          // 묶음 71: Lv.8 친구 장면에 이어서는 정령 얼굴 + 말풍선
+          // Lv.8 친구 장면에 이어서는 정령 얼굴 + 말풍선
           ? SpiritLineAlert(
               key: const Key('keepRecord'),
               spiritName: c.firstSpiritName,
@@ -134,7 +134,7 @@ extension _ShellPopups on _HomeShellState {
   void _maybeShowNotices() {
     final c = widget.controller;
     if (_popupBusy || _ahead(2)) return;
-    // 묶음 81 #375: 펫이 잿빛 틈 · 섬에 닿음 → 위쪽 띠 (누르면 들어가기)
+    // 펫이 잿빛 틈 · 섬에 닿음 → 위쪽 띠 (누르면 들어가기)
     final trip = c.tripArrivedUnseen;
     if (trip != null && !c.inTutorial) {
       unawaited(c.markTripArrivalSeen(trip));
@@ -146,20 +146,20 @@ extension _ShellPopups on _HomeShellState {
       });
     }
     final done = c.finishedExpeditions;
-    // 묶음 20 #160: 튜토리얼 중에는 튜토리얼 원정 결과만 (나머지는 끝난 뒤)
+    // 튜토리얼 중에는 튜토리얼 원정 결과만 (나머지는 끝난 뒤)
     if (c.inTutorial && !done.any((e) => AppController.isTutorialSpawn(e.spawnId))) {
       return;
     }
-    // 지도에서는 원정 띠가 반짝이고, 눌러야 결과 카드를 연다 (11-11 #78)
-    // 튜토리얼 원정은 지도에 있어도 바로 결과 카드 (#151)
+    // 지도에서는 원정 띠가 반짝이고, 눌러야 결과 카드를 연다
+    // 튜토리얼 원정은 지도에 있어도 바로 결과 카드
     final onMap = _tab == _HomeShellState.tMap && !done.any((e) => AppController.isTutorialSpawn(e.spawnId));
     if (!c.justRested && (done.isEmpty || onMap)) return;
     _noticeShowing = true;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       if (c.justRested) {
-        // 가벼운 알림은 위쪽 띠로만 (#131)
-        showTopNoticeQueued(context, c.jobsOpen ? 'HP · MP · 기력이 가득 찼어요' : 'HP · 기력이 가득 찼어요'); // 묶음 81 #373
+        // 가벼운 알림은 위쪽 띠로만
+        showTopNoticeQueued(context, c.jobsOpen ? 'HP · MP · 기력이 가득 찼어요' : 'HP · 기력이 가득 찼어요');
         c.clearJustRested();
       } else {
         await _showExpeditionResults(done);
@@ -169,7 +169,7 @@ extension _ShellPopups on _HomeShellState {
     });
   }
 
-  /// 처음 광고를 볼 때 한 번 (묶음 16): 이슬이 짧게 이유를 말하고, 아이폰은 애플 추적 허용 창.
+  /// 처음 광고를 볼 때 한 번: 이슬이 짧게 이유를 말하고, 아이폰은 애플 추적 허용 창.
   /// 거부하면 맞춤이 아닌 광고. 설정에서 바꿀 수 있다
   Future<bool> _adConsent() async {
     final c = widget.controller;
@@ -207,10 +207,10 @@ extension _ShellPopups on _HomeShellState {
     return personal;
   }
 
-  /// 원정 결과 금테 카드 (11-11 #51). 여러 마리가 함께 돌아오면 차례로
+  /// 원정 결과 금테 카드 . 여러 마리가 함께 돌아오면 차례로
   Future<void> _showExpeditionResults(List<Expedition> done) async {
     final c = widget.controller;
-    // 묶음 95 #479: 여러 원정이 한꺼번에 돌아오면 가방에 못 들어간 것은 팔기 + 위 알림
+    // 여러 원정이 한꺼번에 돌아오면 가방에 못 들어간 것은 팔기 + 위 알림
     if (done.length > 1) {
       for (final ex in done) {
         await c.settleExpeditionRest(ex, auto: true);
@@ -224,7 +224,7 @@ extension _ShellPopups on _HomeShellState {
     }
   }
 
-  /// Lv.11: 정령의 이별 컷신과 첫 펫 (묶음 29 #182). 레벨업 창 바로 다음,
+  /// Lv.11: 정령의 이별 컷신과 첫 펫 . 레벨업 창 바로 다음
   /// 칭호·원정·편지 같은 다른 창은 그 뒤로.
   void _maybeShowFarewell() {
     final c = widget.controller;
@@ -241,7 +241,7 @@ extension _ShellPopups on _HomeShellState {
     });
   }
 
-  /// Lv.15 직업 각성 (묶음 30 #55): 레벨업 창(·이별 컷신) 바로 다음
+  /// Lv.15 직업 각성: 레벨업 창(·이별 컷신) 바로 다음
   void _maybeShowJobAwaken() {
     final c = widget.controller;
     if (!c.jobAwakenPending || _popupBusy || c.pendingLevelUp != null || c.holdNotices) {
@@ -257,7 +257,7 @@ extension _ShellPopups on _HomeShellState {
     });
   }
 
-  /// 묶음 34: 결말을 보다 앱을 껐으면 다음에 켤 때 다시 · 결말 뒤 Lv.21이 되면 한 줄
+  /// 결말을 보다 앱을 껐으면 다음에 켤 때 다시 · 결말 뒤 Lv.21이 되면 한 줄
   void _maybeShowAct2() {
     final c = widget.controller;
     if (_popupBusy || c.pendingLevelUp != null || c.holdNotices || c.inTutorial) {
@@ -282,7 +282,7 @@ extension _ShellPopups on _HomeShellState {
       });
       return;
     }
-    // 묶음 50 #146: 처음 하늘에 섬이 뜨면 짧은 장면 한 번 (예전 Lv.17 이상도)
+    // 처음 하늘에 섬이 뜨면 짧은 장면 한 번 (예전 Lv.17 이상도)
     if (c.highlandScenePending) {
       _endingShowing = true;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -294,7 +294,7 @@ extension _ShellPopups on _HomeShellState {
       });
       return;
     }
-    // 묶음 59 #246: 4막 장면 (조건이 맞으면 한 번씩)
+    // 4막 장면 (조건이 맞으면 한 번씩)
     final a4 = c.pendingAct4Scene ?? c.pendingAct5Scene;
     if (a4 != null) {
       final act = c.pendingAct4Scene != null ? 4 : 5;
@@ -315,7 +315,7 @@ extension _ShellPopups on _HomeShellState {
   void _maybeShowJobNews() {
     final c = widget.controller;
     if (_popupBusy || _ahead(3) || c.holdNotices) return;
-    // 묶음 61: 가짜 위치 띠 (한 번)
+    // 가짜 위치 띠 (한 번)
     if (c.takeMockBanner()) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -325,7 +325,7 @@ extension _ShellPopups on _HomeShellState {
     }
     final find = c.takeJobFind();
     final note = c.hasJobNotice ? c.takeJobNotice() : null;
-    // 묶음 35: 새 직업 띠엔 직업 문장
+    // 새 직업 띠엔 직업 문장
     final art = note == null ? null : c.jobNoticeArt;
     if (note == null && !find) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -344,7 +344,7 @@ extension _ShellPopups on _HomeShellState {
     final letter = c.pendingLetter;
     var ready = c.farewellDone ? c.readyEgg : null;
     if (ready != null && _promptedEggs.contains(ready.id)) ready = null;
-    // 묶음 43 #228: 펫 훈련이 끝나면 위쪽 띠 한 번
+    // 펫 훈련이 끝나면 위쪽 띠 한 번
     final trained = c.takePetTrainedNotice();
     if (trained != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -353,7 +353,7 @@ extension _ShellPopups on _HomeShellState {
         }
       });
     }
-    // 묶음 45 #231·#232: 마을 사람 작은 부탁 · 특별한 부탁 다음 단계 (위쪽 띠 한 번)
+    // 마을 사람 작은 부탁 · 특별한 부탁 다음 단계 (위쪽 띠 한 번)
     final stage = c.takeRelicStageNotice();
     final small = c.takeSmallNotice();
     if (stage != null || small != null) {
@@ -367,7 +367,7 @@ extension _ShellPopups on _HomeShellState {
         }
       });
     }
-    // 묶음 75 #327: 전투 결과 창이 보여 준 알은 건너뜀 (홈 화면이 맨 위일 때만)
+    // 전투 결과 창이 보여 준 알은 건너뜀 (홈 화면이 맨 위일 때만)
     final onTop = ModalRoute.of(context)?.isCurrent ?? true;
     final eggMailed = c.takeEggMailed();
     if (eggMailed) {
@@ -382,7 +382,7 @@ extension _ShellPopups on _HomeShellState {
     if (egg) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
-        // 묶음 84 #397: 이별 전 숨은 알은 알리지 않음
+        // 이별 전 숨은 알은 알리지 않음
         if (!c.farewellDone || newest == null) return;
         // 전투 밖(주간 의뢰 · 우편): 알 그림 작은 창 「알을 얻었어요!」
         _petNewsShowing = true;
@@ -429,8 +429,8 @@ extension _ShellPopups on _HomeShellState {
     });
   }
 
-  /// 걸음 주머니 · 길가의 발견 · 떠돌이 상인 (11-11 #59)
-  /// 묶음 57: 초대 링크로 열렸으면 「파티에 들어갈까요?」
+  /// 걸음 주머니 · 길가의 발견 · 떠돌이 상인
+  /// 초대 링크로 열렸으면 「파티에 들어갈까요?」
   void _maybeShowInvite() {
     final c = widget.controller;
     if (!_popupBusy && !c.inTutorial && c.pendingGuildInvite != null) {
@@ -469,7 +469,7 @@ extension _ShellPopups on _HomeShellState {
     });
   }
 
-  /// 묶음 60: 길드 초대 링크로 열렸으면 「길드에 들어갈까요?」
+  /// 길드 초대 링크로 열렸으면 「길드에 들어갈까요?」
   void _guildInvite() {
     final c = widget.controller;
     final code = c.takeGuildInvite()!;
@@ -549,7 +549,7 @@ extension _ShellPopups on _HomeShellState {
       });
       return;
     }
-    // 첫 알을 받으면 도감 펫 탭이 열린다 (11-11 #96)
+    // 첫 알을 받으면 도감 펫 탭이 열린다
     if (c.petCodexToAnnounce && !_petCodexNoticed && !c.quietTitles) {
       _petCodexNoticed = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -559,7 +559,7 @@ extension _ShellPopups on _HomeShellState {
             icon: Icons.menu_book_rounded, onTap: () => CodexPage.open(context, c));
       });
     }
-    // 묶음 70 #293: 처음 발견하면 위쪽 띠 「도감에 새로 올랐어요 · ○○」
+    // 처음 발견하면 위쪽 띠 「도감에 새로 올랐어요 · ○○」
     final news = c.codexToAnnounce;
     if (news.isNotEmpty && !_codexNoticing) {
       _codexNoticing = true;
@@ -574,7 +574,7 @@ extension _ShellPopups on _HomeShellState {
         _codexNoticing = false;
       });
     }
-    // 묶음 82 #390: 두 번째부터의 잿빛 틈은 짧은 소식 띠 (누르면 지도에서 틈으로)
+    // 두 번째부터의 잿빛 틈은 짧은 소식 띠 (누르면 지도에서 틈으로)
     if (!c.inTutorial) {
       final rift = c.takeRiftNews();
       if (rift != null) {
@@ -588,7 +588,7 @@ extension _ShellPopups on _HomeShellState {
         });
       }
     }
-    // 떠돌이 상인 (11-11 #84): 창을 저절로 띄우지 않고 위쪽 띠만.
+    // 떠돌이 상인: 창을 저절로 띄우지 않고 위쪽 띠만.
     // 누르면 지도로 가서 상인 자리를 보여 준다.
     if (merchant != null && merchant != _shownMerchant) {
       _shownMerchant = merchant;
@@ -605,7 +605,7 @@ extension _ShellPopups on _HomeShellState {
     }
   }
 
-  /// 처음 HP가 절반 아래로 내려가면 회복 팁 한 번 (묶음 16 #141). 위쪽 띠로만
+  /// 처음 HP가 절반 아래로 내려가면 회복 팁 한 번 . 위쪽 띠로만
   void _maybeShowHpTip() {
     final c = widget.controller;
     if (c.holdNotices || !c.takeHpTip()) return;
@@ -615,7 +615,7 @@ extension _ShellPopups on _HomeShellState {
     });
   }
 
-  /// 칭호를 새로 얻으면 화면 가운데 축하 연출 (11-11 #85).
+  /// 칭호를 새로 얻으면 화면 가운데 축하 연출 .
   /// 전투 중에는 전투 결과를 닫은 뒤에, 여러 개면 하나씩 차례로.
   void _maybeShowTitle() {
     final c = widget.controller;
@@ -628,7 +628,7 @@ extension _ShellPopups on _HomeShellState {
         _kick();
         return;
       }
-      // 묶음 27 #176: 예전 기록 시작 값으로 얻은 숙련도 칭호도 조용히 띠로
+      // 예전 기록 시작 값으로 얻은 숙련도 칭호도 조용히 띠로
       if (c.titleIsQuiet(t)) {
         showTopNoticeQueued(context, '새 칭호 「${TitleRules.info(t).name}」', icon: Icons.military_tech_rounded);
       } else {
@@ -641,7 +641,7 @@ extension _ShellPopups on _HomeShellState {
     });
   }
 
-  /// 묶음 91 #454: 가방이 가득해(또는 칸이 줄어) 우편함에 맡겼으면 위쪽 띠 한 줄.
+  /// 가방이 가득해(또는 칸이 줄어) 우편함에 맡겼으면 위쪽 띠 한 줄.
   /// 홈 화면이 맨 위로 돌아왔을 때 한 번에 — 싸움 한 판에 여러 번 맡겨도 합쳐서 한 번
   void _maybeShowBagFull() {
     final c = widget.controller;
@@ -664,7 +664,7 @@ extension _ShellPopups on _HomeShellState {
     });
   }
 
-  /// 묶음 91 #455: 마레가 물가에서 주워 온 것 — 앱을 볼 때 · 지도로 돌아올 때 마레 얼굴 작은 창
+  /// 마레가 물가에서 주워 온 것 — 앱을 볼 때 · 지도로 돌아올 때 마레 얼굴 작은 창
   void _maybeShowMare() {
     final c = widget.controller;
     if (c.mareFind == null ||

@@ -13,7 +13,7 @@ import 'road_mask.dart';
 import 'rule_constants.dart';
 import 'title_rules.dart';
 
-/// 2막 잿빛 군주의 분신 다섯 (묶음 34). 순서대로만 나온다.
+/// 2막 잿빛 군주의 분신 다섯 . 순서대로만 나온다.
 enum AshAvatar { rage, sorrow, greed, fear, lonely }
 
 /// 분신·본체 단계의 특별한 공격 (숨은 규칙, 화면에는 문장만)
@@ -80,7 +80,7 @@ class AshAvatarInfo {
   String get asset => 'assets/images/monster_${monster.name}.webp';
 }
 
-/// 2막 규칙 (묶음 34). 숫자는 개발 제안값, 화면에는 보이지 않는다.
+/// 2막 규칙 . 숫자는 개발 제안값, 화면에는 보이지 않는다.
 class Act2Rules {
   Act2Rules._();
 
@@ -245,7 +245,7 @@ class Act2Rules {
     return tries.first;
   }
 
-  // ───────────── 경험치 (묶음 34 확인 답: 처음 쓰러뜨릴 때 한 번, 재료는 없음)
+  // ───────────── 경험치 (확인 답: 처음 쓰러뜨릴 때 한 번, 재료는 없음)
 
   /// 분신: 던전 보스 클리어 경험치의 2배
   static const int avatarExp = RuleConstants.dungeonClearExp * 2;
@@ -327,7 +327,7 @@ class Act2Rules {
 
   // ───────────── 결말 컷신 「문을 다리로」
 
-  /// (그림, 말하는 이(null 이면 내레이션), 각성자인지, 대사, 대사창 위, 펫인지(묶음 81 #376 얼굴))
+  /// (그림, 말하는 이(null 이면 내레이션), 각성자인지, 대사, 대사창 위, 펫인지(얼굴))
   static List<({String image, String? speaker, bool hero, String line, bool top, bool pet})>
       ending({
     required String hero,

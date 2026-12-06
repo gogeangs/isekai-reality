@@ -11,7 +11,7 @@ extension _SmithyTabs on _SmithyScreenState {
     return check == CraftCheck.ok || check == CraftCheck.bagFull;
   }
 
-  /// 만들기 확인 창 (#221 시안 ②)
+  /// 만들기 확인 창 (시안 ②)
   Future<void> _craftSheet(EquipBaseInfo info) async {
     final p = c.player;
     final rares = [
@@ -24,7 +24,7 @@ extension _SmithyTabs on _SmithyScreenState {
       scroll: false,
       builder: (sheet) => SafeArea(
         child: StatefulBuilder(builder: (sheet, setSheet) {
-          // 묶음 26 #174: 등급 확률은 숨긴다. 나올 수 있는 등급 색 점만
+          // 등급 확률은 숨긴다. 나올 수 있는 등급 색 점만
           final chances = EquipmentRules.gradeChances(rare: rare != null, crafts: c.armory.crafts);
           return SingleChildScrollView(
             key: const Key('craftSheet'),
@@ -141,7 +141,7 @@ extension _SmithyTabs on _SmithyScreenState {
 
   Future<void> _showMade(EquipItem item) => showEquipMade(context, c, item);
 
-  /// 입는 중 · 가방 두 묶음 (#222)
+  /// 입는 중 · 가방 두 묶음
   List<Widget> _grouped(Widget Function(EquipItem item, bool worn) card) {
     final items = c.armory.items;
     final worn = [
@@ -182,7 +182,7 @@ extension _SmithyTabs on _SmithyScreenState {
       return KText('+${EquipmentRules.maxEnhance} 최고 단계예요', style: AppText.title(14, color: AppColors.goldBright));
     }
     final to = item.enhance + 1;
-    // 묶음 82 #395: 부위 · 등급마다 재료 (마석 · 금화 · 가공 재료 · 코어 · 보스 조각 · 특산물)
+    // 부위 · 등급마다 재료 (마석 · 금화 · 가공 재료 · 코어 · 보스 조각 · 특산물)
     final need = EquipmentRules.enhanceNeeds(item, to, act: c.oreAct);
     final chance = (c.enhanceChanceShown(to) * 100).round();
     final p = c.player;
@@ -263,7 +263,7 @@ extension _SmithyTabs on _SmithyScreenState {
               key: Key('enhanceSource_${e.key.name}'),
               style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
         ),
-      // 묶음 42 #226: 도르군의 숫돌 → 이번 강화는 꼭 성공 (마석·금화는 그대로 듦)
+      // 도르군의 숫돌 → 이번 강화는 꼭 성공 (마석·금화는 그대로 듦)
       if (check == CraftCheck.ok && c.whetstones > 0) ...[
         const SizedBox(height: 6),
         FrameButton(
@@ -286,7 +286,7 @@ extension _SmithyTabs on _SmithyScreenState {
       for (final w in c.armory.worn)
         if (c.masteryRepairCost(w) > 0) w,
     ];
-    // 묶음 70 #302: 닳은 채집 도구도 함께 (재료가 모자란 도구는 빼고, 그 줄은 빨간색)
+    // 닳은 채집 도구도 함께 (재료가 모자란 도구는 빼고, 그 줄은 빨간색)
     final tools = c.featureOpen(Feature.harvest) && c.harvestToolsReady && c.harvest.granted
         ? [
             for (final t in HarvestTool.values)
@@ -301,7 +301,7 @@ extension _SmithyTabs on _SmithyScreenState {
       for (final t in tools)
         if (!toolsOk.contains(t)) t
     ];
-    // 묶음 95 #482: 동료 장비도 같은 값으로 (금화가 모자라면 내 것부터)
+    // 동료 장비도 같은 값으로 (금화가 모자라면 내 것부터)
     final allies = c.allyRepairs;
     final allyGear = [for (final r in allies) ...r.gear];
     final mine = damaged.fold<int>(0, (s, w) => s + c.masteryRepairCost(w)) + toolsOk.length * HarvestRules.repairGold;
@@ -315,7 +315,7 @@ extension _SmithyTabs on _SmithyScreenState {
       // 맨 위 금빛 칸: 입은 장비 모두 수리
       OrnatePanel(
         key: const Key('repairAllPanel'),
-        // 묶음 71: 뒤에 남던 베이지색 강조 상자는 뺌
+        // 뒤에 남던 베이지색 강조 상자는 뺌
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -406,7 +406,7 @@ extension _SmithyTabs on _SmithyScreenState {
             ]),
           );
         }),
-      // 묶음 95 #482: 「동료 장비」 (동료 이름별 · 내 장비와 같은 값)
+      // 「동료 장비」 (동료 이름별 · 내 장비와 같은 값)
       if (allies.isNotEmpty) ...[
         const _GroupLabel('동료 장비', key: Key('group_ally')),
         for (final r in allies) ...[
@@ -448,7 +448,7 @@ extension _SmithyTabs on _SmithyScreenState {
         ],
       ],
       const SizedBox(height: 6),
-      // 묶음 70 #302: 채집 도구 다섯 가지 모두 여기서
+      // 채집 도구 다섯 가지 모두 여기서
       ToolRepairPanel(controller: c),
     ];
   }
@@ -475,7 +475,7 @@ extension _SmithyTabs on _SmithyScreenState {
     if (mounted) _snack('분해했어요. $list');
   }
 
-  /// 장비 속성 (11-11 #74): 입히기 · 바꾸기 · 추출 · 강화.
+  /// 장비 속성: 입히기 · 바꾸기 · 추출 · 강화.
   /// 실패 확률과 강화 배율은 숨기고, 강화 단계는 아이콘 빛으로만 보여 준다.
   List<Widget> _elementTab() {
     return [
@@ -538,7 +538,7 @@ extension _SmithyTabs on _SmithyScreenState {
   Widget _applyBox(EquipItem it) => _pickBox(it, SmithAction.apply);
 }
 
-/// 만든 장비 창 (묶음 82: 캡처에서도 씀)
+/// 만든 장비 창 (캡처에서도 씀)
 Future<void> showEquipMade(BuildContext context, AppController c, EquipItem item) => showDialog<void>(
       context: context,
       builder: (d) => GameAlert(
@@ -554,7 +554,7 @@ Future<void> showEquipMade(BuildContext context, AppController c, EquipItem item
           const KText('가방에서 입을 수 있어요.', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
         ]),
         actions: [
-          // 묶음 82 #393: 작은 금테 버튼 → 「입었어요 ✓」
+          // 작은 금테 버튼 → 「입었어요 ✓」
           EquipNowButton(
               key: const Key('smithyEquipNow'),
               controller: c,

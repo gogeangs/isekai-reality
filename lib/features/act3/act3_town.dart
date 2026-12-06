@@ -21,7 +21,7 @@ import 'region_screens.dart';
       'garen' => (name: '가렌', face: 'assets/images/npc_garen.webp'),
       'lian' => (name: '리안', face: 'assets/images/npc_lian.webp'),
       'marta' => (name: '마르타', face: 'assets/images/npc_marta.webp'),
-      // 묶음 57: 지역 2~5 사람 · 이야기 동료
+      // 지역 2~5 사람 · 이야기 동료
       'nia' => (name: '니아', face: 'assets/images/npc_nia.webp'),
       'barkan' => (name: '바르칸', face: 'assets/images/npc_barkan.webp'),
       'popo' => (name: '포포', face: 'assets/images/npc_popo.webp'),
@@ -29,10 +29,10 @@ import 'region_screens.dart';
       'teo' => (name: '테오', face: 'assets/images/npc_teo.webp'),
       'kaspar' => (name: '카스파르', face: 'assets/images/npc_kaspar.webp'),
       'orben' => (name: '오르벤', face: 'assets/images/npc_orben.webp'),
-      // 묶음 59: 4막
+      // 4막
       'eliel' => (name: '엘리엘', face: 'assets/images/npc_eliel.webp'),
       'dorgun' => (name: '도르군', face: 'assets/images/npc_dorgun.webp'),
-      // 묶음 102 #531: 연대기 새 주민
+      // 연대기 새 주민
       'odel' => (name: '오델', face: 'assets/images/npc_odel.webp'),
       'brita' => (name: '브리타', face: 'assets/images/npc_brita.webp'),
       _ => _regionSpeaker(c, who),
@@ -102,7 +102,7 @@ Future<void> showTalk(BuildContext context, AppController c, List<(String, Strin
   );
 }
 
-/// 피난민 야영지 (묶음 53): 주민 4 · 천막 여관 · 피피의 노점 · 초소장의 의뢰판
+/// 피난민 야영지: 주민 4 · 천막 여관 · 피피의 노점 · 초소장의 의뢰판
 class TownScreen extends StatefulWidget {
   const TownScreen({super.key, required this.controller});
 
@@ -112,7 +112,7 @@ class TownScreen extends StatefulWidget {
   State<TownScreen> createState() => _TownScreenState();
 }
 
-/// 묶음 98 #504: 배경 위에 서서 말하는 사람 (조합 · 주점처럼)
+/// 배경 위에 서서 말하는 사람 (조합 · 주점처럼)
 const _stageArt = {
   Resident.volk: 'assets/images/npc_volk_stage.webp',
   Resident.hanna: 'assets/images/npc_hanna_stage.webp',
@@ -265,7 +265,7 @@ class _TownScreenState extends State<TownScreen> {
               ],
             ]),
             const SizedBox(height: 12),
-            // 묶음 98 #504: 카드를 누르면 맡은 사람이 나와 말함
+            // 카드를 누르면 맡은 사람이 나와 말함
             GestureDetector(
               key: const Key('cardInn'),
               behavior: HitTestBehavior.translucent,
@@ -412,7 +412,7 @@ class _TownScreenState extends State<TownScreen> {
           const SizedBox(height: 4),
           const KText('한나의 천막에서 하룻밤 쉬면 여정 기력이 차요 (하루 한 번).', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
           const SizedBox(height: 8),
-          // 묶음 98 #499: 하루 한 번 여정 기력만 — 받았으면 흐리게
+          // 하루 한 번 여정 기력만 — 받았으면 흐리게
           GoldButton(
             key: const Key('innRest'),
             label: c.innEnergyToday ? '쉬기 · 여정 기력 +${BaldrinRules.innEnergy}' : '오늘은 쉬었어요 · 내일 또',
@@ -450,7 +450,7 @@ class _TownScreenState extends State<TownScreen> {
           const KText('아르카 잡화상과 같은 값 · 하루 개수도 함께 세요.',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
           const SizedBox(height: 8),
-          // 묶음 94 #470: 잡화상과 같은 2열 격자 (못 사는 것은 흐리게 · 뒤로)
+          // 잡화상과 같은 2열 격자 (못 사는 것은 흐리게 · 뒤로)
           ...() {
             final infos = [for (final item in c.stallItems) TownRules.info(item)];
             final checks = {for (final i in infos) i.item: c.canBuy(i.item)};
@@ -569,7 +569,7 @@ class FortScreen extends StatefulWidget {
 
   final AppController controller;
 
-  /// 묶음 57: 지역 2~5 던전 (null 이면 발드린 지하 요새)
+  /// 지역 2~5 던전 (null 이면 발드린 지하 요새)
   final RegionContent? region;
   final Duration tick;
 
@@ -677,7 +677,7 @@ class _FortScreenState extends State<FortScreen> {
               ),
               const SizedBox(height: 10),
               // 층 표시 (끝낸 층 금빛)
-              // 묶음 58: 3막 뒤 심층 주간 순위
+              // 3막 뒤 심층 주간 순위
               if (r != null && c.act3Done)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -766,7 +766,7 @@ class _FortScreenState extends State<FortScreen> {
                               Text(title, style: AppText.title(16)),
                               KText(text,
                                   style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-                              // 묶음 57 #244: 셰이드(나이트메어)가 함정을 미리 알려 줌
+                              // 셰이드(나이트메어)가 함정을 미리 알려 줌
                               if (b == Branch.chest && c.chestHint != null)
                                 KText(c.chestHint!,
                                     key: const Key('chestHint'),
@@ -914,7 +914,7 @@ class LampScreen extends StatefulWidget {
 
   final AppController controller;
 
-  /// 묶음 57: 지역 2~5 (null 이면 발드린)
+  /// 지역 2~5 (null 이면 발드린)
   final RegionContent? region;
 
   @override

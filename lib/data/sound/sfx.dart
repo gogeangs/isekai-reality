@@ -2,8 +2,8 @@ import 'package:audioplayers/audioplayers.dart';
 
 import 'bgm.dart';
 
-/// 전투 효과음 (11-11 #75 확정). Oculus Audio Pack 01 (Meta), CC BY 4.0, 일부 편집.
-/// 채집 효과음 (묶음 46 #233): Kenney Interface · Impact · RPG Audio, CC0.
+/// 전투 효과음 (확정). Oculus Audio Pack 01 (Meta), CC BY 4.0, 일부 편집.
+/// 채집 효과음: Kenney Interface · Impact · RPG Audio, CC0.
 enum SfxKind {
   hit,
   crit,
@@ -21,13 +21,13 @@ enum SfxKind {
   brush,
   harvestPerfect,
   harvestFail,
-  // 묶음 65: 공성전 「마지막 6시간」 북소리 (직접 합성)
+  // 공성전 「마지막 6시간」 북소리 (직접 합성)
   siegeDrum,
-  // 묶음 69 #284: 정령이 말할 때 글자 소리 (풀 「사락」 · 불 「톡」 · 물 「똑」, 직접 합성)
+  // 정령이 말할 때 글자 소리 (풀 「사락」 · 불 「톡」 · 물 「똑」, 직접 합성)
   talkLeaf,
   talkFire,
   talkWater,
-  // 묶음 70 #297: 가마솥에 재료가 「퐁」 (직접 합성)
+  // 가마솥에 재료가 「퐁」 (직접 합성)
   pong,
 }
 
@@ -63,7 +63,7 @@ class Sfx {
 
   static Map<SfxKind, AudioPlayer>? _players;
 
-  /// 묶음 102 #532: 켜기 · 끄기와 크기 (설정 「효과음」)
+  /// 켜기 · 끄기와 크기 (설정 「효과음」)
   static bool enabled = true;
   static double master = 1.0;
 
@@ -71,7 +71,7 @@ class Sfx {
   static bool othersPlaying = false;
 
   /// 앱 시작 때 한 번. 무음 모드를 따르고 다른 앱 음악을 끊지 않는다
-  /// (묶음 102 #532: Android 오디오 포커스도 요청하지 않음 — 배경음악과 같은 설정)
+  /// (Android 오디오 포커스도 요청하지 않음 — 배경음악과 같은 설정)
   static Future<void> init() async {
     try {
       await AudioPlayer.global.setAudioContext(Bgm.context);

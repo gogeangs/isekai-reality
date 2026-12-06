@@ -16,7 +16,7 @@ enum LegalDoc {
   final String title;
   final String asset;
 
-  /// 묶음 57: 판 · 적용일이 있는 문서
+  /// 판 · 적용일이 있는 문서
   LegalKind? get kind => switch (this) {
         privacy => LegalKind.privacy,
         operation => LegalKind.operation,
@@ -65,7 +65,7 @@ class LegalScreen extends StatelessWidget {
                       '${LegalRules.current(k, DateTime.now()).version}판',
                       key: const Key('legalVersion'),
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-                // 묶음 68: 「<!-- 자리 … -->」 줄은 문안 자리 표시 (보이지 않음)
+                // 「<!-- 자리 … -->」 줄은 문안 자리 표시 (보이지 않음)
                 for (final line in lines.where((l) => !l.trim().startsWith('<!--')))
                   if (line.startsWith('# '))
                     const SizedBox.shrink()

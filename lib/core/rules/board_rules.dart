@@ -24,10 +24,10 @@ class ErrandTemplate {
     this.region,
   });
 
-  /// 묶음 58: 이 지역 등불을 켜야 붙는 지역 되풀이 의뢰 (Region 이름, 발드린은 'baldrin')
+  /// 이 지역 등불을 켜야 붙는 지역 되풀이 의뢰 (Region 이름, 발드린은 'baldrin')
   final String? region;
 
-  /// 묶음 53: 3막 지역 의뢰 — 모집권
+  /// 3막 지역 의뢰 — 모집권
   final int tickets;
 
   final String id;
@@ -41,7 +41,7 @@ class ErrandTemplate {
   final Map<MaterialId, int> materials;
   final String unit;
 
-  /// 묶음 45 #231: 마을 사람 쪽지면 그 사람 (Npc 이름)
+  /// 마을 사람 쪽지면 그 사람 (Npc 이름)
   final String? npc;
 
   /// 마을 사람 쪽지 경험치
@@ -63,7 +63,7 @@ enum UrgentPrize { key, rareMaterial }
 /// 의뢰 게시판 규칙 (제안서 4장, 11-10 확정).
 /// 경험치는 일일·주간에서만 주고, 수시·긴급은 금화·재료만 준다.
 class BoardRules {
-  /// 묶음 70 #300 · 묶음 71: 게시판 「조합」 탭이 열리는 레벨 (게시판과 같이 Lv.4)
+  /// 게시판 「조합」 탭이 열리는 레벨 (게시판과 같이 Lv.4) (#300)
   static const int errandTabLevel = 4;
 
   BoardRules._();
@@ -174,7 +174,7 @@ class BoardRules {
         gold: 60),
   ];
 
-  /// 묶음 53 #243: 3막이 열리면 붙는 지역 의뢰 (발드린 관문). 세는 수는 3막 싸움 · 요새 층
+  /// 3막이 열리면 붙는 지역 의뢰 (발드린 관문). 세는 수는 3막 싸움 · 요새 층
   static final List<ErrandTemplate> regionErrands = [
     const ErrandTemplate(
         id: 'baldrinHunt3',
@@ -203,7 +203,7 @@ class BoardRules {
         unit: '번',
         gold: 90,
         manaStones: 2),
-    // 묶음 58: 지역 2~5 — 사냥 · 채집(현실 지도의 그 지역 재료) · 던전
+    // 지역 2~5 — 사냥 · 채집(현실 지도의 그 지역 재료) · 던전
     for (final (r, name, dungeon, mat) in [
       ('selenia', '셀레니아 대장터', '흑등 상회 지하 금고', MaterialId.stardust),
       ('elowin', '엘로윈 숲', '고목의 뿌리 미궁', MaterialId.gemEarth),
@@ -272,7 +272,7 @@ class BoardRules {
         gold: urgentGold),
   ];
 
-  /// 게시판 안내(Lv.4)에서만 붙는 쉬운 의뢰 (묶음 19 #4-2). 무작위로는 안 나온다
+  /// 게시판 안내(Lv.4)에서만 붙는 쉬운 의뢰 (-2). 무작위로는 안 나온다
   static const guideErrand = ErrandTemplate(
       id: 'guideHunt1',
       title: '몬스터 1마리 사냥',
@@ -288,7 +288,7 @@ class BoardRules {
     return null;
   }
 
-  /// 묶음 69 #280: 「○○ ○마리 사냥」 — 그 몬스터가 내 단계에서 거의 안 나오면 그 단계의 비슷한 몬스터로
+  /// 「○○ ○마리 사냥」 — 그 몬스터가 내 단계에서 거의 안 나오면 그 단계의 비슷한 몬스터로
   static ErrandTemplate forLevel(ErrandTemplate t, int level) {
     if (!t.counter.startsWith('hunt:')) return t;
     final m = Monsters.byName(t.counter.substring(5));
@@ -354,10 +354,10 @@ class BoardRules {
       (counterValue(today, t.counter) - baseline).clamp(0, t.target);
 
   /// 날짜가 바뀌었으면 새로 시작하고, 기다리던 빈 칸에 새 의뢰를 올린다
-  /// [npcs]: 건물이 열린 마을 사람 (묶음 45 #231: 가끔 그 사람 쪽지가 붙는다)
+  /// [npcs]: 건물이 열린 마을 사람 (가끔 그 사람 쪽지가 붙는다)
   static BoardState refresh(BoardState s, DateTime now,
       {List<String> npcs = const [], List<String> regions = const [], int extra = 0}) {
-    // 묶음 54: 게시판 ★2 → 칸 하나 · 하루 의뢰 하나 더
+    // 게시판 ★2 → 칸 하나 · 하루 의뢰 하나 더
     final nSlots = errandSlots + extra;
     final perDay = errandsPerDay + extra;
     final key = DailyRecord.dayKeyOf(now);
@@ -388,7 +388,7 @@ class BoardRules {
     return state.copyWith(slots: slots, seq: seq);
   }
 
-  /// 묶음 45 #231: 길드 의뢰가 새로 붙을 때 가끔 마을 사람 쪽지 (같은 사람 쪽지는 한 장만)
+  /// 길드 의뢰가 새로 붙을 때 가끔 마을 사람 쪽지 (같은 사람 쪽지는 한 장만)
   static ErrandTemplate? _pickNpcNote(
       String day, int seq, Set<String?> taken, List<String> npcs) {
     if (npcs.isEmpty) return null;

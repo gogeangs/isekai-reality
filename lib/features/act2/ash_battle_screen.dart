@@ -25,7 +25,7 @@ import '../smithy/equip_now_button.dart';
 
 enum _Stage { entry, battle, result }
 
-/// 2막 (묶음 34): 잿빛 틈의 분신 한 판 · 던전 끝 「문 앞」의 잿빛 군주.
+/// 2막: 잿빛 틈의 분신 한 판 · 던전 끝 「문 앞」의 잿빛 군주.
 /// 입장 → 전투(층 없이 보스만, 본체는 감정 단계 다섯) → 결과.
 class AshBattleScreen extends StatefulWidget {
   const AshBattleScreen({
@@ -41,7 +41,7 @@ class AshBattleScreen extends StatefulWidget {
   /// true 면 본체 (잿빛 군주)
   final bool king;
 
-  /// 묶음 87 #436: 지도 띠 「문 앞」에서 누르면 입장 화면 없이 바로 싸움
+  /// 지도 띠 「문 앞」에서 누르면 입장 화면 없이 바로 싸움
   final bool autoStart;
   final Duration tickInterval;
 
@@ -53,14 +53,14 @@ class _AshBattleScreenState extends State<AshBattleScreen> {
   _Stage _stage = _Stage.entry;
   Battle? _battle;
 
-  /// 묶음 82 #394: 분신은 턴제 (본체는 자동 전투 그대로)
+  /// 분신은 턴제 (본체는 자동 전투 그대로)
   AshTurn? _turn;
   AshResult? _result;
 
   /// 이번 판에 본 기억으로 왕의 기억을 다 봤는지 (끝 장면 「○○이 잠잠해졌어」)
   bool _calm = false;
 
-  /// 묶음 75 #327: 이 싸움에서 얻은 알 등급
+  /// 이 싸움에서 얻은 알 등급
   EggGrade? _egg;
   late final AshAvatar? _avatar = widget.controller.nextAvatar;
 
@@ -129,7 +129,7 @@ class _AshBattleScreenState extends State<AshBattleScreen> {
       _stage = _Stage.result;
       _egg = r.egg ? (_c.takeBattleEgg() ?? EggGrade.common) : null;
     });
-    // 묶음 82: 턴제는 마주하기로 본 기억이 사연 (따로 창을 띄우지 않음)
+    // 턴제는 마주하기로 본 기억이 사연 (따로 창을 띄우지 않음)
     if (t == null && r.won && r.story != null) {
       final i = Act2Rules.avatars.indexWhere((a) => a.story == r.story);
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -233,7 +233,7 @@ class _AshBattleScreenState extends State<AshBattleScreen> {
         tickInterval: widget.tickInterval,
         playerName: _c.profile.name,
         look: _c.profile.look,
-        heroJob: _c.heroJobArt, // 묶음 76 #307
+        heroJob: _c.heroJobArt,
         vibrate: _c.vibrate,
         sound: _c.sound,
         hour: _c.now.hour,
@@ -403,7 +403,7 @@ class _AshBattleScreenState extends State<AshBattleScreen> {
               ? PurifiedMonster(monster: info.monster, size: 150)
               : MonsterPicture(monster: info.monster, size: 150),
         ),
-      // 묶음 82 #394: 왕의 기억을 다 보고 이기면 왕의 마지막 한마디, 덜 봤으면 몇 조각 봤는지
+      // 왕의 기억을 다 보고 이기면 왕의 마지막 한마디, 덜 봤으면 몇 조각 봤는지
       if (r.won && _turn != null && a != null) ...[
         const SizedBox(height: 8),
         OrnatePanel(
@@ -428,7 +428,7 @@ class _AshBattleScreenState extends State<AshBattleScreen> {
         OrnatePanel(
           ornament: true,
           child: Column(children: [
-            // 묶음 75 #327: 알은 보상 칸 맨 앞에 크게
+            // 알은 보상 칸 맨 앞에 크게
             if (_egg case final g?) ...[
               EggGotBanner(grade: g, farewell: _c.farewellDone),
               const SizedBox(height: 8),
@@ -495,7 +495,7 @@ class _AshBattleScreenState extends State<AshBattleScreen> {
   }
 }
 
-/// 잿빛 틈 띄우기 (지도에서 누를 때): 걸어서 닿았으면 들어가고, 아니면 「걸어서 가기 · 원정 보내기」 창 (묶음 81 #375)
+/// 잿빛 틈 띄우기 (지도에서 누를 때): 걸어서 닿았으면 들어가고, 아니면 「걸어서 가기 · 원정 보내기」 창
 Future<void> openRift(BuildContext context, AppController c) async {
   Future<void> enter() => Navigator.of(context).push(MaterialPageRoute<void>(
       builder: (_) => AshBattleScreen(controller: c)));
@@ -521,8 +521,8 @@ Future<void> openRift(BuildContext context, AppController c) async {
   );
 }
 
-/// 왕의 사연 한 조각 (묶음 34): 양피지가 펼쳐지고 → 글귀 → 「기록에 남겨 두기」
-/// 묶음 82 #394: 사연은 왕의 기억 세 조각 — 못 본 조각은 빈칸 「아직 보지 못한 기억」
+/// 왕의 사연 한 조각: 양피지가 펼쳐지고 → 글귀 → 「기록에 남겨 두기」
+/// 사연은 왕의 기억 세 조각 — 못 본 조각은 빈칸 「아직 보지 못한 기억」
 Future<void> showKingStory(BuildContext context, int index, {int seen = 3}) => showDialog<void>(
       context: context,
       barrierColor: const Color(0xCC05060F),
@@ -544,7 +544,7 @@ class _KingStoryViewState extends State<_KingStoryView>
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.story);
   }
 
   late final AnimationController _a = AnimationController(
@@ -554,7 +554,7 @@ class _KingStoryViewState extends State<_KingStoryView>
   @override
   void dispose() {
     _a.dispose();
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 
@@ -620,7 +620,7 @@ class _KingStoryViewState extends State<_KingStoryView>
   }
 }
 
-/// 결말 「문을 다리로」 (묶음 34): 본체를 쓰러뜨린 직후 한 번, 건너뛰기 없음.
+/// 결말 「문을 다리로」: 본체를 쓰러뜨린 직후 한 번, 건너뛰기 없음.
 /// 대사창 꼬리·이름표는 이별 컷신과 같은 방식. 끝나면 본체 보상.
 class EndingScreen extends StatefulWidget {
   const EndingScreen({super.key, required this.controller, this.reward});
@@ -687,7 +687,7 @@ class _EndingScreenState extends State<EndingScreen> {
       key: ValueKey('ending$_line'),
       image: l.image,
       speaker: l.speaker,
-      // 묶음 81 #376: 주인공 · 펫 얼굴, 왕은 이름 칩만
+      // 주인공 · 펫 얼굴, 왕은 이름 칩만
       who: l.hero
           ? SceneWho.hero(c.profile.look)
           : l.pet
@@ -752,7 +752,7 @@ class _EndingScreenState extends State<EndingScreen> {
 }
 
 
-/// 처음 쓰러뜨릴 때 받은 경험치 · 레벨 막대 (던전 결과와 같은 방식, 묶음 34 확인 답)
+/// 처음 쓰러뜨릴 때 받은 경험치 · 레벨 막대 (던전 결과와 같은 방식, 확인 답)
 class AshExpPanel extends StatelessWidget {
   const AshExpPanel({super.key, required this.controller, required this.exp});
 

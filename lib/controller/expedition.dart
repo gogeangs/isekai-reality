@@ -1,9 +1,9 @@
 part of '../app_controller.dart';
 
-/// 정령 원정·바로 돌아오기 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 정령 원정·바로 돌아오기 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension ExpeditionOps on AppController {
 
-  // ───────────── 바로 돌아오기 (묶음 18 #151)
+  // ───────────── 바로 돌아오기
 
   /// 마석 개수: 남은 시간 10분마다 1개(시작한 10분도 1개), 최대 6개. 튜토리얼은 1개
   int rushCost(Expedition ex) {
@@ -23,7 +23,7 @@ extension ExpeditionOps on AppController {
 
   /// 마석(또는 광고)으로 지금 바로 돌아오게 한다. 성공하면 true
   Future<bool> rushExpedition(Expedition ex, {bool byAd = false}) async {
-    // 광고는 잠금 밖에서 본다 (묶음 23 #167)
+    // 광고는 잠금 밖에서 본다
     if (byAd && (!canRushByAd(ex) || !await _watchAd('expedition_rush'))) {
       return false;
     }
@@ -38,7 +38,7 @@ extension ExpeditionOps on AppController {
               today.spends, {Wallet.manaStone: cost})));
     }
     final now = _clock();
-    // 묶음 23 #172: 광고를 보는 사이 도착해 결과가 정해졌을 수 있다 → 지금 기록으로
+    // 광고를 보는 사이 도착해 결과가 정해졌을 수 있다 → 지금 기록으로
     final cur = _latestExpedition(ex);
     final done = cur.shortened(cur.returnAt.difference(now), now,
         ad: byAd ? 'rush' : null);
@@ -63,7 +63,7 @@ extension ExpeditionOps on AppController {
       !ex.adUsed.contains('double') &&
       expeditionDoublesLeft > 0;
 
-  /// 묶음 90 #446: 원정 보상 두 배 광고는 하루 [ExpeditionRules.doublePerDay] 번 (자정에 다시)
+  /// 원정 보상 두 배 광고는 하루 [ExpeditionRules.doublePerDay] 번 (자정에 다시)
   static const String _doubleKey = 'adExpDouble';
   int get expeditionDoublesToday {
     final day = DailyRecord.dayKeyOf(_clock());
@@ -103,7 +103,7 @@ extension ExpeditionOps on AppController {
   });
   }
 
-  /// 묶음 92 #459: 거암 골렘(진화 · 대지 갈래)이 원정을 함께 가 있는지
+  /// 거암 골렘(진화 · 대지 갈래)이 원정을 함께 가 있는지
   bool get _golemAlong => _pets.pets.any((p) =>
       p.species == PetSpecies.golem &&
       p.evoBoost &&
@@ -127,7 +127,7 @@ extension ExpeditionOps on AppController {
   }
 
   /// 새로 얻은 재료 중 가방에 들어가는 만큼을 돌려준다 (넣는 건 부르는 쪽).
-  /// 묶음 91 #454: 남는 것은 금화로 바꾸지 않고 우편함으로
+  /// 남는 것은 금화로 바꾸지 않고 우편함으로
   Future<Map<MaterialId, int>> _fitBag(Map<MaterialId, int> incoming,
       {String? title}) async {
     if (incoming.isEmpty) return incoming;
@@ -146,7 +146,7 @@ extension ExpeditionOps on AppController {
   Future<bool> discardMaterial(MaterialId m, int n) =>
       _serial(() async {
     if (n <= 0 || player.materialExact(m) < n) return false;
-    if (JobRules.isRareBookItem(m)) return false; // 묶음 98 #501: 희귀 스킬북은 버리지 않음
+    if (JobRules.isRareBookItem(m)) return false; // 희귀 스킬북은 버리지 않음
     final today = await _todayRecord();
     await _save(today.copyWith(
         spends: DailyRecord.addCounts(today.spends, {m.name: n})));
@@ -175,7 +175,7 @@ extension ExpeditionOps on AppController {
   Future<bool> sellMaterial(MaterialId m, int n) =>
       _serial(() async {
     if (n <= 0 || player.materialExact(m) < n) return false;
-    if (!BagRules.sellable(m)) return false; // 묶음 98 #501: 조각은 팔지 않음
+    if (!BagRules.sellable(m)) return false; // 조각은 팔지 않음
     final today = await _todayRecord();
     await _save(today.copyWith(
       spends: DailyRecord.addCounts(today.spends, {m.name: n}),
@@ -191,7 +191,7 @@ extension ExpeditionOps on AppController {
     return true;
   });
 
-  /// 묶음 75 #327: 잡화상에서 알을 판다 (등급 값, 품는 중인 알은 못 팖)
+  /// 잡화상에서 알을 판다 (등급 값, 품는 중인 알은 못 팖)
   Future<bool> sellEgg(String id) => _serial(() async {
         final egg = _pets.eggs.where((e) => e.id == id && e.incubatedAt == null).firstOrNull;
         if (egg == null || !_pets.farewellDone) return false;
@@ -274,7 +274,7 @@ extension ExpeditionOps on AppController {
       if (bagCount(item) <= 0) return UseCheck.none;
       return companionPet == null ? UseCheck.none : UseCheck.ok;
     }
-    // 묶음 30: 마나 물약은 새 MP
+    // 마나 물약은 새 MP
     if (TownRules.info(item).jobMpRatio > 0) {
       if (bagCount(item) <= 0) return UseCheck.none;
       if (!jobsOpen) return UseCheck.none;
@@ -331,7 +331,7 @@ extension ExpeditionOps on AppController {
       )));
     }
     await _saveVitals();
-    // 묶음 45 #232: 엘리엘의 별빛 플라스크 → 물약을 마셔도 가끔 병이 남음
+    // 엘리엘의 별빛 플라스크 → 물약을 마셔도 가끔 병이 남음
     final potion = info.hpRatio > 0 || info.mpRatio > 0 || info.jobMpRatio > 0;
     if (potion && _bottleKept) return UseCheck.ok;
     final today = await _todayRecord();
@@ -393,7 +393,7 @@ extension ExpeditionOps on AppController {
     }();
   }
 
-  /// 묶음 81 #374: 원정 나간 펫이 돌아오기까지 (나가 있지 않으면 null)
+  /// 원정 나간 펫이 돌아오기까지 (나가 있지 않으면 null)
   Duration? petAwayLeft(String uid) {
     Duration? best = _tripLeft(uid);
     for (final e in _vitals.expeditions) {
@@ -436,12 +436,12 @@ extension ExpeditionOps on AppController {
   /// [spawn] 으로 원정을 보낼 수 있는지 (거리·MP·시간 포함).
   /// 길을 찾아 두었으면 길 거리로, 아니면 직선 거리로 계산한다.
   /// [petUid] 는 보낼 펫 (정령이 떠난 뒤, 없으면 동행 펫).
-  /// 묶음 81 #375: 거리 · 펫으로 기력 · 가는 시간 (보통 원정 · 잿빛 틈 · 섬 원정이 같은 계산, 나침반 전)
+  /// 거리 · 펫으로 기력 · 가는 시간 (보통 원정 · 잿빛 틈 · 섬 원정이 같은 계산, 나침반 전)
   (int, Duration) _expeditionCostTime(double dist, Pet? pet, {bool water = false}) {
     var cost = VitalRules.expeditionCost(dist);
     var base = VitalRules.expeditionOneWay(dist);
     if (pet != null) {
-      final res = petResonant(pet); // 묶음 32 #191 기운 공명
+      final res = petResonant(pet); // 기운 공명
       cost = math.max(
           1,
           (cost *
@@ -460,23 +460,23 @@ extension ExpeditionOps on AppController {
               night: FieldMonsterRules.isNight(_clock())) *
           PetRules.waterTimeFactor(pet.species,
               adult: pet.adult, bond: pet.bond, waterside: water, resonant: res, evo: pet.evoBoost) *
-          _wolfTravel(pet); // 묶음 49 #235: 바람과 함께면 다른 펫이 조금 빨리
+          _wolfTravel(pet); // 바람과 함께면 다른 펫이 조금 빨리
       base = Duration(seconds: (base.inSeconds * t).round());
     }
-    // 묶음 97 #488: 바람 타기 → 원정 기력 덜
+    // 바람 타기 → 원정 기력 덜
     final wr = commonLevel(JobSkill.bookWindRide);
     if (wr > 0) cost = math.max(1, (cost * (1 - JobRules.windRideCut(wr))).round());
-    // 묶음 86 #425: 공용 스킬 「빠른 발걸음」 → 원정 시간 조금 짧게
+    // 공용 스킬 「빠른 발걸음」 → 원정 시간 조금 짧게
     final qs = commonLevel(JobSkill.bookQuickStep);
     if (qs > 0) base = Duration(seconds: (base.inSeconds * (1 - JobRules.quickStepCut(qs))).round());
-    // 묶음 27 #176: 정령술 숙련도 → MP 조금 덜, 시간 조금 짧게 (숨김)
+    // 정령술 숙련도 → MP 조금 덜, 시간 조금 짧게 (숨김)
     if (spiritMpFactor < 1) {
       cost = math.max(1, (cost * spiritMpFactor).round());
     }
     if (spiritTimeFactor < 1) {
       base = Duration(seconds: (base.inSeconds * spiritTimeFactor).round());
     }
-    // 묶음 30: 문지기의 후계자 → 첫 펫 원정 기력 덜 / 먼 길 안내 → 이번 원정 더 멀리 (숨김)
+    // 문지기의 후계자 → 첫 펫 원정 기력 덜 / 먼 길 안내 → 이번 원정 더 멀리 (숨김)
     if (pet != null && pet.uid == _pets.firstPet) {
       final g = jobTrait(JobId.gateHeir);
       if (g > 0) {
@@ -487,7 +487,7 @@ extension ExpeditionOps on AppController {
   }
 
   ExpeditionPlan planExpedition(FieldSpawn spawn, {String? petUid}) {
-    // 튜토리얼 원정: 짧게, MP 걱정 없이 (묶음 15 #104)
+    // 튜토리얼 원정: 짧게, MP 걱정 없이
     if (AppController.isTutorialSpawn(spawn.id)) {
       return ExpeditionPlan(
           activeExpeditions.any((e) => e.spawnId == spawn.id)
@@ -495,7 +495,7 @@ extension ExpeditionOps on AppController {
               : ExpeditionCheck.ok,
           distanceM: 250,
           mpCost: 0,
-          oneWay: const Duration(minutes: 2), // 묶음 19 4-1: 서두르기를 보여 주려고 2분
+          oneWay: const Duration(minutes: 2), // 4-1: 서두르기를 보여 주려고 2분
           followsRoads: false,
           routeReady: true);
     }
@@ -504,7 +504,7 @@ extension ExpeditionOps on AppController {
     final pet = farewellDone
         ? (petUid == null ? companionPet : _pets.byUid(petUid))
         : null;
-    // 묶음 70 #294: 나는 펫은 곧장 직선 (길·물가 특기 없음)
+    // 나는 펫은 곧장 직선 (길·물가 특기 없음)
     final flying = pet != null && PetRules.info(pet.species).flies;
     final route = flying ? ExpeditionRoute.straight(from, spawn.point) : routeFor(spawn);
     final dist = route?.lengthM ?? from.distanceTo(spawn.point);
@@ -524,7 +524,7 @@ extension ExpeditionOps on AppController {
     } else if (activeExpeditions.any((e) => e.spawnId == spawn.id)) {
       check = ExpeditionCheck.busy;
     } else if (hp <= 0) {
-      // 묶음 82 #381: 주인공도 따라가 싸우므로 HP가 없으면 못 보냄
+      // 주인공도 따라가 싸우므로 HP가 없으면 못 보냄
       check = ExpeditionCheck.noHp;
     } else if (mp < cost) {
       // 안개 대신 MP로만 거리를 막는다 (11-10, 최대 MP 60 = 약 3km)
@@ -557,7 +557,7 @@ extension ExpeditionOps on AppController {
     if (plan.check != ExpeditionCheck.ok) return plan.check;
     final pet = plan.petUid == null ? null : _pets.byUid(plan.petUid!);
     final now = _clock();
-    // 승객 모드에서 보낸 원정은 보상 절반 (11-11 #61)
+    // 승객 모드에서 보낸 원정은 보상 절반
     if (passengerMode) {
       await _saveDrive(_drive.copyWith(
           passengerSpawns: [..._drive.passengerSpawns, spawn.id]));
@@ -622,7 +622,7 @@ extension ExpeditionOps on AppController {
         if (!drop(e)) e,
     ];
     if (keep.length == _vitals.expeditions.length) return;
-    // 묶음 95 #479: 팔기 / 버리기를 고르지 않고 넘긴 넘친 것은 팔기 (위 알림)
+    // 팔기 / 버리기를 고르지 않고 넘긴 넘친 것은 팔기 (위 알림)
     for (final e in _vitals.expeditions) {
       if (!drop(e)) continue;
       final r = _restOf(e.over, e.overEquips);
@@ -633,12 +633,12 @@ extension ExpeditionOps on AppController {
     _notify();
   }
 
-  /// 돌아온 정령의 전투 결과를 정한다. 묶음 82 #381: 주인공도 따라가 지금 HP · 직업 MP로 싸우고
+  /// 돌아온 정령의 전투 결과를 정한다. 주인공도 따라가 지금 HP · 직업 MP로 싸우고
   /// 줄어든 만큼 그대로. 지면 기력을 쓰고 지쳐서 돌아온다 (몬스터는 그대로 남는다).
   Future<void> _resolveExpedition(Expedition ex) async {
     _resolving = true;
     try {
-      // 묶음 95 #479: 가방이 가득해 넘친 것은 원정 결과 창에서 팔기 / 버리기 (우편함 아님)
+      // 가방이 가득해 넘친 것은 원정 결과 창에서 팔기 / 버리기 (우편함 아님)
       final rest = await _expeditionLoot(() => _resolveExpeditionInner(ex));
       if (rest != null) await _addExpeditionRest(ex, rest);
     } finally {
@@ -663,7 +663,7 @@ extension ExpeditionOps on AppController {
     await _saveVitals();
   }
 
-  /// 묶음 82 #381: 따라간 주인공 — 전투 칸 직업 스킬을 MP로 자동 (모자라면 보통 공격 · 정령 일격만)
+  /// 따라간 주인공 — 전투 칸 직업 스킬을 MP로 자동 (모자라면 보통 공격 · 정령 일격만)
   void _runExpeditionBattle(Battle b,
       {required bool awake, required int Function() mp, required void Function(int cost) spend}) {
     final slots = awake ? battleJobSlots : const <(JobSkill, int, double)>[];
@@ -718,12 +718,12 @@ extension ExpeditionOps on AppController {
       petResonant: pet != null && petResonant(pet),
       startHp: startHp,
     ))
-      // 묶음 32 #190: 호문쿨루스 원정은 상성 약점 없음 + 속성 몬스터 피해 덜
+      // 호문쿨루스 원정은 상성 약점 없음 + 속성 몬스터 피해 덜
       ..noWeakness = homun
       ..elementGuard = homun ? PetRules.homunculusGuard(adult: pet?.adult ?? false, evo: pet?.evoBoost ?? false) : 0;
   }
 
-  /// 묶음 82 #381: 원정 창 「상대 어려움」 — 지금 HP · MP로 몇 번 미리 싸워 본 숨은 셈.
+  /// 원정 창 「상대 어려움」 — 지금 HP · MP로 몇 번 미리 싸워 본 숨은 셈.
   /// 0 쉬워요 · 1 해볼 만해요 · 2 어려워요 (튜토리얼 · 위치 없음이면 null)
   int? expeditionOdds(FieldSpawn spawn, {String? petUid}) {
     if (AppController.isTutorialSpawn(spawn.id) || hp <= 0) return hp <= 0 ? 2 : null;
@@ -756,7 +756,7 @@ extension ExpeditionOps on AppController {
     ];
     final pet = ex.petUid == null ? null : _pets.byUid(ex.petUid!);
     final homun = pet?.species == PetSpecies.homunculus;
-    // 묶음 82 #381: 주인공도 따라가 싸움 — 도착 때의 지금 HP · 직업 MP로 시작, 줄어든 만큼 그대로
+    // 주인공도 따라가 싸움 — 도착 때의 지금 HP · 직업 MP로 시작, 줄어든 만큼 그대로
     final tut = AppController.isTutorialSpawn(ex.spawnId);
     final hp0 = hp;
     final awake = _jobs.awakened;
@@ -796,10 +796,10 @@ extension ExpeditionOps on AppController {
     }
     final isNew = !purifiedEver.contains(monster);
     if (cleared) await _count('expeditionWin');
-    // 묶음 27 #176: 정령술 숙련도 (이긴 원정 1, 진 원정 0.5)
+    // 정령술 숙련도 (이긴 원정 1, 진 원정 0.5)
     await gainMastery(Mastery.spirit,
         cleared ? MasteryRules.expeditionWin : MasteryRules.expeditionLoss);
-    // 묶음 42 #226: 하르트 부탁 (첫 펫과 원정)
+    // 하르트 부탁 (첫 펫과 원정)
     if (pet != null && pet.uid == _pets.firstPet) {
       await _npcTally(NpcTally.petExpedition);
     }
@@ -828,7 +828,7 @@ extension ExpeditionOps on AppController {
         r = HuntReward(
             exp: r.exp, manaStones: r.manaStones, gold: r.gold, materials: mats);
       }
-      // 묶음 97 #488: 이긴 원정 → 행운의 손 조각 가끔
+      // 이긴 원정 → 행운의 손 조각 가끔
       final lucky = <MaterialId, int>{};
       if (r.exp > 0) _addDrop(lucky, MaterialId.shardLuckyHand, BookDropRules.expeditionLucky);
       if (lucky.isNotEmpty) {
@@ -837,7 +837,7 @@ extension ExpeditionOps on AppController {
         mats[MaterialId.shardLuckyHand] = (mats[MaterialId.shardLuckyHand] ?? 0) + 1;
         r = HuntReward(exp: r.exp, manaStones: r.manaStones, gold: r.gold, materials: mats);
       }
-      // 묶음 32 #190: 호문쿨루스 → 가끔 귀한 연금술 재료 (정제 에센스 계열)
+      // 호문쿨루스 → 가끔 귀한 연금술 재료 (정제 에센스 계열)
       if (homun && _random.nextDouble() < PetRules.homunculusEssence * (pet.evoBoost ? PetRules.evoSpecial : 1)) {
         const rare = [MaterialId.essence];
         final m = rare[_random.nextInt(rare.length)];
@@ -847,7 +847,7 @@ extension ExpeditionOps on AppController {
         r = HuntReward(
             exp: r.exp, manaStones: r.manaStones, gold: r.gold, materials: mats);
       }
-      // 묶음 33 #185: 미믹 → 가끔 금화나 귀한 재료
+      // 미믹 → 가끔 금화나 귀한 재료
       if (pet.species == PetSpecies.mimic &&
           r.exp > 0 &&
           _random.nextDouble() <
@@ -877,24 +877,24 @@ extension ExpeditionOps on AppController {
       }
       await _givePetExp(pet.uid, PetRules.expPerExpedition);
     }
-    // 묶음 35: 원정에서 진 펫은 잠시 지침 (원정만 못 감, 동행·던전은 됨)
+    // 원정에서 진 펫은 잠시 지침 (원정만 못 감, 동행·던전은 됨)
     if (battle.phase == BattlePhase.failed && pet != null) {
       _clearShelterRest(pet.uid);
       await _savePets(_pets.copyWith(tired: {
         ..._pets.tired,
-        // 묶음 45 #232: 루미의 호루라기 → 더 빨리 회복
+        // 루미의 호루라기 → 더 빨리 회복
         pet.uid: ex.arriveAt.add((hasRelic(Npc.lumi)
                 ? NpcSmallRules.whistleTired
                 : PetRules.tiredFor) *
-            // 묶음 54: 펫 쉼터 ★2 → 지친 펫이 더 빨리 회복 (숨김)
+            // 펫 쉼터 ★2 → 지친 펫이 더 빨리 회복 (숨김)
             (_star(Building.shelter, 2) ? BuildingRules.shelterTired : 1) *
-            // 묶음 92 #459: 거암 골렘이 함께 원정 중이면 덜 지침
+            // 거암 골렘이 함께 원정 중이면 덜 지침
             (_golemAlong ? PetRules.evoGolemTired : 1)),
       }));
-      // 묶음 45 #231: 루미 — 펫이 원정에서 졌을 때
+      // 루미 — 펫이 원정에서 졌을 때
       await _smallTrigger(Npc.lumi);
     }
-    // 묶음 33 #185: 골렘 → 져도 기력을 돌려받음
+    // 골렘 → 져도 기력을 돌려받음
     if (!cleared && pet != null && PetRules.keepsMpOnLoss(pet.species)) {
       _vitals = _vitals.copyWith(mp: math.min(mpMax, mp + ex.mpCost));
       await _saveVitals();
@@ -1007,7 +1007,7 @@ extension ExpeditionOps on AppController {
     final morning = end.isAfter(five)
         ? await health.stepsBetween(five, end.isBefore(eight) ? end : eight)
         : 0;
-    // 묶음 32 #189: 밤(오후 7시~새벽 6시) · 이른 아침(새벽 5~9시) 걸음 (속성 점수).
+    // 밤(오후 7시~새벽 6시) · 이른 아침(새벽 5~9시) 걸음 (속성 점수).
     // 창 시작은 1초 뒤로 (시험용 가짜 건강 앱이 창을 알아보게)
     DateTime at(int h, [int sec = 1]) =>
         DateTime(dayStart.year, dayStart.month, dayStart.day, h, 0, sec);
@@ -1018,7 +1018,7 @@ extension ExpeditionOps on AppController {
     final night = await win(at(0), at(5, 0)) +
         await win(at(19), DateTime(dayStart.year, dayStart.month, dayStart.day + 1));
     final dawn = await win(at(5), at(9, 0));
-    // 묶음 61 #250: 손으로 입력한 걸음 (함께하는 기능에서만 뺌, 혼자 하는 걸음은 그대로)
+    // 손으로 입력한 걸음 (함께하는 기능에서만 뺌, 혼자 하는 걸음은 그대로)
     final auto = await health.autoStepsBetween(dayStart, end);
     final manual = auto < steps ? steps - auto : 0;
     var out = record.copyWith(
@@ -1030,7 +1030,7 @@ extension ExpeditionOps on AppController {
         stepsMorning: morning,
         stepsNight: night,
         stepsDawn: dawn);
-    // 걸음 물약 (11-11 #74): 마신 뒤 걸은 걸음의 절반만큼 게이지가 더 찬다
+    // 걸음 물약: 마신 뒤 걸은 걸음의 절반만큼 게이지가 더 찬다
     for (final b in _alc.buffs) {
       if (b.key != PotionId.steps.name || b.day != record.dayKey) continue;
       final walked = (steps - (b.stepsFrom ?? steps)).clamp(0, b.stepsCap ?? 0);

@@ -41,27 +41,27 @@ enum ShopItem {
   /// 약초: 회복 물약 재료 (하루 5개, 11-11)
   herb,
 
-  // 묶음 102 #530: 종족 렌즈(raceLens) 지움 — 가방에 남은 것은 산 값 금화로 돌려줌
+  // 종족 렌즈(raceLens) 지움 — 가방에 남은 것은 산 값 금화로 돌려줌
 
-  /// 작은 마나 물약 (묶음 30 #183): 새 MP 20% (하루 3개, Lv.15 직업 각성 뒤)
+  /// 작은 마나 물약: 새 MP 20% (하루 3개, Lv.15 직업 각성 뒤)
   jobManaSmall,
 
   /// 마나 물약: 새 MP 40%
   jobMana,
 
-  /// 약초 씨앗 (묶음 48 #230): 약초밭에 심는 흔한 씨앗 (하루 3개, Lv.9)
+  /// 약초 씨앗: 약초밭에 심는 흔한 씨앗 (하루 3개, Lv.9)
   herbSeed,
 
-  /// 묶음 54: 잡화상 ★2 부터 — 단단한 나무 · 무두질한 가죽
+  /// 잡화상 ★2 부터 — 단단한 나무 · 무두질한 가죽
   hardWood,
   tannedLeather,
 
-  /// 묶음 54: 잡화상 ★3 — 가끔 들어오는 특별한 물건 (그날 하나, 하루 1개)
+  /// 잡화상 ★3 — 가끔 들어오는 특별한 물건 (그날 하나, 하루 1개)
   specialPearl,
   specialRune,
   specialKnot,
 
-  /// 묶음 57 #249: 기본 활 (Lv.15부터, 사면 바로 장비로)
+  /// 기본 활 (Lv.15부터, 사면 바로 장비로)
 }
 
 enum ShopLimit { perDay, perWeek }
@@ -82,7 +82,7 @@ class ShopItemInfo {
     this.material,
   });
 
-  /// 새 MP(직업 스킬)를 채우는 비율 (묶음 30)
+  /// 새 MP(직업 스킬)를 채우는 비율
   final double jobMpRatio;
 
   final ShopItem item;
@@ -123,7 +123,7 @@ enum PurchaseCheck {
   needsLocation,
   levelTooLow,
 
-  /// 가방 칸이 가득 (11-11 #48)
+  /// 가방 칸이 가득
   bagFull,
 }
 
@@ -158,7 +158,7 @@ class TownRules {
 
   static const Set<ShopItem> retired = {ShopItem.magicLens};
 
-  /// 묶음 54: 잡화상 ★2 부터 파는 물건 · ★3 특별한 물건 (그날 하나)
+  /// 잡화상 ★2 부터 파는 물건 · ★3 특별한 물건 (그날 하나)
   static const Set<ShopItem> star2Items = {ShopItem.hardWood, ShopItem.tannedLeather};
   static const List<ShopItem> specials = [
     ShopItem.specialPearl,
@@ -246,7 +246,7 @@ class TownRules {
       name: '여분의 열쇠',
       description: '던전 열쇠가 하나 늘어나요.',
       price: 150,
-      // 묶음 70 #295: 일주일에 하나 → 하루에 하나
+      // 일주일에 하나 → 하루에 하나
       limit: ShopLimit.perDay,
       icon: 'icon_key',
     ),
@@ -315,7 +315,7 @@ class TownRules {
       icon: 'seed_herb',
       material: MaterialId.herbSeed,
     ),
-    // 묶음 54: 잡화상 ★2 · ★3 (건물 레벨업)
+    // 잡화상 ★2 · ★3 (건물 레벨업)
     ShopItemInfo(
       item: ShopItem.hardWood,
       name: '단단한 목재',
@@ -393,7 +393,7 @@ class TownRules {
           ? RuleConstants.crystalsPerDungeonClear
           : RuleConstants.crystalsPerDungeonFail;
     }
-    // 11-11 #69: 5마리 뒤로는 마석이 줄어든다
+    // 5마리 뒤로는 마석이 줄어든다
     final field = RuleConstants.fieldUnits(r.fieldMonstersPurified);
     return c + (field * RuleConstants.crystalsPerFieldMonster).floor();
   }
@@ -424,7 +424,7 @@ class TownRules {
       (r.gains[Wallet.manaStone] ?? 0) -
       (r.counters[tiredManaKey] ?? 0);
 
-  /// 지친 상태로 덜 받은 마석·경험치 (11-11 #75, 숨김)
+  /// 지친 상태로 덜 받은 마석·경험치 (숨김)
   static const tiredManaKey = 'tiredMana';
   static const tiredExpKey = 'tiredExp';
 
@@ -472,7 +472,7 @@ class TownRules {
         if (mat != null) m[mat] = (m[mat] ?? 0) + 1;
       }
     }
-    // 묶음 67 #273: 「약초」로 쓴 것(herb 가 모자란 만큼)은 다른 약초에서 흔한 것부터 뺀다
+    // 「약초」로 쓴 것(herb 가 모자란 만큼)은 다른 약초에서 흔한 것부터 뺀다
     var short = -(m[MaterialId.herb] ?? 0);
     if (short > 0) {
       m[MaterialId.herb] = 0;
@@ -535,13 +535,13 @@ class TownRules {
   static int usedOn(DailyRecord r, ShopItem item) =>
       r.itemsUsed.where((p) => p == item.name).length;
 
-  /// 버리거나 판 개수를 적는 counters 키 (11-11 #48)
+  /// 버리거나 판 개수를 적는 counters 키
   static String dropKey(ShopItem item) => 'drop:${item.name}';
 
   /// 선물로 받은 개수를 적는 counters 키 (정령 편지 등)
   static String giftKey(ShopItem item) => 'gift:${item.name}';
 
-  /// 묶음 102 #530: 지운 종족 렌즈 한 개 값 (가방에 남은 만큼 금화로 돌려줌)
+  /// 지운 종족 렌즈 한 개 값 (가방에 남은 만큼 금화로 돌려줌)
   static const String removedRaceLens = 'raceLens';
   static const int removedRaceLensPrice = 40;
 
@@ -622,7 +622,7 @@ class TownRules {
   static int spareKeysOn(DailyRecord r) =>
       boughtOn(r, ShopItem.spareKey) + (r.counters['bonusKeys'] ?? 0);
 
-  /// 걸음 물약으로 더 찬 던전 게이지 걸음 (11-11 #74)
+  /// 걸음 물약으로 더 찬 던전 게이지 걸음
   static int gaugeBonusOn(DailyRecord r) => r.counters['gaugeBonus'] ?? 0;
 
   /// 그날 정령 물약을 마셨는지 (가방에서 꺼내 마신 날)

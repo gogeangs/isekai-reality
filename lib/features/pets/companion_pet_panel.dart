@@ -7,7 +7,7 @@ import '../../theme/ornaments.dart';
 import 'pet_art.dart';
 import 'pet_screen.dart';
 
-/// 묶음 75 #328: 상태 화면 스탯 줄 아래 「내 펫 ○마리」 3칸 격자.
+/// 상태 화면 스탯 줄 아래 「내 펫 ○마리」 3칸 격자.
 /// 함께하는 펫이 맨 앞(금테 + 「함께」 리본), 원정 중 · 훈련 중은 흐리게 + 작은 띠.
 /// 칸을 누르면 그 펫 자세히. 6칸까지 보이고 넘으면 「모두 보기 (○마리)」. 정령이 떠나기 전엔 칸 없음
 class CompanionPetPanel extends StatelessWidget {
@@ -49,7 +49,7 @@ class CompanionPetPanel extends StatelessWidget {
                 Row(children: [
                   Text('내 펫 ${all.length}마리',
                       key: const Key('statusPetsTitle'), style: AppText.title(14, color: AppColors.goldBright)),
-                  // 묶음 92 #459: 진화할 수 있는 펫
+                  // 진화할 수 있는 펫
                   if (c.evoDot) ...[
                     const SizedBox(width: 5),
                     Container(
@@ -65,7 +65,7 @@ class CompanionPetPanel extends StatelessWidget {
                       key: Key('statusPetNone'),
                       style: TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w700))
                 else
-                  // 묶음 95 #481: 그림을 칸 폭의 약 85%로 (이름 · Lv · 「함께」 · 빨간 점이 가리지 않게 칸을 늘림)
+                  // 그림을 칸 폭의 약 85%로 (이름 · Lv · 「함께」 · 빨간 점이 가리지 않게 칸을 늘림)
                   LayoutBuilder(builder: (context, box) {
                     final tileW = (box.maxWidth - 12) / 3;
                     final art = (tileW * petTileArtRatio).floorToDouble();
@@ -112,7 +112,7 @@ class CompanionPetPanel extends StatelessWidget {
       );
 }
 
-/// 묶음 95 #481: 상태 「내 펫」 그림 = 칸 폭의 85% · 그림 아래 이름 · Lv 줄과 위아래 여백 몫
+/// 상태 「내 펫」 그림 = 칸 폭의 85% · 그림 아래 이름 · Lv 줄과 위아래 여백 몫 (#481)
 const double petTileArtRatio = 0.85;
 const double petTileTextH = 46;
 
@@ -123,7 +123,7 @@ class _PetTile extends StatelessWidget {
   /// 그림 크기
   final double art;
 
-  /// 묶음 92 #459: 진화할 수 있음
+  /// 진화할 수 있음
   final bool dot;
 
   final Pet pet;

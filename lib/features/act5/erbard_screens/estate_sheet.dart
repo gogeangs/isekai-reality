@@ -40,9 +40,9 @@ Future<String?> showEstateSheet(BuildContext context, AppController c, EstateInf
         final broken = o == null ? v.wild[e.id] ?? const <int>[] : v.run[e.id] ?? const <int>[];
         final mine = o?.kind == 'mine';
         final monster = p == null ? MonsterId.blackCaptain : (e.inner ? p.inner : p.outer);
-        // 묶음 69 #279: 공성전이 닫혀 있으면 둘러보기만 (수비대 · 공성 · 영지 관리 숨김)
+        // 공성전이 닫혀 있으면 둘러보기만 (수비대 · 공성 · 영지 관리 숨김)
         final open = v.open;
-        // 묶음 102 #531: 닫혀 있어도 빈 영지 야생 수비대와는 혼자 싸울 수 있음 (첫 편을 끝내는 길)
+        // 닫혀 있어도 빈 영지 야생 수비대와는 혼자 싸울 수 있음 (첫 편을 끝내는 길)
         final wildSolo = !open && kind == 'wild';
         return SafeArea(
           child: SingleChildScrollView(
@@ -92,7 +92,7 @@ Future<String?> showEstateSheet(BuildContext context, AppController c, EstateInf
                       ]),
                     ),
                   ]),
-                // 묶음 65: 엿보기 (주 직업 · 함께 선 동료 수, 능력치 숨김) · 상성 한 줄
+                // 엿보기 (주 직업 · 함께 선 동료 수, 능력치 숨김) · 상성 한 줄
                 if (!mine && o != null && o.kind != 'ally' && c.erbardGuild && open) _PeekRow(controller: c, estate: e),
                 const SizedBox(height: 6),
                 if (!open && !wildSolo)
@@ -136,7 +136,7 @@ Future<String?> showEstateSheet(BuildContext context, AppController c, EstateInf
                                   : '주인 있는 영지는 길드끼리 공성전으로 다퉈요',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-                // 묶음 65: 집결 깃발 (길드장 · 부길드장, 공성전 동안)
+                // 집결 깃발 (길드장 · 부길드장, 공성전 동안)
                 if (v.active && v.staff && !mine && o?.kind != 'ally' && c.erbardGuild) ...[
                   const SizedBox(height: 6),
                   FrameButton(
@@ -154,7 +154,7 @@ Future<String?> showEstateSheet(BuildContext context, AppController c, EstateInf
                       height: 44,
                       onPressed: () => Navigator.pop(sheet, 'garrison')),
                 ],
-                // 묶음 65 #255: 영지 관리 (시설 · 특산물 · 번영도 · 정책 · 주민 의뢰)
+                // 영지 관리 (시설 · 특산물 · 번영도 · 정책 · 주민 의뢰)
                 if (mine && open) ...[
                   const SizedBox(height: 6),
                   FrameButton(key: const Key('estateManage'), label: '영지 관리', height: 44, onPressed: () => Navigator.pop(sheet, 'manage')),

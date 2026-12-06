@@ -7,7 +7,7 @@ import 'materials.dart';
 import 'potion_price_rules.dart';
 import 'town_rules.dart';
 
-/// 가방 칸 (11-11 #48). 마석·금화는 칸을 차지하지 않는다.
+/// 가방 칸 . 마석·금화는 칸을 차지하지 않는다.
 /// 같은 아이템은 한 칸에 99개까지, 장비는 한 칸에 하나.
 class BagRules {
   BagRules._();
@@ -17,9 +17,9 @@ class BagRules {
   static const int maxSlots = 100;
   static const int stackMax = 99;
 
-  /// 한 칸씩 열기 (묶음 15 #106): [opened] 칸 연 뒤 다음 한 칸 가격.
+  /// 한 칸씩 열기: [opened] 칸 연 뒤 다음 한 칸 가격.
   /// 80 → 100 → 130 → 170 → 220 → 280 … (오름폭이 10씩 커진다)
-  /// 묶음 86 #427: 상한 없이 같은 식으로 계속 (최대 칸 수는 그대로)
+  /// 상한 없이 같은 식으로 계속 (최대 칸 수는 그대로)
   static int slotCost(int opened) => 80 + 5 * opened * opened + 15 * opened;
 
   /// 광고로도 열 수 있는 칸 (한 칸씩 연 것 중 첫째·둘째)
@@ -63,16 +63,16 @@ class BagRules {
 
   // ───────────────────────── 판매 가격 (잡화상에서 팔 때, 가방이 가득 차 금화로 바뀔 때)
 
-  /// 묶음 98 #501: 잡화상에 팔 수 있는 재료인지 (희귀 책 조각은 사고팔 수 없음)
+  /// 잡화상에 팔 수 있는 재료인지 (희귀 책 조각은 사고팔 수 없음)
   static bool sellable(MaterialId m) => !JobRules.isShard(m);
 
-  /// 묶음 98 #501: 버릴 수 있는지 (희귀 스킬북은 버리지 않음)
+  /// 버릴 수 있는지 (희귀 스킬북은 버리지 않음)
   static bool discardable(MaterialId m) => !JobRules.isRareBookItem(m);
 
   static int materialPrice(MaterialId m) =>
       Materials.info(m).price ?? (Materials.info(m).rare ? 25 : 5);
 
-  /// 묶음 97 #494: 물약은 만든 재료 값보다 조금 더 (산 값보다는 낮게)
+  /// 물약은 만든 재료 값보다 조금 더 (산 값보다는 낮게)
   static int itemPrice(ShopItem i) => PotionPriceRules.itemSell(i);
 
   static int equipPrice(EquipItem e) {

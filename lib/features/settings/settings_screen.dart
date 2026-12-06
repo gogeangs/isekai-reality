@@ -34,7 +34,7 @@ class SettingsScreen extends StatelessWidget {
         children: [
           OrnateTopBar(title: '설정', onBack: onBack),
           const SizedBox(height: 8),
-          // 묶음 55 #245: 로그인 · 백업 · 계정 삭제
+          // 로그인 · 백업 · 계정 삭제
           _Section(title: '계정', children: [AccountSection(controller: controller)]),
           _Section(
             title: '알림',
@@ -59,7 +59,7 @@ class SettingsScreen extends StatelessWidget {
               ListenableBuilder(
                 listenable: controller,
                 builder: (context, _) => Column(children: [
-                  // 11-11 #93: 전투·가방과 같은 자동 마시기 설정
+                  // 전투·가방과 같은 자동 마시기 설정
                   ListTile(
                     key: const Key('settingsAutoUse'),
                     contentPadding: EdgeInsets.zero,
@@ -121,7 +121,7 @@ class SettingsScreen extends StatelessWidget {
                         style: TextStyle(
                             color: AppColors.textMuted, fontSize: 12)),
                   ),
-                  // 묶음 90 #448: 화면 흔들림 (기기 「동작 줄이기」면 늘 없음)
+                  // 화면 흔들림 (기기 「동작 줄이기」면 늘 없음)
                   SwitchListTile(
                     key: const Key('feelShake'),
                     contentPadding: EdgeInsets.zero,
@@ -133,7 +133,7 @@ class SettingsScreen extends StatelessWidget {
                         style: TextStyle(
                             color: AppColors.textMuted, fontSize: 12)),
                   ),
-                  // 묶음 15 #103: 맞춤형 광고 (광고가 켜진 빌드만)
+                  // 맞춤형 광고 (광고가 켜진 빌드만)
                   if (controller.adsReady)
                     SwitchListTile(
                       key: const Key('adPersonal'),
@@ -146,7 +146,7 @@ class SettingsScreen extends StatelessWidget {
                           style: TextStyle(
                               color: AppColors.textMuted, fontSize: 12)),
                     ),
-                  // 묶음 102 #532: 「소리」를 배경음악 · 효과음 두 줄로 (켜기 · 끄기 + 크기)
+                  // 「소리」를 배경음악 · 효과음 두 줄로 (켜기 · 끄기 + 크기)
                   _SoundRow(
                     rowKey: const Key('feelBgm'),
                     title: '배경음악',
@@ -171,7 +171,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ],
           ),
-          // 11-10 #24: 이름·정령 이름 바꾸기는 프로필로 옮겼다
+          // 이름·정령 이름 바꾸기는 프로필로 옮겼다
           // 11-10 D1: 긴 설명 대신 한 줄 + 목록 항목
           _Section(
             title: '제외 구역 요청',
@@ -229,7 +229,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ],
           ),
-          // 묶음 56 #248: 문의 (로그인 안 해도 됨, 답은 게임 안 우편)
+          // 문의 (로그인 안 해도 됨, 답은 게임 안 우편)
           _Section(
             title: '문의',
             children: [
@@ -247,7 +247,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ],
           ),
-          // 묶음 57: 약관 4개 (문서 원문) + 사업자 정보
+          // 약관 4개 (문서 원문) + 사업자 정보
           _Section(
             title: '약관 · 정책',
             children: [
@@ -355,7 +355,7 @@ class SettingsScreen extends StatelessWidget {
 
 }
 
-/// 묶음 102 #532: 켜기 · 끄기 + 크기 한 묶음 (크기는 숫자 없이 막대만)
+/// 켜기 · 끄기 + 크기 한 묶음 (크기는 숫자 없이 막대만)
 class _SoundRow extends StatelessWidget {
   const _SoundRow({
     required this.rowKey,

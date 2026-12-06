@@ -14,7 +14,7 @@ import 'scene_header.dart';
 
 export 'market_screen.dart';
 
-/// 마을 새 건물 「주점」 (묶음 51 #242): 리안 · 파티 창구(서버 전엔 준비 중) · 소문판 · 한 끼 식사
+/// 마을 새 건물 「주점」: 리안 · 파티 창구(서버 전엔 준비 중) · 소문판 · 한 끼 식사
 class TavernScreen extends StatefulWidget {
   const TavernScreen(
       {super.key,
@@ -23,15 +23,15 @@ class TavernScreen extends StatefulWidget {
       this.partyTab = false,
       this.inviteCode});
 
-  /// 묶음 57: 초대 링크로 왔을 때 코드 칸에 미리 넣어 둠
+  /// 초대 링크로 왔을 때 코드 칸에 미리 넣어 둠
   final String? inviteCode;
 
   final AppController controller;
 
-  /// 처음부터 「동료」 탭 (묶음 52: 3막 화면에서 동료 얼굴을 눌러 올 때)
+  /// 처음부터 「동료」 탭 (3막 화면에서 동료 얼굴을 눌러 올 때)
   final bool allyTab;
 
-  /// 처음부터 「파티」 탭 (묶음 56)
+  /// 처음부터 「파티」 탭
   final bool partyTab;
 
   @override
@@ -44,10 +44,10 @@ class _TavernScreenState extends State<TavernScreen> {
   /// 방금 들은 소문 (오늘 이미 들었으면 처음부터 보임)
   late String? _rumor = c.rumorHeardToday ? c.todayRumor : null;
 
-  /// 탭: 0 주점 · 1 파티(묶음 56, 서버 묶음) · 2 동료(3막이 열리면, 묶음 52)
+  /// 탭: 0 주점 · 1 파티(서버 묶음) · 2 동료(3막이 열리면)
   late int _tab = widget.allyTab && c.act3Open ? 2 : widget.partyTab ? 1 : 0;
 
-  /// 묶음 90 #449: 얇은 탭 「주점 · 동료(3막) · 파티」 (예전 열쇠 그대로)
+  /// 얇은 탭 「주점 · 동료(3막) · 파티」 (예전 열쇠 그대로)
   List<(int, String, String, bool)> get _tabs => [
         (0, 'tavernTab_0', '주점', c.todayMeal == null || !c.rumorHeardToday),
         if (c.act3Open) (2, 'tavernTab_1', '동료', c.hasNewAllies),
@@ -294,7 +294,7 @@ class _TavernScreenState extends State<TavernScreen> {
   }
 }
 
-/// 결말 뒤 처음 마을에 올 때 만남 장면 (묶음 51 #242). 낯선 불빛들 → 리안이 손을 내밂.
+/// 결말 뒤 처음 마을에 올 때 만남 장면 . 낯선 불빛들 → 리안이 손을 내밂.
 /// 도중에 앱을 끄면 다음에 처음부터, 마지막 줄을 넘기면 본 것으로.
 class MeetScreen extends StatefulWidget {
   const MeetScreen({super.key, required this.controller});
@@ -350,7 +350,7 @@ class _MeetScreenState extends State<MeetScreen> {
               : c.firstPet?.name ?? c.voicePet?.name ?? '펫',
           // 리안이 손을 내민 그림은 손이 아래쪽이라 대사창을 위에
           dialogTop: lianArt,
-          // 묶음 81 #376: 리안 얼굴 · 펫 얼굴
+          // 리안 얼굴 · 펫 얼굴
           who: lian ? const SceneWho.face('assets/images/npc_lian.webp') : SceneWho.petOr(c.firstPet ?? c.voicePet),
           line: line,
           lineKey: 'meet-$_line',

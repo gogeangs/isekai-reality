@@ -22,11 +22,11 @@ class _DailyPanel extends StatelessWidget {
         quests.length * QuestRules.rewardExp + QuestRules.allDoneBonusExp;
     final done = quests.where((q) => q.completed).length;
     final notes = [
-      // 묶음 84 #404: 긴급 의뢰가 있는 날은 「오늘」 맨 앞 쪽지 (일일 개수에는 안 셈)
+      // 긴급 의뢰가 있는 날은 「오늘」 맨 앞 쪽지 (일일 개수에는 안 셈)
       if (controller case final c? when c.boardFull && c.urgent != null && !c.board.urgentDone) _UrgentNote(controller: c),
       ..._questNotes(quests, 'd$day', 0, rewardExp: QuestRules.rewardExp, controller: controller),
     ];
-    // 묶음 39 #216: 보너스 쪽지 대신 이름판 바로 아래 금빛 띠 한 줄
+    // 보너스 쪽지 대신 이름판 바로 아래 금빛 띠 한 줄
     // (보상은 지금처럼 다 끝내는 순간 저절로 들어온다)
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -49,7 +49,7 @@ class _DailyPanel extends StatelessWidget {
   }
 }
 
-/// 묶음 78 #309: 오늘의·주간 의뢰 카드 — 진행 중 먼저, 받은 의뢰(보상은 저절로)는 맨 아래 흐리게 「완료」 도장
+/// 오늘의·주간 의뢰 카드 — 진행 중 먼저, 받은 의뢰(보상은 저절로)는 맨 아래 흐리게 「완료」 도장
 List<Widget> _questNotes(List<QuestProgress> qs, String scope, int seed,
     {required int rewardExp, int gold = 0, AppController? controller}) {
   final order = [
@@ -171,7 +171,7 @@ class _DetailSheet extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: ParchmentNote(
               seed: 0,
-              // 묶음 47 #239: 상세 창에서는 인장을 이름 옆(오른쪽 위)에 — 아래 버튼을 가리지 않게
+              // 상세 창에서는 인장을 이름 옆(오른쪽 위)에 — 아래 버튼을 가리지 않게
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 mainAxisSize: MainAxisSize.min,
@@ -262,7 +262,7 @@ Future<void> _showQuestDetail(BuildContext context, QuestProgress q,
       backgroundColor: Colors.transparent,
 );
 
-/// 묶음 84 #404: 「오늘」 탭 맨 앞 긴급 쪽지 (작은 빨간 「긴급」 리본 · 자정까지 · 받은 뒤엔 진행)
+/// 「오늘」 탭 맨 앞 긴급 쪽지 (작은 빨간 「긴급」 리본 · 자정까지 · 받은 뒤엔 진행)
 class _UrgentNote extends StatelessWidget {
   const _UrgentNote({required this.controller});
 
@@ -302,7 +302,7 @@ class _UrgentNote extends StatelessWidget {
   }
 }
 
-/// 긴급 의뢰 양피지 (묶음 84 #403: 다른 의뢰 양피지와 같은 모양, 빨간 테두리 없음)
+/// 긴급 의뢰 양피지 (다른 의뢰 양피지와 같은 모양, 빨간 테두리 없음)
 Future<void> _showUrgentDetail(BuildContext context, AppController c) =>
     showGameSheet<void>(
       context: context,

@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import '../../core/geo/route_grid.dart';
 
-/// 길 조각을 받아 온다 (11-11 #42). 받지 못하면 null → 원정은 직선으로.
+/// 길 조각을 받아 온다 . 받지 못하면 null → 원정은 직선으로.
 abstract class RouteTileSource {
   Future<Uint8List?> load(String key);
 }

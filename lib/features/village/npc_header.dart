@@ -10,10 +10,10 @@ import '../../theme/ornaments.dart';
 import 'building_upgrade.dart';
 import '../bulssi/bulssi_bubble.dart' show TalkTurns;
 
-/// 시설 맨 위 마을 사람 (묶음 35): 금테 얼굴 + 이름·역할 + 한마디 말풍선.
+/// 시설 맨 위 마을 사람: 금테 얼굴 + 이름·역할 + 한마디 말풍선.
 /// 처음 만날 때 한 줄(한 번), 그 뒤엔 그 막의 평소 대사 두 줄을 번갈아.
 /// 한마디는 화면을 열 때 한 번 정한다 (다시 그려도 바뀌지 않음).
-/// 묶음 38 #213: 시설 안 정령 띠 대신 마을 사람이 안내한다 — 처음 만날 때 첫 줄 →
+/// 시설 안 정령 띠 대신 마을 사람이 안내한다 — 처음 만날 때 첫 줄 →
 /// 상황 안내([situation]) → 그 밖엔 막 대사와 기본 안내([guide])를 번갈아.
 /// 탭을 바꾸면 그 탭 안내([tabLine])로 바뀐다
 class NpcHeader extends StatefulWidget {
@@ -33,7 +33,7 @@ class NpcHeader extends StatefulWidget {
   final String? situation;
   final String? tabLine;
 
-  /// 묶음 95: 화면에서 마을 사람이 바로 할 말 (값이 바뀌면 말풍선으로)
+  /// 화면에서 마을 사람이 바로 할 말 (값이 바뀌면 말풍선으로)
   final ValueListenable<String?>? say;
 
   @override
@@ -41,7 +41,7 @@ class NpcHeader extends StatefulWidget {
 }
 
 class _NpcHeaderState extends State<NpcHeader> {
-  // 묶음 75 #320: 들어올 때마다 대사 하나가 저절로 열렸다가 5초 뒤 닫힘, 들어올 때마다 다음 대사
+  // 들어올 때마다 대사 하나가 저절로 열렸다가 5초 뒤 닫힘, 들어올 때마다 다음 대사
   // (차례 번호는 마을 사람마다 저장). 꼭 알릴 말(새 부탁 · 지금 상황 · 탭 안내)이 먼저.
   // 말풍선을 누르면 닫히고 이 화면에 있는 동안 다시 안 뜸. 얼굴을 누르면 언제든 다음 대사
   late final ({String? auto, List<String> lines, String first}) _talk =
@@ -137,7 +137,7 @@ class _NpcHeaderState extends State<NpcHeader> {
           const SizedBox(width: 6),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              // 묶음 38 #214: 뒤 배경 그림 위에서도 또렷하게 어두운 반투명 띠
+              // 뒤 배경 그림 위에서도 또렷하게 어두운 반투명 띠
               Padding(
                 padding: const EdgeInsets.only(left: 4),
                 child: GestureDetector(
@@ -198,7 +198,7 @@ class _NpcHeaderState extends State<NpcHeader> {
             ]),
           ),
         ]),
-        // 묶음 69 #286: 부탁 줄은 의뢰 게시판 「마을 사람 부탁」으로 옮김 · 건물 레벨업은 그대로
+        // 부탁 줄은 의뢰 게시판 「마을 사람 부탁」으로 옮김 · 건물 레벨업은 그대로
         Padding(
           padding: const EdgeInsets.only(left: 68),
           child: BuildingUpgradeBar(controller: widget.controller, npc: widget.npc),

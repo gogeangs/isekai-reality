@@ -35,7 +35,7 @@ String expeditionReason(ExpeditionCheck c) => switch (c) {
       ExpeditionCheck.noHp => 'HP가 없어 따라갈 수 없어요 · 걷거나 여관에서 쉬어요',
     };
 
-/// 묶음 82 #381: 상대 어려움 · HP 낮음 (묶음 100 #523: 주인공 HP · MP 줄은 뺌)
+/// 상대 어려움 · HP 낮음 (주인공 HP · MP 줄은 뺌)
 class _HeroGoes extends StatelessWidget {
   const _HeroGoes({required this.controller, required this.odds});
   final AppController controller;
@@ -51,7 +51,7 @@ class _HeroGoes extends StatelessWidget {
       2 => ('어려워요', const Color(0xFFFF8A7A)),
       _ => ('', AppColors.textMuted),
     };
-    // 묶음 100 #523: 「주인공도 함께 가요 · HP · MP」 줄은 뺌 (규칙은 그대로) — 상대 어려움 · HP 낮음만
+    // 「주인공도 함께 가요 · HP · MP」 줄은 뺌 (규칙은 그대로) — 상대 어려움 · HP 낮음만
     if (label.isEmpty && !(low && c.hp > 0)) return const SizedBox.shrink();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       if (label.isNotEmpty)
@@ -90,7 +90,7 @@ Future<void> showSpawnSheet(
   );
 }
 
-/// 원정 중 「바로 돌아오기」 (묶음 18 #151). 돌아왔으면 true.
+/// 원정 중 「바로 돌아오기」 . 돌아왔으면 true.
 /// 마석 개수만 보여 주고 계산은 숨긴다. 튜토리얼은 마석 버튼만(손가락 안내).
 Future<bool> showRushSheet(BuildContext context, AppController c, Expedition ex) async {
   final done = await showModalBottomSheet<bool>(
@@ -181,7 +181,7 @@ class _SpawnSheetState extends State<SpawnSheet> {
   AppController get controller => widget.controller;
   FieldSpawn get spawn => widget.spawn;
 
-  /// 묶음 32 #188 · 81 #374: 잘 맞는 펫을 앞에
+  /// 81 잘 맞는 펫을 앞에
   List<Pet> get _order {
     final c = controller;
     return [
@@ -201,7 +201,7 @@ class _SpawnSheetState extends State<SpawnSheet> {
       final idle = c.idlePets;
       return idle.isEmpty ? null : idle.first.uid;
     }
-    // 묶음 81 #374: 보낼 수 있는 펫 중 맨 앞. 없으면 null (이미 나간 펫을 고른 채 보이지 않게)
+    // 보낼 수 있는 펫 중 맨 앞. 없으면 null (이미 나간 펫을 고른 채 보이지 않게)
     for (final p in _order) {
       if (c.petCanSend(p.uid)) return p.uid;
     }
@@ -210,12 +210,12 @@ class _SpawnSheetState extends State<SpawnSheet> {
 
   @override
   Widget build(BuildContext context) {
-    // 길을 찾으면 거리·MP·시간이 길 거리로 바뀐다 (11-11 #42)
+    // 길을 찾으면 거리·MP·시간이 길 거리로 바뀐다
     controller.prepareRoute(spawn);
     return ListenableBuilder(listenable: controller, builder: (context, _) => _build(context));
   }
 
-  // 묶음 82 #381: 상대 어려움 (숨은 셈은 같은 조건이면 다시 하지 않음)
+  // 상대 어려움 (숨은 셈은 같은 조건이면 다시 하지 않음)
   String? _oddsKey;
   int? _oddsVal;
   int? _odds(AppController c, String? petUid) {
@@ -235,14 +235,14 @@ class _SpawnSheetState extends State<SpawnSheet> {
     final near = c.nearbySpawn?.id == spawn.id;
     final chosenPet = chosen == null ? null : c.pets.byUid(chosen);
     final spiritName = chosenPet?.name ?? c.companionName;
-    // 묶음 81 #374: 펫이 여럿인데 모두 원정 중 · 쉬는 중 · 훈련 중
+    // 펫이 여럿인데 모두 원정 중 · 쉬는 중 · 훈련 중
     final noneFree = c.farewellDone && c.pets.pets.length > 1 && chosen == null;
     final back = c.firstPetBack;
 
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-        // 묶음 98 #497: 내용은 스크롤 · 「보내기」 · 「직접 사냥하기」 큰 버튼은 맨 아래 고정
+        // 내용은 스크롤 · 「보내기」 · 「직접 사냥하기」 큰 버튼은 맨 아래 고정
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Flexible(
               child: SingleChildScrollView(
@@ -311,7 +311,7 @@ class _SpawnSheetState extends State<SpawnSheet> {
                             child: KText('특기: ${chosenPet.specialText}',
                                 style: const TextStyle(color: AppColors.goldBright, fontSize: 12)),
                           ),
-                        // 묶음 70 #294: 나는 펫
+                        // 나는 펫
                         if (chosenPet != null && chosenPet.info.flies)
                           const Padding(
                             padding: EdgeInsets.only(top: 2),
@@ -338,7 +338,7 @@ class _SpawnSheetState extends State<SpawnSheet> {
                                 '돌아오기까지 ${_minutes(plan.oneWay * 2)}'
                                 '${c.compassReady ? ' (나침반으로 절반)' : ''}'),
                       ],
-                      // 묶음 82 #381 → 100 #523: 상대 어려움 · HP 낮음만 (주인공 줄 · 회색 설명은 뺌, 규칙은 그대로)
+                      // 100 상대 어려움 · HP 낮음만 (주인공 줄 · 회색 설명은 뺌, 규칙은 그대로)
                       if (!AppController.isTutorialSpawn(spawn.id))
                         _HeroGoes(controller: c, odds: _odds(c, chosen))
                       else ...[
@@ -353,19 +353,19 @@ class _SpawnSheetState extends State<SpawnSheet> {
                             style: const TextStyle(
                                 color: AppColors.goldBright, fontSize: 14, fontWeight: FontWeight.w700)),
                       ],
-                      // 11-11 #64: 가방에 마나 물약이 있으면 그 자리에서 마시기
+                      // 가방에 마나 물약이 있으면 그 자리에서 마시기
                       if (plan.check == ExpeditionCheck.notEnoughMp) ..._manaButtons(c, plan.mpCost - c.mp),
                     ],
                   ),
                 ),
               ),
               const SizedBox(height: 10),
-              // 묶음 30 #55: 먼 길 안내 (이번 원정 더 멀리)
+              // 먼 길 안내 (이번 원정 더 멀리)
               JobSkillBar(controller: c, places: const [SkillPlace.expeditionSend]),
             ],
           ))),
           const SizedBox(height: 8),
-          // 묶음 81 #373: 쉬는 중이면 여관 회복이 멈춤
+          // 쉬는 중이면 여관 회복이 멈춤
           if (c.resting && !noneFree)
             const Padding(
               padding: EdgeInsets.only(bottom: 6),
@@ -374,7 +374,7 @@ class _SpawnSheetState extends State<SpawnSheet> {
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.goldBright, fontSize: 12)),
             ),
-          // 11-11 #64: 보낼 수 없으면 흐리게 (눌리지 않음)
+          // 보낼 수 없으면 흐리게 (눌리지 않음)
           Opacity(
             opacity: plan.check == ExpeditionCheck.ok && !noneFree ? 1 : 0.4,
             child: GoldButton(
@@ -454,7 +454,7 @@ class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
 
-  /// 묶음 70 #294: 나는 펫이면 거리 옆에 작은 날개
+  /// 나는 펫이면 거리 옆에 작은 날개
   final bool wing;
 
   @override
@@ -501,8 +501,8 @@ class ExpeditionCard extends StatelessWidget {
     final done = now.difference(ex.startedAt).inSeconds;
     final left = ex.returnAt.difference(now);
     final pet = ex.petUid == null ? null : controller.pets.byUid(ex.petUid!);
-    // 묶음 78 #360: 한 줄짜리 낮은 카드 (얼굴 · 이름 · 가는 중/돌아오는 중 · 막대 · 남은 시간 · 묶음 90 #445: 「시간 절반」 광고 없앰)
-    // 묶음 94 #473: SE처럼 좁으면 HP · MP 줄은 아래 줄로 (「바로」 버튼에 가리지 않게)
+    // 한 줄짜리 낮은 카드 (얼굴 · 이름 · 가는 중/돌아오는 중 · 막대 · 남은 시간 ·: 「시간 절반」 광고 없앰)
+    // SE처럼 좁으면 HP · MP 줄은 아래 줄로 (「바로」 버튼에 가리지 않게)
     final narrow = MediaQuery.sizeOf(context).width < 390;
     final loss = ex.decided && (ex.hpLost > 0 || ex.mpLost > 0) ? expeditionLossLine(ex) : null;
     return Container(
@@ -566,7 +566,7 @@ class ExpeditionCard extends StatelessWidget {
   }
 }
 
-/// 묶음 94 #473: 원정 카드 오른쪽 작은 금색 「바로」 + 아래 마석 · 광고 표시. 누르면 「서두를까?」 창.
+/// 원정 카드 오른쪽 작은 금색 「바로」 + 아래 마석 · 광고 표시. 누르면 「서두를까?」 창.
 /// 1분 미만 남았으면 숨김, 마석이 모자라고 오늘 광고도 다 썼으면 흐리게(누르면 창에서 이유).
 class RushChip extends StatelessWidget {
   const RushChip({super.key, required this.controller, required this.ex, required this.onTap});
@@ -619,8 +619,8 @@ class RushChip extends StatelessWidget {
   }
 }
 
-/// 지도 아래 원정 한 줄 띠 (11-11 #78). 누르면 원정마다 카드로 펼친다.
-/// 돌아와 결과가 나오면 금빛으로 반짝이고, 누르면 원정 결과 카드(#51).
+/// 지도 아래 원정 한 줄 띠 . 누르면 원정마다 카드로 펼친다.
+/// 돌아와 결과가 나오면 금빛으로 반짝이고, 누르면 원정 결과 카드.
 class ExpeditionStrip extends StatelessWidget {
   const ExpeditionStrip({
     super.key,
@@ -636,7 +636,7 @@ class ExpeditionStrip extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback? onShowResults;
 
-  /// 원정 하나를 눌렀을 때: 바로 돌아오기 창 (묶음 18 #151)
+  /// 원정 하나를 눌렀을 때: 바로 돌아오기 창
   final void Function(Expedition ex)? onRush;
 
   Widget _face(Expedition ex, double size) {
@@ -694,7 +694,7 @@ class ExpeditionStrip extends StatelessWidget {
     }
     if (actives.isEmpty) return const SizedBox.shrink();
     if (open) {
-      // 묶음 78 #360: 맨 위 머리줄(누르면 접힘) + 낮은 카드, 화면 절반을 넘으면 그 안에서 내림
+      // 맨 위 머리줄(누르면 접힘) + 낮은 카드, 화면 절반을 넘으면 그 안에서 내림
       final maxH = MediaQuery.sizeOf(context).height * 0.5;
       return Column(
         key: const Key('expeditionOpen'),
@@ -797,14 +797,14 @@ class ExpeditionStrip extends StatelessWidget {
                 : '빠른 도착 ${_minutes(left.isNegative ? Duration.zero : left)}',
             style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
           ),
-          // 묶음 94 #473: 한 마리면 띠에도 「바로」
+          // 한 마리면 띠에도 「바로」
           if (actives.length == 1)
             RushChip(
               controller: c,
               ex: first,
               onTap: onRush != null ? () => onRush!(first) : () => showRushSheet(context, c, first),
             ),
-          // 묶음 78 #360: 여럿이면 펼칠 수 있다는 ⌃
+          // 여럿이면 펼칠 수 있다는 ⌃
           if (actives.length > 1)
             const Icon(Icons.keyboard_arrow_up_rounded, key: Key('expeditionUp'), color: AppColors.goldBright),
         ]),

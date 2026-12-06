@@ -82,8 +82,8 @@ class Battle {
     _prepareStrong();
   }
 
-  /// 플레이어 상태로 전투를 만든다. [gear] 는 입은 장비의 힘 (11-10 #27).
-  /// 스탯 5종(11-11 #50): 힘 → 공격, 지능 → 정령의 일격, 체력 → HP·받는 피해,
+  /// 플레이어 상태로 전투를 만든다. [gear] 는 입은 장비의 힘 .
+  /// 스탯 5종: 힘 → 공격, 지능 → 정령의 일격, 체력 → HP·받는 피해
   /// 민첩 → 속도·회피, 행운 → 치명타.
   factory Battle.forPlayer({
     required int level,
@@ -109,7 +109,7 @@ class Battle {
     List<BattleAlly> allies = const [],
   }) {
     final all = stats + gear.stats;
-    // 펫 스킬 (11-11 #38): 쪼기는 4틱에 찬다 (정령 물약·간식이 더 빠르면 그쪽)
+    // 펫 스킬: 쪼기는 4틱에 찬다 (정령 물약·간식이 더 빠르면 그쪽)
     final petBase = petSkill == null ? null : PetRules.skillChargeTicks(petSkill);
     final petTicks =
         petBase == null ? null : math.max(1, petBase - gear.sets.petFaster);
@@ -140,12 +140,12 @@ class Battle {
       potions: potions,
       autoHp: autoHp,
       autoCure: autoCure,
-      // 보스 장비 2개 세트 효과는 저항 물약과 더한다 (11-11 #82)
+      // 보스 장비 2개 세트 효과는 저항 물약과 더한다
       resist: {
         ...resist,
         for (final e in gear.sets.resist.entries)
           e.key: math.min(0.6, (resist[e.key] ?? 0) + e.value),
-        // 묶음 99 #513: 장비 속성 저항 (모든 속성)
+        // 장비 속성 저항 (모든 속성)
         for (final e in ExtraRules.elemResist(gear.ex).entries)
           e.key: math.min(0.6, (resist[e.key] ?? 0) + (gear.sets.resist[e.key] ?? 0) + e.value),
       },
@@ -200,7 +200,7 @@ class Battle {
   /// 혀로 묶기: 몬스터가 다음 차례를 쉰다
   bool _foeBound = false;
 
-  // ───────────── 화면 연출용 (11-11 #81 1단계)
+  // ───────────── 화면 연출용 (1단계)
 
   /// 이번 차례 내 공격이 치명타였는지 / 약점(효과가 굉장했다)이었는지
   bool lastCrit = false;
@@ -231,13 +231,13 @@ class Battle {
   /// 작은 보호막: 남은 막는 횟수
   int shieldHits = 0;
 
-  /// 묶음 92 #459 진화 스킬: 저주로 약해진 몬스터 공격 남은 횟수 · 강철 방벽 돌려주기 남은 횟수 ·
+  /// 진화 스킬: 저주로 약해진 몬스터 공격 남은 횟수 · 강철 방벽 돌려주기 남은 횟수
   /// 달빛 간파 배율(0이면 보통 약점 간파)
   int foeWeakHits = 0;
   int thornHits = 0;
   double insightBoost = 0;
 
-  // ───────────── 물약 (11-11 #57)
+  // ───────────── 물약
 
   /// 가방에서 가져온 물약 (키 → 정보)
   final Map<String, BattlePotion> potions;
@@ -247,10 +247,10 @@ class Battle {
   final Map<String, int> potionsUsed = {};
   int get potionsDrunk => potionsUsed.values.fold(0, (a, b) => a + b);
 
-  /// 자동 마시기: HP 이 % 아래면 회복 물약 (0이면 끔). 전투 중에도 바꿀 수 있다 (11-11 #93)
+  /// 자동 마시기: HP 이 % 아래면 회복 물약 (0이면 끔). 전투 중에도 바꿀 수 있다
   int autoHp;
 
-  /// 묶음 82 #392: 직업 MP가 이만큼(%) 아래면 마나 물약 · 직업 MP는 앱이 가지고 있어 함수로 묻고 알린다
+  /// 직업 MP가 이만큼(%) 아래면 마나 물약 · 직업 MP는 앱이 가지고 있어 함수로 묻고 알린다
   int autoMp = 0;
   int jobMpMax = 0;
   int Function()? jobMpNow;
@@ -262,7 +262,7 @@ class Battle {
   /// 자동 마시기: 중독·화상·눈부심 풀기
   bool autoCure;
 
-  /// 이번 틱에 자동으로 마신 물약 (전투 기록 한 줄, 11-11 #93)
+  /// 이번 틱에 자동으로 마신 물약 (전투 기록 한 줄)
   bool autoHealed = false;
   bool autoCured = false;
 
@@ -284,16 +284,16 @@ class Battle {
   /// 주 속성 (숨은 점수 1위)
   final Element? mainElement;
 
-  /// 장비 속성 강화 단계 (11-11 #74, 숨김)
+  /// 장비 속성 강화 단계 (숨김)
   final int attackLevel;
   final Map<Element, int> guardLevels;
 
-  /// 공격 속성 물약 (11-11 #74): 무기 속성보다 먼저
+  /// 공격 속성 물약: 무기 속성보다 먼저
   final Element? weaponPotion;
 
-  // ───────────── 11-11 #75 막기 타이밍 · 내 스킬 · 보스 분노 (숫자는 숨김)
+  // ───────────── 막기 타이밍 · 내 스킬 · 보스 분노 (숫자는 숨김)
 
-  /// 보스 장비 4개 세트 효과: 그 속성으로 공격할 때 피해 증가 (11-11 #82, 숨김)
+  /// 보스 장비 4개 세트 효과: 그 속성으로 공격할 때 피해 증가 (숨김)
   final Map<Element, double> setAttack;
 
   /// 보스 장비 6개 세트 효과: 고유 능력
@@ -347,19 +347,19 @@ class Battle {
     }
   }
 
-  // ───────────── 2막 잿빛 군주 (묶음 34, 숨은 규칙. 화면에는 문장만)
+  // ───────────── 2막 잿빛 군주 (숨은 규칙. 화면에는 문장만)
 
   /// 잿빛 왕의 유품 세트: 잿빛 몬스터에게 주는 피해 증가 · 받는 피해 감소
   final double ashDealt;
   final double ashTaken;
 
-  /// 묶음 53: 볼크의 금 간 투구 — 막을 때 적이 멈출 확률 (숨김)
+  /// 볼크의 금 간 투구 — 막을 때 적이 멈출 확률 (숨김)
   final double guardFlash;
 
-  /// 묶음 50: 하이랜드 수호 기사 세트 4개 — 바람·번개·빛·얼음·물 공격에 받는 피해 감소
+  /// 하이랜드 수호 기사 세트 4개 — 바람·번개·빛·얼음·물 공격에 받는 피해 감소
   final double skyTaken;
 
-  // ───────────── 3막 동료 (묶음 52 #243, 숨은 규칙)
+  // ───────────── 3막 동료 (숨은 규칙)
 
   final List<BattleAlly> allies;
 
@@ -424,7 +424,7 @@ class Battle {
   /// 마지막 막기 결과 (화면 연출용, 다음 틱에 지운다)
   GuardResult? lastGuard;
 
-  /// 묶음 65: 강한 공격을 막지 못함 (화면 연출 fx_guardBreak, 다음 틱에 지운다)
+  /// 강한 공격을 막지 못함 (화면 연출 fx_guardBreak, 다음 틱에 지운다)
   bool lastGuardBroken = false;
 
   /// 이번 전투에서 막은 횟수
@@ -441,7 +441,7 @@ class Battle {
   static const Duration guardWindow = Duration(milliseconds: 1000);
   static const Duration perfectFrom = Duration(milliseconds: 700);
 
-  /// [ease]: 묶음 45 #232 세라의 방패 문장 → 막기 판정이 넉넉해짐 (완벽한 막기 폭은 그대로 끝 0.3초)
+  /// [ease]: 세라의 방패 문장 → 막기 판정이 넉넉해짐 (완벽한 막기 폭은 그대로 끝 0.3초)
   static GuardResult? judgeGuard(Duration sinceWarning, {double ease = 1}) {
     final window = guardWindow * ease;
     if (sinceWarning.isNegative || sinceWarning > window) return null;
@@ -496,24 +496,24 @@ class Battle {
   static const int stanceLength = 3;
   static const double stanceTaken = 0.6;
 
-  /// 묶음 43 #228 훈련장 연습: 허수아비는 쓰러지지 않고 때리지 않는다. 준 피해를 모은다
+  /// 훈련장 연습: 허수아비는 쓰러지지 않고 때리지 않는다. 준 피해를 모은다
   bool practice = false;
   int practiceDealt = 0;
 
-  /// 묶음 75 #324: 연습 기록 — 가장 센 한 방 · 친 횟수 · 각성자 공격 수 · 치명타 수
+  /// 연습 기록 — 가장 센 한 방 · 친 횟수 · 각성자 공격 수 · 치명타 수
   int practiceMax = 0;
   int practiceHits = 0;
   int practiceStrikes = 0;
   int practiceCrits = 0;
 
-  /// 묶음 75 #324: 이번 틱 공격이 잘 안 들었는지 (속성 상성, 효과 좋음은 [lastSuper])
+  /// 이번 틱 공격이 잘 안 들었는지 (속성 상성, 효과 좋음은 [lastSuper])
   bool lastResist = false;
 
   /// 쓴 횟수 (훈련장 부탁: 강타 · 방어 태세 · 스킬)
   int bashes = 0;
 
-  /// 묶음 90 #448: 3막 무대 누르기 추가 일격 (보통 공격의 약 1/5 · 콤보 히트마다 +2%, 최대 +30%)
-  static const double tapPower = 0.025; // 묶음 91 #452: 보통 공격의 1/40 (묶음 90은 1/5)
+  /// 3막 무대 누르기 추가 일격 (보통 공격의 약 1/5 · 콤보 히트마다 +2%, 최대 +30%) (#448)
+  static const double tapPower = 0.025; // 보통 공격의 1/40 (은 1/5) (#452)
   static const double tapComboStep = 0.02;
   static const double tapComboMax = 0.3;
   int taps = 0;
@@ -524,17 +524,17 @@ class Battle {
   int bashCharge = 0;
   int stanceCharge = 0;
 
-  /// 묶음 75 #325: 스킬 숙련도 — 강타 · 방어 태세 · 숙련 스킬이 다 차는 턴 (장인이면 −10%)
+  /// 스킬 숙련도 — 강타 · 방어 태세 · 숙련 스킬이 다 차는 턴 (장인이면 −10%)
   int bashNeed = bashTicks;
   int stanceNeed = stanceTicks;
   final Map<Mastery, int> masteryNeed = {};
   int masteryNeedOf(Mastery m) => masteryNeed[m] ?? JobRules.masteryActiveTicks;
 
-  /// 묶음 75 #325: 숙련 스킬 힘 (장인이면 +10%, 강타 · 방어 태세는 대기만)
+  /// 숙련 스킬 힘 (장인이면 +10%, 강타 · 방어 태세는 대기만)
   final Map<Mastery, double> masteryPower = {};
   double _skillPower = 1;
 
-  /// 묶음 75 #325: 이번 판에 쓴 스킬 (스킬 숙련도 열쇠 이름 → 횟수, 펫 스킬 빼기)
+  /// 이번 판에 쓴 스킬 (스킬 숙련도 열쇠 이름 → 횟수, 펫 스킬 빼기)
   final Map<String, int> skillUses = {};
   bool skillsCounted = false;
   void _used(String id) => skillUses[id] = (skillUses[id] ?? 0) + 1;
@@ -554,7 +554,7 @@ class Battle {
   /// 방금 강타를 썼는지 (연출용)
   bool lastBash = false;
 
-  // ───────────── 직업 (묶음 30 #55, 숨은 규칙)
+  // ───────────── 직업 (숨은 규칙)
 
   /// 전사: HP가 절반 아래면 주는 피해 더
   double lowHpBoost = 0;
@@ -568,9 +568,9 @@ class Battle {
   /// 다음 보통 공격 피해 배율 (1이면 없음)
   double nextHitMult = 1;
 
-  // ───────────── 묶음 57 #249 직업 개편 (숨은 규칙)
+  // ───────────── 직업 개편 (숨은 규칙)
 
-  /// 묶음 57 #244: 싸움을 시작할 때 뿜는 불 (공격력 배율, 0이면 없음)
+  /// 싸움을 시작할 때 뿜는 불 (공격력 배율, 0이면 없음)
   double openingFire = 0;
 
   /// 회피 더 (도적) · 받는 피해 배율 (기사 · 각인)
@@ -590,7 +590,7 @@ class Battle {
   /// 가끔 두 번 침 (도적 각인)
   double doubleHit = 0;
 
-  // ───────────── 묶음 99 #513: 장비 추가 능력 (계산은 숨김 · 장비 화면에만 숫자)
+  // ───────────── 장비 추가 능력 (계산은 숨김 · 장비 화면에만 숫자)
 
   /// 치명타 피해 더 (기본 ×1.5 에 더함)
   double critDmgBoost = 0;
@@ -663,7 +663,7 @@ class Battle {
   /// 밤의 도둑 짝: 밤엔 훔치기가 꼭 되고 한 번 더 벰
   bool nightThief = false;
 
-  /// 묶음 77 #346: 마검사 (강타에 속성 · 약점이면 더) · 현자 (약점 늘 보임 · 약점 피해 +15%)
+  /// 마검사 (강타에 속성 · 약점이면 더) · 현자 (약점 늘 보임 · 약점 피해 +15%)
   bool spellblade = false;
   static const double spellbladeWeak = 0.2;
   bool sage = false;
@@ -671,7 +671,7 @@ class Battle {
   /// 다음 보통 공격이 꼭 치명타
   bool nextCrit = false;
 
-  // ───────────── 묶음 58: 3막 이름 있는 장비 (숨김)
+  // ───────────── 3막 이름 있는 장비 (숨김)
 
   /// 매 턴 이 확률로 최대 HP의 [regenRatio] 만큼 참 (모모의 꽃 화관)
   double regenChance = 0;
@@ -686,14 +686,14 @@ class Battle {
   /// 회복 물약을 쓰면 동료도 이만큼 참 (왕의 나눔 망토, 동료 최대 HP 비율)
   double potionShare = 0;
 
-  /// 묶음 59 「등불 수호단」 6개: 때리면 가끔 등불 빛이 터져 잿빛 몬스터에게 큰 피해
+  /// 「등불 수호단」 6개: 때리면 가끔 등불 빛이 터져 잿빛 몬스터에게 큰 피해
   double lanternBurst = 0;
   double lanternBurstMult = 2.0;
 
-  /// 묶음 59 길드 레이드: 특별 공격 (보스 이름) · 약점 직업 피해 · 특별 공격 덜 받음
+  /// 길드 레이드: 특별 공격 (보스 이름) · 약점 직업 피해 · 특별 공격 덜 받음
   String? raidBoss;
 
-  /// 묶음 60: 몬스터 체력 숫자를 숨김 (공성전 · 야생 수비대 세기는 숨은 값)
+  /// 몬스터 체력 숫자를 숨김 (공성전 · 야생 수비대 세기는 숨은 값)
   bool hideFoeNumbers = false;
   int raidSpecialEvery = 4;
   double raidTakenMult = 1;
@@ -701,7 +701,7 @@ class Battle {
   int raidShellTurns = 0;
   static const double regenRatioAlly = 0.05;
 
-  // ───────────── 스킬 두 갈래 (묶음 31 #195~#198, 숨은 규칙)
+  // ───────────── 스킬 두 갈래 (~, 숨은 규칙)
 
   /// 입은 무기 강화 단계 (명검 베기)
   int weaponEnhance = 0;
@@ -747,7 +747,7 @@ class Battle {
   final Set<Mastery> masteryActives = {};
   final Map<Mastery, int> masteryCharge = {};
 
-  // ───────────── 묶음 57 #236: 파티 보스 특기 (막기 예고와 함께, 보스마다 하나)
+  // ───────────── 파티 보스 특기 (막기 예고와 함께, 보스마다 하나)
 
   /// 골렘 돌벽: 받는 피해가 줄어드는 남은 턴
   int stoneWallTurns = 0;
@@ -762,7 +762,7 @@ class Battle {
   /// 쓰러져도 한 번 버팀 (기적)
   bool _miracleUsed = false;
 
-  // ───────────── 호문쿨루스 원정 (묶음 32 #190, 숨은 규칙)
+  // ───────────── 호문쿨루스 원정 (숨은 규칙)
 
   /// 상성 약점 없음 (약함 배율 대신 1)
   bool noWeakness = false;
@@ -807,10 +807,10 @@ class Battle {
     }
   }
 
-  /// 빙결 (11-11 #74 얼음 슬라임): 다음 내 차례를 쉰다
+  /// 빙결 (얼음 슬라임): 다음 내 차례를 쉰다
   bool frozen = false;
 
-  /// 묶음 69 #281: 바실리스크 — 돌로 굳음 (빙결처럼 한 차례 쉼, 문구만 다름)
+  /// 바실리스크 — 돌로 굳음 (빙결처럼 한 차례 쉼, 문구만 다름)
   bool petrified = false;
 
   /// 도플갱어가 이미 내 공격을 따라 했는지
@@ -840,13 +840,13 @@ class Battle {
   /// 해독제·연고를 마신 뒤 다시 안 걸리는 턴
   int immuneTurns = 0;
 
-  /// 묶음 86 #425: 공용 스킬 단계 (스킬북)
+  /// 공용 스킬 단계 (스킬북)
   final Map<JobSkill, int> commonLevels = {};
 
-  /// 묶음 97 #492: 이 싸움에서 몬스터 속성 공격 · 상태 이상이 더 아픈 몫 (보스 · 깊은 층 · 속성 지역, 숨김)
+  /// 이 싸움에서 몬스터 속성 공격 · 상태 이상이 더 아픈 몫 (보스 · 깊은 층 · 속성 지역, 숨김)
   double elementEdge = 0;
 
-  /// 묶음 97 #488: 수호의 맹세를 이번 싸움에 썼는지
+  /// 수호의 맹세를 이번 싸움에 썼는지
   bool oathUsed = false;
 
   /// 맑은 눈 물약: 이번 전투 동안 눈부심에 빗나가지 않는다
@@ -881,7 +881,7 @@ class Battle {
   int ticks = 0;
   BattlePhase phase = BattlePhase.fighting;
 
-  /// 묶음 56: 이 턴이 지나면 끝 (파티 보스) · 그렇게 끝났는지
+  /// 이 턴이 지나면 끝 (파티 보스) · 그렇게 끝났는지
   int? tickLimit;
   bool timeUp = false;
 
@@ -901,7 +901,7 @@ class Battle {
   /// 마지막 턴에 일어난 일 ('피했다!' 등, 화면 연출용). 없으면 null.
   String? lastEvent;
 
-  /// 묶음 49 #235: 엠버(잿불새)와 함께한 던전 — 쓰러지면 한 번 되살아남
+  /// 엠버(잿불새)와 함께한 던전 — 쓰러지면 한 번 되살아남
   int revives = 0;
 
   /// 되살아난 횟수 (결과·시험용)
@@ -913,7 +913,7 @@ class Battle {
   /// 얼음 슬라임이 얼릴 확률
   static const double freezeChance = 0.20;
 
-  /// 묶음 69 #281 (숨김): 바실리스크 돌 굳히기 · 도플갱어 따라 하기 · 웨어울프 보름달
+  /// (숨김): 바실리스크 돌 굳히기 · 도플갱어 따라 하기 · 웨어울프 보름달 (#281)
   static const double petrifyChance = 0.15;
   static const double mirrorShare = 0.8;
   static const double fullMoonAttack = 1.3;

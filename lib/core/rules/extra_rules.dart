@@ -5,7 +5,7 @@ import 'equipment_rules.dart' show EquipGrade;
 import 'monsters.dart';
 import 'stat_rules.dart';
 
-/// 묶음 99 #513: 장비 추가 능력 하나
+/// 장비 추가 능력 하나
 class ExtraInfo {
   const ExtraInfo(this.key, this.label, this.group, this.lo, this.hi, {this.unit = '%', this.rare = false});
 
@@ -25,7 +25,7 @@ class ExtraInfo {
   final bool rare;
 }
 
-/// 묶음 99 #513: 장비 추가 능력 — 전투 · 방어 · 생활 · 지금 5능력 · 희귀 (보라 · 주황에만 가끔)
+/// 장비 추가 능력 — 전투 · 방어 · 생활 · 지금 5능력 · 희귀 (보라 · 주황에만 가끔)
 abstract final class ExtraRules {
   // 전투
   static const atk = 'atkP', crit = 'critP', critDmg = 'critD', steal = 'steal', elem = 'elemP', first = 'first';

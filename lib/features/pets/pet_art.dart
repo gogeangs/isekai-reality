@@ -26,14 +26,14 @@ Color petColor(PetSpecies s) => switch (s) {
       PetSpecies.kelpie => const Color(0xFF5EC8F0),
       PetSpecies.mimic => const Color(0xFFD9B36A),
       PetSpecies.golem => const Color(0xFFB8A27A),
-      // 묶음 49 #235 영웅 펫
+      // 영웅 펫
       PetSpecies.wolf => const Color(0xFFCFE8FF),
       PetSpecies.turtle => const Color(0xFF8FCB6A),
       PetSpecies.panther => const Color(0xFFA98BFF),
       PetSpecies.whale => const Color(0xFF9FD8F5),
       PetSpecies.phoenix => const Color(0xFFFF8A3D),
       PetSpecies.stag => const Color(0xFFFFE08A),
-      // 묶음 57 #244 전설 펫
+      // 전설 펫
       PetSpecies.pegasus => const Color(0xFFE6F2FF),
       PetSpecies.behemoth => const Color(0xFFB59A6A),
       PetSpecies.nightmare => const Color(0xFF8A6BFF),
@@ -82,10 +82,10 @@ class PetArt extends StatelessWidget {
   final PetSpecies species;
   final bool adult;
 
-  /// 묶음 92 #459: 진화한 펫 (그림이 없으면 성체 그림)
+  /// 진화한 펫 (그림이 없으면 성체 그림)
   final PetEvo? evo;
 
-  /// 묶음 49 #235: 영웅 펫 단짝 「각성 모습」
+  /// 영웅 펫 단짝 「각성 모습」
   final bool awake;
   final double size;
 
@@ -128,7 +128,7 @@ class PetArt extends StatelessWidget {
   }
 }
 
-/// 묶음 95 #480: 영웅 · 전설 펫 그림은 가운데로 다시 저장 → 그림 아래 빈 몫 (그림 높이 비율).
+/// 영웅 · 전설 펫 그림은 가운데로 다시 저장 → 그림 아래 빈 몫 (그림 높이 비율).
 /// 전투 무대에서는 이만큼 내려 발이 땅에 닿게 (예전처럼 아래 빈 몫 [battleFloorGap]만 남김)
 const Map<String, double> petArtBottom = {
   'assets/images/pet_behemoth_adult.webp': 0.125,
@@ -172,7 +172,7 @@ const Map<String, double> petArtBottom = {
 /// 전투 무대에서 그림 아래에 남기는 빈 몫 (예전 영웅 · 전설 그림과 같게)
 const double battleFloorGap = 0.031;
 
-/// 묶음 72 더하기: 전투 무대의 펫 (전투용 그림 · 왼쪽을 보는 그림은 뒤집어 몬스터 쪽으로)
+/// 더하기: 전투 무대의 펫 (전투용 그림 · 왼쪽을 보는 그림은 뒤집어 몬스터 쪽으로)
 class PetBattleArt extends StatelessWidget {
   const PetBattleArt(
       {super.key, required this.species, this.adult = false, this.awake = false, this.size = 64, this.evo});
@@ -182,7 +182,7 @@ class PetBattleArt extends StatelessWidget {
   final bool awake;
   final double size;
 
-  /// 묶음 92 #459: 진화 그림은 모두 몬스터 쪽(오른쪽) · 정면이라 뒤집지 않음
+  /// 진화 그림은 모두 몬스터 쪽(오른쪽) · 정면이라 뒤집지 않음
   final PetEvo? evo;
 
   @override
@@ -221,7 +221,7 @@ class EggArt extends StatelessWidget {
   final double size;
   final bool glowing;
 
-  /// 묶음 75 #334: 등급 그림 (그림이 오기 전엔 pet_egg)
+  /// 등급 그림 (그림이 오기 전엔 pet_egg)
   final EggGrade grade;
 
   @override

@@ -1,4 +1,4 @@
-/// 묶음 102 #531: 에르바르드 연대기 기록. 따로 저장한다 ('chron'). 없으면 처음부터.
+/// 에르바르드 연대기 기록. 따로 저장한다 ('chron'). 없으면 처음부터.
 class ChronicleState {
   const ChronicleState({
     this.part = 0,

@@ -4,7 +4,7 @@ import 'alchemy_rules.dart';
 import 'bag_rules.dart';
 import 'town_rules.dart';
 
-/// 묶음 97 #494: 물약 값 — 사는 것보다 만들기, 재료로 파는 것보다 물약으로 팔기 (숨은 값)
+/// 물약 값 — 사는 것보다 만들기, 재료로 파는 것보다 물약으로 팔기 (숨은 값)
 class PotionPriceRules {
   PotionPriceRules._();
 

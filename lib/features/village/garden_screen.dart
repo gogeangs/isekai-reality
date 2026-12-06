@@ -10,15 +10,15 @@ import '../town/material_view.dart';
 import '../tutorial/feature_tour.dart' show TourScreenMark;
 import 'npc_header.dart';
 
-/// 마을 새 건물 「약초밭」 (묶음 48 #230): 포포 · 밭 칸(처음 3칸 → 6칸) · 씨앗 주머니.
-/// 씨앗을 심으면 시간이 지나며 자란다 (묶음 66 #266, 앱을 꺼 둬도).
+/// 마을 새 건물 「약초밭」: 포포 · 밭 칸(처음 3칸 → 6칸) · 씨앗 주머니.
+/// 씨앗을 심으면 시간이 지나며 자란다 (앱을 꺼 둬도).
 /// 칸마다 새싹 → 자람 → 다 자람(빛남) 모습 + 「약 ○시간 ○분 뒤」. 다 자란 것은 시들지 않는다
 class GardenScreen extends StatelessWidget {
   const GardenScreen({super.key, required this.controller});
 
   final AppController controller;
 
-  /// 묶음 85 #411: 씨앗마다 그림 (자람: 버섯 포자만 따로 · 다 자람: 약초 · 꽃 · 버섯 · 빛 씨앗)
+  /// 씨앗마다 그림 (자람: 버섯 포자만 따로 · 다 자람: 약초 · 꽃 · 버섯 · 빛 씨앗)
   static String plotAsset(GardenPlotView p) {
     if (p.empty) return 'assets/images/garden_plot_empty.webp';
     final name = switch (p.stage) {
@@ -209,7 +209,7 @@ class _PlotTile extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 color: AppColors.slotBg,
-                // 묶음 65 #257: 테두리 두께는 모두 같게, 다 자란 칸은 색 · 안쪽 빛으로만
+                // 테두리 두께는 모두 같게, 다 자란 칸은 색 · 안쪽 빛으로만
                 border: Border.all(
                     color: p.ready ? AppColors.goldBright : AppColors.gold.withValues(alpha: 0.45), width: 1),
               ),

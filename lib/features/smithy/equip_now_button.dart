@@ -5,7 +5,7 @@ import '../../core/models/armory.dart' show EquipItem;
 import '../../theme/app_colors.dart';
 import '../../theme/top_notice.dart';
 
-/// 묶음 82 #393: 「바로 입기」 작은 금테 버튼 (잿빛 틈 유품 · 대장간 만들기 · 왕의 장비).
+/// 「바로 입기」 작은 금테 버튼 (잿빛 틈 유품 · 대장간 만들기 · 왕의 장비).
 /// 누르면 입고 「입었어요 ✓」(흐리게, 다시 못 누름). 이미 입고 있으면 처음부터 「입었어요 ✓」.
 /// 못 입으면 이유를 위쪽 알림 한 줄로.
 class EquipNowButton extends StatefulWidget {

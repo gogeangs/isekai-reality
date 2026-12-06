@@ -5,7 +5,7 @@ extension BattleSkills on Battle {
 
   double get stanceRatio => (stanceCharge / stanceNeed).clamp(0, 1).toDouble();
 
-  /// 묶음 90 #448: 무대를 눌러 추가 일격 ([combo] 번째 히트). 준 피해 (못 치면 0)
+  /// 무대를 눌러 추가 일격 ([combo] 번째 히트). 준 피해 (못 치면 0)
   int tapStrike(int combo) {
     if (phase != BattlePhase.fighting || practice) return 0;
     final bonus = math.min(Battle.tapComboMax, Battle.tapComboStep * math.max(0, combo - 1));
@@ -25,7 +25,7 @@ extension BattleSkills on Battle {
     lastEvent = '강타!';
     var dmg = (_vary(playerAttack) * Battle.bashMultiplier * (1 + bashBoost) * dealMult).round();
     if (foe.defense != 1) dmg = math.max(1, (dmg / foe.defense).round());
-    // 묶음 77 #346 마검사: 강타에 내 공격 속성이 실리고, 그 속성에 약하면 더
+    // 마검사: 강타에 내 공격 속성이 실리고, 그 속성에 약하면 더
     final bashEl = weaponPotion ?? attackElement ?? (spellblade ? mainElement : null);
     dmg = _elemental(dmg, bashEl,
         level: weaponPotion != null ? 0 : attackLevel);
@@ -98,7 +98,7 @@ extension BattleSkills on Battle {
     return dmg;
   }
 
-  /// 묶음 57: 때린 뒤 각인 효과 (흡혈 · 묶기 · 독 · 펫)
+  /// 때린 뒤 각인 효과 (흡혈 · 묶기 · 독 · 펫)
   void _afterHit(int dmg, {bool skill = false}) {
     if (phase != BattlePhase.fighting) return;
     if (lifeSteal > 0 && playerHp < playerMaxHp) {
@@ -196,7 +196,7 @@ extension BattleSkills on Battle {
       case JobSkill.coinToss:
         _startSkill('금화 던지기!');
         _strike(2.0 * p);
-      // 묶음 77 #346: 마검사 · 현자
+      // 마검사 · 현자
       case JobSkill.spellbladeSlash:
         _startSkill('마검 베기!');
         _strike(3.0 * p, element: _foeWeakTo ?? mainElement ?? attackElement);
@@ -220,7 +220,7 @@ extension BattleSkills on Battle {
         _strike(1.3 * p);
         reflectNext = true;
       case JobSkill.jointAttack:
-        // 묶음 77 #344: 약 3배 = 나 1배 + 펫 2배
+        // 약 3배 = 나 1배 + 펫 2배
         _startSkill('합동 돌격!');
         _strike(1.0 * p);
         if (phase == BattlePhase.fighting) {
@@ -259,7 +259,7 @@ extension BattleSkills on Battle {
     return true;
   }
 
-  /// 묶음 59: 길드 레이드 특별 공격 (몇 턴마다)
+  /// 길드 레이드 특별 공격 (몇 턴마다)
   void _raidSpecial() {
     final id = raidBoss;
     if (id == null) return;
@@ -343,7 +343,7 @@ extension BattleSkills on Battle {
     }
   }
 
-  /// 묶음 57 #249: 새 스킬 32 중 전투 스킬
+  /// 새 스킬 32 중 전투 스킬
   bool _useJobSkill57(JobSkill s, double p) {
     switch (s) {
       case JobSkill.cleave:
@@ -470,7 +470,7 @@ extension BattleSkills on Battle {
               element: skillElement, useElement: skillElement != null);
         }
         skillCharge = math.min(skillChargeTicks, skillCharge + 2);
-      // 묶음 86 #425: 조합 스킬북 공용 스킬 (단계는 [commonLevels], [p] 에는 스탯 비율이 실림)
+      // 조합 스킬북 공용 스킬 (단계는 [commonLevels], [p] 에는 스탯 비율이 실림)
       case JobSkill.bookFirstAid:
         if (playerHp >= playerMaxHp) return false;
         _startSkill('응급 처치!');
@@ -501,7 +501,7 @@ extension BattleSkills on Battle {
           immuneTurns = math.max(immuneTurns, g);
           freezeImmune = math.max(freezeImmune, g);
         }
-      // 묶음 97 #488: 유성 베기 (희귀 책 · 크게 벰)
+      // 유성 베기 (희귀 책 · 크게 벰)
       case JobSkill.bookMeteor:
         _startSkill('유성 베기!');
         final lv = commonLevels[s] ?? 1;

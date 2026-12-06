@@ -8,7 +8,7 @@ import '../jobs/skill_icon.dart';
 import '../jobs/skill_screen.dart' show SkillMasterFrame;
 import 'stat_icon.dart';
 
-/// 묶음 77 #355: 상태 화면 스탯 · 스킬 = 같은 높이 카드 둘 나란히
+/// 상태 화면 스탯 · 스킬 = 같은 높이 카드 둘 나란히
 class StatusCards extends StatelessWidget {
   const StatusCards({super.key, required this.controller, this.onOpenStats, this.onOpenSkills});
 
@@ -160,7 +160,7 @@ class _SkillCard extends StatelessWidget {
     Widget slot(int i) {
       if (i >= slots.length) return _cell(_btn('btn_skill_empty'), '빈 칸');
       final e = slots[i];
-      // 묶음 85 #420: 각성 뒤 강타 · 방어 태세도 칸에
+      // 각성 뒤 강타 · 방어 태세도 칸에
       if (e == 'base:bash') return _cell(_btn('btn_strike'), '강타', id: 'bash');
       if (e == 'base:stance') return _cell(_btn('btn_guard'), '방어 태세', id: 'stance');
       if (e.startsWith('job:')) {

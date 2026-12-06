@@ -1,4 +1,4 @@
-/// 계절 (묶음 14 A4): 기기 날짜 기준, 국내 계절
+/// 계절 (A4): 기기 날짜 기준, 국내 계절
 enum Season { spring, summer, autumn, winter }
 
 class SeasonRules {

@@ -33,7 +33,7 @@ part 'battle_view/view_helpers.dart';
 /// 자동 전투 화면 (목업 구도): 동굴 배경 위 각성자 vs 몬스터,
 /// 아래에 체력 막대, 정화 수, 둥근 스킬 버튼 '정령의 일격'.
 ///
-/// 묶음 75 #325: 스킬 숙련도 — 전투 화면이 열릴 때 대기 · 힘을 맞추고, 끝나면(또는 닫히면) 쓴 스킬을 센다.
+/// 스킬 숙련도 — 전투 화면이 열릴 때 대기 · 힘을 맞추고, 끝나면(또는 닫히면) 쓴 스킬을 센다.
 /// 앱이 한 번 연결한다 (연습 판은 훈련장이 따로 센다)
 class SkillMasteryHook {
   SkillMasteryHook._();
@@ -87,39 +87,39 @@ class BattleView extends StatefulWidget {
     this.shake = true,
   });
 
-  /// 묶음 90 #448: 3막 실시간 싸움 타격감 — 무대 누르기 추가 일격 · 콤보 · 치명 · 밀려남 · 붉은 테 · 막았다 · 마지막 일격
+  /// 3막 실시간 싸움 타격감 — 무대 누르기 추가 일격 · 콤보 · 치명 · 밀려남 · 붉은 테 · 막았다 · 마지막 일격
   final bool tapFeel;
 
   /// 설정 「화면 흔들림」 (기기 「동작 줄이기」면 늘 없음)
   final bool shake;
 
-  /// 묶음 75 #324: 훈련장 연습 — 허수아비 HP 대신 「끝없는 허수아비 ∞」 + 「연습 기록」 한 줄
+  /// 훈련장 연습 — 허수아비 HP 대신 「끝없는 허수아비 ∞」 + 「연습 기록」 한 줄
   final bool practiceHud;
 
-  /// 묶음 75 #324: 칠 때마다 피해 숫자 위 「효과 좋음」 · 「잘 안 들어요」 (속성 허수아비)
+  /// 칠 때마다 피해 숫자 위 「효과 좋음」 · 「잘 안 들어요」 (속성 허수아비)
   final bool elementHints;
 
-  /// 묶음 33 #202: 화면 남은 높이에 맞춰 전투 장면을 줄인다 (스크롤 없이 한 화면)
+  /// 화면 남은 높이에 맞춰 전투 장면을 줄인다 (스크롤 없이 한 화면)
   final bool fit;
 
-  /// 묶음 52 #243: 3막 동료 그림 (전신 그림 경로, 없으면 직업 색 동그라미) — battle.allies 순서
+  /// 3막 동료 그림 (전신 그림 경로, 없으면 직업 색 동그라미) — battle.allies 순서
   final List<({String? art, String? face, int color})> allyArts;
 
-  /// 묶음 43 훈련장: 층 이름 대신 쓰는 글 (「1판 · 허수아비」 등)
+  /// 훈련장: 층 이름 대신 쓰는 글 (「1판 · 허수아비」 등)
   final String Function(Battle b)? floorLabelOf;
 
-  /// 묶음 43 훈련장: 정화한 수 자리에 쓰는 글 (시련은 「○판」)
+  /// 훈련장: 정화한 수 자리에 쓰는 글 (시련은 「○판」)
   final String Function(Battle b)? counterOf;
 
-  /// 전투 칸의 직업 스킬 (묶음 31 #198): 스킬·MP 비용·단계 세기.
+  /// 전투 칸의 직업 스킬: 스킬·MP 비용·단계 세기.
   /// 버튼을 누르면 [onJobSkill] 이 MP를 쓴다. 숙련 스킬 칸은 전투([Battle.masteryActives])에서
   final List<(JobSkill, int, double)> jobSkills;
 
-  /// 묶음 85 #420: 각성 뒤 버튼 줄 4칸 (왼쪽부터 저장 2 · 3 · 0 · 1, 묶음 94 #471 보이는 번호는 칸 1 · 2 · 3 · 4). 'base:bash' · 'base:stance' ·
+  /// 각성 뒤 버튼 줄 4칸 (왼쪽부터 저장 2 · 3 · 0 · 1, 보이는 번호는 칸 1 · 2 · 3 · 4). 'base:bash' · 'base:stance'
   /// 'job:<스킬>' · 'mastery:<숙련도>' · '' (빈 칸). null 이면 예전 줄 (강타 · 방어 태세 · 칸 2 · 펫)
   final List<String>? bar;
 
-  /// 묶음 35: 스킬 페이지가 열렸으면 빈 스킬 칸을 btn_skill_empty 로 보여 준다
+  /// 스킬 페이지가 열렸으면 빈 스킬 칸을 btn_skill_empty 로 보여 준다
   final bool emptySlots;
 
   /// 숙련 스킬을 썼을 때 (장사·의뢰 동전 튕기기 금화 등)
@@ -131,22 +131,22 @@ class BattleView extends StatefulWidget {
   /// MP를 쓴다 (모자라면 false)
   final Future<bool> Function(JobSkill)? onJobSkill;
 
-  /// 입은 무기 종류 (#81 2단계: 부위 애니메이션 손에 든 무기·공격 동작). 없으면 맨손
+  /// 입은 무기 종류 (2단계: 부위 애니메이션 손에 든 무기·공격 동작). 없으면 맨손
   final WeaponKind? weapon;
 
-  /// 층이 바뀔 때 (던전 층별 단서, 묶음 19 #7)
+  /// 층이 바뀔 때 (던전 층별 단서)
   final ValueChanged<int>? onFloor;
 
-  /// 보스 장비 6개 세트 외형 빛 (11-11 #82)
+  /// 보스 장비 6개 세트 외형 빛
   final Color? aura;
 
-  /// 지금 시각 (낮·노을·밤 색감, 11-11 #81). 없으면 낮.
+  /// 지금 시각 (낮·노을·밤 색감). 없으면 낮.
   final int? hour;
 
-  /// 계절 (봄 꽃잎·여름 반딧불·가을 낙엽·겨울 눈송이, 묶음 14 A4). 없으면 계절 입자 없음
+  /// 계절 (봄 꽃잎·여름 반딧불·가을 낙엽·겨울 눈송이, A4). 없으면 계절 입자 없음
   final Season? season;
 
-  /// 전투 배경 그림 (묶음 13 C7: 필드는 장소 종류에 맞춰). 없으면 기본
+  /// 전투 배경 그림 (C7: 필드는 장소 종류에 맞춰). 없으면 기본
   final String? background;
 
   /// 층마다 바뀌는 배경 (던전 1~3층·보스 방). 있으면 [background] 보다 먼저
@@ -158,10 +158,10 @@ class BattleView extends StatefulWidget {
   final String playerName;
   final HeroLook look;
 
-  /// 묶음 76 #307: 주인공 직업 그림 ('warrior' …, 없으면 맨손 새 주인공)
+  /// 주인공 직업 그림 ('warrior' …, 없으면 맨손 새 주인공)
   final String? heroJob;
 
-  /// 때리고 막을 때 진동 (설정 「진동」, 11-11 #75)
+  /// 때리고 막을 때 진동 (설정 「진동」)
   final bool vibrate;
 
   /// 효과음 (설정 「효과음」)
@@ -171,7 +171,7 @@ class BattleView extends StatefulWidget {
   final bool fast;
   final ValueChanged<bool>? onFastChanged;
 
-  /// 자동 마시기 설정을 바꿨을 때 (가방·설정과 같은 설정, 11-11 #93)
+  /// 자동 마시기 설정을 바꿨을 때 (가방·설정과 같은 설정)
   final void Function(int hp, bool cure)? onAutoChanged;
 
   /// 처음 중독되면 해독제 안내를 한 번 보여 준다 (11-11 A4)
@@ -189,7 +189,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
   /// 공격이 한 번 오갈 때마다 1씩 늘어난다 (전투 장면 연출의 신호)
   int _beat = 0;
 
-  /// 묶음 73 #306: 동료마다 공격(칸 그림)을 몇 번 했는지 · 마지막 피해 · 스킬(바로)인지
+  /// 동료마다 공격(칸 그림)을 몇 번 했는지 · 마지막 피해 · 스킬(바로)인지
   final Map<int, ({int swing, int dealt, bool now})> _allySwing = {};
 
   late bool _fast = widget.fast;
@@ -208,17 +208,17 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
   /// 전투 기록 두 줄
   final List<String> _log = [];
 
-  /// 묶음 34: 분신의 특별한 공격 문장 (몇 박자 동안 위에 띄운다)
+  /// 분신의 특별한 공격 문장 (몇 박자 동안 위에 띄운다)
   String? _move;
   int _moveBeat = 0;
 
-  /// 보스가 나오는 순간 (이름 띠 + 확대, 11-11 #81)
+  /// 보스가 나오는 순간 (이름 띠 + 확대)
   int _bossBeat = 0;
 
   /// 강한 타격 뒤 잠깐 멈춤 (손맛)
   static const _hitStop = Duration(milliseconds: 120);
 
-  // ───────────── 묶음 90 #448: 3막 타격감
+  // ───────────── 3막 타격감
   int _combo = 0;
   int _lastTapMs = -100000;
   final List<int> _tapTimes = [];
@@ -342,7 +342,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
     setState(() {
       final before = _b.ticks;
       _b.tick();
-      // 묶음 90 #448: 막기 성공 · 큰 공격을 그대로 맞음
+      // 막기 성공 · 큰 공격을 그대로 맞음
       if (widget.tapFeel && wasStrong) {
         if (_b.lastGuard != null) {
           _flashText('막았다!', const Color(0xFF8FD3FF));
@@ -362,14 +362,14 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
       }
       if (_b.floor != floorBefore && _b.foe.isBoss) _bossBeat++;
       _record();
-      // 묶음 34: 분신의 특별한 공격 문장 (위쪽 띠 + 기록)
+      // 분신의 특별한 공격 문장 (위쪽 띠 + 기록)
       if (_b.lastAllySkill case final s?) _addLog(s);
       if (_b.lastMove case final m?) {
         _addLog(m);
         _move = m;
         _moveBeat = _beat;
       }
-      // 자동으로 마시면 전투 기록 한 줄 (11-11 #93)
+      // 자동으로 마시면 전투 기록 한 줄
       if (_b.autoHealed) _addLog('회복 물약을 자동으로 마셨다');
       if (_b.autoCured) _addLog('물약을 자동으로 마셨다');
     });
@@ -418,7 +418,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
     _schedule(next);
   }
 
-  /// 자동 마시기 창: 전투를 잠깐 멈추고, 닫으면 이어 간다 (11-11 #93)
+  /// 자동 마시기 창: 전투를 잠깐 멈추고, 닫으면 이어 간다
   Future<void> _autoWindow() async {
     _timer?.cancel();
     _paused = true;
@@ -452,7 +452,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
     }
   }
 
-  /// 전투 중 물약 (11-11 #57): 전투 한 번에 3개까지
+  /// 전투 중 물약: 전투 한 번에 3개까지
   Future<void> _potionSheet() => showModalBottomSheet<void>(
         context: context,
         backgroundColor: AppColors.night,
@@ -505,7 +505,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
     _checkEnd();
   }
 
-  /// 묶음 85 #420: 각성 뒤 칸 하나 (강타 · 방어 태세 · 직업 스킬 · 숙련 스킬 · 빈 칸)
+  /// 각성 뒤 칸 하나 (강타 · 방어 태세 · 직업 스킬 · 숙련 스킬 · 빈 칸)
   Widget _barCell(List<String> bar, int i) {
     final e = bar[i];
     Widget guard() => _GuardButton(
@@ -659,7 +659,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
 
   int _shownFloor = -1;
 
-  /// 묶음 90 #448: 무대 누르기 · 흔들림 · 콤보 · 큰 글 · 가장자리 · 느린 화면 (tapFeel 일 때만)
+  /// 무대 누르기 · 흔들림 · 콤보 · 큰 글 · 가장자리 · 느린 화면 (tapFeel 일 때만)
   Widget _feelWrap(Widget scene) {
     if (!widget.tapFeel) return scene;
     return Listener(
@@ -759,7 +759,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
     );
   }
 
-  /// 묶음 102 #532: 전투 곡 (보스가 있거나 레이드 · 공성전 안이면 보스 곡)
+  /// 전투 곡 (보스가 있거나 레이드 · 공성전 안이면 보스 곡)
   @override
   Widget build(BuildContext context) => BgmScope(
         track: _b.floors.any((f) => f.isBoss) ? BgmTrack.boss : BgmTrack.battle,
@@ -815,7 +815,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
                 superHit: _b.lastSuper,
                 resisted: _b.lastResist,
                 elementHints: widget.elementHints,
-                // 묶음 85 #415: 몬스터 HP는 머리 위로
+                // 몬스터 HP는 머리 위로
                 bossHud: foe.isBoss,
                 foeHud: widget.practiceHud
                     ? _EndlessDummy(beat: _beat, element: foe.element)
@@ -826,10 +826,10 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
                         hp: _b.foeHp,
                         maxHp: foe.maxHp,
                         boss: foe.isBoss,
-                        // 묶음 59: 레이드 보스 체력은 숫자 없이 (숨은 값)
+                        // 레이드 보스 체력은 숫자 없이 (숨은 값)
                         hideNumbers: _b.raidBoss != null || _b.hideFoeNumbers,
                         status: _foeStatus,
-                        // 묶음 77 #346 현자: 몬스터 약점 속성이 늘 보임
+                        // 현자: 몬스터 약점 속성이 늘 보임
                         weak: _b.shownWeakness,
                       ),
                 heals: _b.heals,
@@ -861,7 +861,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
               OrnatePanel(
                 padding: const EdgeInsets.fromLTRB(8, 8, 10, 8),
                 child: Column(children: [
-                  // 묶음 85 #415: 아래 칸은 내 얼굴 · 이름 · HP를 가로 가득 (몬스터 HP는 머리 위로)
+                  // 아래 칸은 내 얼굴 · 이름 · HP를 가로 가득 (몬스터 HP는 머리 위로)
                   Row(children: [
                     _Avatar(look: widget.look),
                     const SizedBox(width: 8),
@@ -896,7 +896,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
                                     color: AppColors.goldBright)),
                           ),
                           const SizedBox(width: 6),
-                          // 물약 줄 끝 작은 「자동」 표시 (11-11 #93)
+                          // 물약 줄 끝 작은 「자동」 표시
                           GestureDetector(
                             key: const Key('battleAuto'),
                             onTap: _autoWindow,
@@ -923,7 +923,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
                         ],
                       ]),
                     ),
-                  // 묶음 75 #324: 연습 기록 한 줄 (지난 시간 · 1초당 피해 · 합계, 전투 시간 기준)
+                  // 연습 기록 한 줄 (지난 시간 · 1초당 피해 · 합계, 전투 시간 기준)
                   if (widget.practiceHud)
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
@@ -968,7 +968,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
                   ),
                 ]),
               ),
-              // 묶음 52 #243: 3막 동료 (HP 막대 + 끼운 스킬 버튼)
+              // 3막 동료 (HP 막대 + 끼운 스킬 버튼)
               if (_b.allies.isNotEmpty) ...[
                 const SizedBox(height: 6),
                 Row(children: [
@@ -997,7 +997,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
                 ]),
               ],
               const SizedBox(height: 10),
-              // 묶음 33 #202: 버튼은 한 줄에 최대 5개 (강타·방어 태세·스킬 칸 2·펫), 이름까지
+              // 버튼은 한 줄에 최대 5개 (강타·방어 태세·스킬 칸 2·펫), 이름까지
               if (_b.heroSkills) ...[
                 _counterRow(),
                 const SizedBox(height: 6),
@@ -1014,13 +1014,13 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
                         icon: Icons.gavel_rounded,
                         art: 'btn_strike',
                         ratio: _b.bashRatio,
-                        // 묶음 76 #338: 경고 동안 다른 버튼은 쉬고, 눌러도 막기로만 셈
+                        // 경고 동안 다른 버튼은 쉬고, 눌러도 막기로만 셈
                         ready: _b.bashReady && !_guardTime,
                         onPressed: _bash,
                       ),
                     ),
                     Expanded(
-                      // 묶음 76 #338: 경고(강한 공격 예고) 동안 이 자리가 「막기!」
+                      // 경고(강한 공격 예고) 동안 이 자리가 「막기!」
                       child: _guardTime
                           ? _GuardButton(
                               key: const Key('guardButton'),
@@ -1040,7 +1040,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
                         onPressed: _stance,
                       ),
                     ),
-                    // 묶음 31 #198: 전투 칸 2개 (직업 스킬 MP · 숙련 스킬 몇 턴마다)
+                    // 전투 칸 2개 (직업 스킬 MP · 숙련 스킬 몇 턴마다)
                     for (final (sk, cost, power) in widget.jobSkills.take(2))
                       Expanded(
                         child: Builder(builder: (context) {
@@ -1075,7 +1075,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
                           onPressed: () => _masterySkill(m),
                         ),
                       ),
-                    // 묶음 35: 스킬 페이지가 열렸는데 칸이 비면 빈 칸 그림
+                    // 스킬 페이지가 열렸는데 칸이 비면 빈 칸 그림
                     for (var i = 0;
                         i <
                             (widget.emptySlots
@@ -1216,7 +1216,7 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
 
 // ───────────────────────────────────────────── 전투 장면
 
-/// 묶음 90 #448: 무대를 눌러 준 피해 숫자 (누른 자리에서 위로)
+/// 무대를 눌러 준 피해 숫자 (누른 자리에서 위로)
 class _FeelFloat {
   _FeelFloat(this.id, this.text, this.at);
   final int id;

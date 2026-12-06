@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 연금술 공방·물약·변환·가공 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 연금술 공방·물약·변환·가공 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension AlchemyOps on AppController {
 
   AlchemyState get alchemy => _alc;
@@ -17,13 +17,13 @@ extension AlchemyOps on AppController {
   /// 읽지 않은 레시피 쪽지
   int get recipeNotes => _pets.recipeNotes;
 
-  /// 묶음 75 #326: 「우연」 레시피 쪽지 (의뢰 · 길가 발견 · 던전 · 희귀/전설 몬스터 · 걸음 주머니 · 감정 렌즈).
+  /// 「우연」 레시피 쪽지 (의뢰 · 길가 발견 · 던전 · 희귀/전설 몬스터 · 걸음 주머니 · 감정 렌즈).
   /// 하루 1장까지 — 받은 날이면 굴리지 않는다. 받았으면 true
   Future<bool> _maybeNote(double chance) async {
     final now = _clock();
     final day = DailyRecord.dayKeyOf(now);
     if (_alc.luckNoteDay == day) return false;
-    // 묶음 85 #418: 연금술사(주 · 보조)나 직업 각성 전이 아니면 확률 1/3 · 일주일에 1장 (월요일 새로)
+    // 연금술사(주 · 보조)나 직업 각성 전이 아니면 확률 1/3 · 일주일에 1장 (월요일 새로)
     final often = notesOften;
     final week = DailyRecord.dayKeyOf(DateTime(now.year, now.month, now.day - (now.weekday - 1)));
     if (!often && _alc.luckNoteWeek == week) return false;
@@ -33,12 +33,12 @@ extension AlchemyOps on AppController {
     return true;
   }
 
-  /// 묶음 85 #418: 레시피 쪽지를 자주 찾는 사람 (연금술사 주 · 보조 · 직업 각성 전)
+  /// 레시피 쪽지를 자주 찾는 사람 (연금술사 주 · 보조 · 직업 각성 전)
   bool get notesOften =>
       !_jobs.awakened || mainJob == JobId.alchemist || subJobs.contains(JobId.alchemist);
 
   /// 레시피 책에 보이는 물약 (처음부터 공개 + 발견 + 쪽지)
-  /// 묶음 99 #509: 연금술사가 아니면 연금술사 물약은 숨김 (아는 것은 그대로 남음)
+  /// 연금술사가 아니면 연금술사 물약은 숨김 (아는 것은 그대로 남음)
   List<PotionId> get knownRecipes => [
         for (final p in AlchemyRules.all)
           if ((p.public ||
@@ -49,7 +49,7 @@ extension AlchemyOps on AppController {
             p.id,
       ];
 
-  /// 묶음 99 #509: 연금술사 물약을 만들 수 있는지 (직업 각성 전이거나 연금술사 주 · 보조)
+  /// 연금술사 물약을 만들 수 있는지 (직업 각성 전이거나 연금술사 주 · 보조)
   bool get alchemistBrews => !_jobs.awakened || mainJob == JobId.alchemist || subJobs.contains(JobId.alchemist);
   bool canBrewKind(PotionId id) => alchemistBrews || !AlchemyRules.alchemistOnly(id);
 
@@ -60,14 +60,14 @@ extension AlchemyOps on AppController {
 
   /// 넣은 재료로 되는 물약 (마나 물약은 직업 각성 뒤에만)
   ({PotionId id, bool perfect})? _brewMatch(List<MaterialId> put) {
-    // 묶음 66: 영지 특산물은 더 넣는 재료 — 빼고 레시피를 맞춤
+    // 영지 특산물은 더 넣는 재료 — 빼고 레시피를 맞춤
     final base = [for (final x in put) if (!AlchemyRules.isAdditive(x)) x];
-    // 묶음 67 #273: 약초 7종은 모두 「약초」 칸에 맞음
+    // 약초 7종은 모두 「약초」 칸에 맞음
     final m = AlchemyRules.match(AlchemyRules.asRecipe(base.isEmpty ? put : base));
     if (m != null && !jobsOpen && AlchemyRules.needsJobs(m.id)) return null;
-    // 묶음 99 #509: 연금술사가 아니면 연금술사 물약은 수상한 물약
+    // 연금술사가 아니면 연금술사 물약은 수상한 물약
     if (m != null && !canBrewKind(m.id)) return null;
-    // 묶음 42: 부탁 보상 레시피는 배우기 전엔 끓여도 되지 않는다
+    // 부탁 보상 레시피는 배우기 전엔 끓여도 되지 않는다
     if (m != null &&
         AlchemyRules.rewardOnly(m.id) &&
         !_alc.discovered.contains(m.id.name)) {
@@ -76,13 +76,13 @@ extension AlchemyOps on AppController {
     return m;
   }
 
-  /// 묶음 70 #298: 최상 품질로 만들어 본 물약
+  /// 최상 품질로 만들어 본 물약
   bool madeBest(PotionId id) => _alc.bestMade.contains(id.name);
 
   /// 레시피 재료가 모두 있는지 (「아무 약초」는 약초 합계로)
   bool hasRecipeMats(PotionId id) => recipeFill(id) != null;
 
-  /// 묶음 70 #298: 레시피대로 넣을 재료 (만들어 본 레시피는 순서대로, 「아무 약초」는 잘 맞는
+  /// 레시피대로 넣을 재료 (만들어 본 레시피는 순서대로, 「아무 약초」는 잘 맞는
   /// 약초 → 가장 많은 약초). 모자라면 null
   List<MaterialId>? recipeFill(PotionId id) {
     final info = AlchemyRules.info(id);
@@ -162,7 +162,7 @@ extension AlchemyOps on AppController {
     if (slot < 0 || slot >= cauldronCount || _alc.brews.containsKey(slot)) {
       return false;
     }
-    // 묶음 66: 영지 특산물 하나는 칸 밖으로 더 넣을 수 있음
+    // 영지 특산물 하나는 칸 밖으로 더 넣을 수 있음
     final adds = put.where(AlchemyRules.isAdditive).length;
     if (put.isEmpty || adds > 1 || put.length - adds > AlchemyRules.maxIngredients) return false;
     final need = <MaterialId, int>{};
@@ -173,7 +173,7 @@ extension AlchemyOps on AppController {
       if (player.materialCount(e.key) < e.value) return false;
     }
     final match = _brewMatch(put);
-    // 묶음 27 #176: 그 물약 연금술 숙련도 → 재료 하나를 가끔 안 씀 (숨김)
+    // 그 물약 연금술 숙련도 → 재료 하나를 가끔 안 씀 (숨김)
     if (match != null &&
         _masteryRoll(MasteryRules.brewSave *
             _detailFrac(MasteryRules.potionKey(match.id)))) {
@@ -181,7 +181,7 @@ extension AlchemyOps on AppController {
       need[k] = need[k]! - 1;
       if (need[k]! <= 0) need.remove(k);
     } else if (match != null && need.isNotEmpty && _elielSaves) {
-      // 묶음 42 #226: 엘리엘과 단짝이면 가끔 재료 하나 덜 (숨김)
+      // 엘리엘과 단짝이면 가끔 재료 하나 덜 (숨김)
       final k = need.keys.last;
       need[k] = need[k]! - 1;
       if (need[k]! <= 0) need.remove(k);
@@ -194,10 +194,10 @@ extension AlchemyOps on AppController {
             ? AlchemyRules.suspiciousMinutes
             : AlchemyRules.info(match.id).minutes)
         .toDouble();
-    // 묶음 31: 연금술사 센 불 → 덜 끓음 · 즉석 연성 → 바로 완성 · 레시피 직감 → 처음 보는
+    // 연금술사 센 불 → 덜 끓음 · 즉석 연성 → 바로 완성 · 레시피 직감 → 처음 보는
     // 조합이면 레시피 쪽지 (숨김)
     minutes *= 1 - JobRules.alchemistTime * jobTrait(JobId.alchemist);
-    // 묶음 54: 연금술 공방 ★2 → 끓는 시간이 짧아짐 (숨김)
+    // 연금술 공방 ★2 → 끓는 시간이 짧아짐 (숨김)
     if (_star(Building.alchemy, 2)) minutes *= BuildingRules.brewTime;
     if (await _consumeSkill(JobSkill.instantBrew)) minutes = 0;
     if (await _consumeSkill(JobSkill.recipeHunch) &&
@@ -218,7 +218,7 @@ extension AlchemyOps on AppController {
     return true;
   });
 
-  /// 묶음 75 #318: 작업대 「만들어질 물약」 · 「끓이기 · ○분」에 보이는 끓는 시간 (스킬은 빼고)
+  /// 작업대 「만들어질 물약」 · 「끓이기 · ○분」에 보이는 끓는 시간 (스킬은 빼고)
   int brewMinutesOf(PotionId? id) {
     var minutes = (id == null ? AlchemyRules.suspiciousMinutes : AlchemyRules.info(id).minutes).toDouble();
     minutes *= 1 - JobRules.alchemistTime * jobTrait(JobId.alchemist);
@@ -226,11 +226,11 @@ extension AlchemyOps on AppController {
     return math.max(1, minutes.round());
   }
 
-  /// 묶음 86 #429: 다 끓은 가마솥 · 다 된 변환대가 있는지 (마을 연금술 공방 · 아래 「마을」 빨간 점)
+  /// 다 끓은 가마솥 · 다 된 변환대가 있는지 (마을 연금술 공방 · 아래 「마을」 빨간 점)
   bool get alchemyReady =>
       featureOpen(Feature.alchemy) && (_alc.brews.keys.any(brewReady) || convertReady || processReady(false));
 
-  /// 묶음 100 #527: 다 된 대장간 가공 (마을 대장간 빨간 점)
+  /// 다 된 대장간 가공 (마을 대장간 빨간 점)
   bool get smithyProcessReady => processReady(true);
 
   bool brewReady(int slot) {
@@ -259,23 +259,23 @@ extension AlchemyOps on AppController {
     } else {
       final info = AlchemyRules.info(match.id);
       final isNew = !recipeDiscovered(match.id);
-      // 묶음 27 #176: 그 물약 연금술 숙련도 → 가끔 하나 더 (숨김)
+      // 그 물약 연금술 숙련도 → 가끔 하나 더 (숨김)
       var yields = info.yields +
           (_masteryRoll(MasteryRules.brewExtra *
                       _detailFrac(MasteryRules.potionKey(match.id)) +
                   intellectCraft)
               ? 1
               : 0);
-      // 묶음 31: 풍성한 가마솥 → 하나 더 (숨김)
+      // 풍성한 가마솥 → 하나 더 (숨김)
       if (await _consumeSkill(JobSkill.quickBrew)) yields += 1;
-      // 묶음 32 #190: 호문쿨루스가 동행 중이면 가끔 하나 더 (따로 셈, 숨김)
+      // 호문쿨루스가 동행 중이면 가끔 하나 더 (따로 셈, 숨김)
       final comp = companionPet;
       if (comp != null &&
           comp.species == PetSpecies.homunculus &&
           _random.nextDouble() < PetRules.homunculusBrew(adult: comp.adult, evo: comp.evoBoost)) {
         yields += 1;
       }
-      // 품질 3등급 (11-11 #74): 숙련도 보너스는 연금술사 직업 각성 뒤에 더한다
+      // 품질 3등급: 숙련도 보너스는 연금술사 직업 각성 뒤에 더한다
       final q = AlchemyRules.qualityWith(match.id, perfect: match.perfect, put: put);
       a = a.copyWith(
           mastery: a.mastery +
@@ -287,10 +287,10 @@ extension AlchemyOps on AppController {
       if (info.shopItem != null &&
           (q == PotionQuality.normal || AlchemyRules.needsJobs(match.id))) {
         // 잡화상과 같은 물약은 같은 물건으로 가방에.
-        // 묶음 91 #454: 가방이 가득하면 우편함으로
+        // 가방이 가득하면 우편함으로
         await _admitBag({'item:${info.shopItem!.name}': yields});
       } else {
-        // 묶음 47 #240: 공방 물약은 팔 수 없어서, 가방이 가득하면 우편함에
+        // 공방 물약은 팔 수 없어서, 가방이 가득하면 우편함에
         final k = AlchemyRules.keyOf(match.id, q);
         final sp = _splitBag({'alc:$k': yields});
         final n = sp.fit['alc:$k'] ?? 0;
@@ -307,13 +307,13 @@ extension AlchemyOps on AppController {
     }
     await _saveAlc(a);
     await _bagOverflowTo(alcRest, title: '공방 물약');
-    // 묶음 42 #226: 엘리엘 부탁 (물약 끓이기 · 처음 보는 레시피)
+    // 엘리엘 부탁 (물약 끓이기 · 처음 보는 레시피)
     await _npcTally(NpcTally.brew);
     if (result.discovered) await _npcTally(NpcTally.newRecipe);
-    await _count('brew'); // 묶음 45: 게시판 엘리엘 쪽지
+    await _count('brew'); // 게시판 엘리엘 쪽지
     await gainMastery(Mastery.alchemy, MasteryRules.brew,
         details: [if (match != null) MasteryRules.potionKey(match.id)]);
-    // 묶음 32 #189: 속성 물약을 끓이면 그 속성 점수
+    // 속성 물약을 끓이면 그 속성 점수
     final pe = match == null ? null : AlchemyRules.info(match.id).element;
     if (pe != null) await _gainElement(pe, ElementRules.potionScore);
     return result;
@@ -321,7 +321,7 @@ extension AlchemyOps on AppController {
 
   // ───────────── 물약 이름·효과
 
-  /// 묶음 98 #498: 레시피 이름 · 설명 (정령과 헤어진 뒤 정령 물약은 「펫 간식」)
+  /// 레시피 이름 · 설명 (정령과 헤어진 뒤 정령 물약은 「펫 간식」)
   String recipeName(PotionId id) =>
       id == PotionId.spiritPotion && farewellDone ? '펫 간식' : AlchemyRules.info(id).name;
   String recipeDescription(PotionId id) => id == PotionId.spiritPotion && farewellDone
@@ -333,7 +333,7 @@ extension AlchemyOps on AppController {
     if (key.startsWith('?:')) return '수상한 물약';
     final k = AlchemyRules.parseKey(key);
     if (k == null) return key;
-    // 품질 (11-11 #74): 좋음·최상만 이름에 붙인다
+    // 품질: 좋음·최상만 이름에 붙인다
     return '${AlchemyRules.info(k.id).name}'
         '${k.quality == PotionQuality.normal ? '' : ' (${k.quality.label})'}';
   }
@@ -357,7 +357,7 @@ extension AlchemyOps on AppController {
           if (Materials.byName(n) case final m?) m,
       ];
 
-  /// 원정 MP가 [need] 만큼 모자랄 때 마실 수 있는 마나 물약 (11-11 #64).
+  /// 원정 MP가 [need] 만큼 모자랄 때 마실 수 있는 마나 물약 .
   /// 한 병으로 채우는 가장 작은 물약이 먼저, 한 병으로 안 되면 적은 병 수부터.
   List<ManaOption> manaOptions(int need) {
     if (need <= 0) return const [];
@@ -426,7 +426,7 @@ extension AlchemyOps on AppController {
         PotionId.thaw => CureKind.freeze,
         _ => null,
       };
-      // 묶음 82 #392: 직업 마나 물약 (각성 뒤) — 전투 자동 마시기 MP 기준
+      // 직업 마나 물약 (각성 뒤) — 전투 자동 마시기 MP 기준
       final jobMana = switch (info.id) {
         PotionId.jobManaSmall => 0.2,
         PotionId.jobMana => 0.4,
@@ -468,13 +468,13 @@ extension AlchemyOps on AppController {
     await _consumePotionKeys(battle.potionsUsed);
   }
 
-  /// 마신 물약을 가방에서 뺀다 (키 → 개수). 묶음 82: 턴제 잿빛 틈도 같이 씀
+  /// 마신 물약을 가방에서 뺀다 (키 → 개수). 턴제 잿빛 틈도 같이 씀
   Future<void> _consumePotionKeys(Map<String, int> potionsUsed) async {
     if (potionsUsed.isEmpty) return;
     var a = _alc;
     final used = <String>[];
     potionsUsed.forEach((key, n) {
-      // 묶음 45 #232: 엘리엘의 별빛 플라스크 → 가끔 병이 남음 (한 병마다)
+      // 엘리엘의 별빛 플라스크 → 가끔 병이 남음 (한 병마다)
       var spent = 0;
       for (var i = 0; i < n; i++) {
         if (!_bottleKept) spent++;
@@ -549,7 +549,7 @@ extension AlchemyOps on AppController {
       case PotionKind.care:
         return '전투 중에만 마실 수 있어요';
       case PotionKind.buff:
-        // 묶음 97 #492: 그 능력치에 비례 (레벨이 오를수록 커짐)
+        // 그 능력치에 비례 (레벨이 오를수록 커짐)
         final base = info.stat == null ? AlchemyRules.buffStat : AlchemyRules.buffAmount(shownStats.of(info.stat!));
         next = ActiveBuff(
             key: info.id.name,
@@ -604,7 +604,7 @@ extension AlchemyOps on AppController {
                 ],
               );
             }
-            // 유인 물약 (11-11 #74): 30분 동안 채집 자리 1.5배
+            // 유인 물약: 30분 동안 채집 자리 1.5배
             if (info.id == PotionId.callMonsters) {
               next = ActiveBuff(
                   key: info.id.name, until: now.add(dur(info.duration)));
@@ -623,7 +623,7 @@ extension AlchemyOps on AppController {
       ]);
       _spotsKey = null; // 유인 물약이면 채집 자리를 다시 만든다
     }
-    // 묶음 45 #232: 엘리엘의 별빛 플라스크 → 가끔 병이 남음
+    // 엘리엘의 별빛 플라스크 → 가끔 병이 남음
     await _saveAlc(_bottleKept ? a : a.add(key, -1));
     return null;
   });
@@ -645,7 +645,7 @@ extension AlchemyOps on AppController {
     return id == null ? null : AlchemyRules.info(id).slot;
   }
 
-  /// 전투·속성 물약은 전투가 끝날 때마다 남은 횟수가 하나 준다 (11-11 #74)
+  /// 전투·속성 물약은 전투가 끝날 때마다 남은 횟수가 하나 준다
   Future<void> _spendBattleBuffs() async {
     if (!_alc.buffs.any((b) => b.battles != null)) return;
     await _saveAlc(_alc.copyWith(buffs: [
@@ -766,7 +766,7 @@ extension AlchemyOps on AppController {
 
   bool get plentyActive => activeBuffs.any((b) => b.key == 'plenty');
 
-  // ───────────── 공방 변환 (11-11 #74)
+  // ───────────── 공방 변환
 
   /// 변환대에서 진행 중인 것 (없으면 null)
   ConvertJob? get convertJob => _alc.convert;
@@ -838,12 +838,12 @@ extension AlchemyOps on AppController {
     return j;
   });
 
-  // ───────────── 재료 가공 (11-11 #59)
+  // ───────────── 재료 가공
 
   bool canProcess(ProcessRecipe r) =>
       processJob(r.smithy) == null && player.gold >= r.gold && ProcessRules.use(r, player.materials) != null;
 
-  // ───────────── 묶음 100 #527: 가공에 걸리는 시간 (판마다 하나 · 재료 · 금화는 시작할 때)
+  // ───────────── 가공에 걸리는 시간 (판마다 하나 · 재료 · 금화는 시작할 때)
 
   /// 그 판(대장간이면 true)에서 진행 중인 가공
   ProcessJob? processJob(bool smithy) => _alc.processJobs[smithy ? 'smithy' : 'workshop'];
@@ -870,17 +870,17 @@ extension AlchemyOps on AppController {
     return total.inMinutes >= ProcessRules.rushFromMinutes && left >= const Duration(minutes: 1);
   }
 
-  /// 묶음 101 #529: 오늘 「바로」 광고를 더 볼 수 있는 횟수 (하루 5번 · 자정에 다시)
+  /// 오늘 「바로」 광고를 더 볼 수 있는 횟수 (하루 5번 · 자정에 다시)
   int get processRushAdsLeft {
     final today = DailyRecord.dayKeyOf(_clock());
     final used = _alc.rushAdDay == today ? _alc.rushAds : 0;
     return math.max(0, ProcessRules.rushAdsPerDay - used);
   }
 
-  /// 광고로 바로 완료 (묶음 101: 가공마다 한 번 → 하루 5번)
+  /// 광고로 바로 완료 (가공마다 한 번 → 하루 5번)
   bool canRushProcessByAd(bool smithy) => adsReady && canRushProcess(smithy) && processRushAdsLeft > 0;
 
-  /// 하위 재료를 상위 재료로 바꾼다 — 묶음 100 #527: 시간이 걸림 (재료 · 금화는 지금 빠짐)
+  /// 하위 재료를 상위 재료로 바꾼다 — 시간이 걸림 (재료 · 금화는 지금 빠짐)
   Future<bool> process(ProcessRecipe r) =>
       _serial(() async {
     if (processJob(r.smithy) != null) return false;
@@ -911,13 +911,13 @@ extension AlchemyOps on AppController {
     final j = processJob(smithy);
     if (j == null || !processReady(smithy)) return null;
     await _saveAlc(_alc.copyWith(processJobs: {..._alc.processJobs}..remove(smithy ? 'smithy' : 'workshop')));
-    // 묶음 72 #305: 만든 재료도 가방에 들어가는 만큼만 (묶음 91: 남으면 우편함)
+    // 만든 재료도 가방에 들어가는 만큼만 (남으면 우편함)
     await _admitBag({j.output: j.count});
     _notify();
     return j;
   });
 
-  /// 바로 완료 (마석 1개 또는 광고 — 묶음 101 #529: 광고는 하루 5번)
+  /// 바로 완료 (마석 1개 또는 광고 —: 광고는 하루 5번)
   Future<bool> rushProcess(bool smithy, {bool byAd = false}) async {
     if (byAd && (!canRushProcessByAd(smithy) || !await _watchAd('process_rush'))) return false;
     return _serial(() async {
@@ -935,7 +935,7 @@ extension AlchemyOps on AppController {
           ..._alc.processJobs,
           smithy ? 'smithy' : 'workshop': j.done(_clock(), ad: byAd),
         },
-        // 묶음 101 #529: 본 광고는 오늘 횟수에 (자정이 지나면 다시 0부터)
+        // 본 광고는 오늘 횟수에 (자정이 지나면 다시 0부터)
         rushAdDay: byAd ? today : null,
         rushAds: byAd ? (_alc.rushAdDay == today ? _alc.rushAds : 0) + 1 : null,
       ));
@@ -946,7 +946,7 @@ extension AlchemyOps on AppController {
   }
 
   /// 공방 물약을 버린다
-  /// 묶음 97 #494: 공방 물약을 잡화상에 판다 (넣은 재료 파는 값보다 조금 더, 좋음 · 최상은 더)
+  /// 공방 물약을 잡화상에 판다 (넣은 재료 파는 값보다 조금 더, 좋음 · 최상은 더)
   Future<bool> sellPotion(String key, int n) => _serial(() async {
         final each = PotionPriceRules.sellKey(key);
         if (each <= 0 || n <= 0 || _alc.count(key) < n) return false;

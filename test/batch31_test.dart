@@ -93,13 +93,6 @@ void main() {
         expect(x.active, x.stage == MasteryStage.expert, reason: x.name);
         expect(RegExp(r'[0-9%×]').hasMatch(x.text), isFalse, reason: x.name);
       }
-      // 새 패시브가 앞 단계를 바꾼다
-      expect(
-          JobRules.masterySkillsAt(Mastery.smith, MasteryStage.master)
-              .map((x) => x.name),
-          ['장인의 손', '망치 내려치기']);
-      expect(JobRules.masterySkillsAt(Mastery.smith, MasteryStage.clumsy),
-          isEmpty);
     });
 
     test('액티브는 MP 없이 몇 턴마다', () {

@@ -1,4 +1,4 @@
-/// 숨은 숙련도 저장본 (묶음 27 #176, 저장 키 'mastery').
+/// 숨은 숙련도 저장본 (저장 키 'mastery').
 ///
 /// 큰 숙련도(걷기·탐험 빼고, 걷기는 기록에서 바로 센다)와 세부 숙련도를 행동 횟수로 센다.
 /// 줄어들지 않는다.
@@ -17,7 +17,7 @@ class MasteryState {
     this.skillPractice = const {},
   });
 
-  /// 묶음 75 #325: 스킬 연습으로 오늘 쌓은 양 (스킬 열쇠마다) · 그날
+  /// 스킬 연습으로 오늘 쌓은 양 (스킬 열쇠마다) · 그날
   final String? skillDay;
   final Map<String, double> skillPractice;
 

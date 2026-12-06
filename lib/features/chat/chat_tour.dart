@@ -10,10 +10,10 @@ import '../bulssi/bulssi_bubble.dart';
 import '../pets/pet_art.dart';
 import '../tutorial/feature_tour.dart' show HoleSpotlight, rectOfKey, tourBridge, GoldButtonLite, FeatureTourLayer;
 
-/// 묶음 70 #292: 「세계」 방에서 글을 보냈을 때 (안내가 다음 단계로)
+/// 「세계」 방에서 글을 보냈을 때 (안내가 다음 단계로)
 final ValueNotifier<int> chatHelloTick = ValueNotifier<int>(0);
 
-/// 묶음 70 #291: 친구 화면 안내 (Lv.8 장면 뒤, 로그인했으면)
+/// 친구 화면 안내 (Lv.8 장면 뒤, 로그인했으면)
 final ValueNotifier<bool> friendTourOn = ValueNotifier<bool>(false);
 
 /// 「세계」 안내 단계 (첫 펫이 말함). 정령과 이별 → 이름 → 쉼터 안내 뒤, 상태 화면에 들어오면 한 번.
@@ -76,7 +76,7 @@ class _ChatTourLayerState extends State<ChatTourLayer> {
 
   void _compute() {
     final s = c.chatTourPending ? _step() : null;
-    // 묶음 82 #383: 첫 단계를 보여 주는 순간 「봤음」 (이번 실행에서는 끝까지)
+    // 첫 단계를 보여 주는 순간 「봤음」 (이번 실행에서는 끝까지)
     if (s != null && !c.tourHeld('chatTour')) unawaited(c.beginTour('chatTour'));
     final old = _shown;
     if (s?.$1 != old?.$1 || s?.$2 != old?.$2 || (s?.$3 == null) != (old?.$3 == null)) {
@@ -280,7 +280,7 @@ class SpiritLineAlert extends StatelessWidget {
   /// (키, 글, 누르면). 「나중에」는 아래 작은 글자, 나머지는 금빛 버튼
   final List<(Key, String, VoidCallback)> actions;
 
-  // 묶음 71: 글상자 대신 정령 얼굴 + 말풍선(꼬리가 얼굴 쪽, #288) + 아래 버튼
+  // 글상자 대신 정령 얼굴 + 말풍선(꼬리가 얼굴 쪽) + 아래 버튼
   @override
   Widget build(BuildContext context) => Material(
         type: MaterialType.transparency,

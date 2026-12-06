@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 3막 싸움 종류 (묶음 53)
+/// 3막 싸움 종류
 enum A3Kind {
   /// 지역 지도 필드 사냥 (여정 기력 Act3Rules.energyField)
   field,
@@ -17,10 +17,10 @@ enum A3Kind {
   wall,
   nest,
 
-  /// 묶음 57 지역 2~5: 메인 ③ 사건 싸움
+  /// 지역 2~5: 메인 ③ 사건 싸움
   event;
 
-  /// 묶음 95 #479: 보스 싸움 (넘친 보상은 우편함 그대로)
+  /// 보스 싸움 (넘친 보상은 우편함 그대로)
   bool get boss => this == mid || this == lamp || this == den;
 }
 
@@ -48,7 +48,7 @@ class BranchResult {
   final int exp;
 }
 
-/// 3막 지역 1 「발드린 관문」 (묶음 53 #243): 야영지 · 주민 · 메인 ②~⑤ · 서브 4 · 지하 요새 ·
+/// 3막 지역 1 「발드린 관문」: 야영지 · 주민 · 메인 ②~⑤ · 서브 4 · 지하 요새
 /// 큰 고르기 · 바람의 굴 · 등불 · 지역 무기 · 아르카 마을 새 대사
 extension Act3RegionOps on AppController {
   // ───────────── 메인 흐름
@@ -123,7 +123,7 @@ extension Act3RegionOps on AppController {
   /// 마르타를 골랐는지 (도시락을 다시 받을 수 있는 사람)
   bool get martaChosen => _act3.choice == 'marta';
 
-  /// 묶음 95 #476: 오늘 아르카 여관 마르타에게 도시락을 아직 안 받았는지 (마르타 고른 사람만)
+  /// 오늘 아르카 여관 마르타에게 도시락을 아직 안 받았는지 (마르타 고른 사람만)
   bool get lunchRefillReady => martaChosen && _act3.lunchDay != _a3Day;
 
   /// 도시락 받기: 1 받음 · 0 가득(3개) · -1 받을 수 없음(오늘 받음 · 마르타 안 고름)
@@ -261,7 +261,7 @@ extension Act3RegionOps on AppController {
       kind: A3Kind.nest, foes: BaldrinRules.nestFoes, place: 'baldrin_wolfhill', energy: Act3Rules.energyField,
       background: 'assets/images/bg_baldrin_wolfhill.webp');
 
-  /// 천막 여관: 하루 한 번 여정 기력 +30 (묶음 98 #499: HP · MP는 채우지 않음 — 물약 · 걷기 · 아르카 여관)
+  /// 천막 여관: 하루 한 번 여정 기력 +30 (HP · MP는 채우지 않음 — 물약 · 걷기 · 아르카 여관)
   bool get innEnergyToday => _act3.innDay != _a3Day;
 
   Future<int> restAtTent() async {
@@ -310,7 +310,7 @@ extension Act3RegionOps on AppController {
     ];
   }
 
-  /// 묶음 57 #244: 이번 층 보물 상자가 함정인지 (미리 정해 둠 — 셰이드가 알려 줄 수 있게)
+  /// 이번 층 보물 상자가 함정인지 (미리 정해 둠 — 셰이드가 알려 줄 수 있게)
   bool _chestIsTrap(int n) {
     if (_chestN != n) {
       _chestN = n;
@@ -353,7 +353,7 @@ extension Act3RegionOps on AppController {
             }
             final gold = BaldrinRules.chestGoldMin +
                 _random.nextInt(BaldrinRules.chestGoldMax - BaldrinRules.chestGoldMin + 1);
-            // 묶음 57: 자물쇠 따기 → 하나 더 (금화 한 번 더)
+            // 자물쇠 따기 → 하나 더 (금화 한 번 더)
             final more = await _consumeSkill(JobSkill.lockpick) ? gold : 0;
             await _grant(gold + more, 0, const {});
             final items = <EquipItem>[
@@ -461,7 +461,7 @@ extension Act3RegionOps on AppController {
   }
 
   /// 현실 지도에 섞일 3막 몬스터 (등불을 켠 지역의 일반 몬스터)
-  /// 묶음 57: 등불을 켠 지역 2~5 몬스터도 섞임
+  /// 등불을 켠 지역 2~5 몬스터도 섞임
   List<MonsterId> get lampMonsters => [
         if (baldrinLit) ...BaldrinRules.normals,
         for (final r in RegionRules.all)

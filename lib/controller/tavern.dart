@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 결말 뒤 (묶음 51): 다른 각성자와의 만남(#242) · 주점 · 리안 · 거래소 완공 · 바르칸(#229, 서버 전).
+/// 결말 뒤: 다른 각성자와의 만남 · 주점 · 리안 · 거래소 완공 · 바르칸(서버 전).
 /// 순서 = 결말 뒤 첫 마을 방문: 탑 불꽃 → 만남 장면 → 주점 / 그다음 마을 방문: 거래소 완공 → 바르칸.
 extension TavernOps on AppController {
   TavernState get tavern => _tavern;
@@ -68,7 +68,7 @@ extension TavernOps on AppController {
   }
 
   /// 지금 효과가 있는 끼니. 리안과 단짝이면 다음 날 새벽까지 조금 더 (숨김)
-  /// 묶음 54: 주점 ★3 → 다음 날 낮까지 (숨김)
+  /// 주점 ★3 → 다음 날 낮까지 (숨김)
   Meal? get activeMeal {
     final today = todayMeal;
     if (today != null) return today;
@@ -127,7 +127,7 @@ extension TavernOps on AppController {
 
   String get todayRumor => TavernRules.rumorOf(_tavernDay);
 
-  /// 묶음 90 #449: 이번 주(월요일부터) 들은 소문 — 오늘 것 맨 위
+  /// 이번 주(월요일부터) 들은 소문 — 오늘 것 맨 위
   List<String> get weekRumors => [
         for (final d in [..._tavern.rumorDays]..sort((a, b) => b.compareTo(a)))
           if (_weekOf(d) == _weekOf(_tavernDay)) TavernRules.rumorOf(d),

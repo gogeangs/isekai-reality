@@ -14,7 +14,7 @@ String petPickMinutes(Duration d) {
   return '${m < 1 ? 1 : m}분';
 }
 
-/// 묶음 81 #374: 원정 보내기 창 펫 고르기 — 한 줄 얼굴 칸.
+/// 원정 보내기 창 펫 고르기 — 한 줄 얼굴 칸.
 /// 동그란 펫 얼굴 + 아래 이름, 골라진 펫은 금빛 테. 잘 맞는 펫은 오른쪽 위 ★.
 /// 원정 중 · 지쳐 쉬는 중 · 훈련 중인 펫은 흐리게 + 남은 시간, 누를 수 없음.
 class ExpeditionPetPicker extends StatelessWidget {
@@ -55,7 +55,7 @@ class ExpeditionPetPicker extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // 묶음 82 #387: 옆으로 밀지 않고 한 줄 — 위 · 오른쪽은 ★ 만큼 비우고, 넘치면 칸을 줄임
+        // 옆으로 밀지 않고 한 줄 — 위 · 오른쪽은 ★ 만큼 비우고, 넘치면 칸을 줄임
         LayoutBuilder(
           key: const Key('expPetPicker'),
           builder: (context, box) {

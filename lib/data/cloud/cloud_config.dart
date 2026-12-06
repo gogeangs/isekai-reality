@@ -1,4 +1,4 @@
-/// 묶음 55 #245: Firebase 설정값. GitHub 빌드가 저장소 비밀값(GoogleService-Info.plist ·
+/// Firebase 설정값. GitHub 빌드가 저장소 비밀값(GoogleService-Info.plist
 /// google-services.json)에서 꺼내 --dart-define 으로 넣는다. 없으면 로그인 · 백업 칸은
 /// 「준비 중」으로 보이고, 게임은 지금처럼 휴대폰 기록만 쓴다.
 class CloudConfig {

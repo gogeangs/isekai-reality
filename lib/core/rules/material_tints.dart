@@ -1,4 +1,4 @@
-// 생성됨 (묶음 70 #297): 재료 그림의 대표 색 — 가마솥 물 색을 섞을 때 씀
+// 생성됨: 재료 그림의 대표 색 — 가마솥 물 색을 섞을 때 씀
 // ignore_for_file: lines_longer_than_80_chars
 const Map<String, int> kMaterialTint = {
   'mat_ancientScale': 0xFFDB3B19,

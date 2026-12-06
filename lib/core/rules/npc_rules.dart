@@ -3,7 +3,7 @@ import 'monsters.dart';
 import 'title_rules.dart';
 import 'village_rules.dart';
 
-/// 묶음 42 #226: 마을 사람 친해지기 단계 (화면에 보이지 않는다 — 대사로만)
+/// 마을 사람 친해지기 단계 (화면에 보이지 않는다 — 대사로만)
 enum FavorStage { stranger, known, close, best }
 
 /// 부탁 할 일 종류
@@ -35,7 +35,7 @@ enum RequestStepKind {
   /// 받은 뒤 새로 쓰러뜨린 분신 (모두 쓰러뜨린 뒤 받으면 이미 끝난 것으로)
   clone,
 
-  /// 묶음 51: 받은 날부터 하루 [NpcRequestStep.min] 보 이상 걸은 날이 며칠 이어졌는지
+  /// 받은 날부터 하루 [NpcRequestStep.min] 보 이상 걸은 날이 며칠 이어졌는지
   dayStreak,
 }
 
@@ -134,9 +134,9 @@ class NpcTally {
   static const newPlace = 'newPlace'; // 새 장소
   static const enhance = 'enhance'; // 강화
   static const dungeon = 'dungeon'; // 던전 클리어 (보스까지)
-  static const ashKill = 'ashKill'; // 슬라임 사냥 (묶음 47 #241: 속성 슬라임도)
+  static const ashKill = 'ashKill'; // 슬라임 사냥 (속성 슬라임도)
 
-  /// 묶음 47 #241: 「슬라임 ○마리」 부탁에 세는 몬스터 — 슬라임과 속성 슬라임 모두
+  /// 「슬라임 ○마리」 부탁에 세는 몬스터 — 슬라임과 속성 슬라임 모두
   static bool slimeKill(MonsterId m) =>
       m == MonsterId.ashSlime || Monsters.info(m).slimeKind;
   static const brew = 'brew'; // 물약 끓이기
@@ -149,25 +149,25 @@ class NpcTally {
   static const fieldKill = 'fieldKill'; // 필드 몬스터
   static const snack = 'snack'; // 펫 간식
   static const hatch = 'hatch'; // 알 깨우기
-  // 묶음 43 #228: 훈련장 (가렌)
+  // 훈련장 (가렌)
   static const practiceBash = 'practiceBash'; // 연습에서 강타
   static const practiceStance = 'practiceStance'; // 연습에서 방어 태세
   static const practiceSkill = 'practiceSkill'; // 연습에서 스킬
   static const dailyTraining = 'dailyTraining'; // 하루 훈련 (하루 한 번)
   static const trial10 = 'trial10'; // 시련에서 10판 넘기기
   static const petTraining = 'petTraining'; // 펫 훈련
-  // 묶음 45 #231: 작은 부탁
+  // 작은 부탁
   static const gather = 'gather'; // 채집 (모두)
   static String gatherOf(String kind) => 'gather:$kind'; // 채집 종류별
-  // 묶음 48 #230: 약초밭 (포포)
+  // 약초밭 (포포)
   static const gardenHarvest = 'gardenHarvest'; // 약초밭에서 거두기
   static const gardenGlow = 'gardenGlow'; // 빛나는 씨앗을 다 키워 거두기
   static const seedFound = 'seedFound'; // 채집하다 찾은 씨앗
-  // 묶음 51 #242: 주점 (리안)
+  // 주점 (리안)
   static const meal = 'meal'; // 주점에서 한 끼
 }
 
-/// 마을 사람 부탁 · 사연 · 친해지기 규칙 (묶음 42 #226, 문서 「아르카 마을 사람 이야기」).
+/// 마을 사람 부탁 · 사연 · 친해지기 규칙 (문서 「아르카 마을 사람 이야기」).
 /// 점수·문턱·혜택 크기는 숨은 값(처음 값, 테스트로 조정)
 class NpcRules {
   NpcRules._();
@@ -202,7 +202,7 @@ class NpcRules {
 
   // ───────────── 단짝 혜택 (숨은 값)
 
-  // 마르타: 여관에서 조금 더 빨리 회복 (묶음 81 #371, InnRules.martaSpeed)
+  // 마르타: 여관에서 조금 더 빨리 회복 (InnRules.martaSpeed)
 
   /// 미나: 산 값 일부를 돌려받음
   static const double minaRefund = 0.08;
@@ -235,7 +235,7 @@ class NpcRules {
   /// 부탁 알림 한 줄 (마을 사람 말풍선)
   static const String askLine = '부탁이 하나 있는데…';
 
-  /// 묶음 69 #286: 부탁은 의뢰 게시판 「마을 사람 부탁」에서
+  /// 부탁은 의뢰 게시판 「마을 사람 부탁」에서
   static const String boardAskLine = '게시판에 부탁 하나 붙여 뒀어!';
 
   // ───────────── 재료 묶음
@@ -279,12 +279,12 @@ class NpcRules {
       ? monsterMats
       : identical(s.mats, anyMatsMarker)
           ? anyMats
-          // 묶음 67 #273: 약초는 아무 약초나
+          // 약초는 아무 약초나
           : s.mats.contains(MaterialId.herb)
               ? {...s.mats, ...Materials.herbGroup}
               : s.mats;
 
-  /// 묶음 51 바르칸 「서로 다른 재료 5종」: 가방의 재료 무엇이든 (가공 재료·하늘 깃털 빼고)
+  /// 바르칸 「서로 다른 재료 5종」: 가방의 재료 무엇이든 (가공 재료·하늘 깃털 빼고)
   static final Set<MaterialId> anyMats = {
     for (final m in Materials.all)
       if (!m.processed && m.id != MaterialId.skyFeather) m.id,
@@ -380,7 +380,7 @@ class NpcRules {
       level: 10,
       say: '새 교역로를 그리고 있어요. 길을 좀 걸어 봐 주세요!',
       steps: [
-        // 묶음 81 #380: 「새 장소」 대신 걸음
+        // 「새 장소」 대신 걸음
         NpcRequestStep(RequestStepKind.stepsSince, 7000, '부탁 받은 뒤 7,000보 걷기'),
       ],
       gifts: {'gold': 200},
@@ -642,7 +642,7 @@ class NpcRules {
       special: NpcSpecial(NpcSpecialKind.nest, TitleId.npcLumi, '루미의 둥지 장식',
           '알이 조금 더 빨리 깨어나요', 'item_lumiNest'),
     ),
-    // 가렌 (훈련장, Lv.13 · 묶음 43 #228). 부탁 말은 개발 초안
+    // 가렌 (훈련장, Lv.13). 부탁 말은 개발 초안
     NpcRequest(
       npc: Npc.garen,
       index: 0,
@@ -696,7 +696,7 @@ class NpcRules {
       special: NpcSpecial(NpcSpecialKind.band, TitleId.npcGaren, '가렌의 훈련 완장',
           '장신구 · 문지기 기사단 교관의 완장', 'equip_garenBand'),
     ),
-    // 포포 (약초밭, Lv.9 · 묶음 48 #230). 부탁 말은 개발 초안
+    // 포포 (약초밭, Lv.9). 부탁 말은 개발 초안
     NpcRequest(
       npc: Npc.popo,
       index: 0,
@@ -743,7 +743,7 @@ class NpcRules {
       special: NpcSpecial(NpcSpecialKind.garden, TitleId.forestKeeper, '약초밭 6칸째 · 빛나는 씨앗 2',
           '포포가 아끼던 마지막 밭 한 칸과 빛나는 씨앗', 'seed_glow'),
     ),
-    // 리안 (주점, 결말 뒤 · 묶음 51 #242). 레벨 문턱 없음 (결말 뒤라서)
+    // 리안 (주점, 결말 뒤). 레벨 문턱 없음 (결말 뒤라서)
     NpcRequest(
       npc: Npc.lian,
       index: 0,
@@ -789,7 +789,7 @@ class NpcRules {
       special: NpcSpecial(NpcSpecialKind.knot, TitleId.walkTogether, '리안의 배낭 매듭',
           '장신구 · 걸을 때 기력이 조금 더 빨리 차요', 'equip_lianKnot'),
     ),
-    // 바르칸 (거래소, 결말 뒤 · 묶음 51 #229). 서버 없이 되는 할 일만
+    // 바르칸 (거래소, 결말 뒤). 서버 없이 되는 할 일만
     NpcRequest(
       npc: Npc.barkan,
       index: 0,

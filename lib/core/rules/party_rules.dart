@@ -2,7 +2,7 @@ import 'materials.dart';
 import 'name_rules.dart';
 import 'monsters.dart';
 
-/// 파티 (묶음 56 #236): 주점 「파티」 탭, 창구 리안. 최대 4명, 초대 코드로만.
+/// 파티: 주점 「파티」 탭, 창구 리안. 최대 4명, 초대 코드로만.
 /// 함께 걷기 · 응원 · 파티 보스 · 함께 사냥 · 파티 상점 · 꾸미기. 숫자는 숨은 값(테스트로 조정).
 /// 판정(걸음 합계 · 보스 체력 · 함께 있어요)은 서버가 한다 (firebase/functions/src/rules.js 와 같은 값).
 class PartyRules {
@@ -146,11 +146,11 @@ class PartyRules {
   static String inviteText(String name, String code) =>
       '아르카 파티 「$name」에 초대할게요! ${inviteLink(code)} 를 누르거나, 주점 → 파티 → 「초대 코드로 들어가기」에 $code 를 넣어 주세요.';
 
-  /// 묶음 57: 초대 링크 (앱이 있으면 앱이 열리고, 없으면 스토어 안내 페이지)
+  /// 초대 링크 (앱이 있으면 앱이 열리고, 없으면 스토어 안내 페이지)
   static const linkHost = 'api-ujbfnvvalq-du.a.run.app';
   static String inviteLink(String code) => 'https://$linkHost/join/$code';
 
-  /// 묶음 60: 길드 초대 링크 (https://…/join/g/ABC234 · arca://join/g/ABC234)
+  /// 길드 초대 링크 (https://…/join/g/ABC234 · arca://join/g/ABC234)
   static String guildInviteLink(String code) => 'https://$linkHost/join/g/$code';
   static String guildInviteText(String name, String code) =>
       '아르카 길드 「$name」에 함께해요! ${guildInviteLink(code)} 를 누르거나, 마을 → 길드 회관 → 「초대 코드」에 $code 를 넣어 주세요.';

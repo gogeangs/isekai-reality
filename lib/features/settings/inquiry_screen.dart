@@ -11,7 +11,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../../theme/top_notice.dart';
 
-/// 설정 → 문의 (묶음 56 #248). 로그인하지 않아도 보낼 수 있고, 답은 게임 안 우편으로 와요.
+/// 설정 → 문의 . 로그인하지 않아도 보낼 수 있고, 답은 게임 안 우편으로 와요.
 /// 함께 보내는 것: 계정 번호(로그인 전엔 앱 설치 번호) · 앱 버전 · 휴대폰 기종. 비밀번호 · 위치는 보내지 않음
 class InquiryScreen extends StatefulWidget {
   const InquiryScreen({super.key, required this.controller, this.picker, this.model});

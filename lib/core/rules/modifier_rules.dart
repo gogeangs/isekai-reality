@@ -6,7 +6,7 @@ import 'monsters.dart';
 /// 몬스터 수식어 등급 (이름 색: 없음 흰색, 일반 초록, 희귀 파랑, 전설 주황)
 enum ModGrade { none, common, rare, legend }
 
-/// 몬스터 수식어 (11-10 #21). 이름은 저장 기록의 키라 바꾸지 않는다.
+/// 몬스터 수식어 . 이름은 저장 기록의 키라 바꾸지 않는다.
 enum ModifierId {
   // 공통
   hungry,

@@ -1,4 +1,4 @@
-// 묶음 57: 이름 금칙어 (assets/data/banned_words.txt = 서버 firebase/functions/src/banned_words.txt).
+// 이름 금칙어 (assets/data/banned_words.txt = 서버 firebase/functions/src/banned_words.txt).
 // 서버 판정이 기준이고, 앱은 같은 목록으로 먼저 거른다. 걸린 말이 무엇인지는 보여 주지 않는다.
 
 abstract final class NameRules {

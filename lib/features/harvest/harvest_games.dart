@@ -66,7 +66,7 @@ Widget _img(String name,
         errorBuilder: (_, __, ___) =>
             SizedBox(width: width, height: height, child: fallback));
 
-/// 묶음 46 #234: 자리 풍경 배경 (새 그림이 오기 전엔 지금 배경)
+/// 자리 풍경 배경 (새 그림이 오기 전엔 지금 배경)
 String _bgOf(HarvestKind k) => 'bg_harvest_${k.name}';
 String _bgFallback(HarvestKind k) => switch (k) {
       HarvestKind.herb ||
@@ -125,7 +125,7 @@ class _Feel {
   }
 }
 
-/// 채집 미니게임 화면 (11-11 #56 · 묶음 46 #233·#234). 끝나면 결과 연출 뒤 닫힌다.
+/// 채집 미니게임 화면 . 끝나면 결과 연출 뒤 닫힌다.
 class HarvestGameScreen extends StatefulWidget {
   const HarvestGameScreen({
     super.key,
@@ -148,7 +148,7 @@ class HarvestGameScreen extends StatefulWidget {
     this.oreRock = 'harvest_ore_rock',
   });
 
-  /// 묶음 97 #489: 광석 바위 단단함 · 그 막 바위 그림
+  /// 광석 바위 단단함 · 그 막 바위 그림
   final int oreHard;
   final String oreRock;
 
@@ -168,7 +168,7 @@ class HarvestGameScreen extends StatefulWidget {
 
   final HarvestKind kind;
 
-  /// 도구 등급 (0~3): 높을수록 판정이 넉넉하다 (11-11 #83, 숨김)
+  /// 도구 등급 (0~3): 높을수록 판정이 넉넉하다 (숨김)
   final int ease;
 
   /// 지금 가진 도구 그림 (tool_○○_○○) · 이름 (「철 낫」)
@@ -309,7 +309,7 @@ class _HarvestGameScreenState extends State<HarvestGameScreen> {
         backgroundColor: AppColors.deepNight,
         body: Stack(children: [
           // 위쪽 60%: 그 자리 풍경, 아래로 갈수록 어둡게
-          // 묶음 48: 새 배경(세로 2:3, 위 풍경 · 아래 땅)은 화면 전체에.
+          // 새 배경(세로 2:3, 위 풍경 · 아래 땅)은 화면 전체에.
           // 아래 40% 땅 위에 버튼·막대가 온다
           Positioned.fill(
             child: _img(_bgOf(widget.kind),

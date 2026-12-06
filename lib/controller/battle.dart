@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 던전·필드 전투·전투 설정·패배 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 던전·필드 전투·전투 설정·패배 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension BattleOps on AppController {
 
   // ───────────────────────────────────────────── 던전 · 필드 몬스터
@@ -28,8 +28,8 @@ extension BattleOps on AppController {
     final p = player;
     if (p.gauge.keysAvailable <= 0 || !canFightNow || hp <= 0) return null;
     _stopResting();
-    // 묶음 49 #235: 엠버와 함께면 던전에서 한 번 되살아남
-    // 묶음 97 #492: 던전은 속성 공격이 더 아픔 (2막부터 — 처음 던전은 그대로)
+    // 엠버와 함께면 던전에서 한 번 되살아남
+    // 던전은 속성 공격이 더 아픔 (2막부터 — 처음 던전은 그대로)
     return _withEdge(oreAct >= 2 ? AlchemyRules.edgeDungeon : 0, _withPhoenix(_withJob(Battle.forPlayer(
       level: p.level.level,
       stats: combatStats,
@@ -39,7 +39,7 @@ extension BattleOps on AppController {
       startHp: hp,
       skillChargeTicks: _skillTicks(p),
       gear: gear,
-      // 묶음 27 #176: 그 무기 전투 숙련도 (숨김)
+      // 그 무기 전투 숙련도 (숨김)
       power: combatPower() * jobPower,
       petSkill: companionPet?.skill,
       petAdult: companionPet?.adult ?? false,
@@ -56,7 +56,7 @@ extension BattleOps on AppController {
     ))));
   }
 
-  /// 묶음 97 #492: 몬스터 속성 공격 · 상태 이상이 더 아픈 싸움
+  /// 몬스터 속성 공격 · 상태 이상이 더 아픈 싸움
   Battle _withEdge(double edge, Battle b) {
     b.elementEdge = edge;
     return b;
@@ -76,7 +76,7 @@ extension BattleOps on AppController {
   Future<void> keepBattleHp(Battle battle) =>
       _serial(() async {
     await _consumeBattlePotions(battle);
-    // 묶음 97 #488: 대지의 숨결 — 이긴 싸움이 끝나면 HP 조금
+    // 대지의 숨결 — 이긴 싸움이 끝나면 HP 조금
     var hp = battle.playerHp;
     final eb = commonLevel(JobSkill.bookEarthBreath);
     if (eb > 0 && hp > 0 && battle.phase == BattlePhase.cleared) {
@@ -101,25 +101,25 @@ extension BattleOps on AppController {
     var mana = run.cleared
         ? RuleConstants.crystalsPerDungeonClear
         : RuleConstants.crystalsPerDungeonFail;
-    // 지친 상태 (11-11 #75): 경험치·마석 -20% (숨김)
+    // 지친 상태: 경험치·마석 -20% (숨김)
     final tiredExp = tired ? exp - _tiredCut(exp) : 0;
     final tiredMana = tired ? mana - _tiredCut(mana) : 0;
     exp -= tiredExp;
     mana -= tiredMana;
-    // 묶음 99 #513: 장비 「경험치」 (기록 밖 몫으로 더함)
+    // 장비 「경험치」 (기록 밖 몫으로 더함)
     final gearExp = (exp * gear.exOf(ExtraRules.exp)).round();
     exp += gearExp;
-    _battleEgg = null; // 묶음 75 #327: 이번 전투에서 얻은 알만
+    _battleEgg = null; // 이번 전투에서 얻은 알만
     if (run.cleared && _pets.farewellDone) {
       await _maybeEgg(PetRules.dungeonEggChance, 'dungeon');
     }
     if (run.cleared) await _maybeNote(AlchemyRules.noteFromDungeon);
     final loot = LootRules.dungeon(
         cleared: run.cleared, rng: _random, boss: battle.floors.last.monster);
-    // 던전 전용 재료 (11-11 #59)
+    // 던전 전용 재료
     GatherRules.dungeon(run.cleared, _random)
         .forEach((k, v) => loot[k] = (loot[k] ?? 0) + v);
-    // 묶음 31: 모험가 → 던전 클리어 보상이 늘어남 (숨김)
+    // 모험가 → 던전 클리어 보상이 늘어남 (숨김)
     final adv = JobRules.adventurerDungeon * jobTrait(JobId.adventurer);
     if (run.cleared && adv > 0) {
       for (final k in [...loot.keys]) {
@@ -127,7 +127,7 @@ extension BattleOps on AppController {
         loot[k] = x.floor() + (_random.nextDouble() < x - x.floor() ? 1 : 0);
       }
     }
-    // 묶음 57: 훔치기 · 자물쇠 따기 → 하나 더 (숨김)
+    // 훔치기 · 자물쇠 따기 → 하나 더 (숨김)
     if (run.cleared && loot.isNotEmpty) {
       var more = battle.extraLoot ? 1 : 0;
       if (await _consumeSkill(JobSkill.lockpick)) more++;
@@ -136,7 +136,7 @@ extension BattleOps on AppController {
         loot[k] = loot[k]! + 1;
       }
     }
-    // 묶음 92 #459: 2막 이후 던전 보스 → 가끔 진화의 돌 (하루 1개까지)
+    // 2막 이후 던전 보스 → 가끔 진화의 돌 (하루 1개까지)
     var evoDungeon = false;
     if (run.cleared &&
         _act2Ready &&
@@ -145,19 +145,19 @@ extension BattleOps on AppController {
       loot[MaterialId.evoStone] = (loot[MaterialId.evoStone] ?? 0) + 1;
       evoDungeon = true;
     }
-    // 묶음 93 #466: 2막 이후 던전 보스 → 25% 보석 1개 (보스 속성, 없으면 무작위)
+    // 2막 이후 던전 보스 → 25% 보석 1개 (보스 속성, 없으면 무작위)
     if (run.cleared && _act2Ready && _random.nextDouble() < PetEvoRules.dungeonGemChance) {
       final el = Monsters.info(battle.floors.last.monster).element ??
           Element.values[_random.nextInt(Element.values.length)];
       final g = Materials.elementGem(el);
       loot[g] = (loot[g] ?? 0) + 1;
     }
-    // 묶음 97 #488: 던전 상자(끝까지) — 낡은 책장 1~2 · 보스 → 유성 베기 조각
+    // 던전 상자(끝까지) — 낡은 책장 1~2 · 보스 → 유성 베기 조각
     if (run.cleared) {
       _addDrop(loot, MaterialId.oldPage, BookDropRules.dungeonPage, 1 + _random.nextInt(2));
       _bossBookDrops(loot);
     }
-    // 묶음 95 #479: 보스까지 끝낸 판은 우편함 그대로, 도중에 끝난 판(보통 층만)은 결과 창 팔기 / 버리기
+    // 보스까지 끝낸 판은 우편함 그대로, 도중에 끝난 판(보통 층만)은 결과 창 팔기 / 버리기
     final mats = run.cleared ? await _fitBag(loot) : await _battleLoot(() => _fitBag(loot));
     await _save(today.copyWith(
       dungeonRuns: [...today.dungeonRuns, run],
@@ -187,12 +187,12 @@ extension BattleOps on AppController {
       gold: 0,
       materials: mats,
     );
-    // 묶음 27 #176: 던전 클리어는 전투 숙련도 크게 (그때 든 무기도)
+    // 던전 클리어는 전투 숙련도 크게 (그때 든 무기도)
     if (run.cleared) {
       final w = _weaponKind;
       await gainMastery(Mastery.combat, MasteryRules.dungeonClear,
           details: [if (w != null) MasteryRules.weaponKey(w)]);
-      await _npcTally(NpcTally.dungeon); // 묶음 42: 도르군·하르트 부탁
+      await _npcTally(NpcTally.dungeon); // 도르군·하르트 부탁
     }
     return exp;
   });
@@ -206,7 +206,7 @@ extension BattleOps on AppController {
     return !inTutorial && lv >= 2 && lv <= 5;
   }
 
-  /// 묶음 25 #171: 나에게만 보이는 초반 몬스터 하루 3마리
+  /// 나에게만 보이는 초반 몬스터 하루 3마리
   List<FieldSpawn> _nearSpawns() {
     final day = DailyRecord.dayKeyOf(_clock());
     if (!_nearOn) return const [];
@@ -291,7 +291,7 @@ extension BattleOps on AppController {
           modifiers: ModifierRules.roll(id, mon, player.level.level,
               bonus: modLuckBonus)));
     }
-    // 묶음 49 #235: 녹턴(밤 몬스터) · 엠버(잿빛 몬스터)
+    // 녹턴(밤 몬스터) · 엠버(잿빛 몬스터)
     out.addAll(_heroSpawns(around));
     return out;
   }
@@ -307,7 +307,7 @@ extension BattleOps on AppController {
         {'day': day, 'lat': p.lat, 'lng': p.lng});
   }
 
-  /// 묶음 66 #267: 몬스터 칸(4시간)이 바뀌면 지도를 다시 그림
+  /// 몬스터 칸(4시간)이 바뀌면 지도를 다시 그림
   void spawnSlotChanged() => _notify();
 
   /// 지금 몬스터 칸 키 (바뀌었는지 보려고)
@@ -316,14 +316,14 @@ extension BattleOps on AppController {
   /// 「몬스터가 바뀌기까지 ○시간 ○분」
   String get spawnSlotText => FieldMonsterRules.untilText(_clock());
 
-  /// 오늘 아직 사냥하지 않은 필드 몬스터 (11-11 #69: 5마리 뒤에도 계속 나온다)
+  /// 오늘 아직 사냥하지 않은 필드 몬스터 (5마리 뒤에도 계속 나온다)
   List<FieldSpawn> get todaySpawns {
     final today = player.today;
     final done = {...?today?.purifiedSpawnIds, ...?today?.fledSpawnIds};
     for (final away in activeExpeditions) {
       done.add(away.spawnId);
     }
-    // 묶음 18 #150: 튜토리얼 중에는 튜토리얼 몬스터만
+    // 튜토리얼 중에는 튜토리얼 몬스터만
     if (inTutorial) {
       return _tutorialSpawns(
               _lastFix?.point ?? fallbackCenter ?? area.bounds.center)
@@ -343,7 +343,7 @@ extension BattleOps on AppController {
             lampMonsters: lampMonsters,
             lampShare: BaldrinRules.realMapShare,
             tierLevel: spawnTierLevel)
-        .followedBy(calledSpawns) // 부르는 물약 (11-11 #57)
+        .followedBy(calledSpawns) // 부르는 물약
         .followedBy(_tutorialSpawns(center))
         .followedBy([if (guideSpawn != null) guideSpawn!])
         .followedBy(_nearSpawns())
@@ -352,7 +352,7 @@ extension BattleOps on AppController {
         .toList();
   }
 
-  /// 도감 펫 탭이 열렸는지 (묶음 15 #116): 정령과 이별한 뒤(알 부화가 가능해진 뒤)에만.
+  /// 도감 펫 탭이 열렸는지: 정령과 이별한 뒤(알 부화가 가능해진 뒤)에만.
   /// 그 전에는 알이 있어도 숨긴다 (펫이 드러나지 않게)
   bool get petCodexOpen => _pets.farewellDone;
 
@@ -368,7 +368,7 @@ extension BattleOps on AppController {
     await _saveFeel();
   }
 
-  /// 묶음 70 #293: 도감에 오른 칸 ('m:<몬스터>' / 'p:<펫>') → 보이는 이름
+  /// 도감에 오른 칸 ('m:<몬스터>' / 'p:<펫>') → 보이는 이름
   Map<String, String> get codexEntries => {
         for (final m in purifiedEver)
           if (Monsters.codexGroup(m) != null) 'm:${m.name}': Monsters.info(m).name,
@@ -383,7 +383,7 @@ extension BattleOps on AppController {
     return {for (final k in codexEntries.keys) if (!seen.contains(k)) k};
   }
 
-  /// 묶음 85 #419: 프로필 얼굴 · 도감 버튼 빨간 점
+  /// 프로필 얼굴 · 도감 버튼 빨간 점
   bool get codexHasNew => codexFresh.isNotEmpty || petCodexNew;
 
   /// 아직 위쪽 띠로 알리지 않은 새 칸의 이름 (처음 발견)
@@ -466,7 +466,7 @@ extension BattleOps on AppController {
     await _saveFeel();
   }
 
-  // ───────────── 묶음 102 #532 배경음악 · 효과음 크기
+  // ───────────── 배경음악 · 효과음 크기
 
   bool get bgmOn => _bgm;
   double get bgmVolume => _bgmVol;
@@ -538,7 +538,7 @@ extension BattleOps on AppController {
 
   void _stopResting() {
     if (_vitals.restStartedAt != null) {
-      // 그때까지 찬 만큼은 그대로 가지고 간다 (묶음 15 #107 · 81 #373)
+      // 그때까지 찬 만큼은 그대로 가지고 간다 (81)
       final (v, job) = _innGain(_vitals, _clock(), hp);
       if (job != null) unawaited(_setJobMp(job));
       _vitals = v.copyWith(clearRest: true);

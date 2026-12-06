@@ -9,7 +9,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import 'equipment_view.dart';
 
-/// 상태 화면 장비 칸을 눌렀을 때: 그 부위 장비 목록에서 바로 입고 벗는다 (11-11 #44)
+/// 상태 화면 장비 칸을 눌렀을 때: 그 부위 장비 목록에서 바로 입고 벗는다
 Future<void> showEquipPicker(
     BuildContext context, AppController c, EquipSlot slot) {
   return showGameSheet<void>(
@@ -55,7 +55,7 @@ Future<void> showEquipPicker(
                         worn: worn?.uid == item.uid,
                         onPressed: () async {
                           if (worn?.uid != item.uid) return c.equip(item.uid);
-                          // 묶음 72 #305: 가방이 가득하면 벗지 못함
+                          // 가방이 가득하면 벗지 못함
                           if (!await c.unequip(slot) && context.mounted) {
                             showTopNotice(context, '가방이 가득해서 벗을 수 없어요. 가방을 정리해 주세요.',
                                 icon: Icons.backpack_rounded);

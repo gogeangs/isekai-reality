@@ -47,18 +47,18 @@ class _DungeonScreenState extends State<DungeonScreen> {
 
   AppController get _c => widget.controller;
 
-  // 전투·결과 화면이 열려 있는 동안 칭호 축하는 미룬다 (11-11 #85)
+  // 전투·결과 화면이 열려 있는 동안 칭호 축하는 미룬다
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.battle); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.battle);
     widget.controller.holdNoticesWhile(true);
   }
 
   @override
   void dispose() {
     widget.controller.holdNoticesWhile(false);
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 
@@ -85,7 +85,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
     setState(() {
       _exp = exp;
       _stage = _Stage.result;
-      // 묶음 75 #327: 이 던전에서 얻은 알 (결과 창 보상 맨 앞)
+      // 이 던전에서 얻은 알 (결과 창 보상 맨 앞)
       _egg = _c.takeBattleEgg();
     });
   }
@@ -117,7 +117,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
           ...switch (_stage) {
             _Stage.entry => _entry(),
             _Stage.battle => [
-                // 묶음 19 #7: 층마다 정령의 이야기 단서 한 마디 (이별 전까지)
+                // 층마다 정령의 이야기 단서 한 마디 (이별 전까지)
                 if (DungeonClues.lineFor(
                         level: _c.player.level.level,
                         floor: _clueFloor,
@@ -130,7 +130,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
                 BattleView(
                   battle: _battle!,
                   fit: true,
-                  // 묶음 31 #198: 전투 칸 2개
+                  // 전투 칸 2개
                   jobSkills: _c.battleBarJobSlots,
                   bar: _c.battleBar,
                   emptySlots: _c.skillPageOpen,
@@ -147,7 +147,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
                   tickInterval: widget.tickInterval,
                   playerName: _c.profile.name,
                   look: _c.profile.look,
-                  heroJob: _c.heroJobArt, // 묶음 76 #307
+                  heroJob: _c.heroJobArt,
                   vibrate: _c.vibrate,
                   sound: _c.sound,
                   hour: _c.now.hour,
@@ -171,7 +171,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
     );
   }
 
-  /// 묶음 33 #202: 싸우는 동안은 스크롤 없이 한 화면 (전투 장면이 남은 높이에 맞춰 줄어듦)
+  /// 싸우는 동안은 스크롤 없이 한 화면 (전투 장면이 남은 높이에 맞춰 줄어듦)
   Widget _page(List<Widget> children) {
     final pad = MediaQuery.paddingOf(context);
     if (_stage != _Stage.battle) {
@@ -199,7 +199,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
     final keys = gauge.keysAvailable;
     final canFight = _c.canFightNow;
     final power = StatRules.combatPower(level: player.level.level, stats: _c.combatStats);
-    // 묶음 81 #380: 미궁 입구 1.5배 없음
+    // 미궁 입구 1.5배 없음
     const reward = RuleConstants.dungeonClearExp;
 
     final hp = _c.hp;
@@ -218,8 +218,8 @@ class _DungeonScreenState extends State<DungeonScreen> {
     }
 
     return [
-      // 묶음 34: 분신 다섯을 모두 쓰러뜨리면 던전 끝 「문 앞」이 다시 열린다 (열쇠 없이)
-      // 묶음 87 #436: 맨 위 · 더 크게 · 금테 · 천천히 깜빡
+      // 분신 다섯을 모두 쓰러뜨리면 던전 끝 「문 앞」이 다시 열린다 (열쇠 없이)
+      // 맨 위 · 더 크게 · 금테 · 천천히 깜빡
       if (_c.kingOpen) ...[
         _KingGate(controller: _c),
         const SizedBox(height: 10),
@@ -335,7 +335,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
           children: [
             const _FloorTrack(),
             const SizedBox(height: 8),
-            // 오늘의 보스 그림자 (요일마다 바뀐다, 11-11 #75. 일요일은 무작위라 문지기 그림자)
+            // 오늘의 보스 그림자 (요일마다 바뀐다, . 일요일은 무작위라 문지기 그림자)
             SizedBox(
               height: 110,
               child: ColorFiltered(
@@ -356,7 +356,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
               '보상: 클리어 $reward · 실패 ${RuleConstants.dungeonFailExp} 경험치',
               style: TextStyle(color: AppColors.goldBright, fontSize: 14),
             ),
-            // 묶음 70 #296: 하루 상한 없음 — 열쇠 수만
+            // 하루 상한 없음 — 열쇠 수만
             Text(
               '열쇠 ${player.gauge.keysAvailable}개',
               key: const Key('dungeonKeys'),
@@ -411,8 +411,8 @@ class _DungeonScreenState extends State<DungeonScreen> {
       // 11-10 A3: 정령 한 줄은 제목 바로 아래 고정 자리
       BulssiLine(line: line, mood: cleared ? SpiritMood.cheer : SpiritMood.worried),
       const SizedBox(height: 8),
-      // 묶음 33 #203·#204: 낮은 축하 그림 — 배경 위에 각성자(성별)와 지금 동행(정령·펫)을 겹쳐 그림
-      // 묶음 99 #507: 띠(배너)는 그림 위 따로 — 각성자 머리를 가리지 않게 (띠 아래 10부터 그림)
+      // 낮은 축하 그림 — 배경 위에 각성자(성별)와 지금 동행(정령·펫)을 겹쳐 그림
+      // 띠(배너)는 그림 위 따로 — 각성자 머리를 가리지 않게 (띠 아래 10부터 그림)
       SizedBox(
         key: const Key('victoryScene'),
         height: _bannerH + 160,
@@ -543,7 +543,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
               // 얻은 것 한 줄 (넘치면 옆으로 넘김, 누르면 이름)
               Expanded(child: RewardStrip(reward: _c.lastReward)),
             ]),
-            // 묶음 95 #479: 도중에 끝난 판에서 가방이 가득해 남은 것
+            // 도중에 끝난 판에서 가방이 가득해 남은 것
             BattleRestBlock(controller: _c),
           ],
         ),
@@ -629,13 +629,13 @@ class _DungeonScreenState extends State<DungeonScreen> {
   }
 }
 
-/// 묶음 99 #507: 결과 띠 높이 (너비 280 · 그림 비율 760 / 302)
+/// 결과 띠 높이 (너비 280 · 그림 비율 760 / 302) (#507)
 const double _bannerH = 280 * 302 / 760;
 
-/// 축하 배경 (묶음 34 확인 답: 사람 없는 새 그림)
+/// 축하 배경 (확인 답: 사람 없는 새 그림)
 const String victoryBackground = 'assets/images/bg_victory.webp';
 
-/// 각성자 축하 그림 — 묶음 100 #522 · #524: 직업 그림 짝(JobRules.heroArtJob)이 있으면 그 직업 승리 그림, 없으면(각성 전) 성별 그림
+/// 각성자 축하 그림 — · 직업 그림 짝(JobRules.heroArtJob)이 있으면 그 직업 승리 그림, 없으면(각성 전) 성별 그림
 String victoryHeroAsset(HeroLook look, {String? job}) {
   final g = look == HeroLook.female ? 'female' : 'male';
   return job == null ? 'assets/images/hero_victory_$g.webp' : 'assets/images/hero_victory_${job}_$g.webp';
@@ -739,7 +739,7 @@ String dungeonBackground(int floor, Foe foe) {
   return 'assets/images/bg_dungeon_${(floor % 3) + 1}.webp';
 }
 
-/// 던전 끝 「문 앞」 (묶음 34): 잿빛 군주에게 가는 길
+/// 던전 끝 「문 앞」: 잿빛 군주에게 가는 길
 class _KingGate extends StatefulWidget {
   const _KingGate({required this.controller});
 

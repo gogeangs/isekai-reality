@@ -9,7 +9,7 @@ import '../../data/sound/sfx.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 
-/// 칭호를 얻었을 때 화면 가운데 축하 연출 (11-11 #85 → 묶음 77 #351).
+/// 칭호를 얻었을 때 화면 가운데 축하 연출 (→).
 /// 약 2초: ① 어두워지며 섬광 ② 배지가 위에서 떨어져 튀었다 제자리 ③ 금빛 고리 · 빛살 · 금가루
 /// ④ 빛줄기 · 이름 리본 · 등급 칩 ⑤ 얻은 까닭 · 버튼(1.8초). 그 전에 누르면 끝 화면으로.
 /// 등급(보통 · 희귀 · 전설)마다 빛살 색 · 고리 수 · 효과음 · 진동이 다르다
@@ -21,7 +21,7 @@ Future<void> showTitleCelebration(
     barrierLabel: '닫기',
     barrierColor: const Color(0xE605060F),
     transitionDuration: const Duration(milliseconds: 200),
-    // 묶음 20 #160: 글자 밑줄이 생기지 않게 Material 바탕 위에
+    // 글자 밑줄이 생기지 않게 Material 바탕 위에
     pageBuilder: (d, _, __) => Material(
         type: MaterialType.transparency,
         child: TitleCelebration(controller: c, title: t)),
@@ -242,7 +242,7 @@ class _TitleCelebrationState extends State<TitleCelebration> with TickerProvider
                               textAlign: TextAlign.center,
                               style: const TextStyle(color: AppColors.text, fontSize: 14, height: 1.4)),
                           const SizedBox(height: 14),
-                          // #136 규칙: 기본 행동은 금빛 한 줄, 닫기는 작게. 이미 대표면 닫기 하나만 금빛
+                          // 규칙: 기본 행동은 금빛 한 줄, 닫기는 작게. 이미 대표면 닫기 하나만 금빛
                           if (!already) ...[
                             SizedBox(
                               width: double.infinity,
@@ -370,7 +370,7 @@ class _RaysPainter extends CustomPainter {
   bool shouldRepaint(covariant _RaysPainter old) => true;
 }
 
-/// 그림이 없는 칭호의 공통 금빛 배지 (묶음 20 #160): 리본 위 둥근 금메달과 별
+/// 그림이 없는 칭호의 공통 금빛 배지: 리본 위 둥근 금메달과 별
 class GoldTitleBadge extends StatelessWidget {
   const GoldTitleBadge({super.key});
 

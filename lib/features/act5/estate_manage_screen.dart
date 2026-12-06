@@ -7,7 +7,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../../theme/top_notice.dart';
 
-/// 묶음 65 #255 영지 관리: 번영도 · 시설 · 영주의 정책 · 주민 의뢰 · 길드 창고(특산물) · 재료 기부
+/// 영지 관리: 번영도 · 시설 · 영주의 정책 · 주민 의뢰 · 길드 창고(특산물) · 재료 기부
 class EstateManageScreen extends StatefulWidget {
   const EstateManageScreen({super.key, required this.controller, required this.estate});
 
@@ -232,7 +232,7 @@ class _EstateManageScreenState extends State<EstateManageScreen> {
         key: const Key('estateRequest'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('주민 의뢰', style: AppText.title(18)),
-          // 묶음 66: 걸음은 「지금 돕는 영지」 한 곳에만
+          // 걸음은 「지금 돕는 영지」 한 곳에만
           Padding(
             padding: const EdgeInsets.only(top: 2, bottom: 2),
             child: Row(key: const Key('estateHelp'), children: [

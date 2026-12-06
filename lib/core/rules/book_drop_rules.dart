@@ -1,6 +1,6 @@
 import 'materials.dart';
 
-/// 묶음 97 #488: 낡은 책장 · 희귀 스킬북 조각이 나오는 곳 (숨은 값)
+/// 낡은 책장 · 희귀 스킬북 조각이 나오는 곳 (숨은 값)
 class BookDropRules {
   BookDropRules._();
 
@@ -16,11 +16,11 @@ class BookDropRules {
   /// 걸음 상자 (첫 상자) 2장
   static const int stepPages = 2;
 
-  /// 묶음 98 #500: 희귀 책 조각은 책마다 하루(게임 날짜) 최대 1장 · 확률은 묶음 97의 절반쯤
+  /// 희귀 책 조각은 책마다 하루(게임 날짜) 최대 1장 · 확률은 처음 값의 절반쯤 (#500)
   static const int shardPerDay = 1;
 
   /// 유성 베기: 보스 싸움을 이기면
-  static const double bossMeteor = 0.27; // 묶음 99 #515: 자주 약 2주 · 보통 약 3~4주
+  static const double bossMeteor = 0.27; // 자주 약 2주 · 보통 약 3~4주 (#515)
 
   /// 수호의 맹세: 3막 요새 층 · 등불 보스
   static const double floorGuard = 0.19;

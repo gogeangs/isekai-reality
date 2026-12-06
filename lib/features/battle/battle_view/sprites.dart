@@ -9,7 +9,7 @@ String backgroundFallback(String? bg) => switch (bg) {
 /// tired: HP 0으로 싸울 수 없을 때 (11-10)
 enum HeroPose { idle, attack, victory, tired }
 
-/// 묶음 73 #306: 이야기 동료 공격 그림 (640×640 × 6칸, 발 바닥 약 620)
+/// 이야기 동료 공격 그림 (640×640 × 6칸, 발 바닥 약 620)
 /// 1 준비 → 2 힘 모으기 → 3 휘두르기 시작 → 4 맞히는 순간 → 5 마무리 → 6 다시 준비(→ 1)
 class AllyAttackSheet {
   AllyAttackSheet._();
@@ -89,7 +89,7 @@ class SheetFrame extends StatelessWidget {
       });
 }
 
-/// 각성자 그림 (묶음 73 #261: 맨손 새 주인공).
+/// 각성자 그림 (맨손 새 주인공).
 /// 서기·승리·지침은 768×1024 한 장, 공격은 640×800 여섯 칸을 [t](0~1)에 따라 넘긴다.
 /// 두 그림 모두 발끝이 아래에서 20px 위라서, 768×1024 칸 바닥에 맞춰 그린다.
 class HeroSprite extends StatelessWidget {
@@ -99,7 +99,7 @@ class HeroSprite extends StatelessWidget {
   final HeroLook look;
   final HeroPose pose;
 
-  /// 묶음 76 #307: 직업 그림 ('warrior' …). 서기 · 공격은 hero_<job>_attack 여섯 칸
+  /// 직업 그림 ('warrior' …). 서기 · 공격은 hero_<job>_attack 여섯 칸
   /// (대기 = 1칸), 승리 · 지침은 그대로
   final String? job;
 
@@ -119,7 +119,7 @@ class HeroSprite extends StatelessWidget {
 
   String get _asset => _jobSheet
       ? 'assets/images/hero_${job}_attack_${look.name}.webp'
-      // 묶음 100 #522: 이긴 모습도 직업 그림이 있으면 그 직업 승리 그림
+      // 이긴 모습도 직업 그림이 있으면 그 직업 승리 그림
       : pose == HeroPose.victory && job != null
           ? 'assets/images/hero_victory_${job}_${look.name}.webp'
           : 'assets/images/hero_${pose.name}_${look.name}.webp';
@@ -184,13 +184,13 @@ class MonsterPicture extends StatelessWidget {
   final MonsterId monster;
   final double size;
 
-  /// 묶음 50 석상 병사: 섬 속성 색을 살짝 입힌다 (ARGB)
+  /// 석상 병사: 섬 속성 색을 살짝 입힌다 (ARGB)
   final int? tint;
 
-  /// 묶음 43 속성 허수아비: 가슴 수정에 그 속성 색
+  /// 속성 허수아비: 가슴 수정에 그 속성 색
   final Color? crystal;
 
-  /// 묶음 34 잿빛 군주: 안개 판 위에 얼굴 판을 겹친다 (0 안개 ~ 1 얼굴)
+  /// 잿빛 군주: 안개 판 위에 얼굴 판을 겹친다 (0 안개 ~ 1 얼굴)
   final double? reveal;
 
   /// true 면 쓰러진 모습 (기울어지며 흐려진다, 11-10 사냥)
@@ -228,7 +228,7 @@ class MonsterPicture extends StatelessWidget {
         MonsterId.guardIce => Icons.ac_unit_rounded,
         MonsterId.guardWater => Icons.waves_rounded,
         MonsterId.stoneSoldier => Icons.shield_rounded,
-        // 묶음 69 #281: Lv.50 지도 몬스터 (그림이 오기 전 아이콘)
+        // Lv.50 지도 몬스터 (그림이 오기 전 아이콘)
         MonsterId.doppelganger || MonsterId.dullahan || MonsterId.deathKnight => Icons.nights_stay_rounded,
         MonsterId.arachne || MonsterId.basilisk => Icons.bug_report_rounded,
         MonsterId.sphinx => Icons.help_rounded,
@@ -248,7 +248,7 @@ class MonsterPicture extends StatelessWidget {
         MonsterId.partyHydra => Icons.waves_rounded,
         MonsterId.partyWyvern => Icons.flight_rounded,
         MonsterId.partyKraken => Icons.water_rounded,
-        // 묶음 57: 지역 2~5 (그림이 있어 아이콘은 거의 안 씀)
+        // 지역 2~5 (그림이 있어 아이콘은 거의 안 씀)
         MonsterId.orcMerc ||
         MonsterId.koboldMiner ||
         MonsterId.gargoyle ||
@@ -397,7 +397,7 @@ class MonsterPicture extends StatelessWidget {
         height: size,
         child: Stack(fit: StackFit.expand, children: [
           picture,
-          // 묶음 75 #323: 실제 가슴 수정 자리 (가운데 0.453, 0.551 · 지름 0.17)
+          // 실제 가슴 수정 자리 (가운데 0.453, 0.551 · 지름 0.17)
           Positioned(
             key: const Key('dummyCrystal'),
             left: size * 0.368,
@@ -432,7 +432,7 @@ class MonsterPicture extends StatelessWidget {
   }
 }
 
-/// 사냥 결과의 몬스터 (묶음 18 #149): 흐리지 않고 원래 색 그대로, 뒤로 따뜻한
+/// 사냥 결과의 몬스터: 흐리지 않고 원래 색 그대로, 뒤로 따뜻한
 /// 정화 빛이 번지고 천천히 숨 쉬듯 움직인다 (편안해진 느낌). 모든 몬스터에 쓴다.
 class PurifiedMonster extends StatefulWidget {
   const PurifiedMonster({super.key, required this.monster, this.size = 140});

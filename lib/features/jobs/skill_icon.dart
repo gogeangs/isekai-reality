@@ -3,10 +3,10 @@ import 'package:flutter/material.dart' hide Element;
 import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';
 
-/// 스킬 종류 테두리 (묶음 35)
+/// 스킬 종류 테두리
 enum SkillFrame { attack, life, passive, active }
 
-/// 직업 문장 (job_○○, 묶음 35)
+/// 직업 문장 (job_○○)
 class JobEmblem extends StatelessWidget {
   const JobEmblem(this.job, {super.key, this.size = 40});
 
@@ -71,19 +71,19 @@ class FramedArt extends StatelessWidget {
   }
 }
 
-/// 스킬 그림 고르기 (묶음 35)
+/// 스킬 그림 고르기
 class SkillArt {
   SkillArt._();
 
   /// 직업 스킬: 첫 공격 스킬 24개는 그 스킬 그림 + 공격 테두리,
   /// 그 밖은 그 직업 문장 + 종류 테두리 (전투 보조는 공격, 생활은 생활)
-  /// 묶음 57: 그림이 따로 있는 전투 보조 스킬 · 이름이 바뀐 그림
+  /// 그림이 따로 있는 전투 보조 스킬 · 이름이 바뀐 그림
   static const _ownArt = {
     JobSkill.ironWall, JobSkill.warCry, JobSkill.manaShield, JobSkill.aegis, JobSkill.purify,
     JobSkill.miracle, JobSkill.smokeBomb, JobSkill.guard, JobSkill.taunt, JobSkill.paladinOath,
   };
 
-  /// 묶음 77 #342: 생활 스킬 그림 30장 (assets/images/skill_<id>.webp)
+  /// 생활 스킬 그림 30장 (assets/images/skill_<id>.webp)
   static const lifeArt = {
     JobSkill.drill, JobSkill.track, JobSkill.manaSense, JobSkill.firstAid, JobSkill.lockpick,
     JobSkill.runTogether, JobSkill.focusForge, JobSkill.masterTouch, JobSkill.quickRepair,
@@ -96,11 +96,11 @@ class SkillArt {
 
   static (SkillFrame, String) job(JobSkill s) {
     final info = JobRules.skill(s);
-    // 묶음 87 #437: 스킬북 공용 스킬 그림 8장 (skill_book*.webp)
+    // 스킬북 공용 스킬 그림 8장 (skill_book*.webp)
     if (JobRules.isCommon(s)) return (info.isBattle ? SkillFrame.attack : SkillFrame.life, 'skill_${s.name}');
     if (s == JobSkill.windBlade) return (SkillFrame.attack, 'skill_windArrow');
     if (info.attack || _ownArt.contains(s)) return (SkillFrame.attack, 'skill_${s.name}');
-    // 묶음 77 #342: 그림이 있는 생활 스킬은 그 그림 + 생활 테
+    // 그림이 있는 생활 스킬은 그 그림 + 생활 테
     if (lifeArt.contains(s)) return (info.isBattle ? SkillFrame.attack : SkillFrame.life, 'skill_${s.name}');
     final owner = JobRules.jobs.firstWhere((j) => j.skills.contains(s),
         orElse: () => JobRules.jobs.first);
@@ -128,7 +128,7 @@ class SkillArt {
   }
 }
 
-/// 묶음 87 #437: 스킬북 한 권 — 책 그림 + 오른쪽 아래 작은 스킬 아이콘
+/// 스킬북 한 권 — 책 그림 + 오른쪽 아래 작은 스킬 아이콘
 class SkillBookArt extends StatelessWidget {
   const SkillBookArt(this.skill, {super.key, this.size = 46});
 

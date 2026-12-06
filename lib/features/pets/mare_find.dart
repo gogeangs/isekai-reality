@@ -10,7 +10,7 @@ import '../../theme/ornaments.dart';
 import '../town/material_view.dart';
 import 'pet_art.dart';
 
-/// 묶음 91 #455: 마레가 물가에서 주워 온 것 — 「가방에 넣기」(가득하면 「우편함에 맡기기」) · 「팔기 · 금화 ○」.
+/// 마레가 물가에서 주워 온 것 — 「가방에 넣기」(가득하면 「우편함에 맡기기」) · 「팔기 · 금화 ○」.
 /// 창을 닫거나 넘기면 가방에 넣기와 같다 (잃지 않음)
 Future<void> showMareFindDialog(BuildContext context, AppController c) async {
   final x = c.mareFind;

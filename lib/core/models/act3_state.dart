@@ -1,6 +1,6 @@
 import 'armory.dart';
 
-/// 3막 동료 하나 (묶음 52 #243). 이야기 동료는 [story] 이름, 이름 없는 동료는 종족·직업·능력치
+/// 3막 동료 하나 . 이야기 동료는 [story] 이름, 이름 없는 동료는 종족·직업·능력치
 class AllyData {
   const AllyData({
     required this.id,
@@ -117,7 +117,7 @@ class AllyData {
   }
 }
 
-/// 3막 기록 (묶음 52 #243). 따로 저장한다 ('act3'). 예전 기록엔 없으니 없으면 처음부터 (#124)
+/// 3막 기록 . 따로 저장한다 ('act3'). 예전 기록엔 없으니 없으면 처음부터
 class Act3State {
   const Act3State({
     this.opened = false,
@@ -155,7 +155,7 @@ class Act3State {
     this.found = const {},
   });
 
-  /// 묶음 53 지역 1: 이야기 표시 ('volk' ② · 'letter' ③ · 'lamp' ⑤ · 'fur' 은빛 털 · 'den' 굴 열림 ·
+  /// 지역 1: 이야기 표시 ('volk' ② · 'letter' ③ · 'lamp' ⑤ · 'fur' 은빛 털 · 'den' 굴 열림
   /// 'denBoss' 숨은 보스 · 'dungeon' 던전 처음 끝냄 · 'dew' 빛 이슬 · 'met:volk' 주민 만남 · 'stall' 노점 커짐 · 'spear' 지역 무기)
   final Set<String> flags;
 
@@ -178,7 +178,7 @@ class Act3State {
   /// 천막 여관에서 여정 기력을 받은 날
   final String? innDay;
 
-  /// 묶음 95 #476: 아르카 여관 마르타에게 도시락을 다시 받은 날
+  /// 아르카 여관 마르타에게 도시락을 다시 받은 날
   final String? lunchDay;
 
   /// 한 번이라도 얻은 이름 있는 장비 (모음)
@@ -198,14 +198,14 @@ class Act3State {
   /// 다음 지역 길에 쌓인 걸음 (기다리는 동안 걸은 걸음도 모아 둠)
   final int roadSteps;
 
-  /// 묶음 98 #505: 오늘 길을 채운 몫 (걷기 · 싸움 · 지역 일 · 펫 · 마차) — [roadDay] 날짜 것만
+  /// 오늘 길을 채운 몫 (걷기 · 싸움 · 지역 일 · 펫 · 마차) — [roadDay] 날짜 것만
   final String? roadDay;
   final Map<String, int> roadLog;
 
-  /// 묶음 98 #505: 마차를 탄 날 (하루 한 번)
+  /// 마차를 탄 날 (하루 한 번)
   final String? cartDay;
 
-  /// 묶음 99 #518: [cartDay] 날 보낸 마차 임무 수 · 지금 나가 있는 임무 (없으면 null)
+  /// [cartDay] 날 보낸 마차 임무 수 · 지금 나가 있는 임무 (없으면 null)
   final int cartRuns;
   final Map<String, Object?>? cartJob;
 

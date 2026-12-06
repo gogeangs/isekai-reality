@@ -14,7 +14,7 @@ class GuildMember {
     this.face = '',
   });
 
-  /// 묶음 75 #335: 프로필 사진 그림 이름 (없으면 기본 얼굴)
+  /// 프로필 사진 그림 이름 (없으면 기본 얼굴)
   final String face;
 
   final String uid, name;
@@ -103,10 +103,10 @@ class GuildView {
     this.news = const [],
   });
 
-  /// 묶음 65: 공성전 소식 (게시판, 최근 것이 위)
+  /// 공성전 소식 (게시판, 최근 것이 위)
   final List<({DateTime at, String text})> news;
 
-  /// 묶음 61: 길드 금고 · 쓰기 기록 (최근 것이 위) · 금빛 깃발 문양
+  /// 길드 금고 · 쓰기 기록 (최근 것이 위) · 금빛 깃발 문양
   final int treasury;
   final List<TreasuryLine> treasuryLog;
   final bool goldFlag;
@@ -229,7 +229,7 @@ class RaidResult {
   final String? error;
 }
 
-/// 4막 「길드 창설」 (묶음 59 #246): 장 흐름 · 장면 · 길드(서버) · 리안의 길드(앱 안) · 회관 · 레이드 · 상점 · 등불 인장
+/// 4막 「길드 창설」: 장 흐름 · 장면 · 길드(서버) · 리안의 길드(앱 안) · 회관 · 레이드 · 상점 · 등불 인장
 extension Act4Ops on AppController {
   Act4State get act4 => _act4;
   GuildView? get guild => _act4.lian ? _lianView : _guildView;
@@ -254,7 +254,7 @@ extension Act4Ops on AppController {
 
   /// 지금 장이 시작된 뒤 걸은 걸음 · 지금 길드에서 걸은 걸음
   int get stepsInChapter => math.max(0, _totalSteps - _act4.chapterSteps);
-  /// 묶음 61: 서버 길드는 손으로 입력한 걸음을 뺀 걸음으로 (리안의 길드는 그대로)
+  /// 서버 길드는 손으로 입력한 걸음을 뺀 걸음으로 (리안의 길드는 그대로)
   int get stepsInGuild => guild?.inGuild ?? false
       ? math.max(0, (_act4.lian ? _totalSteps : _socialTotalSteps) - _act4.joinSteps)
       : 0;
@@ -324,7 +324,7 @@ extension Act4Ops on AppController {
         }
         _act4 = a;
         await _saveAct4();
-        // 묶음 60: 4막을 끝내면 5막이 바로 열림
+        // 4막을 끝내면 5막이 바로 열림
         if (a.done && !_act5.opened) {
           _act5 = _act5.copyWith(opened: true, chapter: 1, chapterSteps: _totalSteps);
           await _saveAct5();
@@ -370,7 +370,7 @@ extension Act4Ops on AppController {
     return {
       'name': _profile.name,
       'level': player.level.level,
-      'face': avatarFace, // 묶음 75 #335
+      'face': avatarFace,
       ...await _socialSteps(),
       'device': await deviceId(),
       if (mainJob != null) 'job': mainJob!.name,
@@ -658,7 +658,7 @@ extension Act4Ops on AppController {
   /// 회관 그림 ★ (리안의 길드 · 길드 없음은 ★1)
   int get guildHallStar => _act4.lian ? 1 : (_guildView?.star ?? 1);
 
-  /// 기부: 금화(묶음 61부터 거래 지갑에서) · 재료 → 회관 점수 · 등불 인장
+  /// 기부: 금화(부터 거래 지갑에서) · 재료 → 회관 점수 · 등불 인장
   Future<int?> donateGuild({int gold = 0, Map<MaterialId, int> mats = const {}}) async {
     if (_act4.lian) return null;
     if (gold > 0 && _walletGold != null && gold > _walletGold!) {
@@ -688,7 +688,7 @@ extension Act4Ops on AppController {
     return seals;
   }
 
-  // ───────────── 묶음 61: 길드 금고 쓰기 (길드장 · 부길드장, 나눠 주기는 길드장)
+  // ───────────── 길드 금고 쓰기 (길드장 · 부길드장, 나눠 주기는 길드장)
 
   Future<bool> _treasury(Map<String, dynamic> body) async {
     final j = await _guildCall('/guild/treasury', body);
@@ -730,6 +730,12 @@ extension Act4Ops on AppController {
   int _shopBought(GuildShopItem i) => _act4.shopWeek == _week ? _act4.shopBuys[i.name] ?? 0 : 0;
 
   /// 살 수 있는지 (null 이면 됨, 아니면 까닭)
+  /// 길드 상점에 보이는 상품 (철 지난 계절 꾸미기는 숨김)
+  List<GuildShopInfo> get guildShopShown => [
+        for (final s in GuildRules.shop)
+          if (s.deco == null || GuildRules.decoInSeason(s.deco!, _clock())) s,
+      ];
+
   String? guildShopBlock(GuildShopInfo s) {
     final g = guild;
     if (g == null || !g.inGuild) return '길드에 들어가면 열려요';
@@ -739,6 +745,7 @@ extension Act4Ops on AppController {
       if (g.lian) return '내 길드 회관에 놓는 꾸미기예요';
       if (!g.staff) return '길드장 · 부길드장이 회관에 들여요';
       if (g.decos.contains(s.deco)) return '회관에 이미 있어요';
+      if (!GuildRules.decoInSeason(s.deco!, _clock())) return '이 계절이 지나 팔지 않아요';
     }
     if (_act4.seals < s.seals) return '등불 인장이 모자라요';
     for (final e in s.mats.entries) {
@@ -804,7 +811,7 @@ extension Act4Ops on AppController {
     final info = r.boss ?? GuildRules.giant;
     final lv = player.level.level;
     final f = BattleRules.fieldFoe(level: lv, monster: info.monster);
-    // 묶음 99 #516: 레이드 보스 차례마다 +7%
+    // 레이드 보스 차례마다 +7%
     final order = giant ? GuildRules.raids.length : math.max(0, GuildRules.raids.indexWhere((x) => x.id == info.id));
     final foe = Foe(
       monster: info.monster,

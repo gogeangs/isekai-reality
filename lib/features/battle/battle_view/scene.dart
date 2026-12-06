@@ -43,16 +43,16 @@ class _Scene extends StatefulWidget {
     this.bossHud = false,
   });
 
-  /// 묶음 85 #415: 몬스터 머리 위 HP (이름 · 속성 · 막대 · 숫자). 보스는 더 넓게
+  /// 몬스터 머리 위 HP (이름 · 속성 · 막대 · 숫자). 보스는 더 넓게
   final Widget? foeHud;
   final bool bossHud;
 
-  /// 묶음 75 #324: 잘 안 들었는지 · 숫자 위 「효과 좋음 / 잘 안 들어요」를 보일지
+  /// 잘 안 들었는지 · 숫자 위 「효과 좋음 / 잘 안 들어요」를 보일지
   final bool resisted;
   final bool elementHints;
 
-  /// 묶음 52: 각성자 뒤에 서는 3막 동료 (그림 · 색 · 쓰러짐)
-  /// 묶음 73 #306: [swing] 이 바뀌면 공격 칸 그림을 한 번 (now: 스킬이라 바로), [dealt] 는 4칸에 뜨는 피해
+  /// 각성자 뒤에 서는 3막 동료 (그림 · 색 · 쓰러짐)
+  /// [swing] 이 바뀌면 공격 칸 그림을 한 번 (now: 스킬이라 바로), [dealt] 는 4칸에 뜨는 피해
   final List<({String? art, int color, bool down, int swing, int dealt, bool now})> allies;
 
   /// 장면 높이 (null 이면 주어진 자리만큼)
@@ -62,7 +62,7 @@ class _Scene extends StatefulWidget {
   final Color? aura;
   final bool crit;
 
-  /// 묶음 90 #448: 스킬 · 큰 일격에 몬스터가 뒤로 밀렸다 돌아옴 (3막)
+  /// 스킬 · 큰 일격에 몬스터가 뒤로 밀렸다 돌아옴 (3막)
   final bool knock;
   final bool superHit;
 
@@ -87,13 +87,13 @@ class _Scene extends StatefulWidget {
   /// 예고에 이미 막기를 눌렀다
   final bool guarded;
 
-  /// 묶음 76 #338: 아래에 「막기!」 버튼이 있음 (안내 글만 바뀜)
+  /// 아래에 「막기!」 버튼이 있음 (안내 글만 바뀜)
   final bool guardButton;
 
   /// 방금 막은 결과
   final GuardResult? guard;
 
-  /// 묶음 65: 강한 공격을 막지 못함
+  /// 강한 공격을 막지 못함
   final bool guardBroken;
 
   /// 보스 분노 (붉은 빛)
@@ -140,7 +140,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
       _c.forward(from: 0);
     }
     if (widget.bossBeat != old.bossBeat) _boss.forward(from: 0);
-    // 묶음 73 #306: 동료 공격 (2→6칸 뒤 1칸). 보통 공격은 각성자가 친 뒤 차례로, 스킬은 바로
+    // 동료 공격 (2→6칸 뒤 1칸). 보통 공격은 각성자가 친 뒤 차례로, 스킬은 바로
     for (var i = 0; i < widget.allies.length; i++) {
       final a = widget.allies[i];
       final before = i < old.allies.length ? old.allies[i].swing : 0;
@@ -208,7 +208,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
     );
   }
 
-  /// 묶음 85 #415: 머리 위 HP 칸 높이 · 몬스터가 내려앉는 맨 위 자리 · 칸 너비
+  /// 머리 위 HP 칸 높이 · 몬스터가 내려앉는 맨 위 자리 · 칸 너비 (#415)
   static const double _hudH = 44;
   static const double _hudBelow = 42 + 30 + _hudH;
   double hudW(double w, double monSize) => math.min(w * 0.6, monSize * (widget.bossHud ? 1.35 : 1.1));
@@ -263,7 +263,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                   ? math.sin(hit * math.pi * 8) * (1 - hit) * 6
                   : 0.0;
 
-              // 묶음 73 #261: 통 그림 (공격은 여섯 칸)
+              // 통 그림 (공격은 여섯 칸)
               final heroPose = cleared
                   ? HeroPose.victory
                   : widget.defeated
@@ -272,7 +272,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                           ? HeroPose.attack
                           : HeroPose.idle;
               final attackT = swinging ? _seg(t, 0, 0.5) : 0.0;
-              // 묶음 76 #307: 직업 그림 — 대기 = 1칸 + 숨쉬기, 공격 = 2→6칸 (4칸이 0.22 타격 순간)
+              // 직업 그림 — 대기 = 1칸 + 숨쉬기, 공격 = 2→6칸 (4칸이 0.22 타격 순간)
               var jobFrame = 0;
               if (widget.heroJob != null && !idle && widget.dealt > 0 && !cleared && !widget.defeated) {
                 final dur = _c.duration!.inMilliseconds;
@@ -280,7 +280,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                     (AllyAttackSheet.durations[0] + AllyAttackSheet.durations[1]) * allyScale;
                 jobFrame = AllyAttackSheet.frameAt((t * dur - start) / allyScale).$1;
               }
-              // 묶음 73 #260 다듬기: 혼자면 무대 높이의 약 절반(머리가 가운데보다 조금 아래),
+              // 다듬기: 혼자면 무대 높이의 약 절반(머리가 가운데보다 조금 아래)
               // 동료와 함께면 조금 작게. 그림 칸은 768×1024 (몸은 왼쪽 17%부터)
               final party = widget.allies.isNotEmpty;
               final heroH = h * (party ? 0.5 : 0.58);
@@ -307,16 +307,16 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                 if (f == 3 && p != null) allyShake += math.sin(p * math.pi * 6) * (1 - p) * 4;
               }
               final monSize = w * (party ? 0.34 : 0.38);
-              // 묶음 90 #448: 밀려남
+              // 밀려남
               final knockX = widget.knock && hitting ? math.sin(hit * math.pi) * w * 0.07 : 0.0;
               final monLeft = w - monSize - w * 0.02 + shake + allyShake - counter * w * 0.07 + knockX;
-              // 묶음 85 #415: 머리 위 HP 칸 자리를 남김 (층 표 · 경고 띠 아래)
+              // 머리 위 HP 칸 자리를 남김 (층 표 · 경고 띠 아래)
               final monTop = widget.foeHud == null
                   ? h * 0.24
                   : math.max(h * 0.24, math.min(_hudBelow, h - monSize * 0.95));
               final hitX = monLeft + monSize * 0.45;
               final hitY = monTop + monSize * 0.45;
-              // 묶음 76 #315: 방패 자리 — 주인공 그림의 실제 머리 · 발 위치로 (768×1024 칸, 발 바닥 1004)
+              // 방패 자리 — 주인공 그림의 실제 머리 · 발 위치로 (768×1024 칸, 발 바닥 1004)
               final heroLeftNow = front + w * 0.02 + lunge * w * 0.08;
               final heroBottomNow = 8 + lunge * 6;
               final spriteH = heroW * 1024 / 768;
@@ -336,7 +336,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                     child: IgnorePointer(child: child),
                   );
 
-              // 치명타·스킬: 살짝 확대 (11-11 #81)
+              // 치명타·스킬: 살짝 확대
               final punch = !idle && (widget.crit || widget.skill)
                   ? math.sin(_seg(t, 0.15, 0.7) * math.pi) *
                       (widget.skill ? 0.08 : 0.05)
@@ -374,7 +374,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                         ),
                       ),
                     ),
-                    // 시간 색감 · 몬스터 속성 입자 · 비·눈 (11-11 #81)
+                    // 시간 색감 · 몬스터 속성 입자 · 비·눈
                     // 공격이 오갈 때마다 조금씩 흐른다 (끝없이 도는 애니메이션은 쓰지 않는다)
                     Positioned.fill(
                       child: IgnorePointer(
@@ -449,7 +449,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                                     ),
                                   )
                                 : cleared
-                                    // 묶음 18 #149: 정화된 몬스터는 또렷하게
+                                    // 정화된 몬스터는 또렷하게
                                     ? PurifiedMonster(
                                         monster: foe.monster,
                                         size: monSize * 0.66)
@@ -469,7 +469,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                         ),
                       ),
                     ),
-                    // 보스 장비 6개 세트: 각성자 둘레 세트 빛 (11-11 #82)
+                    // 보스 장비 6개 세트: 각성자 둘레 세트 빛
                     if (widget.aura != null)
                       Positioned(
                         key: const Key('battleAura'),
@@ -488,14 +488,14 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                                 ]),
                               ),
                             ),
-                            // 묶음 19 6-3: 세트마다 다른 무늬·반짝임
+                            // 6-3: 세트마다 다른 무늬·반짝임
                             if (SetAuraPattern.ofAura(widget.aura)
                                 case final set?)
                               SetAuraPattern(set: set),
                           ]),
                         ),
                       ),
-                    // 묶음 52 #243 · 묶음 73 #260/#306: 뒷줄 동료 (이야기 동료는 오른쪽을 본 1칸 + 숨쉬기, 공격하면 2→6칸)
+                    // 뒷줄 동료 (이야기 동료는 오른쪽을 본 1칸 + 숨쉬기, 공격하면 2→6칸)
                     for (var i = widget.allies.length - 1; i >= 0; i--)
                       Positioned(
                         key: Key('sceneAlly_$i'),
@@ -556,8 +556,8 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                         ),
                       ),
                     ),
-                    // 묶음 57: 활로 쏘면 화살이 날아감
-                    // 묶음 76 #307: 궁수 그림은 4칸에 화살이 이미 있어 코드 화살은 뺀다
+                    // 활로 쏘면 화살이 날아감
+                    // 궁수 그림은 4칸에 화살이 이미 있어 코드 화살은 뺀다
                     if (widget.weapon == WeaponKind.bow && swinging && !cleared &&
                         widget.heroJob != JobId.archer.name)
                       Positioned(
@@ -662,7 +662,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                       Positioned(
                         left: monLeft,
                         width: monSize,
-                        // 묶음 85 #415: 머리 위 HP 칸이 있으면 피해 숫자는 몸 위
+                        // 머리 위 HP 칸이 있으면 피해 숫자는 몸 위
                         top: (widget.foeHud != null ? monTop + monSize * 0.32 : monTop - 10) -
                             (cleared ? 0 : _seg(t, 0.22, 0.8) * 40),
                         child: Opacity(
@@ -677,9 +677,9 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                                       Curves.elasticOut
                                               .transform(_seg(t, 0.22, 0.45)) *
                                           0.4,
-                              // 피해 숫자 (11-11 #81): 보통 흰색, 치명타 크고 노랑, 약점 빨강
+                              // 피해 숫자: 보통 흰색, 치명타 크고 노랑, 약점 빨강
                               child: Column(mainAxisSize: MainAxisSize.min, children: [
-                                // 묶음 75 #324: 속성 허수아비 — 숫자 위 작은 글 (배율은 숨김)
+                                // 속성 허수아비 — 숫자 위 작은 글 (배율은 숨김)
                                 if (widget.elementHints && !cleared && (widget.superHit || widget.resisted))
                                   Text(widget.superHit ? '효과 좋음' : '잘 안 들어요',
                                       key: Key(widget.superHit ? 'hintGood' : 'hintBad'),
@@ -732,7 +732,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                           ),
                         ),
                       ),
-                    // 방어 태세: 주인공 앞 원형 방패 (fx_guard, 은은히 숨쉬기) — 묶음 76 #315
+                    // 방어 태세: 주인공 앞 원형 방패 (fx_guard, 은은히 숨쉬기) —
                     if (widget.stance && !cleared && !(widget.guarded && widget.warning != null && widget.guard == null))
                       shieldAt(
                           const Key('fxStance'),
@@ -742,7 +742,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                                 errorBuilder: (_, __, ___) => const SizedBox()),
                           ),
                           scale: 1 + 0.03 * math.sin(t * math.pi * 2)),
-                    // 묶음 65 #256: 막기 준비 (캐릭터 앞 방어막, 은은히 숨 쉬듯)
+                    // 막기 준비 (캐릭터 앞 방어막, 은은히 숨 쉬듯)
                     if (widget.guarded && widget.warning != null && widget.guard == null)
                       shieldAt(
                           const Key('fxGuard'),
@@ -757,7 +757,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                                     )),
                           )),
                     // 막기 결과: 막은 순간 방어막이 번쩍 + 「막았다!」(안내 글은 그 뒤에)
-                    // 묶음 76 #315: 그 공격으로 몬스터가 쓰러지면 번쩍임은 0.4초 안에 끝내고 승리 자세로,
+                    // 그 공격으로 몬스터가 쓰러지면 번쩍임은 0.4초 안에 끝내고 승리 자세로
                     // 글은 「완벽한 막기!」(주인공 위) → 「사냥!」(무대 가운데 위) 차례로
                     if (widget.guard != null && !idle) ...[
                       shieldAt(
@@ -799,7 +799,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                             child: Image.asset('assets/images/fx_guardBreak.webp', errorBuilder: (_, __, ___) => const SizedBox()),
                           ),
                           scale: 1.15),
-                    // 묶음 85 #415: 몬스터 머리 위 HP (지금 싸우는 한 마리만)
+                    // 몬스터 머리 위 HP (지금 싸우는 한 마리만)
                     if (widget.foeHud case final hud? when !cleared)
                       Positioned(
                         key: const Key('foeHudAt'),
@@ -814,7 +814,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                         key: const Key('guardWarning'),
                         left: 0,
                         right: 0,
-                        // 묶음 65: 위 「BOSS」 · 층 표 아래로 (겹치지 않게) · 묶음 85 #415: 머리 위 HP 칸 위로
+                        // 위 「BOSS」 · 층 표 아래로 (겹치지 않게) · 머리 위 HP 칸 위로
                         top: widget.foeHud == null ? math.max(monTop - 46, 50.0) : math.max(monTop - _hudH - 32, 42.0),
                         child: IgnorePointer(
                           child: Column(children: [
@@ -841,7 +841,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                           ]),
                         ),
                       ),
-                    // 묶음 76 #338: 무대 아래쪽 가운데 작게 (머리 · 몬스터 · 경고 띠와 안 겹치게)
+                    // 무대 아래쪽 가운데 작게 (머리 · 몬스터 · 경고 띠와 안 겹치게)
                     if (widget.warning != null && !(widget.guard != null && !idle))
                       Positioned(
                         key: const Key('guardHint'),
@@ -913,7 +913,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                       ),
                       for (var i = 0; i < 3; i++)
                         Positioned(
-                          // 묶음 76 #315: 보상 아이콘은 무대 안쪽에 (오른쪽 끝에서 잘리지 않게)
+                          // 보상 아이콘은 무대 안쪽에 (오른쪽 끝에서 잘리지 않게)
                           left: (monLeft +
                                   monSize / 2 -
                                   14 +
@@ -1010,7 +1010,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                         ),
                       ),
                     ),
-                    // 묶음 73 #306: 동료 피해 숫자 (4칸, 맞히는 순간)
+                    // 동료 피해 숫자 (4칸, 맞히는 순간)
                     for (var i = 0; i < widget.allies.length; i++)
                       if (allyFrames[i].$2 case final p? when widget.allies[i].dealt > 0)
                         Positioned(
@@ -1025,7 +1025,7 @@ class _SceneState extends State<_Scene> with TickerProviderStateMixin {
                             ),
                           ),
                         ),
-                    // 정령의 응원 (묶음 73 #260: 무대 왼쪽 아래 구석, 말풍선은 정령 오른쪽 위 — 누구 발도 덮지 않게)
+                    // 정령의 응원 (무대 왼쪽 아래 구석, 말풍선은 정령 오른쪽 위 — 누구 발도 덮지 않게)
                     // 펫이면 주인공 발 앞쪽 아래에 서고, 말풍선만 구석에
                     Builder(builder: (context) {
                       final pet = BulssiScope.maybeOf(context)?.petSpecies != null;

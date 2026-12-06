@@ -1,4 +1,4 @@
-/// 주점 기록 (묶음 51 #242). 따로 저장한다 ('tavern'). 예전 기록엔 없으니 없으면 처음부터.
+/// 주점 기록 . 따로 저장한다 ('tavern'). 예전 기록엔 없으니 없으면 처음부터.
 class TavernState {
   const TavernState({
     this.mealDay,
@@ -10,7 +10,7 @@ class TavernState {
     this.rumorDays = const [],
   });
 
-  /// 묶음 90 #449: 소문을 들은 날들 (최근 7일만 남김 · 「이번 주 들은 소문」)
+  /// 소문을 들은 날들 (최근 7일만 남김 · 「이번 주 들은 소문」)
   final List<String> rumorDays;
 
   /// 한 끼 먹은 날 ('yyyy-mm-dd') · 고른 식사 (Meal 이름)

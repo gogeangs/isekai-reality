@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 영웅 펫 6종 (묶음 49 #235): 동행 중 걸을 때 함께하는 효과 · 마을 사람 한마디.
+/// 영웅 펫 6종: 동행 중 걸을 때 함께하는 효과 · 마을 사람 한마디.
 /// 효과 크기는 숨은 값, 화면엔 문장만 ([PetSpeciesInfo.walk]).
 extension HeroPetOps on AppController {
   /// 동행 중인 영웅 펫 (없으면 null)
@@ -167,8 +167,8 @@ extension HeroPetOps on AppController {
     await _savePets(p.copyWith(heroDay: day, heroWalk: today.steps));
   }
 
-  /// 묶음 58: 별가루 장화 · 마레(리바이어던)와 물가 근처(물 채집 자리 300m 안)를 걸으면 1,000보마다 가끔 귀한 물 재료.
-  /// 하루 [PetRules.leviathanPerDay] 번까지 (숨김). 묶음 91 #455: 우편 대신 「팔까요?」 창
+  /// 별가루 장화 · 마레(리바이어던)와 물가 근처(물 채집 자리 300m 안)를 걸으면 1,000보마다 가끔 귀한 물 재료.
+  /// 하루 [PetRules.leviathanPerDay] 번까지 (숨김). 우편 대신 「팔까요?」 창
   Future<void> _mareWalk() async {
     final today = player.today;
     if (today == null) return;
@@ -186,7 +186,7 @@ extension HeroPetOps on AppController {
         if (_random.nextDouble() < PetRules.leviathanFind) found++;
       }
     }
-    // 묶음 58: 별가루 장화를 신고 걸으면 가끔 별가루 (하루 몇 번까지, 숨김)
+    // 별가루 장화를 신고 걸으면 가끔 별가루 (하루 몇 번까지, 숨김)
     var dust = 0;
     if (_armory.items.any((i) => i.base == EquipBase.uniqStardustBoots && _armory.isWorn(i))) {
       final left = RegionRules.stardustBootsPerDay - (today.counters['bootsFind'] ?? 0);
@@ -202,7 +202,7 @@ extension HeroPetOps on AppController {
     })));
     if (dust > 0) await _grant(0, 0, {MaterialId.stardust: dust}, title: '별가루 장화');
     if (found > 0) {
-      // 묶음 91 #455: 우편 대신 다음에 볼 때 「팔까요?」 창 (하루에 여러 번이면 창 하나로 합침)
+      // 우편 대신 다음에 볼 때 「팔까요?」 창 (하루에 여러 번이면 창 하나로 합침)
       final rare = HarvestRules.info(HarvestKind.water).rare;
       final f = {..._pets.mareFinds};
       f[rare.name] = (f[rare.name] ?? 0) + found;
@@ -211,7 +211,7 @@ extension HeroPetOps on AppController {
     }
   }
 
-  /// 묶음 91 #455: 마레가 주워 와 창을 기다리는 것 (없으면 null)
+  /// 마레가 주워 와 창을 기다리는 것 (없으면 null)
   MareFind? get mareFind {
     for (final e in _pets.mareFinds.entries) {
       final m = Materials.byName(e.key);
@@ -237,7 +237,7 @@ extension HeroPetOps on AppController {
     return g.round();
   }
 
-  /// 묶음 91 #455: 「가방에 넣기」(창을 닫거나 넘겨도 같음) — 가방이 가득하면 우편함에
+  /// 「가방에 넣기」(창을 닫거나 넘겨도 같음) — 가방이 가득하면 우편함에
   Future<void> keepMareFind() => _serial(() async {
         final f = _pets.mareFinds;
         if (f.isEmpty) return;
@@ -247,7 +247,7 @@ extension HeroPetOps on AppController {
         _notify();
       });
 
-  /// 묶음 91 #455: 「팔기」 — 잡화상에 파는 값. 받은 금화
+  /// 「팔기」 — 잡화상에 파는 값. 받은 금화
   Future<int> sellMareFind() => _serial(() async {
         final x = mareFind;
         if (x == null) return 0;
@@ -263,7 +263,7 @@ extension HeroPetOps on AppController {
 
   /// 루미·포포·세라가 영웅 펫을 처음 볼 때 한마디 (없으면 null). 한 번 꺼내면 본 것으로
   String? takeHeroReaction(Npc n) {
-    // 묶음 57 #244: 루미 · 리안이 전설 펫을 처음 볼 때 (영웅 한마디와 따로 한 번)
+    // 루미 · 리안이 전설 펫을 처음 볼 때 (영웅 한마디와 따로 한 번)
     final legend = takeLegendReaction(n);
     if (legend != null) return legend;
     if (!hasHeroPet || _pets.heroMet.contains(n.name)) return null;
@@ -285,7 +285,7 @@ extension HeroPetOps on AppController {
     return line;
   }
 
-  /// 묶음 57 #244: 전설 펫을 처음 볼 때 루미 · 리안 한마디 (기획 확인 전 초안)
+  /// 전설 펫을 처음 볼 때 루미 · 리안 한마디 (기획 확인 전 초안)
   String? takeLegendReaction(Npc n) {
     if (n != Npc.lumi && n != Npc.lian) return null;
     final legends = [for (final p in _pets.pets) if (p.legend) p];
@@ -299,7 +299,7 @@ extension HeroPetOps on AppController {
   }
 }
 
-/// 묶음 91 #455: 마레가 물가에서 주워 온 것 (창 한 장)
+/// 마레가 물가에서 주워 온 것 (창 한 장)
 class MareFind {
   const MareFind(
       {required this.material,

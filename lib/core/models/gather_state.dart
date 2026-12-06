@@ -1,4 +1,4 @@
-/// 걸음 주머니 · 길가의 발견 · 떠돌이 상인 (11-11 #59). 따로 저장한다 ('gather').
+/// 걸음 주머니 · 길가의 발견 · 떠돌이 상인 . 따로 저장한다 ('gather').
 class GatherState {
   const GatherState({
     this.pouches = 0,
@@ -17,7 +17,7 @@ class GatherState {
     this.sold = const [],
   });
 
-  /// 떠돌이 상인이 선 자리 (11-11 #84, 지도에 보인다)
+  /// 떠돌이 상인이 선 자리 (지도에 보인다)
   final double? merchantLat;
   final double? merchantLng;
 

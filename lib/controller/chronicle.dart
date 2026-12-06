@@ -10,7 +10,7 @@ class _ChronFight {
 /// 건네기 결과
 enum ChronGiveResult { ok, short, done, closed }
 
-/// 묶음 102 #531: 에르바르드 연대기 1~3편 — 장 흐름 · 장면 · 걸음 · 건네기 · 싸움 · 보상 · 운영자 스위치
+/// 에르바르드 연대기 1~3편 — 장 흐름 · 장면 · 걸음 · 건네기 · 싸움 · 보상 · 운영자 스위치
 extension ChronicleOps on AppController {
   ChronicleState get chronicle => _chron;
 

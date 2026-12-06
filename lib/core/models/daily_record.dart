@@ -61,7 +61,7 @@ class DailyRecord {
   /// 오전 5~8시 걸음 (11-11, 숨은 생활 보너스)
   final int stepsMorning;
 
-  /// 묶음 32 #189 속성 점수: 밤(오후 7시~새벽 6시) · 이른 아침(새벽 5~9시) 걸음.
+  /// 속성 점수: 밤(오후 7시~새벽 6시) · 이른 아침(새벽 5~9시) 걸음.
   /// 예전 기록(null)은 저녁 8시 뒤 · 오전 5~8시 걸음으로 친다
   final int? stepsNight;
   final int? stepsDawn;
@@ -132,7 +132,7 @@ class DailyRecord {
   /// 오늘 져서 물러난 몬스터 자리 id (다시 도전해 이기면 숨은 생활 보너스)
   final List<String> lostSpawnIds;
 
-  /// 의뢰 진행에 쓰는 오늘의 수 (11-10 #26):
+  /// 의뢰 진행에 쓰는 오늘의 수
   /// 'modded' 수식어 몬스터, 'rarePlus' 희귀 이상, 'mod:<수식어>', 'expedition' 정령 원정,
   /// 'bonusKeys' 긴급 의뢰로 받은 열쇠
   final Map<String, int> counters;

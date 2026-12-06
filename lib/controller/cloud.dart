@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 묶음 55 #245: 로그인 결과 (화면이 다음에 할 일)
+/// 로그인 결과 (화면이 다음에 할 일)
 enum CloudLogin {
   /// 서버에 기록이 없어 휴대폰 기록을 올림
   uploaded,
@@ -323,7 +323,7 @@ extension CloudOps on AppController {
     try {
       final token = await a.idToken();
       if (token == null) return CloudBackup.offline;
-      // 묶음 54: 서버로 보내는 기록은 위치를 덜어 냄 (이 휴대폰 기록은 그대로)
+      // 서버로 보내는 기록은 위치를 덜어 냄 (이 휴대폰 기록은 그대로)
       final snap = BackupScrub.scrub(await store.exportAll());
       final h = _hashOf(snap);
       if (!force && h == _cloud.hash) return CloudBackup.unchanged;

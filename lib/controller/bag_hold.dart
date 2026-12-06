@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 묶음 91 #454: 가방이 가득해 들어가지 못한 것은 모두 우편함으로 (「가방이 가득 찼어요」 창 없음).
+/// 가방이 가득해 들어가지 못한 것은 모두 우편함으로 (「가방이 가득 찼어요」 창 없음).
 /// 칸이 줄어 넘친 것도 가장 최근에 얻은 것부터 우편함으로 — 어떤 길로 얻어도 가방은 칸을 넘지 않는다.
 extension BagHoldOps on AppController {
   /// 가방이 가득해 우편함에 맡긴 것 수 (띠를 띄우고 0으로)
@@ -12,7 +12,7 @@ extension BagHoldOps on AppController {
 
   int get pendingBagMailed => _bagMailed;
 
-  /// 묶음 91 #454: 가방 칸이 줄어 우편함에 넣은 것 수 (띠를 띄우고 0으로)
+  /// 가방 칸이 줄어 우편함에 넣은 것 수 (띠를 띄우고 0으로)
   int takeBagShrunk() {
     final n = _bagShrunk;
     _bagShrunk = 0;
@@ -21,7 +21,7 @@ extension BagHoldOps on AppController {
 
   int get pendingBagShrunk => _bagShrunk;
 
-  // ───────────── 묶음 97 #488: 낡은 책장 · 희귀 스킬북 조각
+  // ───────────── 낡은 책장 · 희귀 스킬북 조각
 
   /// 행운의 손 (몬스터가 물건을 더 자주) — 귀한 재료 확률에 더함
   double get luckyHandBonus {
@@ -31,7 +31,7 @@ extension BagHoldOps on AppController {
 
   void _addDrop(Map<MaterialId, int> mats, MaterialId m, double chance, [int n = 1]) {
     if (JobRules.isShard(m)) {
-      // 묶음 98 #500: 조각은 책마다 하루 1장 (그날 이미 얻었으면 더 안 나옴 · 화면 표시 없음)
+      // 조각은 책마다 하루 1장 (그날 이미 얻었으면 더 안 나옴 · 화면 표시 없음)
       if (!_shardOpen(m) || (mats[m] ?? 0) > 0) return;
       n = BookDropRules.shardPerDay;
     }
@@ -74,7 +74,7 @@ extension BagHoldOps on AppController {
             '${Materials.info(e.key).name} ${e.value}장을 얻었어요',
       ];
 
-  // ───────────── 묶음 95 #479: 가방이 가득할 때 보통 전투 보상은 결과 창에서 팔기 / 버리기
+  // ───────────── 가방이 가득할 때 보통 전투 보상은 결과 창에서 팔기 / 버리기
 
   /// 고르지 않고 넘겨서 저절로 판 것 (개수 · 금화). 띠를 띄우고 0으로
   ({int count, int gold}) takeBagSold() {
@@ -216,7 +216,7 @@ extension BagHoldOps on AppController {
     return null;
   }
 
-  /// 가방 칸을 쓰는 선물인지 (재료 · 잡화상 물건 · 알 · 공방 물약 · 묶음 91 걸음 주머니)
+  /// 가방 칸을 쓰는 선물인지 (재료 · 잡화상 물건 · 알 · 공방 물약 · 걸음 주머니)
   bool _bagKey(String k) =>
       EggGrade.ofKey(k) != null ||
       k.startsWith('item:') ||
@@ -322,8 +322,8 @@ extension BagHoldOps on AppController {
     return s.fit;
   }
 
-  /// 가방에 들어가지 못한 것: 우편함으로 (묶음 91 #454: 창 없음).
-  /// 묶음 95 #479: 보통 전투 보상을 모으는 중이면 우편함 대신 결과 창 팔기 / 버리기로
+  /// 가방에 들어가지 못한 것: 우편함으로 (창 없음).
+  /// 보통 전투 보상을 모으는 중이면 우편함 대신 결과 창 팔기 / 버리기로
   Future<void> _bagOverflowTo(Map<String, int> rest, {String? title, List<EquipItem> equips = const []}) async {
     final toMail = {
       for (final e in rest.entries)
@@ -384,7 +384,7 @@ extension BagHoldOps on AppController {
   @visibleForTesting
   Future<Map<String, int>> admitBagForTest(Map<String, int> g) => _admitBag(g);
 
-  // ───────────── 묶음 91 #454: 가방은 어떤 길로 얻어도 칸을 넘지 않는다
+  // ───────────── 가방은 어떤 길로 얻어도 칸을 넘지 않는다
 
   /// 지금 가방에 든 것 (가방 화면 칸 열쇠와 같은 꼴: m: · i: · p: · g: · e: · pouch). 알 · 장비는 하나씩
   Map<String, int> _bagNow() {
@@ -565,7 +565,7 @@ extension BagHoldOps on AppController {
   Future<void> settleBag() => _serial(() async {});
 }
 
-/// 묶음 95 #479: 가방이 가득해 들어가지 못한 보통 전투 보상 (재료 · 알 · 물건 → 수, 장비) · 파는 값
+/// 가방이 가득해 들어가지 못한 보통 전투 보상 (재료 · 알 · 물건 → 수, 장비) · 파는 값
 class BagRest {
   const BagRest({required this.mats, required this.equips, required this.gold});
 

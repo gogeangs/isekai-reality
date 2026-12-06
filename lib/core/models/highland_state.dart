@@ -1,4 +1,4 @@
-/// 묶음 83 #389: 구름 걷기 한 번 (오를 때마다 새 판). 앱을 다시 켜도 판 · 바람 · 조각이 이어진다.
+/// 구름 걷기 한 번 (오를 때마다 새 판). 앱을 다시 켜도 판 · 바람 · 조각이 이어진다.
 class SkyClimb {
   const SkyClimb({
     required this.slot,
@@ -104,8 +104,8 @@ class SkyClimb {
   }
 }
 
-/// 하이랜드 기록 (묶음 50 #146). 따로 저장한다 ('highland').
-/// 예전 기록에는 없으니 없으면 처음부터 (#124: 저장 칸만 더함).
+/// 하이랜드 기록 . 따로 저장한다 ('highland').
+/// 예전 기록에는 없으니 없으면 처음부터 (저장 칸만 더함).
 class HighlandState {
   const HighlandState({
     this.sceneSeen = false,
@@ -130,13 +130,13 @@ class HighlandState {
     this.contAds = 0,
   });
 
-  /// 묶음 91 #458: 이번에 떠오른 섬에서 광고로 이어한 횟수 (섬이 새로 뜨면 0)
+  /// 이번에 떠오른 섬에서 광고로 이어한 횟수 (섬이 새로 뜨면 0)
   final int contAds;
 
-  /// 묶음 83: 지금 하고 있는 구름 걷기 (없으면 null)
+  /// 지금 하고 있는 구름 걷기 (없으면 null)
   final SkyClimb? climb;
 
-  /// 처음 오를 때 안내를 봤는지 (첫 카드에서 저장, #383)
+  /// 처음 오를 때 안내를 봤는지 (첫 카드에서 저장)
   final bool guideSeen;
 
   /// 수호자와 한 번이라도 싸운 섬 (처음 싸울 때만 초록 힌트)
@@ -171,7 +171,7 @@ class HighlandState {
   final String? amDay;
   final int? amIsle;
 
-  /// 묶음 95 #475: 그날 아침 섬이 아직 수호자를 못 쓰러뜨린 섬이었는지 (아니면 저녁은 못 깬 섬)
+  /// 그날 아침 섬이 아직 수호자를 못 쓰러뜨린 섬이었는지 (아니면 저녁은 못 깬 섬)
   final bool amFresh;
 
   /// 걸어서 받은 깃털 (그날 · 개수)

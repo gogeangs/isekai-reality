@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'materials.dart';
 
-/// 걸음 주머니 · 던전 재료 · 길가의 발견 · 떠돌이 상인 (11-11 #59, 제안서 3 확정 값)
+/// 걸음 주머니 · 던전 재료 · 길가의 발견 · 떠돌이 상인 (제안서 3 확정 값)
 class GatherRules {
   GatherRules._();
 
@@ -49,7 +49,7 @@ class GatherRules {
       mats[r] = (mats[r] ?? 0) + 1;
     }
     final gold = rng.nextDouble() < 0.10 ? 10 + rng.nextInt(21) : 0;
-    // 묶음 75 #326: 레시피 쪽지는 컨트롤러 _maybeNote 에서 (하루 1장까지)
+    // 레시피 쪽지는 컨트롤러 _maybeNote 에서 (하루 1장까지)
     return (mats: mats, gold: gold, note: false);
   }
 
@@ -72,7 +72,7 @@ class GatherRules {
   /// 재료 2~3개(귀한 것 30%) 또는 금화 30~60, 10%로 레시피 쪽지
   static ({Map<MaterialId, int> mats, int gold, bool note}) openFind(
       math.Random rng) {
-    // 묶음 75 #326: 레시피 쪽지는 컨트롤러 _maybeNote 에서 (하루 1장까지)
+    // 레시피 쪽지는 컨트롤러 _maybeNote 에서 (하루 1장까지)
     const note = false;
     if (rng.nextDouble() < 0.5) {
       return (mats: const {}, gold: 30 + rng.nextInt(31), note: note);
@@ -85,7 +85,7 @@ class GatherRules {
           : roadside[rng.nextInt(roadside.length)];
       mats[m] = (mats[m] ?? 0) + 1;
     }
-    // 11-11 #56: 20%로 채집 귀한 재료 하나
+    // 20%로 채집 귀한 재료 하나
     if (rng.nextDouble() < harvestRareChance) {
       final m = harvestRares[rng.nextInt(harvestRares.length)];
       mats[m] = (mats[m] ?? 0) + 1;
@@ -93,7 +93,7 @@ class GatherRules {
     return (mats: mats, gold: 0, note: note);
   }
 
-  /// 길가의 발견에서 채집 귀한 재료가 나올 확률 (11-11 #56)
+  /// 길가의 발견에서 채집 귀한 재료가 나올 확률 (#56)
   static const double harvestRareChance = 0.20;
   static const harvestRares = [
     MaterialId.dewHerb,
@@ -113,7 +113,7 @@ class GatherRules {
   /// 귀한 재료 3가지를 1개씩 금화 60, 20%로 레시피 쪽지 금화 150
   static const int offerPrice = 60;
   static const int notePrice = 150;
-  static const double noteOfferChance = 0.10; // 묶음 75 #326 (0.20 → 0.10, 값 150 그대로)
+  static const double noteOfferChance = 0.10; // (0.20 → 0.10, 값 150 그대로) (#326)
 
   static Map<MaterialId, int> offers(math.Random rng) {
     final pool = [...rares]..shuffle(rng);

@@ -25,7 +25,7 @@ class NpcStepProgress {
   int get shown => have.clamp(0, step.need);
 }
 
-/// 마을 사람 부탁 · 사연 · 친해지기 (묶음 42 #226).
+/// 마을 사람 부탁 · 사연 · 친해지기 .
 /// 친해지기 점수·단계는 화면에 보이지 않는다 — 대사와 부탁으로만 느낀다.
 extension NpcOps on AppController {
   NpcState get npcState => _npc;
@@ -84,7 +84,7 @@ extension NpcOps on AppController {
     }
     await _addFavor(n, NpcRules.usePoints,
         base: s.copyWith(uses: {...s.uses, n.name: used + 1}));
-    // 묶음 45 #231: 미나 — 오늘 잡화상에서 여러 번 거래했을 때
+    // 미나 — 오늘 잡화상에서 여러 번 거래했을 때
     if (n == Npc.mina && used + 1 == NpcRules.usesPerDay) await _smallTrigger(Npc.mina);
   }
 
@@ -123,7 +123,7 @@ extension NpcOps on AppController {
   Future<void> _npcTally(String key, [int n = 1]) async {
     if (!_npcReady || n <= 0) return;
     await _saveNpc(_npc.copyWith(tally: {..._npc.tally, key: (_npc.tally[key] ?? 0) + n}));
-    // 묶음 45 #231: 내 행동에 따라 마을 사람 작은 부탁
+    // 내 행동에 따라 마을 사람 작은 부탁
     final who = switch (key) {
       NpcTally.newPlace => Npc.mina,
       NpcTally.brew || NpcTally.newRecipe => Npc.eliel,
@@ -133,11 +133,11 @@ extension NpcOps on AppController {
       _ => null,
     };
     if (who != null) await _smallTrigger(who);
-    // 묶음 51 #229: 바르칸 — 나무·광석을 캘 때
+    // 바르칸 — 나무·광석을 캘 때
     if (key == NpcTally.gatherOf('wood') || key == NpcTally.gatherOf('ore')) {
       await _smallTrigger(Npc.barkan);
     }
-    // 묶음 45 #232: 전용 퀘스트 다음 단계
+    // 전용 퀘스트 다음 단계
     await _advanceRelics();
   }
 
@@ -318,7 +318,7 @@ extension NpcOps on AppController {
           done: {..._npc.done, n.name: _npc.doneOf(n.name) + 1},
         ));
         await _addFavor(n, NpcRules.requestPoints);
-        // 묶음 48 #230: 포포 2·3번 부탁은 약초밭 칸이 늘어남 (4번은 특별 보상에 적힘)
+        // 포포 2·3번 부탁은 약초밭 칸이 늘어남 (4번은 특별 보상에 적힘)
         if (n == Npc.popo && (r.index == 1 || r.index == 2)) {
           got.add('약초밭 $gardenPlotCount칸째');
         }
@@ -351,7 +351,7 @@ extension NpcOps on AppController {
       case NpcSpecialKind.seal:
         await _saveNpc(_npc.copyWith(perks: {..._npc.perks, 'barkanSeal'}.toList()));
       case NpcSpecialKind.garden:
-        // 묶음 48 #230: 밭 6칸째(부탁 수로 정해짐) + 빛나는 씨앗 2
+        // 밭 6칸째(부탁 수로 정해짐) + 빛나는 씨앗 2
         final got = await _applyGifts({MaterialId.glowSeed.name: 2},
             title: '마을 사람 특별 보상');
         return ['약초밭 ${GardenRules.maxPlots}칸째', ...got];
@@ -359,7 +359,7 @@ extension NpcOps on AppController {
     return [sp.name];
   }
 
-  /// 묶음 47 #240: 가방이 가득하면 우편함에 맡긴다
+  /// 가방이 가득하면 우편함에 맡긴다
   Future<void> _grantNpcGear(EquipBase base) async {
     final a = _armory;
     await _saveArmory(a.copyWith(nextId: a.nextId + 1));
@@ -415,7 +415,7 @@ extension NpcOps on AppController {
   /// 루미: 펫 친밀도 더
   double get lumiBond => _bestWith(Npc.lumi) ? NpcRules.lumiBond : 1;
 
-  /// 가렌: 하루 훈련 금화 더 (묶음 43)
+  /// 가렌: 하루 훈련 금화 더
   double get garenGold => _bestWith(Npc.garen) ? TrainingRules.garenGold : 1;
 
   // ───────────── 기록 탭 「마을 사람 이야기」

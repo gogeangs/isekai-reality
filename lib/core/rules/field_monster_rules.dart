@@ -20,12 +20,12 @@ class FieldSpawn {
     this.modifiers = const [],
   });
 
-  /// 하루 안에서 겹치지 않는 id (예: '2026-11-08#3')
+  /// 하루 안에서 겹치지 않는 id (예: '2026-')
   final String id;
   final MonsterId monster;
   final GeoPoint point;
 
-  /// 수식어 (11-10 #21). 자리마다 정해지고, 보는 사람의 레벨로 등급을 나눈다.
+  /// 수식어 . 자리마다 정해지고, 보는 사람의 레벨로 등급을 나눈다.
   final List<ModifierId> modifiers;
 
   MonsterInfo get info => Monsters.info(monster);
@@ -65,7 +65,7 @@ class FieldMonsterRules {
     int? tierLevel,
   }) {
     final key = slotKey(day);
-    // 묶음 69 #280: 몬스터 종류는 보는 사람(파티 함께면 파티장) 레벨 단계
+    // 몬스터 종류는 보는 사람(파티 함께면 파티장) 레벨 단계
     final tier = tierOf(tierLevel ?? level);
     final spawns = <FieldSpawn>[];
 
@@ -162,12 +162,12 @@ class FieldMonsterRules {
                 night: night,
                 favored: favored,
                 landFavored: landElements(landHere));
-        // 묶음 69 #280: 자리 · 수식어는 누구에게나 같고(1단계 몬스터로 정함), 종류만 보는 사람 단계
+        // 자리 · 수식어는 누구에게나 같고(1단계 몬스터로 정함), 종류만 보는 사람 단계
         final mixRoll = rng.nextDouble();
         final pickRoll = rng.nextDouble();
         final mods = ModifierRules.roll(id, base, level, bonus: luckBonus);
         var monster = tierMonster(base, tier: tier, mixRoll: mixRoll, pickRoll: pickRoll, land: landHere);
-        // 묶음 53 #243: 등불을 켠 지역의 몬스터가 가끔 (예전 난수 순서는 그대로 두고 맨 뒤에 굴림)
+        // 등불을 켠 지역의 몬스터가 가끔 (예전 난수 순서는 그대로 두고 맨 뒤에 굴림)
         if (lampMonsters.isNotEmpty) {
           final lr = rng.nextDouble();
           if (lr < lampShare) {
@@ -187,7 +187,7 @@ class FieldMonsterRules {
     return spawns;
   }
 
-  // ───────────── 묶음 66 #267: 하루 6칸 (한국 시간 0 · 4 · 8 · 12 · 16 · 20시)
+  // ───────────── 하루 6칸 (한국 시간 0 · 4 · 8 · 12 · 16 · 20시)
 
   static const int slotHours = 4;
 
@@ -215,7 +215,7 @@ class FieldMonsterRules {
     return r == 0 ? '몬스터가 바뀌기까지 $h시간' : '몬스터가 바뀌기까지 $h시간 $r분';
   }
 
-  /// 초반(Lv.2~5) 나에게만 보이는 몬스터 (묶음 25 #171).
+  /// 초반(Lv.2~5) 나에게만 보이는 몬스터 .
   /// 그날 처음 위치를 잡은 곳([anchor]) 둘레 150~400m에 [count]마리.
   /// 큰길·제외 구역·물 위는 피하고, 종류는 보통 비율, 수식어 규칙 그대로.
   static List<FieldSpawn> nearSpawns(
@@ -284,7 +284,7 @@ class FieldMonsterRules {
   ];
 
   /// 슬라임 속성 비율 (낮, 밤). 빛은 낮에, 어둠은 밤에 조금 더 자주.
-  /// 11-11 #63: 속성 슬라임 11종 (무속성 + 10속성)
+  /// 속성 슬라임 11종 (무속성 + 10속성)
   static const List<(MonsterId, double, double)> slimeWeights = [
     (MonsterId.ashSlime, 0.32, 0.32),
     (MonsterId.fireSlime, 0.075, 0.075),
@@ -299,7 +299,7 @@ class FieldMonsterRules {
     (MonsterId.darkSlime, 0.02, 0.06),
   ];
 
-  /// 장소 종류에 어울리는 속성 (묶음 14 A3, 숨은 규칙). 마을은 고르게.
+  /// 장소 종류에 어울리는 속성 (A3, 숨은 규칙). 마을은 고르게.
   static Set<Element> landElements(LandKind? land) => switch (land) {
         LandKind.water || LandKind.sea => const {Element.water, Element.ice},
         LandKind.park || LandKind.forest => const {
@@ -316,8 +316,8 @@ class FieldMonsterRules {
   static const double landWeight = 1.4;
 
   /// [kindRoll]·[elementRoll] 은 0~1 난수
-  /// [favored]: 내 주 속성에 강한 속성 (11-11 #63). 그 속성 몬스터가 1.5배 자주.
-  /// [landFavored]: 장소에 어울리는 속성 (묶음 14). 둘 다 맞아도 곱하지 않고 큰 쪽만
+  /// [favored]: 내 주 속성에 강한 속성 . 그 속성 몬스터가 1.5배 자주.
+  /// [landFavored]: 장소에 어울리는 속성 . 둘 다 맞아도 곱하지 않고 큰 쪽만
   /// (어느 한쪽이 너무 커지지 않게).
   static MonsterId pickCommon(double kindRoll, double elementRoll,
       {bool night = false,
@@ -354,7 +354,7 @@ class FieldMonsterRules {
     return MonsterId.ashSlime;
   }
 
-  // ───────────── 묶음 69 #280 · #281: 레벨이 오르면 지도 몬스터가 강한 몬스터로
+  // ───────────── · 레벨이 오르면 지도 몬스터가 강한 몬스터로
 
   /// 보는 사람 레벨 → 단계 (1 Lv.1~10 · 2 Lv.11~20 · 3 Lv.21~30 · 4 Lv.31~49 · 5 Lv.50~)
   static int tierOf(int level) => level >= 50
@@ -484,7 +484,7 @@ class FieldMonsterRules {
   static const double nightButterflyShare = 0.2;
 
   /// 그림자 나비가 나오는 시간 (오후 7시 ~ 새벽 6시)
-  static bool isNight(DateTime t) => HarvestRules.isNight(t); // 묶음 69: 밤은 19~6시 하나로
+  static bool isNight(DateTime t) => HarvestRules.isNight(t); // 밤은 19~6시 하나로
 
   /// 지금 위치에서 만날 수 있는 가장 가까운 몬스터.
   /// 차량 속도로 움직이는 중이거나 제외 구역 안이면 없음.

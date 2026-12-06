@@ -84,7 +84,7 @@ class _MushroomGameState extends State<_MushroomGame> with _Clock {
                         ),
                       )),
                 ),
-                // 묶음 48: 버섯 밭 판 그림의 3×3 빈자리에 버섯을 얹음 (그림 비율 자리)
+                // 버섯 밭 판 그림의 3×3 빈자리에 버섯을 얹음 (그림 비율 자리)
                 LayoutBuilder(builder: (context, box) {
                   final w = box.maxWidth, h = box.maxHeight;
                   const xs = [0.285, 0.495, 0.705], ys = [0.35, 0.515, 0.685];

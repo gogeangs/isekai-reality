@@ -1,7 +1,7 @@
 import 'harvest_rules.dart';
 import 'materials.dart';
 
-/// 씨앗 하나 (묶음 48 #230)
+/// 씨앗 하나
 class SeedInfo {
   const SeedInfo(this.seed, this.steps, this.rarity);
 
@@ -14,13 +14,13 @@ class SeedInfo {
   final int rarity;
 }
 
-/// 마을 새 건물 「약초밭」 (묶음 48 #230). 묶음 66 #266부터 심은 뒤 흐른 시간으로 자란다
+/// 마을 새 건물 「약초밭」 . #266부터 심은 뒤 흐른 시간으로 자란다
 /// (앱을 꺼 둬도). 다 자란 것은 시들지 않는다.
 /// 확률·크기는 숨은 값(처음 값, 테스트로 조정). 걸음은 내가 걸은 값이라 「약 ○보 더」로 보여 준다.
 class GardenRules {
   GardenRules._();
 
-  /// 열리는 레벨 (#225 공사 중 규칙: Lv.6 터 닦기 · 7 뼈대 · 8 거의 완성 · 9 완공)
+  /// 열리는 레벨 (공사 중 규칙: Lv.6 터 닦기 · 7 뼈대 · 8 거의 완성 · 9 완공) (#225)
   static const int openLevel = 9;
 
   /// 밭 칸: 처음 3칸 → 포포 2번 부탁 4칸 · 3번 부탁 5칸 · 4번 부탁 6칸
@@ -60,7 +60,7 @@ class GardenRules {
     return dew ? (s * dewFactor).round() : s;
   }
 
-  // ───────────── 묶음 66 #266: 걸음 대신 시간으로
+  // ───────────── 걸음 대신 시간으로
 
   /// 다 자라는 데 드는 시간(분): 약초 4시간 · 꽃 8시간 · 버섯 8시간 · 빛나는 씨앗 24시간
   static int minutesOf(MaterialId seed) => switch (seed) {

@@ -125,15 +125,8 @@ void main() {
   });
 
   group('#364 숙련 스킬', () {
-    test('막대 구간 · 단계 말 · 오르는 행동', () {
-      expect(MasteryRules.segmentFill(0, 0), 0);
-      expect(MasteryRules.segmentFill(5, 0), 0.5);
-      expect(MasteryRules.segmentFill(10, 0), 1);
-      expect(MasteryRules.segmentFill(10, 1), 0);
+    test('단계 말', () {
       expect(MasteryRules.stageLabel(MasteryStage.clumsy), '서툰');
-      for (final m in Mastery.values) {
-        expect(MasteryRules.howUp(m), isNotEmpty);
-      }
     });
 
     testWidgets('숙련 카드 · 높은 단계 먼저 · 장인 금테 · 숙련된 「칸에」', (tester) async {

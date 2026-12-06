@@ -10,14 +10,14 @@ import '../../theme/ornaments.dart';
 import '../village/shelter_screen.dart';
 import 'pet_art.dart';
 
-/// 묶음 75 #327: 알 이름 (정령이 떠나기 전에는 「신비한 알」)
+/// 알 이름 (정령이 떠나기 전에는 「신비한 알」)
 String eggName(EggGrade g, {required bool farewell}) => farewell ? g.label : '신비한 알';
 
 /// 전투 결과 보상 칸 맨 앞: 알 그림 크게 + 「○○을 얻었어요!」 + 흔들림 · 반짝임 (희귀 이상은 빛 더)
 class EggGotBanner extends StatelessWidget {
   const EggGotBanner({super.key, required this.grade, required this.farewell, this.size = 76, this.nameOnly = false});
 
-  /// 묶음 78 #361: 창 제목이 「알을 얻었어요!」이면 그림 아래는 등급 이름만
+  /// 창 제목이 「알을 얻었어요!」이면 그림 아래는 등급 이름만
   final bool nameOnly;
 
   final EggGrade grade;

@@ -25,7 +25,7 @@ class CloudUser {
 /// 로그인 결과
 enum LoginStatus { ok, cancelled, failed, unavailable }
 
-/// 묶음 55 #245: 로그인 (Apple · Google). 테스트는 [FakeCloudAuth]
+/// 로그인 (Apple · Google). 테스트는 [FakeCloudAuth]
 abstract class CloudAuth {
   CloudUser? get current;
 
@@ -66,7 +66,7 @@ class FirebaseCloudAuth implements CloudAuth {
           iosBundleId: ios ? 'kr.itso.isekaiReality' : null,
         ),
       );
-      // 묶음 61 #250: 진짜 앱 확인 (안드로이드 Play Integrity · 아이폰 DeviceCheck). 실패해도 로그인 · 혼자 플레이는 그대로
+      // 진짜 앱 확인 (안드로이드 Play Integrity · 아이폰 DeviceCheck). 실패해도 로그인 · 혼자 플레이는 그대로
       try {
         await FirebaseAppCheck.instance.activate(
           providerAndroid: const AndroidPlayIntegrityProvider(),

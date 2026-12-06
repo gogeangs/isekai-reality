@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 마을 개편 (묶음 35): 마을 탭 소개 · 막별 마을 · 마을 사람 · 펫 쉼터 · 지침
+/// 마을 개편: 마을 탭 소개 · 막별 마을 · 마을 사람 · 펫 쉼터 · 지침
 extension VillageOps on AppController {
   // ───────────── 막 (1막 이별 전 · 2막 이별부터 · 3 결말 뒤)
 
@@ -37,7 +37,7 @@ extension VillageOps on AppController {
   /// 결말 뒤 탑 불꽃 → 이별 뒤 첫 마을 → 처음 넓어진 마을 순서
   String? get villageMoment {
     if (!_village.contains('intro')) return null;
-    // 묶음 44 #225: 열린 뒤 처음 마을에 오면 「○○이 다 지어졌어!」
+    // 열린 뒤 처음 마을에 오면 「○○이 다 지어졌어!」
     final built = builtPending;
     if (built.isNotEmpty) {
       return VillageRules.builtLine(VillageRules.facilityName(built.first));
@@ -50,7 +50,7 @@ extension VillageOps on AppController {
     return null;
   }
 
-  // ───────────── 묶음 44 #225: 공사 중 건물 · 완공 연출
+  // ───────────── 공사 중 건물 · 완공 연출
 
   /// 그 시설이 열렸는지 (시설 이름: inn · shop · smithy · board · alchemy · guild · shelter)
   bool facilityOpen(String f) => switch (f) {
@@ -62,10 +62,10 @@ extension VillageOps on AppController {
         'shelter' => shelterOpen,
         'training' => trainingOpen,
         'garden' => gardenOpen,
-        // 묶음 51: 주점은 만남 장면 뒤 · 거래소는 그다음 마을 방문
+        // 주점은 만남 장면 뒤 · 거래소는 그다음 마을 방문
         'tavern' => tavernOpen,
         'market' => marketOpen,
-        // 묶음 59 #246: 4막 2장 빈 터 장면 뒤 · 길드에 있으면
+        // 4막 2장 빈 터 장면 뒤 · 길드에 있으면
         'guildhall' => guildHallOpen,
         _ => false,
       };
@@ -83,7 +83,7 @@ extension VillageOps on AppController {
       : [
           for (final f in VillageRules.buildLevels.keys)
             if (facilityOpen(f) && !_village.contains('built:$f')) f,
-          // 묶음 51 #229: 거래소 완공 (공사 그림 한 장 → 완공 그림)
+          // 거래소 완공 (공사 그림 한 장 → 완공 그림)
           if (marketOpen && !_village.contains('built:market')) 'market',
         ];
 
@@ -102,7 +102,7 @@ extension VillageOps on AppController {
     ]);
   }
 
-  /// 묶음 43 #228: 예전 기록 Lv.13 이상은 훈련장을 완공 그림 그대로 (연출 없음, 카드는 한 번)
+  /// 예전 기록 Lv.13 이상은 훈련장을 완공 그림 그대로 (연출 없음, 카드는 한 번)
   Future<void> _migrateBuilt43() async {
     if (_village.contains('v43')) return;
     await _markVillage(['v43', if (trainingOpen) 'built:training']);
@@ -129,12 +129,12 @@ extension VillageOps on AppController {
   // ───────────── 마을 사람
 
   /// 이번에 들어갈 때 마을 사람 한마디 (처음이면 첫 줄). 부를 때마다 한 번 들어간 것으로 센다.
-  /// 묶음 38 #213: 처음 만날 때 첫 줄 → [situation](상황 안내)이 있으면 그것 →
+  /// 처음 만날 때 첫 줄 → [situation](상황 안내)이 있으면 그것 →
   /// 그 밖엔 「그 막의 평소 대사」와 [guide](기본 안내)를 번갈아
   String takeNpcLine(Npc n, {String? guide, String? situation}) => npcTalk(n, guide: guide, situation: situation).first;
 
 
-  /// 묶음 69 #286 #289: 건물에 들어갈 때 마을 사람 대사
+  /// 건물에 들어갈 때 마을 사람 대사
   /// - auto: 저절로 열리는 한 줄 (처음 만남 · 지금 상황 · 새 부탁 → 「게시판에 부탁 하나 붙여 뒀어!」 · 한 번뿐인 말)
   /// - lines: 얼굴을 누를 때마다 차례로 (기본 안내 · 그 막 대사 · 친해지기 대사)
   ({String? auto, List<String> lines, String first}) npcTalk(Npc n, {String? guide, String? situation}) {
@@ -158,26 +158,26 @@ extension VillageOps on AppController {
   String _takeNpcLine(Npc n, {String? guide, String? situation}) {
     final met = _village.contains('met:${n.name}');
     final visits = _npcVisits[n.name] ?? 0;
-    // 묶음 42 #226: 시설에 들르면 친해지기 점수 (하루 한 번)
+    // 시설에 들르면 친해지기 점수 (하루 한 번)
     unawaited(_npcVisit(n));
     if (met && situation != null) return situation;
-    // 묶음 53 #243: 은빛 털을 루미에게 보이면 바람의 굴이 열림 (한 번)
+    // 은빛 털을 루미에게 보이면 바람의 굴이 열림 (한 번)
     if (met && n == Npc.lumi && hasSilverFur && !denOpen) {
       unawaited(showFurToLumi());
       return BaldrinRules.lumiFur;
     }
-    // 묶음 51 #229: 거래소가 완공된 날 미나 말풍선 (한 번)
+    // 거래소가 완공된 날 미나 말풍선 (한 번)
     if (met && n == Npc.mina) {
       final b = _takeMinaBarkan();
       if (b != null) return b;
     }
-    // 묶음 49 #235: 루미·포포·세라가 영웅 펫을 처음 볼 때 한마디 (한 번)
+    // 루미·포포·세라가 영웅 펫을 처음 볼 때 한마디 (한 번)
     if (met) {
       final r = takeHeroReaction(n);
       if (r != null) return r;
     }
-    // 묶음 42 #226: 처음 만날 때 첫 줄 → 상황 안내 → 부탁 알림 → 번갈아
-    // 묶음 69 #286: 부탁은 의뢰 게시판에서 — 새 부탁이 있으면 「게시판에 부탁 하나 붙여 뒀어!」
+    // 처음 만날 때 첫 줄 → 상황 안내 → 부탁 알림 → 번갈아
+    // 부탁은 의뢰 게시판에서 — 새 부탁이 있으면 「게시판에 부탁 하나 붙여 뒀어!」
     if (met && smallOffer(n) != null && _npc.smallBoard.contains(n.name) && NpcSmallRules.boardAsk[n] != null) {
       return NpcSmallRules.boardAsk[n]!;
     }
@@ -189,7 +189,7 @@ extension VillageOps on AppController {
     final acts = [
       ...VillageRules.linesFor(n, villageAct),
       ...npcStageLines(n),
-      // 묶음 53: 3막 큰 고르기 · 등불 · 바람의 굴 뒤 새 대사
+      // 3막 큰 고르기 · 등불 · 바람의 굴 뒤 새 대사
       ...act3NpcLines(n),
     ];
     if (met && guide != null) {
@@ -225,7 +225,7 @@ extension VillageOps on AppController {
     await _markVillage(['shelterCard']);
   }
 
-  /// 묶음 77 #357: Lv.20 「새로 열렸어요 · 보조 직업」 카드 (한 번)
+  /// Lv.20 「새로 열렸어요 · 보조 직업」 카드 (한 번)
   bool get subJobIntroPending =>
       _tourHold.contains('subJob') ||
       subJobsOpen &&
@@ -242,7 +242,7 @@ extension VillageOps on AppController {
     await _markVillage(['subJobCard']);
   }
 
-  /// 묶음 43 #228: 「새로 열렸어요」 훈련장 카드 (한 번만, 예전 Lv.13 이상 계정도)
+  /// 「새로 열렸어요」 훈련장 카드 (한 번만, 예전 Lv.13 이상 계정도)
   bool get trainingIntroPending =>
       _tourHold.contains('training') ||
       trainingOpen &&
@@ -298,7 +298,7 @@ extension VillageOps on AppController {
   // ───────────── 저장
 
   Future<void> _markVillage(List<String> keys) async {
-    // 묶음 82 #396: 마을 기록을 읽기 전이면 모아 두었다가 읽은 뒤 합친다 (빈 기록으로 덮어쓰지 않게)
+    // 마을 기록을 읽기 전이면 모아 두었다가 읽은 뒤 합친다 (빈 기록으로 덮어쓰지 않게)
     if (_saveBlocked(AppController._villageKey)) {
       _villagePending.addAll(keys);
       return;
@@ -310,7 +310,7 @@ extension VillageOps on AppController {
     _notify();
   }
 
-  /// 묶음 82 #396: 이미 지워진 마을 기록을 지금 상태로 다시 채움 (앱을 켤 때 한 번).
+  /// 이미 지워진 마을 기록을 지금 상태로 다시 채움 (앱을 켤 때 한 번).
   /// 쓴 기록이 있는 기능의 「새로 열렸어요」 카드 · 안내 · 첫 만남은 봤음으로.
   Future<void> _reviveVillage82() async {
     if (_village.contains('v82')) return;

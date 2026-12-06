@@ -1,7 +1,7 @@
 import '../rules/element_rules.dart';
 import '../rules/harvest_rules.dart';
 
-/// 채집 (11-11 #56, #83). 따로 저장한다 ('harvest').
+/// 채집 . 따로 저장한다 ('harvest').
 class HarvestState {
   const HarvestState({
     this.tools = const {},
@@ -17,10 +17,10 @@ class HarvestState {
     this.gamesSeen = const [],
   });
 
-  /// 묶음 46 #233: 종류마다 완벽 연속 (불꽃 아이콘, 숫자는 안 보임)
+  /// 종류마다 완벽 연속 (불꽃 아이콘, 숫자는 안 보임)
   final Map<String, int> kindStreak;
 
-  /// 묶음 46 #234: 처음 해 본 미니게임 (처음만 큰 설명)
+  /// 처음 해 본 미니게임 (처음만 큰 설명)
   final List<String> gamesSeen;
 
   /// 도구 이름 → 내구도
@@ -35,10 +35,10 @@ class HarvestState {
   /// 지금까지 채집한 횟수
   final int total;
 
-  /// 도구 이름 → 등급 (11-11 #83, 없으면 돌)
+  /// 도구 이름 → 등급 (없으면 돌)
   final Map<String, int> tiers;
 
-  /// 도구 이름 → 입힌 속성 (11-11 #83)
+  /// 도구 이름 → 입힌 속성
   final Map<String, String> elements;
 
   /// 미니게임 완벽 연속 (숨김, 끊기면 0)

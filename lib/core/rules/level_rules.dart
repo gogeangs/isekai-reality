@@ -22,12 +22,12 @@ class LevelProgress {
 class LevelRules {
   LevelRules._();
 
-  /// 묶음 97 #486: Lv.20부터 점점 가파르게 — 지금 값 × (1 + 계수 × (레벨 − 20))
-  /// 묶음 98 #502: 계수 0.04 → 0.06
+  /// Lv.20부터 점점 가파르게 — 지금 값 × (1 + 계수 × (레벨 − 20)) (#486)
+  /// 계수 0.04 → 0.06 (#502)
   static const int steepFrom = 20;
   static const double steepStep = 0.06;
 
-  /// 레벨 표 차례: 96 = 묶음 96까지 (곡선 없음) · 97 = 0.04 · 98 = 0.06 (지금)
+  /// 레벨 표 차례: 96 = 첫 표 (곡선 없음) · 97 = 0.04 · 98 = 0.06 (지금)
   static const int current = 98;
   static double stepOf(int curve) => curve >= 98
       ? steepStep
@@ -35,10 +35,10 @@ class LevelRules {
           ? 0.04
           : 0;
 
-  /// 묶음 97 #486: 예전 표에서 옮길 때 그날 기록에 더하는 경험치 (배율 없이 그대로 더함)
+  /// 예전 표에서 옮길 때 그날 기록에 더하는 경험치 (배율 없이 그대로 더함)
   static const String fixKey = 'expFix97';
 
-  /// 묶음 98 #502: 0.04 표에서 0.06 표로 옮길 때 더하는 경험치
+  /// 0.04 표에서 0.06 표로 옮길 때 더하는 경험치
   static const String fixKey98 = 'expFix98';
 
   /// [curve] 표에서 그날 더할 옮기기 경험치
@@ -47,7 +47,7 @@ class LevelRules {
 
   static int _curve(bool legacy, int? curve) => legacy ? 96 : curve ?? current;
 
-  /// Lv.[level] 에서 Lv.[level]+1 로 가는 데 필요한 경험치. [legacy]면 묶음 96까지의 표, [curve]면 그 차례 표
+  /// Lv.[level] 에서 Lv.[level]+1 로 가는 데 필요한 경험치. [legacy]면 첫 표, [curve]면 그 차례 표
   static int expRequiredFor(int level, {bool legacy = false, int? curve}) {
     assert(level >= 1);
     final base = RuleConstants.levelBaseExp + RuleConstants.levelStepExp * (level - 1);

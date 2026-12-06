@@ -1,4 +1,4 @@
-/// 2막 진행 (묶음 34): 쓰러뜨린 분신 · 본체 단계 · 결말 · 그날 잿빛 틈 자리.
+/// 2막 진행: 쓰러뜨린 분신 · 본체 단계 · 결말 · 그날 잿빛 틈 자리.
 /// 저장 키 'act2'. 없으면 처음부터 (Lv.12 이상이면 분노의 잿빛 틈부터).
 class Act2State {
   const Act2State({
@@ -20,7 +20,7 @@ class Act2State {
     this.memories = const [0, 0, 0, 0, 0],
   });
 
-  /// 묶음 82 #394: 분신마다 본 왕의 기억 조각 수 (0~3)
+  /// 분신마다 본 왕의 기억 조각 수 (0~3)
   final List<int> memories;
 
   int memoriesOf(int avatar) => avatar >= 0 && avatar < memories.length ? memories[avatar] : 0;

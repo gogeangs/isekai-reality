@@ -1,6 +1,6 @@
 part of 'map_screen.dart';
 
-// 네이버 지도 한 겹 (묶음 21: map_screen 에서 나눔): 표시(몬스터·채집·장소·원정),
+// 네이버 지도 한 겹 (map_screen 에서 나눔): 표시(몬스터·채집·장소·원정)
 // 튜토리얼·안내 카메라, 원정 펫 움직임과 말풍선, 화면 밖 표시
 
 class _NaverMapLayer extends StatefulWidget {
@@ -14,10 +14,10 @@ class _NaverMapLayer extends StatefulWidget {
 
   final AppController controller;
 
-  /// 사용자가 지도를 움직이거나 눌렀을 때 (원정 띠 접기, 11-11 #78)
+  /// 사용자가 지도를 움직이거나 눌렀을 때 (원정 띠 접기)
   final VoidCallback? onUserMove;
 
-  /// 원정 중인 정령·펫을 눌렀을 때 (묶음 18 #151 바로 돌아오기)
+  /// 원정 중인 정령·펫을 눌렀을 때 (바로 돌아오기)
   final void Function(Expedition ex)? onRush;
 
   /// 위 패널·아래 카드가 덮는 높이. 그 뒤에 숨은 몬스터는 가장자리 표시로 알린다.
@@ -45,7 +45,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
     _focusRequested();
   }
 
-  /// 위쪽 띠에서 「상인 보기」를 눌렀을 때 그 자리로 (11-11 #84)
+  /// 위쪽 띠에서 「상인 보기」를 눌렀을 때 그 자리로
   Future<void> _focusRequested() async {
     final map = _map;
     if (map == null) return;
@@ -64,7 +64,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
   /// 빛을 이미 보여 준 이긴 원정
   final Set<String> _burstShown = {};
 
-  /// 묶음 23 #172: 정령이 도착해 이기면 몬스터 자리에서 빛이 잠깐(1초쯤) 흩어진다
+  /// 정령이 도착해 이기면 몬스터 자리에서 빛이 잠깐(1초쯤) 흩어진다
   Future<void> _burstWins(
       NaverMapController map, List<Expedition> actives, DateTime now) async {
     for (final ex in actives) {
@@ -95,7 +95,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
     }
   }
 
-  /// 원정 간 펫 지도 그림 (묶음 13 D): 지도용 pet_map_<종류>.png → 펫 그림 → 원정 아이콘
+  /// 원정 간 펫 지도 그림 (D): 지도용 pet_map_<종류>.png → 펫 그림 → 원정 아이콘
   String _petMapAsset(AppController c, Expedition ex) {
     Pet? pet;
     for (final p in c.pets.pets) {
@@ -129,7 +129,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
     final spawns = c.todaySpawns;
     final actives = c.activeExpeditions;
     final positions = [for (final e in actives) e.positionAt(c.now)];
-    // 묶음 23 #172: 이긴 원정은 도착하면 목표 표시를 지운다 → 결과가 바뀌면 다시 그림
+    // 이긴 원정은 도착하면 목표 표시를 지운다 → 결과가 바뀌면 다시 그림
     final spiritKey = positions.isEmpty
         ? null
         : [
@@ -141,15 +141,15 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
     final merchantAt = c.merchantPoint;
     final merchantKey =
         merchantAt == null ? null : '${c.merchantMinutesLeft}';
-    // 묶음 33 #199: 채집 자리(안내 꽃·길 찾기)·안내 대상·먼 눈·바람 따라 걷기가 바뀌어도 다시 그림
+    // 채집 자리(안내 꽃·길 찾기)·안내 대상·먼 눈·바람 따라 걷기가 바뀌어도 다시 그림
     final harvestKey = [
       for (final h in c.harvestSpots)
         '${h.id}@${h.point.lat.toStringAsFixed(5)},${h.point.lng.toStringAsFixed(5)}',
       'g:${c.guideMapTarget?.id}',
       'f:${c.skillTimedOn(JobSkill.manaSense)}',
-      // 묶음 34: 잿빛 틈 (자리·닫힘)
+      // 잿빛 틈 (자리·닫힘)
       'r:${c.riftPoint?.lat},${c.riftPoint?.lng},${c.riftClosedToday}',
-      // 묶음 50: 하늘에 뜬 섬 (섬·자리·오름·닫힘)
+      // 하늘에 뜬 섬 (섬·자리·오름·닫힘)
       's:${c.skyIsland?.isle.index},${c.skyIsland?.point.lat},${c.skyIsland?.climbed},${c.skyIsland?.cleared}',
     ].join('|');
     if (_drawnSpawns == spawns.length &&
@@ -187,15 +187,15 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
           ),
         ),
       // 시내 전체에 몬스터가 많아 이름은 빼고 그림만. 수식어 몬스터만 수식어를
-      // 등급 색으로 보여 준다 (11-10 #21). 누르면 직접 사냥·정령 보내기
+      // 등급 색으로 보여 준다 . 누르면 직접 사냥·정령 보내기
       for (final spawn in spawns)
         _monster(c, spawn, fix?.point),
-      // 채집 자리 (11-11 #56): 1.5km 안, 남은 횟수는 점으로
+      // 채집 자리: 1.5km 안, 남은 횟수는 점으로
       for (final h in c.harvestSpots)
         if (fix == null ||
             h.point.distanceTo(fix.point) <= c.harvestMapRadius)
           _harvest(c, h),
-      // 원정 목표 (11-11 #90): 원정 동안 그대로 보이고 깃발 + 금빛 고리.
+      // 원정 목표: 원정 동안 그대로 보이고 깃발 + 금빛 고리.
       // 직접 사냥은 못 하고, 누르면 「이슬이 가는 중이에요 · 9분」
       for (var i = 0; i < actives.length; i++)
         // 이긴 원정(도착해서 결과가 정해짐)은 몬스터·고리·글자 없이
@@ -225,7 +225,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
           ),
         )..setOnTapListener((_) => _targetTapped(actives[i])),
       ],
-      // 정령·펫이 따라가는 길 (11-11 #92): 남은 길에만 펫 속성 색 발자국.
+      // 정령·펫이 따라가는 길: 남은 길에만 펫 속성 색 발자국.
       // 지나간 길은 사라지고, 돌아올 때는 내 쪽을 가리킨다
       for (var i = 0; i < actives.length; i++)
         if (_routeCoords(actives[i], c.now) case final coords?)
@@ -233,13 +233,13 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
             id: 'route_$i',
             coords: coords,
             width: 2,
-            // 묶음 72 #304: 투명 선 위엔 무늬가 안 그려져서 옅은 흰 선 + 날개 무늬
+            // 투명 선 위엔 무늬가 안 그려져서 옅은 흰 선 + 날개 무늬
             color: actives[i].sky
                 ? const Color(0x40FFFFFF)
                 : _routeColor(c, actives[i]).withValues(alpha: 0.28),
             outlineWidth: 0,
             outlineColor: const Color(0x00000000),
-            // 묶음 70 #294: 나는 펫은 하늘 점선
+            // 나는 펫은 하늘 점선
             patternImage: NOverlayImage.fromAssetImage(actives[i].sky
                 ? 'assets/images/map_step_wing.webp'
                 : 'assets/images/map_step_${_stepKey(c, actives[i])}.webp'),
@@ -251,13 +251,13 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
           position: NLatLng(positions[i].$1, positions[i].$2),
           icon: NOverlayImage.fromAssetImage(_walkerAsset(c, actives[i])),
           size: const Size(42, 46),
-          // 묶음 19 #153: 지도를 기울여도 눕지 않게 (언제나 화면 기준으로 서 있기)
+          // 지도를 기울여도 눕지 않게 (언제나 화면 기준으로 서 있기)
           isFlat: false,
           isIconPerspectiveEnabled: false,
           caption:
               NOverlayCaption(text: actives[i].petName ?? c.firstSpiritName),
         )..setOnTapListener((_) => widget.onRush?.call(actives[i])),
-      // 묶음 34 잿빛 틈: 걸어서 가면 무료로 들어간다 (원정 불가)
+      // 잿빛 틈: 걸어서 가면 무료로 들어간다 (원정 불가)
       if (c.riftPoint case final rift?)
         NMarker(
           id: 'rift',
@@ -276,7 +276,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
           ..setOnTapListener((_) {
             if (mounted) openRift(context, c);
           }),
-      // 묶음 50 #146 하늘에 뜬 섬: 걸어서 섬 아래까지 가면 오른다
+      // 하늘에 뜬 섬: 걸어서 섬 아래까지 가면 오른다
       if (c.skyIsland case final sky?)
         NMarker(
           id: 'highland',
@@ -295,7 +295,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
           ..setOnTapListener((_) {
             if (mounted) openSkyIsland(context, c);
           }),
-      // 떠돌이 상인 (11-11 #84): 누르면 거리와 상관없이 바로 상점
+      // 떠돌이 상인: 누르면 거리와 상관없이 바로 상점
       if (merchantAt != null)
         NMarker(
           id: 'merchant',
@@ -316,7 +316,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
           position: _ll(fix.point),
           icon: const NOverlayImage.fromAssetImage(
               'assets/images/map_player.webp'),
-          // 내 위치는 몬스터보다 조금 크게 (11-11 #79)
+          // 내 위치는 몬스터보다 조금 크게
           size: const Size(64, 64),
           caption: NOverlayCaption(text: c.profile.name),
         ),
@@ -329,7 +329,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
     await _resize();
     await _findHidden();
     await _tutorialCamera();
-    // 묶음 33 #199: 그린 뒤에도 비출 자리를 다시 알린다 (지도가 움직였을 수 있다)
+    // 그린 뒤에도 비출 자리를 다시 알린다 (지도가 움직였을 수 있다)
     await _publishTutorialTarget();
     if (_anim == null && actives.isNotEmpty && mounted) {
       await _updateScale();
@@ -337,7 +337,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
     }
   }
 
-  // ───────────── 튜토리얼 (묶음 18 #148): 나와 튜토리얼 몬스터가 화면 위쪽 절반에
+  // ───────────── 튜토리얼: 나와 튜토리얼 몬스터가 화면 위쪽 절반에
   // 함께 보이게 지도를 맞추고, 몬스터 자리를 밝게 비출 곳으로 알린다
 
   String? _fittedFor;
@@ -357,7 +357,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
       } catch (_) {}
       return;
     }
-    // 묶음 19: Lv.3~6 안내(안내 몬스터·꽃)도 같은 방식으로
+    // Lv.3~6 안내(안내 몬스터·꽃)도 같은 방식으로
     final spawn = c.guideMapTarget;
     if (spawn == null) {
       tutorialMonsterRect.value = null;
@@ -414,7 +414,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
     } catch (_) {}
   }
 
-  // ───────────── 원정: 목표·발자국·펫 움직임·말풍선 (11-11 #89·#90·#92)
+  // ───────────── 원정: 목표·발자국·펫 움직임·말풍선
 
   final Map<int, NPathOverlay> _routes = {};
   final Map<int, NMarker> _petMarkers = {};
@@ -542,13 +542,13 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
         final dy = ahead.$1 - p.$1;
         final moving = dx.abs() + dy.abs() > 1e-7;
         // 마리마다 박자가 조금씩 다르게. 멈춰 있으면 천천히 오르내림
-        // 묶음 70 #294: 나는 펫은 더 높이 · 빠르게 날갯짓
+        // 나는 펫은 더 높이 · 빠르게 날갯짓
         final sky = ex.sky && moving;
         final phase = (ms / (sky ? 1000 : moving ? 1300 : 2600)) * 2 * math.pi + i * 1.7;
         final lift = (sky ? 0.35 : moving ? 0.10 : 0.06) * (1 + math.sin(phase)) / 2 +
             (sky ? 0.25 : 0);
         m.setAnchor(NPoint(0.5, 1 + lift));
-        // 묶음 19 #153: 돌리지 않고 똑바로 선 채, 방향은 좌우 뒤집기로만
+        // 돌리지 않고 똑바로 선 채, 방향은 좌우 뒤집기로만
         if (moving && dx.abs() > 1e-7) {
           final left = dx < 0;
           if (_facingLeft[i] != left) {
@@ -558,7 +558,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
             if (!left || flip != base) {
               m.setIcon(NOverlayImage.fromAssetImage(left ? flip : base));
             } else {
-              // 묶음 34: _flip 그림이 없으면 코드로 좌우를 뒤집는다 (희귀 펫 메달 등)
+              // _flip 그림이 없으면 코드로 좌우를 뒤집는다 (희귀 펫 메달 등)
               unawaited(_flipImage(base).then((img) {
                 if (img == null || _facingLeft[i] != true || _petMarkers[i] != m) {
                   return;
@@ -570,7 +570,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
             }
           }
         }
-        // 묶음 23 #169: 기울이지 않는다 (각도는 늘 0)
+        // 기울이지 않는다 (각도는 늘 0)
       }
       // 발자국 흐르기 (0.6초마다 한 칸의 1/3)
       if (!_still && ms ~/ 600 != _frame) {
@@ -649,7 +649,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
     super.dispose();
   }
 
-  // ───────────── 아이콘 크기 (11-11 #79): 확대·축소에 따라, 최소·최대 사이
+  // ───────────── 아이콘 크기: 확대·축소에 따라, 최소·최대 사이
 
   final List<(NMarker, Size, bool)> _sized = [];
   double _scale = -1;
@@ -659,10 +659,10 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
       math.pow(2, (zoom - 15) / 2).toDouble().clamp(0.55, 1.15);
 
   NMarker _monster(AppController c, FieldSpawn spawn, GeoPoint? me) {
-    // 묶음 26 #179: 안내·튜토리얼 몬스터는 제 그림(하늘 슬라임)으로 크게, 맨 위에,
+    // 안내·튜토리얼 몬스터는 제 그림(하늘 슬라임)으로 크게, 맨 위에
     // 자리 한가운데에 (밝게 비추는 원이 정확히 몬스터를 감싸게)
     final guide = c.guideMapTarget?.id == spawn.id;
-    // 묶음 31: 먼 눈을 쓰는 동안 희귀·전설 몬스터는 크게, 맨 위에, 멀리서도
+    // 먼 눈을 쓰는 동안 희귀·전설 몬스터는 크게, 맨 위에, 멀리서도
     final spotted = c.spotsSpecial(spawn);
     // 기본 40 → 60 (1.5배). 희귀 이상 수식어는 조금 더 크게
     final base = guide
@@ -682,7 +682,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
           : const NOverlayImage.fromAssetImage('assets/images/map_monster.webp'),
       anchor: guide ? const NPoint(0.5, 0.5) : const NPoint(0.5, 1),
       size: Size(base, base),
-      // 11-11 #91: 수식어 이름표가 지도 장소 이름과 겹치면 지도 이름을 비킨다
+      // 수식어 이름표가 지도 장소 이름과 겹치면 지도 이름을 비킨다
       isHideCollidedSymbols: spawn.modifiers.isNotEmpty,
       caption: spawn.modifiers.isEmpty
           ? null
@@ -699,7 +699,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
       });
     if (guide) m.setGlobalZIndex(260000);
     if (spotted && !guide) m.setGlobalZIndex(250000);
-    // 11-11 #80: 지도를 축소하면 먼 몬스터는 숨기고 가까운 몬스터 위주로
+    // 지도를 축소하면 먼 몬스터는 숨기고 가까운 몬스터 위주로
     if (me != null && !spotted) {
       final d = spawn.point.distanceTo(me);
       if (d > 1800) {
@@ -713,7 +713,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
   }
 
   NMarker _harvest(AppController c, HarvestSpot h) {
-    // 묶음 33 #199: 안내 중인 꽃은 크게, 맨 위에, 자리 한가운데에 (빛나는 원이 정확히 감싸게)
+    // 안내 중인 꽃은 크게, 맨 위에, 자리 한가운데에 (빛나는 원이 정확히 감싸게)
     final guide = c.guideMapTarget?.id == h.id;
     final base = guide ? 64.0 : 42.0; // 30 → 42 (몬스터와 같은 비율)
     final m = NMarker(
@@ -721,7 +721,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
       position: _ll(h.point),
       anchor: guide ? const NPoint(0.5, 0.5) : const NPoint(0.5, 1),
       icon: NOverlayImage.fromAssetImage(switch (c.regionOfSpot(h)) {
-        // 묶음 58: 등불 켠 지역 재료는 그 재료 그림
+        // 등불 켠 지역 재료는 그 재료 그림
         final r? => 'assets/images/mat_${r.mapMat.name}.webp',
         null => c.isTreasure(h) ? 'assets/images/map_treasure.webp' : h.info.mapAsset,
       }),
@@ -773,7 +773,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
     }
   }
 
-  // ───────────── 가려진 몬스터 표시 (11-11 #43)
+  // ───────────── 가려진 몬스터 표시
 
   List<_EdgeMark> _edges = const [];
   Size _size = Size.zero;
@@ -800,7 +800,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
         if (safe.contains(p)) continue;
         var at = Offset(p.dx.clamp(safe.left, safe.right),
             p.dy.clamp(safe.top, safe.bottom));
-        // 11-11 #91: NAVER 로고·축척·내 위치 버튼 자리(왼쪽 아래)는 비킨다
+        // NAVER 로고·축척·내 위치 버튼 자리(왼쪽 아래)는 비킨다
         final ui = _mapUiZone();
         if (ui.contains(at)) {
           at = at.dy >= safe.bottom - 1
@@ -848,7 +848,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
               initialCameraPosition:
                   NCameraPosition(target: _ll(center), zoom: 15),
               locationButtonEnable: true,
-              // 11-11 #77: 내 위치 버튼·NAVER 로고·축척이 위아래 띠·카드에
+              // 내 위치 버튼·NAVER 로고·축척이 위아래 띠·카드에
               // 가려지지 않게, 가려지는 높이만큼 지도 여백을 둔다
               contentPadding: EdgeInsets.only(
                   top: widget.safeTop, bottom: widget.safeBottom),

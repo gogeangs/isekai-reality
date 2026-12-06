@@ -30,37 +30,36 @@ enum EquipBase {
   boots,
   fangNecklace,
   wardenCharm,
-  // 11-11 #31
   hornDagger,
   boarArmor,
   rabbitBoots,
   tuskNecklace,
-  // 11-11 #82 보스 장비 6세트 (무기·머리·몸·장갑·신발·장신구)
+  // 보스 장비 6세트 (무기·머리·몸·장갑·신발·장신구)
   wardenWeapon, wardenHead, wardenBody, wardenHands, wardenFeet, wardenAcc,
   flameWeapon, flameHead, flameBody, flameHands, flameFeet, flameAcc,
   frostWeapon, frostHead, frostBody, frostHands, frostFeet, frostAcc,
   groveWeapon, groveHead, groveBody, groveHands, groveFeet, groveAcc,
   nightWeapon, nightHead, nightBody, nightHands, nightFeet, nightAcc,
   stormWeapon, stormHead, stormBody, stormHands, stormFeet, stormAcc,
-  // 묶음 19 첫 무기 5종: 검·도끼·창 기본형 (단검·지팡이와 함께)
+  // 첫 무기 5종: 검·도끼·창 기본형 (단검·지팡이와 함께)
   ironSword, woodAxe, ironSpear,
-  // 묶음 34 2막: 「잿빛 왕의 유품」 (분신·본체를 처음 쓰러뜨리면)
+  // 2막: 「잿빛 왕의 유품」 (분신·본체를 처음 쓰러뜨리면)
   ashWeapon, ashCrown, ashBody, ashHands, ashFeet, ashAcc,
-  // 묶음 50 #146: 「하이랜드 수호 기사」 (대장간 보스 장비 탭, 하늘 재료)
+  // 「하이랜드 수호 기사」 (대장간 보스 장비 탭, 하늘 재료)
   skyWeapon, skyHead, skyBody, skyHands, skyFeet, skyAcc,
-  // 묶음 42 #226: 마을 사람 4번째 부탁의 특별 보상 (대장간에서 만들 수 없다)
+  // 마을 사람 4번째 부탁의 특별 보상 (대장간에서 만들 수 없다)
   martaScarf, seraBadge, garenBand,
-  // 묶음 51 #242: 리안의 배낭 매듭 (걸을 때 기력이 조금 더 빨리 참)
+  // 리안의 배낭 매듭 (걸을 때 기력이 조금 더 빨리 참)
   lianKnot,
-  // 묶음 52 #243: 3막 지역 1 「발드린 문지기」 (저쪽 몬스터가 떨어뜨림, 만들 수 없음)
+  // 3막 지역 1 「발드린 문지기」 (저쪽 몬스터가 떨어뜨림, 만들 수 없음)
   baldrinWeapon, baldrinHead, baldrinBody, baldrinHands, baldrinFeet, baldrinAcc,
-  // 묶음 53 #243: 지역 1 이름 있는 장비 셋 · 지역 무기 「관문의 빛 창」
+  // 지역 1 이름 있는 장비 셋 · 지역 무기 「관문의 빛 창」
   uniqVolkHelm, uniqTeoSpear, uniqWindPendant, baldrinSpear,
-  // 묶음 56 #236: 파티 보스 세트 「동행」 (보스 재료로 대장간에서)
+  // 파티 보스 세트 「동행」 (보스 재료로 대장간에서)
   partyWeapon, partyHead, partyBody, partyHands, partyFeet, partyAcc,
-  // 묶음 57 #249: 플레이어 무기 「활」 (Lv.15부터 대장간 「만들기」에서만, 묶음 69 #299)
+  // 플레이어 무기 「활」 (Lv.15부터 대장간 「만들기」에서만)
   bow,
-  // 묶음 57 #243: 3막 지역 2~5 일반 장비 6부위 · 이름 있는 장비 3 · 지역 무기
+  // 3막 지역 2~5 일반 장비 6부위 · 이름 있는 장비 3 · 지역 무기
   seleniaWeapon, seleniaHead, seleniaBody, seleniaHands, seleniaFeet, seleniaAcc,
   uniqGrumHammer, uniqBlackLantern, uniqStardustBoots, seleniaAxe,
   elowinWeapon, elowinHead, elowinBody, elowinHands, elowinFeet, elowinAcc,
@@ -69,13 +68,13 @@ enum EquipBase {
   uniqLucyFlower, uniqKingCloak, uniqMoonFang, morvalSword,
   aurelWeapon, aurelHead, aurelBody, aurelHands, aurelFeet, aurelAcc,
   uniqTeoCloak, uniqNaomiStaff, uniqPhoenixCharm, aurelBow,
-  // 묶음 59 #246: 길드 상점 「등불 수호단」 6부위
+  // 길드 상점 「등불 수호단」 6부위
   lanternWeapon, lanternHead, lanternBody, lanternHands, lanternFeet, lanternAcc,
-  // 묶음 77 #337: 인간형 몬스터 전용 장비 13종 (지도 Lv.11 단계부터, 만들 수 없음)
+  // 인간형 몬스터 전용 장비 13종 (지도 Lv.11 단계부터, 만들 수 없음)
   monGoblinDagger, monKoboldHelm, monOrcAxe, monLizardNecklace, monSkeletonBoots, monOgreBracers,
   monArmorChest, monDoppelHood, monClockSpear, monCentaurBow, monNagaBangle, monDullahanCloak,
   monDeathSword,
-  // 묶음 99 #512: 누구나 만드는 단계 장비 (은 · 흑철 · 미스릴, 부위 5 + 무기 6)
+  // 누구나 만드는 단계 장비 (은 · 흑철 · 미스릴, 부위 5 + 무기 6)
   silverHead, silverBody, silverHands, silverFeet, silverAcc,
   silverSword, silverAxe, silverSpear, silverDagger, silverStaff, silverBow,
   darkironHead, darkironBody, darkironHands, darkironFeet, darkironAcc,
@@ -119,7 +118,7 @@ class EquipBaseInfo {
   final Map<MaterialId, int> recipe;
   final int manaStones;
 
-  /// 묶음 99 #512: 만들 때 금화 (단계 장비)
+  /// 만들 때 금화 (단계 장비)
   final int gold;
 
   /// 기본 능력 (흰색 +0 기준, 비율): 공격 +, 받는 피해 -, 최대 HP +
@@ -177,20 +176,20 @@ class GearBonus {
     this.ex = const {},
   });
 
-  /// 묶음 99 #513: 새 추가 능력 합 (열쇠 → 값, 망가진 장비는 절반)
+  /// 새 추가 능력 합 (열쇠 → 값, 망가진 장비는 절반)
   final Map<String, int> ex;
   double exOf(String key) => (ex[key] ?? 0) / 100;
 
-  /// 보스 장비 세트 효과 (11-11 #82)
+  /// 보스 장비 세트 효과
   final SetBonus sets;
 
-  /// 무기의 공격 속성 (11-11 #63)
+  /// 무기의 공격 속성
   final Element? attackElement;
 
   /// 방어구·장신구의 방어 속성
   final Set<Element> guardElements;
 
-  /// 속성 강화 단계 (11-11 #74, 숨김)
+  /// 속성 강화 단계 (숨김)
   final int attackLevel;
   final Map<Element, int> guardLevels;
 
@@ -209,7 +208,7 @@ class GearBonus {
 
   static const none = GearBonus();
 
-  /// 묶음 86 #425: 최대 HP만 더 (공용 스킬 「튼튼한 몸」)
+  /// 최대 HP만 더 (공용 스킬 「튼튼한 몸」)
   GearBonus withMaxHp(double more) => more == 0
       ? this
       : GearBonus(
@@ -258,7 +257,7 @@ class EquipmentRules {
       job: '현자',
       asset: 'equip_staff',
     ),
-    // 묶음 19 첫 무기: 장비 아이콘이 오기 전에는 전투용 무기 그림으로
+    // 첫 무기: 장비 아이콘이 오기 전에는 전투용 무기 그림으로
     EquipBaseInfo(
       id: EquipBase.ironSword,
       name: '철 검',
@@ -294,7 +293,7 @@ class EquipmentRules {
       job: '기사',
       asset: 'equip_spear',
     ),
-    // 묶음 57 #249: 기본 활 (Lv.15부터)
+    // 기본 활 (Lv.15부터)
     EquipBaseInfo(
       id: EquipBase.bow,
       name: '사냥 활',
@@ -406,7 +405,7 @@ class EquipmentRules {
 
   static EquipBaseInfo info(EquipBase id) => _byId[id]!;
 
-  /// 묶음 57: 활은 Lv.15부터 대장간에 보임
+  /// 활은 Lv.15부터 대장간에 보임
   static const int bowLevel = 15;
   static bool shownAt(EquipBase b, int level) => b != EquipBase.bow || level >= bowLevel;
 
@@ -422,7 +421,7 @@ class EquipmentRules {
     for (final e in TierGearRules.infos) e.id: e,
   };
 
-  /// 마을 사람 특별 보상 장비 (묶음 42 #226, 만들 수 없다)
+  /// 마을 사람 특별 보상 장비 (만들 수 없다)
   static const List<EquipBaseInfo> npcGear = [
     EquipBaseInfo(
       id: EquipBase.martaScarf,
@@ -441,7 +440,7 @@ class EquipmentRules {
       reduce: 0.03,
       asset: 'equip_seraBadge',
     ),
-    // 묶음 43 #228: 가렌의 훈련 완장 (공격 조금)
+    // 가렌의 훈련 완장 (공격 조금)
     EquipBaseInfo(
       id: EquipBase.garenBand,
       name: '가렌의 훈련 완장',
@@ -450,7 +449,7 @@ class EquipmentRules {
       attack: 0.05,
       asset: 'equip_garenBand',
     ),
-    // 묶음 51 #242: 리안의 배낭 매듭 (효과는 걸을 때 기력, 숨은 값)
+    // 리안의 배낭 매듭 (효과는 걸을 때 기력, 숨은 값)
     EquipBaseInfo(
       id: EquipBase.lianKnot,
       name: '리안의 배낭 매듭',
@@ -461,7 +460,7 @@ class EquipmentRules {
     ),
   ];
 
-  /// 보스 장비인지 (11-11 #82)
+  /// 보스 장비인지
   static bool isBossGear(EquipBase id) => BossGearRules.setOf(id) != null;
 
   static EquipBase? baseByName(String name) {
@@ -510,7 +509,7 @@ class EquipmentRules {
 
   /// 등급 확률 (흰·초록·파랑·보라·주황, %). 귀한 재료를 넣으면 좋아진다.
   /// 제작 숙련도: 제작 10번마다 파랑 +1%p (최대 +10%p, 흰색에서 뺀다).
-  /// [bonus] 가 있으면 그 값(%p)을 파랑에 더한다 (묶음 27 #176: 그 장비 종류의 대장일 숙련도).
+  /// [bonus] 가 있으면 그 값(%p)을 파랑에 더한다 (그 장비 종류의 대장일 숙련도).
   /// 없으면 예전 규칙(만든 장비 10개마다 +1%p)
   static List<double> gradeChances(
       {required bool rare, int crafts = 0, double? bonus}) {
@@ -537,8 +536,8 @@ class EquipmentRules {
   }
 
   /// 추가 능력: 초록 1개(+1~2), 파랑 1~2개(+1~3), 보라 2개(+2~3), 주황 3개(+2~4).
-  /// 힘·민첩·지능·체력·행운 중에서 무작위 (11-11 #50).
-  /// 묶음 99 #513: 막 · 몬스터를 알면 새 능력 표 ([ExtraRules.roll]). [legacy] 면 예전 5능력만
+  /// 힘·민첩·지능·체력·행운 중에서 무작위 .
+  /// 막 · 몬스터를 알면 새 능력 표 ([ExtraRules.roll]). [legacy] 면 예전 5능력만
   static Map<String, int> rollExtras(EquipGrade g, math.Random rng, {int act = 1, MonsterId? monster, bool legacy = false}) {
     if (!legacy) return ExtraRules.roll(g, rng, act: act, monster: monster);
     final (count, lo, hi) = switch (g) {
@@ -561,7 +560,7 @@ class EquipmentRules {
   /// 예전 키(지력 wisdom → 지능, 정신 spirit → 행운)도 읽는다
   static String statName(String key) => StatKindInfo.parse(key)?.label ?? ExtraRules.info(key)?.label ?? key;
 
-  /// 묶음 99 #513: 추가 능력 한 줄 (「치명 +6%」 · 「힘 +3」)
+  /// 추가 능력 한 줄 (「치명 +6%」 · 「힘 +3」)
   static String extraLine(String key, int v) => ExtraRules.label(key, v);
 
   // ───────────────────────── 강화
@@ -587,10 +586,10 @@ class EquipmentRules {
   static ({int manaStones, int gold}) enhanceCost(int to) =>
       (manaStones: to, gold: 20 * to);
 
-  // ───────────── 묶음 82 #395: 강화 재료 (부위 · 등급마다)
+  // ───────────── 강화 재료 (부위 · 등급마다)
 
   /// 부위별 가공 재료 (무기 철 주괴 · 방어구 무두질한 가죽 · 장신구 빛바랜 룬석)
-  /// 묶음 97 #489: 무기 강화 주괴는 등급(흰 · 초록 철 · 파랑 은 · 보라 흑철 · 주황 미스릴)에 맞게,
+  /// 무기 강화 주괴는 등급(흰 · 초록 철 · 파랑 은 · 보라 흑철 · 주황 미스릴)에 맞게
   /// 단 지금 막에서 캘 수 있는 광석까지만 ([act] 1~4)
   static MaterialId weaponIngot(EquipGrade g, int act) {
     final tier = switch (g) {
@@ -669,7 +668,7 @@ class EquipmentRules {
         _ => null,
       };
 
-  /// 묶음 66: +8 · +9 · +10 으로 올릴 때 마석 · 금화에 더해 영지 특산물 1 · 2 · 3개
+  /// +8 · +9 · +10 으로 올릴 때 마석 · 금화에 더해 영지 특산물 1 · 2 · 3개
   /// (무기 용암석 · 방어구 청동 광석 · 장신구 안개 결정). 실패하면 마석처럼 사라짐
   static ({MaterialId mat, int n})? enhanceSpecial(EquipSlot slot, int to) {
     if (to < 8) return null;
@@ -695,7 +694,7 @@ class EquipmentRules {
   }
 
   /// 분해하면 돌려받는 것: 넣은 재료의 절반(내림)과 마석 1, 강화에 쓴 마석의 절반
-  /// 묶음 82 #395: 강화에 쓴 가공 재료 · 귀한 재료도 절반(내림)
+  /// 강화에 쓴 가공 재료 · 귀한 재료도 절반(내림)
   static ({int manaStones, Map<MaterialId, int> materials}) salvage(
       EquipItem item) {
     final mats = <MaterialId, int>{};
@@ -710,7 +709,7 @@ class EquipmentRules {
 
   // ───────────────────────── 능력
 
-  /// 속성 부여 (11-11 #63): 빛나는 속성 코어 1개 + 금화 100
+  /// 속성 부여: 빛나는 속성 코어 1개 + 금화 100 (#63)
   static const int imbueGold = 100;
 
   static MaterialId imbueCore(Element e) => switch (e) {
@@ -773,7 +772,7 @@ class EquipmentRules {
         }
       });
     }
-    // 묶음 99 #513: 공격 % · 방어 % · 최대 HP % · 치명 · 피하기 · 선공은 바로 더함
+    // 공격 % · 방어 % · 최대 HP % · 치명 · 피하기 · 선공은 바로 더함
     double r(String k) => (ex[k] ?? 0) / 100;
     return GearBonus(
       attack: atk + r(ExtraRules.atk),
@@ -794,7 +793,7 @@ class EquipmentRules {
   }
 
   /// 장비 하나의 능력 글 (예: '공격 +9.2%')
-  /// 장비 하나의 스탯 (11-11 묶음 13 A4: 스탯별로 보여 준다)
+  /// 장비 하나의 스탯 (11-11 A4: 스탯별로 보여 준다)
   static Map<StatKind, int> itemStats(EquipItem item) {
     final out = <StatKind, int>{};
     for (final e in item.extras.entries) {
@@ -804,13 +803,13 @@ class EquipmentRules {
     return out;
   }
 
-  /// 묶음 40 #221: 새로 만들 장비(흰색 +0)와 지금 그 부위에 입은 장비의 비교 한 줄.
+  /// 새로 만들 장비(흰색 +0)와 지금 그 부위에 입은 장비의 비교 한 줄.
   /// 좋아지면 (true, '공격 +2%'), 나빠지면 (false, '공격 -1%'). 입은 게 없으면 빈 목록.
-  /// 묶음 81 #377: 가방 장비 비교와 한 곳 ([compareItems])
+  /// 가방 장비 비교와 한 곳 ([compareItems])
   static List<(bool, String)> compareWith(EquipBase base, EquipItem worn) =>
       _compare(info(base), gradeMultiplier(EquipGrade.white), const {}, null, 0, worn);
 
-  /// 묶음 81 #377: 가방 장비와 같은 부위에 입은 장비 — 등급 · 강화 · 내구도 · 속성 · 특성(추가 능력치)까지
+  /// 가방 장비와 같은 부위에 입은 장비 — 등급 · 강화 · 내구도 · 속성 · 특성(추가 능력치)까지
   static List<(bool, String)> compareItems(EquipItem item, EquipItem worn) =>
       _compare(info(item.base), power(item), item.extras, item.element, item.elementLevel, worn);
 
@@ -895,5 +894,5 @@ class EquipmentRules {
   }
 }
 
-/// 묶음 81 #377: 가방 장비 칸 비교 표시
+/// 가방 장비 칸 비교 표시
 enum CompareMark { up, down, mix, fresh }

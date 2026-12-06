@@ -145,7 +145,7 @@ void main() {
     });
 
     test('생활 스킬 아이콘 30장이 모두 있음', () {
-      expect(SkillArt.lifeArt.length, 30);
+      expect(SkillArt.lifeArt.length, 26); // 묶음 102 #530: 감정 · 길 찾기 등 지움
       for (final s in SkillArt.lifeArt) {
         expect(File('assets/images/skill_${s.name}.webp').existsSync(), isTrue, reason: s.name);
       }

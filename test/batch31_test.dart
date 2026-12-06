@@ -101,8 +101,9 @@ void main() {
 
   group('#197 숙련 스킬', () {
     test('8 × 4 = 32 (패시브 24 · 액티브 8), 숫자 없음', () {
-      expect(JobRules.masterySkills, hasLength(32));
-      expect(JobRules.masterySkills.where((x) => x.active), hasLength(8));
+      // 묶음 102 #530: 감정 숙련을 지워 7 × 4
+      expect(JobRules.masterySkills, hasLength(28));
+      expect(JobRules.masterySkills.where((x) => x.active), hasLength(7));
       for (final x in JobRules.masterySkills) {
         expect(x.active, x.stage == MasteryStage.expert, reason: x.name);
         expect(RegExp(r'[0-9%×]').hasMatch(x.text), isFalse, reason: x.name);

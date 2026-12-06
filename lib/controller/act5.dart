@@ -558,8 +558,11 @@ extension Act5Ops on AppController {
   String? erbardFightKind(EstateInfo e) {
     final v = erbard;
     final o = v.owners[e.id];
-    // 묶음 102 #531: 공성전이 닫혀 있으면 모두 혼자 길 — 빈 영지 야생 수비대만
-    if (!v.open) return _soloErbard.owners[e.id] == null && !e.royal ? 'wild' : null;
+    // 묶음 102 #531: 공성전이 닫혀 있으면 첫 편 3장을 끝내는 혼자 길 — 빈 영지 야생 수비대만
+    if (!v.open) {
+      final ch3 = _act5.chapter >= 2 && !_act5.done; // 2장(야생 다섯 자리) · 3장(세 번)
+      return ch3 && _soloErbard.owners[e.id] == null && !e.royal ? 'wild' : null;
+    }
     if (o == null) return e.royal ? null : 'wild';
     if (!erbardGuild || !v.active) return null;
     if (o.kind == 'mine' || o.kind == 'ally') return null;

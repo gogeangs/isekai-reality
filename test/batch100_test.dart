@@ -134,16 +134,16 @@ void main() {
   });
 
   group('#522 · #524 직업 그림', () {
-    test('숨은 8직업은 자기 그림 · 주 능력치는 예전 짝 그대로', () {
+    test('숨은 직업은 자기 그림 · 주 능력치는 예전 짝 그대로', () {
       for (final j in JobRules.hiddenArtJobs) {
         expect(JobRules.heroArtJob(j), j);
       }
       // 주 능력치 표는 그대로 (묶음 77 #341)
       const was = {
         JobId.adventurer: StatKind.strength, JobId.allCrafter: StatKind.strength,
-        JobId.gateHeir: StatKind.vitality, JobId.pilgrim: StatKind.vitality,
-        JobId.explorer: StatKind.agility, JobId.ashHunter: StatKind.agility,
-        JobId.archaeologist: StatKind.intellect, JobId.nightWalker: StatKind.luck,
+        JobId.gateHeir: StatKind.vitality,
+        JobId.ashHunter: StatKind.agility,
+        JobId.nightWalker: StatKind.luck,
       };
       was.forEach((j, s) => expect(JobRules.mainStat(j), s, reason: j.name));
       expect(JobRules.heroArtJob(JobId.hunter), JobId.archer, reason: '그 밖 히든은 그대로');
@@ -152,7 +152,6 @@ void main() {
     test('승리 그림: 직업이 있으면 그 직업, 각성 전엔 성별', () {
       expect(victoryHeroAsset(HeroLook.female), 'assets/images/hero_victory_female.webp');
       expect(victoryHeroAsset(HeroLook.male, job: 'gateHeir'), 'assets/images/hero_victory_gateHeir_male.webp');
-      expect(JobRules.heroArtJob(JobId.appraiser), JobId.appraiser);
     });
   });
 

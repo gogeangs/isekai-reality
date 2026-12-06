@@ -17,6 +17,7 @@ import '../pets/pet_art.dart';
 import '../../data/storage/record_store.dart' show HeroLook;
 import 'battle_view.dart';
 import '../act2/ash_battle_screen.dart' show AshBattleScreen;
+import '../../data/sound/bgm.dart';
 import 'hero_rig.dart';
 
 enum _Stage { entry, battle, result }
@@ -50,12 +51,14 @@ class _DungeonScreenState extends State<DungeonScreen> {
   @override
   void initState() {
     super.initState();
+    Bgm.instance.push(this, BgmTrack.battle); // 묶음 102 #532
     widget.controller.holdNoticesWhile(true);
   }
 
   @override
   void dispose() {
     widget.controller.holdNoticesWhile(false);
+    Bgm.instance.pop(this); // 묶음 102 #532
     super.dispose();
   }
 

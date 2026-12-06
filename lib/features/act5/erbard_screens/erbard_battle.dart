@@ -8,6 +8,7 @@ class ErbardBattleScreen extends StatefulWidget {
     required this.battle,
     required this.estate,
     this.hunt = false,
+    this.chron = false,
     this.tickInterval = const Duration(milliseconds: 900),
   });
 
@@ -15,6 +16,9 @@ class ErbardBattleScreen extends StatefulWidget {
   final Battle battle;
   final EstateInfo estate;
   final bool hunt;
+
+  /// 묶음 102 #531: 에르바르드 연대기 싸움 (공성권 없이 · 자리 이름)
+  final bool chron;
   final Duration tickInterval;
 
   @override
@@ -30,12 +34,15 @@ class _ErbardBattleScreenState extends State<ErbardBattleScreen> {
   @override
   void initState() {
     super.initState();
+    // 묶음 102 #532: 공성전(공성권) 싸움은 보스 곡, 사냥 · 연대기는 전투 곡 (보스 몬스터면 전투 화면이 보스 곡)
+    Bgm.instance.push(this, widget.hunt || widget.chron ? BgmTrack.battle : BgmTrack.boss);
     c.holdNoticesWhile(true);
   }
 
   @override
   void dispose() {
     c.holdNoticesWhile(false);
+    Bgm.instance.pop(this); // 묶음 102 #532
     super.dispose();
   }
 
@@ -50,6 +57,9 @@ class _ErbardBattleScreenState extends State<ErbardBattleScreen> {
       for (final line in c.takeAllyBroken()) {
         showTopNoticeQueued(context, line, icon: Icons.build_rounded);
       }
+    } else if (widget.chron) {
+      final r = await c.finishChronFight(widget.battle);
+      if (mounted) setState(() => _r = r);
     } else {
       final r = await c.finishErbardFight(widget.battle);
       if (mounted) setState(() => _r = r);
@@ -133,7 +143,9 @@ class _ErbardBattleScreenState extends State<ErbardBattleScreen> {
         else ...[
           Text(
               won
-                  ? (r?.captured ?? false)
+                  ? widget.chron
+                      ? ((r?.full ?? false) ? '모두 깼어요!' : '한 자리를 깼어요')
+                      : (r?.captured ?? false)
                       ? '다섯 자리를 모두 깼어요! 우리 길드 깃발을 꽂았어요'
                       : (r?.full ?? false)
                           ? '다섯 자리를 모두 깼어요!'
@@ -146,7 +158,7 @@ class _ErbardBattleScreenState extends State<ErbardBattleScreen> {
           const SizedBox(height: 6),
           for (final l in [...?r?.lines, ...?h?.lines, if (h != null && h.won) '경험치 ${comma(h.exp)} · 금화 ${comma(h.gold)}'])
             KText(l, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.text, fontSize: 13.5)),
-          if (!widget.hunt) ...[
+          if (!widget.hunt && !widget.chron) ...[
             const SizedBox(height: 6),
             Text('남은 공성권 ${c.siegeTickets}장', style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
           ],

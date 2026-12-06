@@ -17,56 +17,13 @@ extension HarvestOps on AppController {
     // 묶음 28 #181: 막 열린 채집 자리 하나는 그날 내 가까이에 (안내 자리)
     final spots = _baseHarvestSpots();
     final guides = _guideHarvestSpots();
-    final path = [..._pathFindSpots(), ..._skySpots(), ..._breadSpots(), ..._regionMatSpots()];
+    final path = [..._skySpots(), ..._breadSpots(), ..._regionMatSpots()];
     if (guides.isEmpty && path.isEmpty) return spots;
     return [...path, ...guides, ...spots];
   }
 
-  /// 길 찾기(탐험가): 쓴 자리 둘레 150~400m에 나에게만 보이는 채집 자리 하나와 보물 상자 하나
-  List<HarvestSpot> _pathFindSpots() {
-    if (!skillTimedOn(JobSkill.pathFind)) return const [];
-    final m = _jobs.marks;
-    final lat = m['pathFindLat'], lng = m['pathFindLng'];
-    final until = _jobs.timed[JobSkill.pathFind.name];
-    if (lat == null || lng == null || until == null) return const [];
-    final key = until.millisecondsSinceEpoch;
-    final rng = math.Random(key);
-    final from = GeoPoint(lat / 1e6, lng / 1e6);
-    GeoPoint around() {
-      final d = 150 + rng.nextDouble() * 250;
-      final b = rng.nextDouble() * 2 * math.pi;
-      return GeoPoint(from.lat + d * math.cos(b) / 111320,
-          from.lng + d * math.sin(b) / (111320 * math.cos(from.lat * math.pi / 180)));
-    }
-
-    const kinds = [
-      HarvestKind.herb,
-      HarvestKind.ore,
-      HarvestKind.wood,
-      HarvestKind.flower,
-      HarvestKind.mushroom,
-      HarvestKind.gem,
-    ];
-    final open = [
-      for (final k in kinds)
-        if (_legacyGates || _harvestAll || player.level.level >= HarvestRules.openLevel(k))
-          k,
-    ];
-    final spotPoint = around(), chestPoint = around();
-    return [
-      if (open.isNotEmpty)
-        HarvestSpot(
-            id: 'pf-spot-$key',
-            kind: open[rng.nextInt(open.length)],
-            point: spotPoint),
-      if (m['pfChestOpened'] != key % 1000000000)
-        HarvestSpot(id: 'pf-chest-$key', kind: HarvestKind.relic, point: chestPoint),
-    ];
-  }
-
-  /// 길 찾기 보물 상자인지 (도구 없이 연다)
-  bool isTreasure(HarvestSpot s) =>
-      s.id.startsWith('pf-chest-') || _isSkyChest(s) || _isRegionMat(s);
+  /// 보물 상자인지 (도구 없이 연다) — 하늘 상자 · 지역 재료 (묶음 102 #530: 길 찾기 상자 지움)
+  bool isTreasure(HarvestSpot s) => _isSkyChest(s) || _isRegionMat(s);
 
   /// 방금 연 보물 상자의 금화
   int get lastTreasureGold => _lastTreasureGold;
@@ -82,31 +39,7 @@ extension HarvestOps on AppController {
         if (_isSkyChest(s)) return _openSky(s);
         // 묶음 58: 등불 켠 지역 재료
         if (_isRegionMat(s)) return _openRegionMat(s);
-        final key = int.tryParse(s.id.substring('pf-chest-'.length));
-        if (key == null || _jobs.marks['pfChestOpened'] == key % 1000000000) {
-          return null;
-        }
-        final gold = 50 + _random.nextInt(101);
-        const pool = [
-          MaterialId.herb,
-          MaterialId.butterflyDust,
-          MaterialId.waterJelly,
-          MaterialId.essence,
-          MaterialId.roughGem,
-        ];
-        final mats = <MaterialId, int>{};
-        for (var i = 0; i < 2; i++) {
-          final k = pool[_random.nextInt(pool.length)];
-          mats[k] = (mats[k] ?? 0) + 1;
-        }
-        // 묶음 97 #488: 보물 상자 → 행운의 손 조각
-        _addDrop(mats, MaterialId.shardLuckyHand, BookDropRules.chestLucky);
-        await _grant(gold, 0, mats);
-        await _saveJobs(_jobs.copyWith(
-            marks: {..._jobs.marks, 'pfChestOpened': key % 1000000000}));
-        _lastTreasureGold = gold;
-        _notify();
-        return mats;
+        return null;
       });
 
   /// 새로 열린 채집 자리를 그날 가까이(50~150m)에 하나씩 (#179처럼 그날 고정)
@@ -137,7 +70,7 @@ extension HarvestOps on AppController {
     final night = HarvestRules.isNight(_clock());
     final key = '${(center.lat * 1000).round()}_${(center.lng * 1000).round()}'
         '${lure ? 'L' : ''}${night ? 'N' : ''}${lands == null ? '' : 'P'}'
-        'r${harvestMapRadius.round()}a${jobTrait(JobId.archaeologist)}'
+        'r${harvestMapRadius.round()}'
         '${_legacyGates ? '' : 'v${player.level.level}${_harvestTutorial ? 'T' : ''}'}';
     if (key != _spotsKey) {
       _spotsKey = key;
@@ -169,22 +102,6 @@ extension HarvestOps on AppController {
                 for (final x in _spotsCache)
                   if (_harvestAll || lv >= HarvestRules.openLevel(x.kind)) x,
               ];
-      }
-      // 묶음 31: 고고학자 옛 길 아는 자 → 꽃·버섯 자리 몇 곳이 고대 유물 자리로 (숨김)
-      final at = jobTrait(JobId.archaeologist);
-      if (at > 0 &&
-          (_legacyGates ||
-              _harvestAll ||
-              player.level.level >= HarvestRules.openLevel(HarvestKind.relic))) {
-        _spotsCache = [
-          for (final x in _spotsCache)
-            (x.kind == HarvestKind.flower || x.kind == HarvestKind.mushroom) &&
-                    (x.id.codeUnits.fold<int>(7, (a, b) => (a * 31 + b) & 0xffff) %
-                            100) <
-                        (100 * 0.25 * JobRules.archaeologistRelic * at)
-                ? HarvestSpot(id: x.id, kind: HarvestKind.relic, point: x.point)
-                : x,
-        ];
       }
     }
     return _spotsCache;
@@ -390,28 +307,12 @@ extension HarvestOps on AppController {
     // 묶음 30·31: 풍요의 손길 → 이번 채집 두 배 / 발굴 → 귀한 유물 재료 꼭 /
     // 보석 세공사 → 보석을 가끔 하나 더 / 뿌리째 캐기 → 남은 횟수를 쓰지 않음 (숨김)
     if (mats.isNotEmpty) {
-      if (relic) {
-        if (await _consumeSkill(JobSkill.excavate)) {
-          final r = HarvestRules.info(s.kind).rare;
-          mats[r] = math.max(1, mats[r] ?? 0);
-        }
-      } else if (await _consumeSkill(JobSkill.bountyTouch)) {
+      // 묶음 102 #530: 발굴(고고학자) 지움 — 유물 자리는 풍요의 손길을 받지 않음 (그대로)
+      if (!relic && await _consumeSkill(JobSkill.bountyTouch)) {
         for (final k in [...mats.keys]) {
           mats[k] = mats[k]! * 2;
         }
       }
-      final gems = [
-        for (final k in mats.keys)
-          if (k.name.startsWith('gem') || k == MaterialId.roughGem) k,
-      ];
-      if (gems.isNotEmpty && _jobRoll(JobId.jeweler, JobRules.jewelerGem)) {
-        mats[gems.first] = mats[gems.first]! + 1;
-      }
-    }
-    // 길 찾기 자리: 귀한 재료가 꼭
-    if (s.id.startsWith('pf-spot-') && mats.isNotEmpty) {
-      final r = HarvestRules.info(s.kind).rare;
-      mats[r] = math.max(1, mats[r] ?? 0);
     }
     // 묶음 48 #230: 약초밭이 열린 뒤 약초·꽃·버섯 채집에서 가끔 그 자리의 씨앗
     // 묶음 54: 버섯 수프 → 그날 채집할 때 가끔 하나 더 (숨김)
@@ -441,25 +342,7 @@ extension HarvestOps on AppController {
     }
         var seed = mats.isNotEmpty ? _rollGatherSeed(s.kind) : null;
     if (seed != null) mats[seed] = (mats[seed] ?? 0) + 1;
-    // 묶음 85 #416: 돋보기를 끄면 감정에서만 나오던 것(감정 재료 · 빛나는 씨앗 · 쪽지)을 채집에서 같은 확률로
-    // (감정 보상처럼 하루 [LensRules.rewardedPerDay] 번까지)
-    var lensNote = false;
-    if (!LensRules.lensOn && mats.isNotEmpty) {
-      final today = await _todayRecord();
-      final used = today.counters[LensRules.movedCounter] ?? 0;
-      if (used < LensRules.rewardedPerDay) {
-        MaterialId? extra;
-        if (_random.nextDouble() < LensRules.materialChance) {
-          extra = LensRules.all[_random.nextInt(LensRules.all.length)].material;
-        } else if (seed == null && gardenOpen && _random.nextDouble() < GardenRules.appraiseGlow) {
-          extra = MaterialId.glowSeed;
-          seed = extra;
-        }
-        if (extra != null) mats[extra] = (mats[extra] ?? 0) + 1;
-        lensNote = _random.nextDouble() < LensRules.noteChance;
-        await _save(today.copyWith(counters: DailyRecord.addCounts(today.counters, {LensRules.movedCounter: 1})));
-      }
-    }
+    // 묶음 102 #530: 감정을 지우며 채집에 옮겨 두었던 감정 보상(종족 재료 · 빛나는 씨앗 · 쪽지)도 뺌
     final keepCharge = await _consumeSkill(JobSkill.rootPull);
     h = h.copyWith(
       spots: keepCharge
@@ -508,7 +391,6 @@ extension HarvestOps on AppController {
       await _npcTally(NpcTally.seedFound);
       await _seeSeeds([seed]);
     }
-    if (lensNote) await _maybeNote(1);
     await gainMastery(Mastery.harvest, MasteryRules.harvestOnce,
         details: [if (hk != null) MasteryRules.harvestKey(hk)]);
     if (relic) {

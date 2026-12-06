@@ -345,8 +345,9 @@ class BaldrinRules {
   /// 하루 한 번 여정 기력 조금
   static const int innEnergy = 30;
 
-  static const List<ShopItem> stall = [ShopItem.healSmall, ShopItem.manaSmall, ShopItem.herb];
-  static const List<ShopItem> stallMore = [ShopItem.heal, ShopItem.mana, ShopItem.purifyIncense];
+  /// 묶음 102 #534: 3막 노점에서는 기력 물약을 팔지 않음 (작은 회복 · 약초 → 회복 물약 · 성장의 향, 2×2)
+  static const List<ShopItem> stall = [ShopItem.healSmall, ShopItem.herb];
+  static const List<ShopItem> stallMore = [ShopItem.heal, ShopItem.purifyIncense];
 
   // ───────────── 이름 있는 장비 (고유) · 지역 무기 · 세트
 

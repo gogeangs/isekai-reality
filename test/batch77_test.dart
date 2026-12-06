@@ -95,20 +95,19 @@ void main() {
         expect(i.name.contains('짝'), isFalse, reason: i.name);
       }
       expect(JobPairRules.specials.any((p) => p.id == 'spellblade'), isTrue);
-      expect(JobPairRules.specials.any((p) => p.id == 'sage'), isTrue);
+      expect(JobPairRules.specials.any((p) => p.id == 'sage'), isFalse, reason: '묶음 102 #530');
     });
 
-    test('마검사 · 현자 스킬과 칭호 그림', () {
+    test('마검사 스킬과 칭호 그림 (묶음 102 #530: 현자 지움)', () {
       expect(JobRules.skill(JobSkill.spellbladeSlash).name, '마검 베기');
-      expect(JobRules.skill(JobSkill.sageStrike).name, '현자의 일섬');
-      for (final f in ['title_pair_spellblade', 'title_pair_sage', 'skill_spellbladeSlash', 'skill_sageStrike']) {
+      for (final f in ['title_pair_spellblade', 'skill_spellbladeSlash']) {
         expect(File('assets/images/$f.webp').existsSync(), isTrue, reason: f);
       }
     });
 
-    test('#347 장소 직업은 고르기 · 히든에 안 보임', () {
-      for (final id in ['peddler', 'pathfinder', 'ranger']) {
-        expect(JobPairRules.visibleSpecials.any((p) => p.id == id), isFalse, reason: id);
+    test('#347 장소 짝은 지움 (묶음 102 #530)', () {
+      for (final id in ['peddler', 'pathfinder', 'ranger', 'jeweler', 'sage']) {
+        expect(JobPairRules.specials.any((p) => p.id == id), isFalse, reason: id);
       }
     });
   });
@@ -118,7 +117,6 @@ void main() {
       for (final j in JobId.values) {
         expect(JobRules.mainStat(j), isNotNull, reason: j.name);
       }
-      expect(JobRules.mainStat(JobId.archaeologist), StatKind.intellect);
       expect(JobRules.mainStat(JobId.nightWalker), StatKind.luck);
     });
 
@@ -138,7 +136,7 @@ void main() {
 
   group('#342 · #348 그림', () {
     test('생산 직업은 자기 그림 (남녀 · 대기 · 공격)', () {
-      for (final j in [JobId.blacksmith, JobId.alchemist, JobId.herbalist, JobId.appraiser, JobId.merchant, JobId.tamer]) {
+      for (final j in [JobId.blacksmith, JobId.alchemist, JobId.herbalist, JobId.merchant, JobId.tamer]) {
         expect(JobRules.heroArtJob(j), j);
         for (final f in ['hero_${j.name}_male', 'hero_${j.name}_female', 'hero_${j.name}_attack_male', 'hero_${j.name}_attack_female']) {
           expect(File('assets/images/$f.webp').existsSync(), isTrue, reason: f);
@@ -147,7 +145,7 @@ void main() {
     });
 
     test('생활 스킬 아이콘 30장이 모두 있음', () {
-      expect(SkillArt.lifeArt.length, 30);
+      expect(SkillArt.lifeArt.length, 26); // 묶음 102 #530: 감정 · 길 찾기 등 지움
       for (final s in SkillArt.lifeArt) {
         expect(File('assets/images/skill_${s.name}.webp').existsSync(), isTrue, reason: s.name);
       }

@@ -147,6 +147,14 @@ Future<void> benchStarted(
 Future<void> _fly(OverlayState overlay, Widget icon, Rect from, Rect to) {
   final done = Completer<void>();
   late OverlayEntry entry;
+  var removed = false;
+  // 끝남 · 시간 넘김이 같은 프레임에 겹쳐도 한 번만 뗌
+  void drop() {
+    if (removed) return;
+    removed = true;
+    if (entry.mounted) entry.remove();
+  }
+
   entry = OverlayEntry(
     builder: (_) => IgnorePointer(
       child: _Flight(
@@ -154,16 +162,14 @@ Future<void> _fly(OverlayState overlay, Widget icon, Rect from, Rect to) {
         from: from,
         to: to,
         onEnd: () {
-          if (entry.mounted) entry.remove();
+          drop();
           if (!done.isCompleted) done.complete();
         },
       ),
     ),
   );
   overlay.insert(entry);
-  return done.future.timeout(const Duration(seconds: 2), onTimeout: () {
-    if (entry.mounted) entry.remove();
-  });
+  return done.future.timeout(const Duration(seconds: 2), onTimeout: drop);
 }
 
 class _Flight extends StatefulWidget {

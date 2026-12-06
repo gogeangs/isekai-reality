@@ -438,6 +438,9 @@ extension BattleOps on AppController {
       'vibrate': _vibrate,
       'shake': _shake,
       'sound': _sound,
+      'bgm': _bgm,
+      'bgmVol': _bgmVol,
+      'sfxVol': _sfxVol,
       'fast': _fastBattle,
       'poisonTip': _poisonTipSeen,
       'petCodex': _petCodexSeen,
@@ -468,7 +471,48 @@ extension BattleOps on AppController {
 
   Future<void> setSound(bool on) async {
     _sound = on;
+    _syncAudio();
     await _saveFeel();
+  }
+
+  // ───────────── 묶음 102 #532 배경음악 · 효과음 크기
+
+  bool get bgmOn => _bgm;
+  double get bgmVolume => _bgmVol;
+  double get sfxVolume => _sfxVol;
+
+  Future<void> setBgm(bool on) async {
+    _bgm = on;
+    _syncAudio();
+    await _saveFeel();
+  }
+
+  /// 크기 (0~1). 끌면서 자주 부르므로 저장은 [save] 일 때만
+  Future<void> setBgmVolume(double v, {bool save = true}) async {
+    _bgmVol = v.clamp(0.0, 1.0).toDouble();
+    _syncAudio();
+    if (save) {
+      await _saveFeel();
+    } else {
+      _notify();
+    }
+  }
+
+  Future<void> setSfxVolume(double v, {bool save = true}) async {
+    _sfxVol = v.clamp(0.0, 1.0).toDouble();
+    _syncAudio();
+    if (save) {
+      await _saveFeel();
+    } else {
+      _notify();
+    }
+  }
+
+  /// 설정을 소리 쪽에 알림 (앱 전체에 하나)
+  void _syncAudio() {
+    Sfx.enabled = _sound;
+    Sfx.master = _sfxVol;
+    Bgm.instance.configure(enabled: _bgm, volume: _bgmVol);
   }
 
   Future<void> setFastBattle(bool on) async {

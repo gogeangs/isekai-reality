@@ -17,6 +17,7 @@ import '../bulssi/bulssi_mood.dart';
 import '../bulssi/spirit_art.dart';
 import '../../core/rules/legal_rules.dart';
 import '../../core/rules/name_rules.dart';
+import '../../data/sound/bgm.dart';
 import '../legal/consent_screen.dart';
 
 /// 첫 실행 화면 (2026-11-10 개편):
@@ -72,6 +73,12 @@ class IntroScene {
 enum _Stage { intro, spirit, spiritName, consent, tooYoung, form, finale }
 
 class _AwakeningScreenState extends State<AwakeningScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
+  }
+
   static const scenes = [
     IntroScene('assets/images/intro_01_alley.webp', ['오늘도 별일 없는 하루였어.'],
         dialogTop: true),
@@ -161,6 +168,7 @@ class _AwakeningScreenState extends State<AwakeningScreen> {
     _nameController.dispose();
     _spiritNameController.dispose();
     _yearWheel.dispose();
+    Bgm.instance.pop(this); // 묶음 102 #532
     super.dispose();
   }
 

@@ -104,7 +104,6 @@ extension SpotTripOps on AppController {
         final pet = _pets.byUid(petUid);
         if (key == null || to == null || pet == null) return ExpeditionCheck.busy;
         final now = _clock();
-        await _consumeSkill(JobSkill.longRoad);
         final arrive = now.add(plan.oneWay);
         var wait = arrive.add(riftWait);
         final s = skyIsland;

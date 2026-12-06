@@ -6,7 +6,6 @@ import 'package:flutter/widgets.dart';
 final GlobalKey tutorialStripKey = GlobalKey(debugLabel: 'tutorialStrip');
 
 /// 지도 돋보기 버튼 (Lv.6 튜토리얼)
-final GlobalKey tutorialLensKey = GlobalKey(debugLabel: 'tutorialLens');
 
 /// 아래 메뉴 칸 (상태·가방·지도·마을·도감)
 final List<GlobalKey> tutorialNavKeys =

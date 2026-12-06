@@ -483,9 +483,6 @@ extension ExpeditionOps on AppController {
         cost = math.max(1, (cost * (1 - JobRules.gateHeirMp * g)).round());
       }
     }
-    if (skillPending(JobSkill.longRoad)) {
-      cost = math.max(1, (cost / (1 + JobRules.longRoad)).round());
-    }
     return (cost, base);
   }
 
@@ -560,8 +557,6 @@ extension ExpeditionOps on AppController {
     if (plan.check != ExpeditionCheck.ok) return plan.check;
     final pet = plan.petUid == null ? null : _pets.byUid(plan.petUid!);
     final now = _clock();
-    // 묶음 30: 먼 길 안내는 이번 원정에 한 번
-    await _consumeSkill(JobSkill.longRoad);
     // 승객 모드에서 보낸 원정은 보상 절반 (11-11 #61)
     if (passengerMode) {
       await _saveDrive(_drive.copyWith(
@@ -905,20 +900,6 @@ extension ExpeditionOps on AppController {
     if (!cleared && pet != null && PetRules.keepsMpOnLoss(pet.species)) {
       _vitals = _vitals.copyWith(mp: math.min(mpMax, mp + ex.mpCost));
       await _saveVitals();
-    }
-    // 묶음 31: 길잡이 먼 곳의 보물 → 먼 원정에서 이기면 재료를 더 (숨김)
-    if (cleared &&
-        r.exp > 0 &&
-        ex.distanceM >= JobRules.pathfinderFarM &&
-        _jobRoll(JobId.pathfinder, JobRules.pathfinderReward)) {
-      final more = LootRules.field(monster, _random, early: earlyLoot);
-      if (more.isNotEmpty) {
-        await _grant(0, 0, more);
-        final mats = {...r.materials};
-        more.forEach((k, v) => mats[k] = (mats[k] ?? 0) + v);
-        r = HuntReward(
-            exp: r.exp, manaStones: r.manaStones, gold: r.gold, materials: mats);
-      }
     }
     final done = ex.withResult(cleared,
             escaped: escaped,

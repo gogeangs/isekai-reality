@@ -72,8 +72,9 @@ void main() {
         expect(MasteryRules.titleAt(m, MasteryStage.master), isNotNull);
         expect(MasteryRules.titleAt(m, MasteryStage.skilled), isNull);
       }
-      expect(n, 32);
-      expect(TitleRules.masteryTitles.length, 16);
+      // 묶음 102 #530: 감정 숙련을 지워 7가지
+      expect(n, 28);
+      expect(TitleRules.masteryTitles.length, 14);
       expect(MasteryRules.masterLine('weapon:sword'), '이제 검이 손에 꼭 맞아!');
       expect(MasteryRules.masterLine('monster:${MonsterId.ashSlime.name}'),
           contains('눈 감고도 잡겠다'));

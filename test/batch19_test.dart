@@ -4,7 +4,6 @@ import 'package:isekai_reality/app.dart';
 import 'package:isekai_reality/app_controller.dart';
 import 'package:isekai_reality/core/geo/geo.dart';
 import 'package:isekai_reality/core/models/daily_record.dart';
-import 'package:isekai_reality/core/models/lens_state.dart';
 import 'package:isekai_reality/core/rules/rules.dart';
 import 'package:isekai_reality/core/story/dungeon_clues.dart';
 import 'package:isekai_reality/data/health/health_source.dart';
@@ -83,28 +82,6 @@ void main() {
   });
 
   group('#154 돋보기 하루 1번 무료', () {
-    test('예전 기록(무료 기록 없음)도 읽히고, 오늘 무료가 남아 있다', () async {
-      final old = LensState.fromJson(const {
-        'seen': ['elf'],
-        'counts': {'elf': 2},
-        'day': '2026-11-12',
-        'rewardedToday': 1,
-      });
-      expect(old.freeDay, isNull);
-      expect(old.toJson().containsKey('freeDay'), isFalse);
-      final c = await start(InMemoryRecordStore(
-        profile: const PlayerProfile(name: '하루'),
-        json: {'lens': old.toJson()},
-      ));
-      expect(c.lensFreeToday, isTrue);
-      expect(c.canAppraise, isTrue);
-      final r = await c.appraise(const [Race.dwarf]);
-      expect(r, isNotNull);
-      // 묶음 37 #210: 하루 5번 무료 → 4번 남음
-      expect(c.lensFreeLeft, LensRules.freePerDay - 1);
-      expect(c.canAppraise, isTrue);
-      expect(c.album, isNotEmpty);
-    });
   });
 
   group('4-1 · 6-2', () {
@@ -329,8 +306,7 @@ void main() {
       await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)));
       await settle(tester);
-      // 묶음 85 #416: 돋보기는 꺼 둠 — 다음 안내로 넘어가지 않음
-      expect(c.pendingFeatureIntro, isNot(Feature.lens));
+      // 묶음 102 #530: 돋보기는 지움 — 지도에 버튼 없음
       expect(find.byKey(const Key('mapLens')), findsNothing);
     });
 

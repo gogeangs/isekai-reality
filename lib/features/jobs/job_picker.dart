@@ -16,7 +16,6 @@ String skillPlaceLabel(SkillPlace p) => switch (p) {
       SkillPlace.harvest || SkillPlace.relic => '채집할 때',
       SkillPlace.alchemy => '가마솥',
       SkillPlace.shop => '가게',
-      SkillPlace.lens => '감정 렌즈',
       SkillPlace.smithyEnhance || SkillPlace.smithyCraft || SkillPlace.smithyWork => '대장간',
       SkillPlace.board => '의뢰판',
       SkillPlace.petExpedition || SkillPlace.expeditionSend => '펫 원정',

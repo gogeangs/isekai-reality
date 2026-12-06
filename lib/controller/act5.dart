@@ -361,7 +361,9 @@ extension Act5Ops on AppController {
   }
 
   /// 3장: 정한 공성전이 끝났고 참여했으면 (결과를 아는 경우)
+  /// 묶음 102 #531: 공성전이 닫혀 있으면 모두 「야생 수비대 3번」 길로 (기간 없이)
   bool get _ch3Ready {
+    if (!siegeOpen) return _act5.ch3Solo >= ErbardRules.soloSiegeFights;
     final n = _act5.ch3Siege;
     if (n == null) return false;
     if (_clock().toUtc().isBefore(ErbardRules.siegeEnd(n))) return false;
@@ -387,7 +389,7 @@ extension Act5Ops on AppController {
   /// 3장 공성전에 참여하지 못하고 끝났으면 다음 공성전으로
   void _rollCh3() {
     final n = _act5.ch3Siege;
-    if (_act5.chapter != 3 || n == null) return;
+    if (_act5.chapter != 3 || n == null || !siegeOpen) return;
     if (_clock().toUtc().isBefore(ErbardRules.siegeEnd(n))) return;
     if (_act5.ch3Used > 0 || _act5.ch3Solo >= ErbardRules.soloSiegeFights) {
       // 결과: 서버에서 본 그 공성전의 왕성 주인
@@ -405,7 +407,8 @@ extension Act5Ops on AppController {
   /// 일지 한 줄 (숫자 없이)
   String get act5Goal {
     if (_act5.done) return ErbardRules.erbardTeaser;
-    if (_act5.chapter >= 2 && !siegeOpen) return ErbardRules.closedGoal;
+    // 묶음 102 #531: 공성전이 닫혀 있어도 혼자 길로 이어 감 (3장은 야생 수비대 3번)
+    if (_act5.chapter >= 3 && !siegeOpen) return '빈 영지의 야생 수비대와 세 번 싸워요';
     return switch (_act5.chapter) {
       1 => '리안과 함께 다리 너머 에르바르드로 가요',
       2 when !_act5.has('e2a') && act5StepsInChapter < ErbardRules.ch2Steps => '걸으며 공성권을 모으고, 빈 영지의 야생 수비대를 깨요',
@@ -451,6 +454,8 @@ extension Act5Ops on AppController {
           await _saveAct4();
         }
         if (gifts.isNotEmpty) await _applyGifts(gifts);
+        // 묶음 102 #531: 첫 편을 끝내면 바로 연대기 1편
+        if (s.id == 'e3b') _chronRoll();
         _notify();
       });
 
@@ -553,7 +558,11 @@ extension Act5Ops on AppController {
   String? erbardFightKind(EstateInfo e) {
     final v = erbard;
     final o = v.owners[e.id];
-    if (!v.open) return null;
+    // 묶음 102 #531: 공성전이 닫혀 있으면 첫 편 3장을 끝내는 혼자 길 — 빈 영지 야생 수비대만
+    if (!v.open) {
+      final ch3 = _act5.chapter >= 2 && !_act5.done; // 2장(야생 다섯 자리) · 3장(세 번)
+      return ch3 && _soloErbard.owners[e.id] == null && !e.royal ? 'wild' : null;
+    }
     if (o == null) return e.royal ? null : 'wild';
     if (!erbardGuild || !v.active) return null;
     if (o.kind == 'mine' || o.kind == 'ally') return null;
@@ -575,8 +584,8 @@ extension Act5Ops on AppController {
       return null;
     }
     final lv = player.level.level;
-    if (!erbardGuild) {
-      // 혼자: 야생 수비대만 (영지는 빈 채로)
+    if (!erbardGuild || !siegeOpen) {
+      // 혼자(또는 공성전이 닫혀 있을 때): 야생 수비대만 (영지는 빈 채로)
       final mask = _act5.soloWild[e.id] ?? 0;
       final slot = [for (var k = 0; k < ErbardRules.slots; k++) k].where((k) => mask & (1 << k) == 0).firstOrNull ?? 0;
       _erbardFight = _ErbardFight(e.id, slot, 'wild', solo: true);
@@ -727,7 +736,8 @@ extension Act5Ops on AppController {
     final won = b.phase == BattlePhase.cleared;
     final now = _clock();
     final siegeNow = ErbardRules.siegeActive(now);
-    final inCh3 = _act5.chapter == 3 && siegeNow && _act5.ch3Siege == ErbardRules.siegeNo(now);
+    final inCh3 = _act5.chapter == 3 &&
+        (!siegeOpen || (siegeNow && _act5.ch3Siege == ErbardRules.siegeNo(now)));
     var a = _spendTicket(_act5);
     final lines = <String>[];
     var captured = false, full = false;

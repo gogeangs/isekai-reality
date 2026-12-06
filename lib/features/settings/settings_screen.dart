@@ -11,7 +11,6 @@ import '../../theme/ornaments.dart';
 import '../battle/auto_use_window.dart';
 import '../notice/notice_screen.dart';
 import '../legal/legal_screen.dart';
-import '../lens/album_files.dart';
 import 'account_section.dart';
 import 'inquiry_screen.dart';
 import '../../theme/top_notice.dart';
@@ -147,16 +146,26 @@ class SettingsScreen extends StatelessWidget {
                           style: TextStyle(
                               color: AppColors.textMuted, fontSize: 12)),
                     ),
-                  SwitchListTile(
-                    key: const Key('feelSound'),
-                    contentPadding: EdgeInsets.zero,
-                    value: controller.sound,
-                    onChanged: controller.setSound,
-                    title: const Text('소리',
-                        style: TextStyle(color: AppColors.text, fontSize: 14)),
-                    subtitle: const Text('전투와 채집 효과음 · 휴대폰이 무음이면 나지 않아요',
-                        style: TextStyle(
-                            color: AppColors.textMuted, fontSize: 12)),
+                  // 묶음 102 #532: 「소리」를 배경음악 · 효과음 두 줄로 (켜기 · 끄기 + 크기)
+                  _SoundRow(
+                    rowKey: const Key('feelBgm'),
+                    title: '배경음악',
+                    subtitle: '내 음악이 나오고 있으면 틀지 않아요 · 휴대폰이 무음이면 나지 않아요',
+                    on: controller.bgmOn,
+                    volume: controller.bgmVolume,
+                    onToggle: controller.setBgm,
+                    onVolume: (v) => controller.setBgmVolume(v, save: false),
+                    onVolumeEnd: controller.setBgmVolume,
+                  ),
+                  _SoundRow(
+                    rowKey: const Key('feelSound'),
+                    title: '효과음',
+                    subtitle: '전투와 채집 효과음 · 휴대폰이 무음이면 나지 않아요',
+                    on: controller.sound,
+                    volume: controller.sfxVolume,
+                    onToggle: controller.setSound,
+                    onVolume: (v) => controller.setSfxVolume(v, save: false),
+                    onVolumeEnd: controller.setSfxVolume,
                   ),
                 ]),
               ),
@@ -179,7 +188,6 @@ class SettingsScreen extends StatelessWidget {
             title: '내 데이터',
             children: [
               const _Note('기록은 휴대폰에 저장돼요. 로그인하면 서버에도 백업해요'),
-              const _Note('감정 앨범 사진은 이 휴대폰에만 있고, 앱을 지우면 사라질 수 있어요'),
               _Row(
                 label: '자세히 보기',
                 value: '',
@@ -343,9 +351,65 @@ class SettingsScreen extends StatelessWidget {
       Navigator.of(context).popUntil((r) => r.isFirst);
     }
     await controller.resetAll();
-    await AlbumFiles.deleteAll(); // 감정 앨범 사진 (11-11 #97)
   }
 
+}
+
+/// 묶음 102 #532: 켜기 · 끄기 + 크기 한 묶음 (크기는 숫자 없이 막대만)
+class _SoundRow extends StatelessWidget {
+  const _SoundRow({
+    required this.rowKey,
+    required this.title,
+    required this.subtitle,
+    required this.on,
+    required this.volume,
+    required this.onToggle,
+    required this.onVolume,
+    required this.onVolumeEnd,
+  });
+
+  final Key rowKey;
+  final String title;
+  final String subtitle;
+  final bool on;
+  final double volume;
+  final ValueChanged<bool> onToggle;
+  final ValueChanged<double> onVolume;
+  final ValueChanged<double> onVolumeEnd;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SwitchListTile(
+          key: rowKey,
+          contentPadding: EdgeInsets.zero,
+          value: on,
+          onChanged: onToggle,
+          title: Text(title, style: const TextStyle(color: AppColors.text, fontSize: 14)),
+          subtitle: Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+        ),
+        Row(children: [
+          Icon(Icons.volume_down_rounded, size: 18, color: on ? AppColors.textMuted : AppColors.textMuted.withValues(alpha: 0.4)),
+          Expanded(
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                activeTrackColor: AppColors.goldBright,
+                inactiveTrackColor: AppColors.gold.withValues(alpha: 0.25),
+                thumbColor: AppColors.goldBright,
+                overlayShape: SliderComponentShape.noOverlay,
+                trackHeight: 3,
+              ),
+              child: Slider(
+                key: Key('${(rowKey as ValueKey).value}Volume'),
+                value: volume.clamp(0.0, 1.0),
+                onChanged: on ? onVolume : null,
+                onChangeEnd: on ? onVolumeEnd : null,
+              ),
+            ),
+          ),
+          Icon(Icons.volume_up_rounded, size: 18, color: on ? AppColors.textMuted : AppColors.textMuted.withValues(alpha: 0.4)),
+        ]),
+        const SizedBox(height: 4),
+      ]);
 }
 
 class _Section extends StatelessWidget {
@@ -427,10 +491,7 @@ class DataInfoScreen extends StatelessWidget {
   static const _paras = [
     '걸음은 휴대폰 안에서 계산해요. 로그인했을 때만 하루 걸음 수가 게임 기록과 함께 백업돼요.',
     '위치는 앱을 보고 있을 때만 써요. 방문 기록과 밝힌 지도는 휴대폰에 저장하고, 로그인했을 때만 게임 기록과 함께 백업해요.',
-    '마법 돋보기는 카메라 화면에서 얼굴의 위치만 휴대폰 안에서 찾아 장식을 붙여요. 얼굴 사진이나 얼굴 정보를 밖으로 보내지 않아요.',
-    '감정할 때마다 장식을 붙인 사진 한 장이 「감정 앨범」에 남아요. 이 사진은 휴대폰 안 앱 폴더에만 있고 서버로 보내지 않아요. 앨범에서 언제든 지울 수 있고, 앱을 지우면 함께 사라질 수 있어요.',
-    '「저장」이나 「공유」를 눌렀을 때만 휴대폰 사진 앨범이나 고른 앱으로 가요.',
-    '건강 앱·위치·알림·카메라·사진 권한은 휴대폰 설정에서 언제든 끌 수 있어요.',
+    '건강 앱·위치·알림 권한은 휴대폰 설정에서 언제든 끌 수 있어요.',
     '설정의 「모든 기록 지우고 처음부터」를 누르면 이 앱에 저장된 기록이 모두 지워져요. 건강 앱의 원래 기록은 그대로예요.',
     '로그인하면 게임 기록(레벨 · 하루 기록 · 밝힌 지도 칸 등)을 서버(Google Firebase, 서울)에 백업해요. 앱을 닫을 때와 10분마다 올리고, 계정 삭제를 요청하면 7일 뒤 지워져요.',
   ];

@@ -364,8 +364,6 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
         return _board(f);
       case Feature.harvest:
         return _harvest(f);
-      case Feature.lens:
-        return _lens(f);
       case Feature.alchemy:
         return _alchemy(f);
       case Feature.ore:
@@ -694,40 +692,6 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
         button: ('알겠어', () => _finish(f)));
   }
 
-  // ───────────── Lv.6 돋보기: 지도 돋보기 → 감정 → 앨범 첫 사진
-
-  TourStep? _lens(Feature f) {
-    _startedDone.putIfAbsent(f, () => c.album.isNotEmpty);
-    if (_startedDone[f]!) {
-      _doOnce('end', () => _finish(f));
-      return null;
-    }
-    if (b.top == 'album') {
-      return TourStep('첫 사진이야! 감정할 때마다 여기 모여.',
-          button: ('알겠어', () => _finish(f)));
-    }
-    if (b.top == 'lens') {
-      if (b.topIsPopup) return null;
-      if (c.album.isNotEmpty) {
-        return _here(const Key('lensAlbum'), '감정한 모습은 앨범에 남아! 열어 볼까?');
-      }
-      if (rectOfKey(const Key('lensToFilter')) != null) {
-        return _here(const Key('lensToFilter'), '어떤 종족일까? 눌러 봐!');
-      }
-      return _here(const Key('appraise'),
-          '사람 얼굴을 비추고 눌러 봐! 하루 5번은 무료야.');
-    }
-    if (b.top != 'home' && b.top != null) {
-      return TourStep('지도에 마법 돋보기가 생겼어!',
-          button: ('가 보기', () => _goHome(FeatureTourLayer.tMap)));
-    }
-    if (b.top == null) return null;
-    return _homeTarget(FeatureTourLayer.tMap, const Key('mapLens'),
-        '지도에 마법 돋보기가 생겼어! 지도로 가 보자.',
-        '사람을 비추면 숨은 이세계 종족이 보여. 눌러 봐!',
-        round: true);
-  }
-
   // 묶음 26 #173: 가리키는 곳이 화면 안에 다 들어올 때까지 굴린다.
   // 굴린 뒤 자리를 다시 재고, 아직 덜 보이면 몇 번 더 (손으로 굴리는 것과 싸우지 않게
   // 한 단계에 6번까지, 0.4초 간격)
@@ -891,7 +855,6 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
       Feature.smithy => ('대장간', 'icon_smithy', '대장간이 열렸어! 첫 무기는 내가 낼게.'),
       Feature.board => ('의뢰 게시판', 'icon_board', '의뢰 게시판이 열렸어! 쉬운 의뢰부터 해 보자.'),
       Feature.harvest => ('채집', 'map_harvest_flower', '이제 꽃이랑 버섯을 딸 수 있어!'),
-      Feature.lens => ('마법 돋보기', 'icon_lens', '마법 돋보기가 생겼어! 숨은 이세계 종족을 볼 수 있어.'),
       Feature.alchemy => ('약초 덤불 · 연금술 공방', 'icon_alchemy', _openedLines[f]!),
       Feature.ore => ('광석 바위 · 보석 광맥', 'card_open_ore', _openedLines[f]!),
       Feature.wood => ('쓰러진 나무 · 물가', 'card_open_wood', _openedLines[f]!),

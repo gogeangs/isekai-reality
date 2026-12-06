@@ -28,7 +28,6 @@ void main() {
         '진짜 앱 확인(App Check)',
         '위치 · 칸 번호는 남기지 않음',
         '거래 지갑 금화',
-        'Google ML Kit을 써서 휴대폰 안에서만 처리',
         '그 공성전이 끝난 날부터 8주',
         '진짜 앱 확인 횟수: 8주',
         '공성권 장부: 계정 삭제를 요청해',
@@ -44,16 +43,16 @@ void main() {
   });
 
   group('수비대 분신 그림', () {
-    test('지금 직업 20가지 → 그림 6장 (기획 연결표)', () {
+    test('지금 직업 16가지 → 그림 6장 (기획 연결표 · 묶음 102 #530)', () {
       const table = {
         MonsterId.cloneWarrior: [JobId.warrior, JobId.blacksmith, JobId.adventurer, JobId.allCrafter],
-        MonsterId.cloneArcher: [JobId.archer, JobId.herbalist, JobId.explorer, JobId.ashHunter],
-        MonsterId.cloneMage: [JobId.mage, JobId.alchemist, JobId.appraiser, JobId.archaeologist],
-        MonsterId.clonePriest: [JobId.priest, JobId.pilgrim],
+        MonsterId.cloneArcher: [JobId.archer, JobId.herbalist, JobId.ashHunter],
+        MonsterId.cloneMage: [JobId.mage, JobId.alchemist],
+        MonsterId.clonePriest: [JobId.priest],
         MonsterId.cloneRogue: [JobId.rogue, JobId.merchant, JobId.nightWalker],
         MonsterId.cloneKnight: [JobId.knight, JobId.tamer, JobId.gateHeir],
       };
-      expect(table.values.expand((x) => x).length, 20);
+      expect(table.values.expand((x) => x).length, 16);
       for (final e in table.entries) {
         for (final j in e.value) {
           expect(ErbardRules.cloneOf(j.name), e.key, reason: '${JobRules.info(j).name} → ${e.key.name}');

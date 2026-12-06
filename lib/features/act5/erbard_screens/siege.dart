@@ -16,6 +16,7 @@ class _SiegeResultScreenState extends State<SiegeResultScreen> {
   @override
   void initState() {
     super.initState();
+    Bgm.instance.push(this, BgmTrack.boss); // 묶음 102 #532
     c.markSiegeResultSeen();
   }
 
@@ -92,6 +93,12 @@ class _SiegeResultScreenState extends State<SiegeResultScreen> {
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    Bgm.instance.pop(this); // 묶음 102 #532
+    super.dispose();
   }
 }
 

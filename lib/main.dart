@@ -26,6 +26,7 @@ import 'data/notify/notifier.dart';
 import 'data/sound/sfx.dart';
 import 'data/storage/record_store.dart';
 import 'features/map/map_config.dart';
+import 'data/sound/bgm.dart';
 import 'theme/app_colors.dart';
 
 /// 예시 데이터로 실행: flutter run --dart-define=DEMO=true
@@ -76,7 +77,8 @@ Future<void> main() async {
   } catch (_) {
     // 자료가 없으면 이름을 아는 제외 구역만 쓴다
   }
-  Sfx.init(); // 기다리지 않는다 (소리 준비가 늦어도 화면은 바로)
+  // 기다리지 않는다 (소리 준비가 늦어도 화면은 바로). 묶음 102 #532: 효과음 뒤에 배경음악
+  unawaited(Sfx.init().then((_) => Bgm.instance.init()));
   // 묶음 57: 파티 초대 링크 (Universal Links · App Links · arca://join/코드)
   if (!kDemoMode) {
     try {

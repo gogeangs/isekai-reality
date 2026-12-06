@@ -19,6 +19,7 @@ import '../../theme/top_notice.dart';
 import '../tutorial/feature_tour.dart'
     show TourScreenMark, firstPotionPicked, firstPotionMadeTick;
 import '../jobs/job_skill_bar.dart';
+import '../../data/sound/bgm.dart';
 
 /// 연금술 공방 (11-11 #57·#58). 묶음 70 #297·#298: 「작업대 · 레시피」 두 탭
 class AlchemyScreen extends StatefulWidget {
@@ -52,6 +53,12 @@ enum RecipeGroup {
 }
 
 class _AlchemyScreenState extends State<AlchemyScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Bgm.instance.push(this, BgmTrack.town); // 묶음 102 #532
+  }
+
   RecipeGroup _group = RecipeGroup.all;
   final WorkbenchBus _bus = WorkbenchBus();
 
@@ -63,6 +70,7 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
   @override
   void dispose() {
     _bus.dispose();
+    Bgm.instance.pop(this); // 묶음 102 #532
     super.dispose();
   }
 

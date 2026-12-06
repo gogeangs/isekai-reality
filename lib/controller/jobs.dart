@@ -68,14 +68,12 @@ extension JobOps on AppController {
         .length;
     if (masters >= JobPairRules.allCrafterMasters) out.add(JobId.allCrafter);
     // 묶음 57 #249: 탐험형 히든 (게임엔 조건을 보여 주지 않음)
-    // 묶음 77 #347: 탐험가 · 순례자는 장소 기능이 생길 때까지 열지 않음 (조건은 남겨 둠)
-    var relics = 0, dungeons = 0, errands = 0;
+    // 묶음 102 #530: 탐험가 · 순례자 · 고고학자 지움
+    var dungeons = 0, errands = 0;
     for (final d in _history) {
-      relics += d.counters['relicDug'] ?? 0;
       dungeons += d.dungeonRuns.where((r) => r.cleared).length;
       errands += d.counters['errandDone'] ?? 0; // 조합 의뢰 · 마을 사람 쪽지 모두
     }
-    if (relics >= JobPairRules.archaeologistRelics) out.add(JobId.archaeologist);
     if (dungeons >= JobPairRules.adventurerDungeons && errands >= JobPairRules.adventurerQuests) {
       out.add(JobId.adventurer);
     }
@@ -89,16 +87,14 @@ extension JobOps on AppController {
   double jobProgress(JobId j) => JobRules.progressOf(masteryOf, j);
 
   /// 지금 조건을 채운 직업
-  /// 묶음 85 #416: 돋보기를 끄면 감정 직업은 이미 가진 사람만
   Set<JobId> get unlockedJobs => {
         ...JobPairRules.combat,
-        for (final j in JobPairRules.craft)
-          if (!JobPairRules.lensHidden(j) || _jobs.ownedJobs.contains(j)) j,
+        ...JobPairRules.craft,
         for (final j in _hiddenJobs)
-          if (JobPairRules.hidden.contains(j) && (!JobPairRules.lensHidden(j) || _jobs.ownedJobs.contains(j))) j,
+          if (JobPairRules.hidden.contains(j)) j,
         // 예전 기록에서 열려 있던 히든은 열린 채로
         for (final j in _jobs.ownedJobs)
-          if (JobPairRules.hidden.contains(j) && !JobPairRules.placeJobs.contains(j)) j,
+          if (JobPairRules.hidden.contains(j)) j,
       };
 
   /// 추천 직업 (묶음 57): 가장 높은 큰 숙련도 → 직업. 전투면 무기로, 걷기·탐험이면 다음 숙련도
@@ -120,9 +116,6 @@ extension JobOps on AppController {
           return '지금까지 채집을 가장 많이 했어요';
         case Mastery.alchemy:
           return '지금까지 물약을 가장 많이 했어요';
-        case Mastery.appraise:
-          if (!LensRules.lensOn) continue;
-          return '지금까지 감정을 가장 많이 했어요';
         case Mastery.trade:
           return '지금까지 장사와 의뢰를 가장 많이 했어요';
         case Mastery.spirit:
@@ -835,10 +828,6 @@ extension JobOps on AppController {
             await _saveJobs(_jobs.copyWith(pending: [..._jobs.pending, s.name]));
           case SkillMode.timed:
             final marks = {..._jobs.marks};
-            if (s == JobSkill.blessedSteps) {
-              marks['blessedFrom'] = player.today?.steps ?? 0;
-              marks['blessedGiven'] = 0;
-            }
             if (s == JobSkill.runTogether) {
               marks['runFrom'] = player.today?.steps ?? 0;
               marks['runGiven'] = 0;
@@ -847,9 +836,6 @@ extension JobOps on AppController {
             if (here != null) {
               marks['${s.name}Lat'] = (here.lat * 1e6).round();
               marks['${s.name}Lng'] = (here.lng * 1e6).round();
-            }
-            if (s == JobSkill.farSight) {
-              _farSightSeen = {for (final x in todaySpawns) x.id};
             }
             await _saveJobs(_jobs.copyWith(
               timed: {..._jobs.timed, s.name: now.add(info.duration!)},
@@ -995,35 +981,6 @@ extension JobOps on AppController {
         return true;
       });
 
-  /// 광택 내기 ①: MP를 쓰고 새 능력치를 굴려 돌려준다 (아직 바꾸지 않음)
-  Future<Map<String, int>?> polishRoll(String uid) async {
-    Map<String, int>? out;
-    final r = await _paidAction(JobSkill.polish, () async {
-      final item = _armory.byUid(uid);
-      if (item == null ||
-          EquipmentRules.info(item.base).slot != EquipSlot.accessory) {
-        return false;
-      }
-      out = EquipmentRules.rollExtras(item.grade, _random, act: oreAct);
-      return true;
-    });
-    return r == SkillUse.ok ? out : null;
-  }
-
-  /// 광택 내기 ②: 이전 값 / 새 값 중 고른 것을 남긴다
-  Future<void> polishKeep(String uid, Map<String, int> extras) async {
-    final item = _armory.byUid(uid);
-    if (item == null) return;
-    await _saveArmory(_armory.replace(item.copyWith(extras: extras)));
-  }
-
-  /// 예전 이름 (묶음 30): 바로 바꾼다
-  Future<SkillUse> polishAccessory(String uid) async {
-    final r = await polishRoll(uid);
-    if (r == null) return SkillUse.cannot;
-    await polishKeep(uid, r);
-    return SkillUse.ok;
-  }
 
   /// 의뢰 협상: 길드 의뢰 하나를 다른 의뢰로
   Future<SkillUse> negotiateErrand(int slot) =>
@@ -1326,21 +1283,14 @@ extension JobOps on AppController {
         JobId.herbalist: 'bountyTouch',
         JobId.alchemist: 'quickBrew',
         JobId.warrior: 'powerStrike',
-        JobId.explorer: 'pathFind',
-        JobId.appraiser: 'trueEye',
         JobId.tamer: 'cheer',
         JobId.merchant: 'bargain',
         JobId.weaponsmith: 'masterBlade',
         JobId.runesmith: 'runeCarve',
-        JobId.jeweler: 'polish',
         JobId.healer: 'healingLight',
         JobId.hunter: 'vitalStrike',
-        JobId.archaeologist: 'excavate',
-        JobId.pilgrim: 'blessedSteps',
-        JobId.peddler: 'wanderingMarket',
         JobId.adventurer: 'negotiate',
         JobId.beastKnight: 'jointAttack',
-        JobId.pathfinder: 'longRoad',
         JobId.potionMerchant: 'specialSale',
         JobId.nightWalker: 'moonWalk',
         JobId.gateHeir: 'lightResonance',
@@ -1357,49 +1307,19 @@ extension JobOps on AppController {
     return r;
   }
 
-  /// 바람 따라 걷기: 쓴 자리 둘레 1.5km 안의 안 가 본 장소 이름이 보인다
-  bool placeRevealed(GamePlace place) {
-    if (!skillTimedOn(JobSkill.windWalk)) return false;
-    final lat = _jobs.marks['windWalkLat'], lng = _jobs.marks['windWalkLng'];
-    if (lat == null || lng == null) return false;
-    return place.point.distanceTo(GeoPoint(lat / 1e6, lng / 1e6)) <= 1500;
-  }
+  /// 안 가 본 장소 이름을 미리 보여 주는지 (묶음 102 #530: 바람 따라 걷기 지움 — 늘 아니오)
+  bool placeRevealed(GamePlace place) => false;
 
   /// 수식어(희귀) 몬스터가 붙는 몫 (행운)
   double get modLuckBonus => StatRules.modifierBonus(combatStats);
 
-  /// 먼 눈을 쓰는 동안 더 붙는 희귀 몫 (묶음 31 확인 답: 새로 나타나는 몬스터에만)
-  double get farSightBonus => skillTimedOn(JobSkill.farSight)
-      ? JobRules.farSightRare * skillPower(JobSkill.farSight)
-      : 0;
-
-  /// 먼 눈: 쓸 때 이미 있던 몬스터는 그대로, 그 뒤 새로 나타나는 몬스터만 희귀가 더 자주
-  List<FieldSpawn> _withFarSight(List<FieldSpawn> list) {
-    final bonus = farSightBonus;
-    if (bonus <= 0) {
-      _farSightSeen = null;
-      return list;
-    }
-    final seen = _farSightSeen ??= {for (final s in list) s.id};
-    final lv = player.level.level;
-    return [
-      for (final s in list)
-        seen.contains(s.id) || s.id == guideSpawn?.id
-            ? s
-            : FieldSpawn(
-                id: s.id,
-                monster: s.monster,
-                point: s.point,
-                modifiers: ModifierRules.roll(s.id, s.monster, lv,
-                    bonus: modLuckBonus + bonus)),
-    ];
-  }
+  /// 묶음 102 #530: 먼 눈(탐험가) 지움 — 몬스터 목록 그대로
+  List<FieldSpawn> _withFarSight(List<FieldSpawn> list) => list;
 
   /// 먼 눈: 이 몬스터를 지도에 눈에 띄게 (희귀·전설 수식어)
   bool spotsSpecial(FieldSpawn s) =>
-      (skillTimedOn(JobSkill.farSight) && s.grade.index >= ModGrade.rare.index) ||
       // 묶음 57 마력 감지: 속성을 띤 몬스터
-      (skillTimedOn(JobSkill.manaSense) && Monsters.info(s.monster).element != null);
+      skillTimedOn(JobSkill.manaSense) && Monsters.info(s.monster).element != null;
 
   /// 전투 피해 배율 (무기 장인·마수 기사·밤의 산책자)
   double get jobPower {
@@ -1511,17 +1431,12 @@ extension JobOps on AppController {
       b.healBoost += 0.10 * im(JobId.alchemist);
     }
     if (im(JobId.herbalist) > 0) b.bindChance = 0.06 * im(JobId.herbalist);
-    if (im(JobId.appraiser) > 0) b.weakBoost = 0.15 * im(JobId.appraiser);
     if (im(JobId.merchant) > 0) b.goldBonus = true;
     if (im(JobId.tamer) > 0) b.petAssist = 0.20 * im(JobId.tamer);
     if (im(JobId.nightWalker) > 0 && b.nightTime) b.dealMult *= 1 + 0.08 * im(JobId.nightWalker);
     if (im(JobId.gateHeir) > 0) b.ashBoost += 0.08 * im(JobId.gateHeir);
     if (im(JobId.ashHunter) > 0) b.ashBoost += 0.10 * im(JobId.ashHunter);
-    if (im(JobId.archaeologist) > 0) b.relicBlock = 0.15 * im(JobId.archaeologist);
     if (im(JobId.allCrafter) > 0) b.dealMult *= 1 + 0.04 * im(JobId.allCrafter);
-    if (im(JobId.explorer) > 0 && (huntTotals[b.foe.monster] ?? 0) == 0) {
-      b.dealMult *= 1 + 0.10 * im(JobId.explorer);
-    }
     if (im(JobId.adventurer) > 0 && b.foe.isBoss) b.dealMult *= 1 + 0.06 * im(JobId.adventurer);
     // 숨은 특별 짝 (새로 생긴 셋)
     switch (activePair?.id) {
@@ -1530,13 +1445,8 @@ extension JobOps on AppController {
       case 'nightThief':
         b.nightThief = true;
         if (b.nightTime) b.extraLoot = true;
-      case 'ranger':
-        b.firstStrike = true;
       case 'spellblade':
         b.spellblade = true;
-      case 'sage':
-        b.sage = true;
-        b.weakBoost += Battle.sageWeak;
       default:
         break;
     }
@@ -1552,9 +1462,6 @@ extension JobOps on AppController {
   Future<int> _jobSellGold(int gold, {bool potion = false}) async {
     if (!_jobs.awakened || gold <= 0) return gold;
     var g = gold.toDouble();
-    if ((player.today?.steps ?? 0) > JobRules.peddlerSteps) {
-      g *= 1 + JobRules.peddlerGold * jobTrait(JobId.peddler);
-    }
     if (potion) {
       g *= 1 + JobRules.potionMerchantGold * jobTrait(JobId.potionMerchant);
       if (await _consumeSkill(JobSkill.specialSale)) g *= JobRules.specialSale;
@@ -1597,42 +1504,6 @@ extension JobOps on AppController {
     final r = t.copyWith(
         counters: DailyRecord.addCounts(t.counters, {QuestRules.shopTradeKey: 1}));
     await _save(r.copyWith(questsCompleted: QuestRules.completedCount(r)));
-  }
-
-  /// 걸음 게이지 보너스 (탐험가 · 축복의 발걸음)
-  Future<void> _jobGauge() async {
-    if (!_jobs.awakened || _history.isEmpty) return;
-    final today = _history.last;
-    final day = today.dayKey;
-    final given = _jobs.gaugeDay == day ? _jobs.gaugeGiven : 0;
-    var add = 0;
-    var newGiven = given;
-    // 탐험가: 새 장소를 찾은 날(처음 가는 길) 걸음 게이지 조금 더
-    final t = jobTrait(JobId.explorer);
-    if (t > 0 && today.newPlacesVisited > 0) {
-      final target = (today.steps * JobRules.explorerGauge * t).floor();
-      if (target > given) {
-        add += target - given;
-        newGiven = target;
-      }
-    }
-    // 축복의 발걸음: 쓴 뒤 30분 동안 걸은 만큼 반 더
-    var marks = _jobs.marks;
-    final from = marks['blessedFrom'];
-    if (from != null && skillTimedOn(JobSkill.blessedSteps)) {
-      final extra = ((today.steps - from) * (JobRules.blessedSteps - 1)).floor();
-      final before = marks['blessedGiven'] ?? 0;
-      if (extra > before) {
-        add += extra - before;
-        marks = {...marks, 'blessedGiven': extra};
-      }
-    }
-    if (add <= 0) return;
-    await _save(today.copyWith(
-        counters: DailyRecord.addCounts(
-            today.counters, {'jobGauge': add, 'gaugeBonus': add})));
-    await _saveJobs(
-        _jobs.copyWith(gaugeDay: day, gaugeGiven: newGiven, marks: marks));
   }
 
   /// 방금 순례자가 작은 선물을 찾았는지 (한 번 알려 주고 false)

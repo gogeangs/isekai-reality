@@ -12,7 +12,8 @@ root = pathlib.Path(__file__).resolve().parent.parent
 ios = root / "ios"
 runner = ios / "Runner"
 
-# 1. Info.plist: 앱 이름, 권한 설명(카메라·사진 저장은 11-11 #60 마법 돋보기), 수출 규정(암호화 없음)
+# 1. Info.plist: 앱 이름, 권한 설명, 수출 규정(암호화 없음)
+# 묶음 102 #530: 마법 돋보기를 지워 카메라 · 사진 · 마이크 설명을 뺌
 info_path = runner / "Info.plist"
 info = plistlib.loads(info_path.read_bytes())
 info.update({
@@ -22,16 +23,6 @@ info.update({
     "NSHealthUpdateUsageDescription": "건강 앱에 기록을 쓰지 않아요. 읽기만 해요.",
     "NSLocationWhenInUseUsageDescription":
         "동네의 잿빛 안개를 걷고 가까운 이세계 장소를 찾을 때 위치를 써요. 앱을 보고 있을 때만 사용해요.",
-    "NSCameraUsageDescription":
-        "마법 돋보기로 감정할 때 카메라를 써요. 얼굴 인식은 휴대폰 안에서만 하고, 사진을 보내거나 저장해 두지 않아요.",
-    "NSPhotoLibraryAddUsageDescription":
-        "감정한 사진을 저장하기를 누르면 사진 앨범에 넣어요.",
-    # 11-11: 카메라·사진 저장 패키지가 들어 있으면 애플이 이 설명도 요구한다
-    # (없으면 업로드 뒤 처리에서 빌드가 빠진다). 마이크는 쓰지 않는다.
-    "NSMicrophoneUsageDescription":
-        "마법 돋보기는 소리를 쓰지 않아요. 카메라 기능에 함께 들어 있는 항목이라 설명만 적어 둬요.",
-    "NSPhotoLibraryUsageDescription":
-        "감정한 사진을 사진 앨범에 저장할 때만 써요. 앨범의 다른 사진은 보지 않아요.",
     "ITSAppUsesNonExemptEncryption": False,
 })
 # AR 필터 다시 할 때 여기: 묶음 80 #370에서 Snap Camera Kit(SCCameraKitClientID · SCCameraKitAPIToken ·

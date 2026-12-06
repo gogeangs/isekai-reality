@@ -14,6 +14,11 @@ Sounds: Oculus Audio Pack 01 (Meta), CC BY 4.0, 일부 편집
 - 라이선스: Creative Commons Zero 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
 - 편집: 한 채널로 바꾸고, 광석 소리는 길이를 줄이고 끝을 서서히 줄였습니다.
 
+## 배경음악
+배경음악 6곡: 주식회사 프로젝트서티즈가 직접 만듦
+배경음악 악기 소리: FluidR3 GM (MIT)
+- 사운드폰트: "FluidR3_GM" by Frank Wen, MIT License
+
 ## 글꼴
 고운바탕 (Gowun Batang), SIL Open Font License 1.1
 

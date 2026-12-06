@@ -144,11 +144,11 @@ void main() {
           }));
       await tester.pumpWidget(_host(SkillScreen(controller: c, tab: 2)));
       await tester.pump();
-      // 묶음 85 #416: 돋보기를 끄면 「감정」 숙련은 숨김
+      // 묶음 102 #530: 「감정」 숙련은 지움 — 남은 7가지
       for (final m in Mastery.values) {
-        expect(find.byKey(Key('masteryRow_${m.name}')), m == Mastery.appraise && !LensRules.lensOn ? findsNothing : findsOneWidget,
-            reason: m.name);
+        expect(find.byKey(Key('masteryRow_${m.name}')), findsOneWidget, reason: m.name);
       }
+      expect(find.byKey(const Key('masteryRow_appraise')), findsNothing);
       // 묶음 86 #433: 숙련은 + 버튼 없이 막대 · 「숙련된」 공격 스킬은 「칸에」
       expect(find.byKey(const Key('skillMaster_m_smith')), findsOneWidget);
       expect(find.byKey(const Key('masteryBar_smith')), findsOneWidget);

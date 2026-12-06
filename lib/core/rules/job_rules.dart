@@ -171,22 +171,17 @@ enum JobId {
   herbalist,
   alchemist,
   warrior,
-  explorer,
-  appraiser,
+  // 묶음 102 #530: 탐험가 · 감정사 지움 (저장된 이름은 읽을 때 무시 → 각성 전으로)
   tamer,
   merchant,
   // 복합
   weaponsmith,
   runesmith,
-  jeweler,
   healer,
   hunter,
-  archaeologist,
-  pilgrim,
-  peddler,
+  // 묶음 102 #530: 보석 세공사 · 고고학자 · 순례자 · 행상인 · 길잡이 지움
   adventurer,
   beastKnight,
-  pathfinder,
   potionMerchant,
   // 숨은
   nightWalker,
@@ -214,7 +209,6 @@ enum SkillPlace {
   battle,
   map,
   nightMap,
-  lens,
   petExpedition,
   shop,
   board,
@@ -235,10 +229,7 @@ enum JobSkill {
   potionThrow, quickBrew, recipeHunch, instantBrew,
   // 전사
   rush, ironWall, warCry, drill,
-  // 탐험가
-  galeSlash, pathFind, farSight, windWalk,
-  // 감정사
-  weakStab, trueEye, wideView, memoryRead,
+  // (묶음 102 #530: 탐험가 · 감정사 스킬 지움)
   // 조련사
   chargeOrder, cheer, snackPouch, eggWarm,
   // 상인
@@ -246,18 +237,15 @@ enum JobSkill {
   // 복합 (① 공격 · ② 생활)
   masterSlash, masterBlade,
   runeBurst, runeCarve,
-  gemShard, polish,
   healingLight, firstAid,
   vitalStrike, track,
-  relicLight, excavate,
-  blessedStrike, blessedSteps,
-  bundleSwing, bigPack,
+  bigPack,
   counterSlash, negotiate,
   jointAttack, runTogether,
-  windBlade, longRoad,
+  windBlade,
   poisonFlask, specialSale,
   // 묶음 77 #346: 공격형 숨은 이명 전용
-  spellbladeSlash, sageStrike,
+  spellbladeSlash,
   // 숨은
   shadowSlash, moonWalk,
   gatekeeperLight, lightResonance,
@@ -270,7 +258,7 @@ enum JobSkill {
   aegis, purify, holyLight, miracle, // 사제
   ambush, steal, poisonBlade, smokeBomb, shadowFlurry, lockpick, // 도적
   shieldBash, guard, taunt, lanceCharge, paladinOath, // 기사
-  anvilDrop, acidFlask, pollenCloud, dazzleLens, scaleWeight, whistleSignal, // 생산 두 번째 공격
+  anvilDrop, acidFlask, pollenCloud, scaleWeight, whistleSignal, // 생산 두 번째 공격
   sproutCare, // 채집가
   // 묶음 86 #425: 조합 스킬북 공용 스킬 8
   bookFirstAid, bookDoubleSlash, bookPurify, bookAimCrit, // 전투
@@ -464,27 +452,16 @@ class JobRules {
   static const double herbalistSight = 0.5; // 채집 자리가 더 멀리서
   static const double alchemistTime = 0.25; // 센 불: 끓는 시간 덜
   static const double warriorLowHp = 0.10; // HP 절반 아래 피해
-  static const double explorerPlace = 0.20; // 새 장소 보상
-  static const double explorerGauge = 0.10; // 처음 가는 길 열쇠 게이지
-  static const int appraiserExtra = 1; // 밝은 눈: 하루 감정 +1
   static const double tamerGrowth = 0.20; // 펫 성장
   static const double tamerBond = 0.5; // 펫 친밀도 더 (확률로 +1)
   static const int merchantQuests = 1; // 발 넓은 상인: 오늘의 의뢰 +1
   static const double weaponsmithPerLevel = 0.015; // 강화 단계마다 피해
   static const double runesmithElement = 0.15;
-  static const double jewelerGrade = 10; // 보석 장비 좋은 등급 %p
-  static const double jewelerGem = 0.20; // 보석 채집 하나 더
   static const double healerHeal = 0.25;
   static const double hunterSpawns = 0.5; // 사냥감 냄새: 주변 몬스터 더 (마리 수 배율)
-  static const double archaeologistRelic = 0.5; // 옛 길: 유물 자리 더
-  static const int pilgrimVisits = 3; // 순례의 길: 일주일에 3번 넘게 간 곳
-  static const int peddlerSteps = 5000;
-  static const double peddlerGold = 0.10;
   static const double adventurerReward = 0.15;
   static const double adventurerDungeon = 0.15;
   static const double beastKnightDamage = 0.08;
-  static const double pathfinderFarM = 2000; // 먼 곳의 보물
-  static const double pathfinderReward = 0.5; // 이기면 재료 더 (확률)
   static const double potionMerchantGold = 0.30; // 물약 판매(특가 판매와 함께)
   static const double potionWholesale = 0.20; // 물약 도매: 싸게 삼
   static const double nightDamage = 0.10;
@@ -498,10 +475,8 @@ class JobRules {
   static const double healingLight = 0.30;
   static const double ashPurge = 3.0;
   static const double bargain = 0.20;
-  static const double longRoad = 0.50;
   static const double specialSale = 2.0;
   static const double resonance = 0.30;
-  static const double blessedSteps = 1.5;
   static const int runeCarveGold = 100;
   static const int snackBond = 20;
   static const double firstAid = 0.25;
@@ -509,7 +484,6 @@ class JobRules {
   static const double drillExp = 0.25;
   static const double runTogether = 1.0; // 함께 달리기: 걸음 펫 경험치 두 배
   static const double coinTossGold = 10;
-  static const double farSightRare = 0.05; // 먼 눈: 희귀 수식어 몫 더 (30분)
 
   // ───────────── 숨은 직업 조건
   /// 묶음 77 #345
@@ -533,12 +507,6 @@ class JobRules {
     JobInfo(JobId.warrior, '전사', JobKind.basic, [Mastery.combat],
         '강타가 더 세고 더 빨리 차요',
         [JobSkill.rush, JobSkill.cleave, JobSkill.warCry, JobSkill.ironWall, JobSkill.lastStand, JobSkill.drill]),
-    JobInfo(JobId.explorer, '탐험가', JobKind.basic, [Mastery.walk],
-        '새 장소와 처음 가는 길에서 더 얻어요',
-        [JobSkill.galeSlash, JobSkill.pathFind, JobSkill.farSight, JobSkill.windWalk, JobSkill.longRoad]),
-    JobInfo(JobId.appraiser, '감정사', JobKind.basic, [Mastery.appraise],
-        '하루에 감정을 한 번 더 할 수 있어요',
-        [JobSkill.weakStab, JobSkill.dazzleLens, JobSkill.trueEye, JobSkill.wideView, JobSkill.memoryRead, JobSkill.polish]),
     JobInfo(JobId.tamer, '조련사', JobKind.basic, [Mastery.spirit],
         '펫이 빨리 자라고 빨리 친해져요',
         [JobSkill.chargeOrder, JobSkill.whistleSignal, JobSkill.cheer, JobSkill.snackPouch, JobSkill.eggWarm]),
@@ -551,33 +519,18 @@ class JobRules {
     JobInfo(JobId.runesmith, '룬 대장장이', JobKind.complex,
         [Mastery.smith, Mastery.alchemy], '장비를 만들 때 가끔 속성이 붙어요',
         []),
-    JobInfo(JobId.jeweler, '보석 세공사', JobKind.complex,
-        [Mastery.smith, Mastery.appraise], '보석을 쓰는 장비가 좋은 등급으로 잘 나오고, 보석을 더 캐요',
-        [JobSkill.gemShard]),
     JobInfo(JobId.healer, '치유사', JobKind.complex,
         [Mastery.harvest, Mastery.alchemy], '회복 물약이 더 많이 채워 줘요',
         []),
     JobInfo(JobId.hunter, '사냥꾼', JobKind.complex,
         [Mastery.combat, Mastery.harvest], '주변에 사냥감이 더 많이 보여요',
         []),
-    JobInfo(JobId.archaeologist, '고고학자', JobKind.complex,
-        [Mastery.appraise, Mastery.harvest], '고대 유물 자리를 더 자주 찾아요',
-        [JobSkill.relicLight, JobSkill.excavate]),
-    JobInfo(JobId.pilgrim, '순례자', JobKind.complex,
-        [Mastery.walk, Mastery.appraise], '자주 가는 곳에 다시 가면 작은 선물이 있어요',
-        [JobSkill.blessedStrike, JobSkill.blessedSteps]),
-    JobInfo(JobId.peddler, '행상인', JobKind.complex,
-        [Mastery.trade, Mastery.walk], '많이 걸은 날은 더 비싸게 팔아요',
-        [JobSkill.bundleSwing]),
     JobInfo(JobId.adventurer, '모험가', JobKind.complex,
         [Mastery.combat, Mastery.trade], '조합·긴급 의뢰와 던전 보상이 늘어요',
         [JobSkill.counterSlash, JobSkill.negotiate]),
     JobInfo(JobId.beastKnight, '마수 기사', JobKind.complex,
         [Mastery.combat, Mastery.spirit], '펫과 함께 싸우면 더 세져요',
         [JobSkill.jointAttack]),
-    JobInfo(JobId.pathfinder, '길잡이', JobKind.complex,
-        [Mastery.walk, Mastery.spirit], '먼 곳 원정에서 이기면 더 가져와요',
-        []),
     JobInfo(JobId.potionMerchant, '물약 상인', JobKind.complex,
         [Mastery.alchemy, Mastery.trade], '잡화상에서 물약을 싸게 사요',
         [JobSkill.poisonFlask]),
@@ -621,19 +574,17 @@ class JobRules {
         return StatKind.vitality;
       case JobId.archer || JobId.herbalist:
         return StatKind.agility;
-      case JobId.mage || JobId.priest || JobId.alchemist || JobId.appraiser:
+      case JobId.mage || JobId.priest || JobId.alchemist:
         return StatKind.intellect;
       case JobId.rogue || JobId.merchant:
         return StatKind.luck;
       // 묶음 77 #341: 히든 직업 표
       case JobId.adventurer || JobId.allCrafter:
         return StatKind.strength;
-      case JobId.gateHeir || JobId.pilgrim:
+      case JobId.gateHeir:
         return StatKind.vitality;
-      case JobId.explorer || JobId.ashHunter:
+      case JobId.ashHunter:
         return StatKind.agility;
-      case JobId.archaeologist:
-        return StatKind.intellect;
       case JobId.nightWalker:
         return StatKind.luck;
       default:
@@ -662,21 +613,20 @@ class JobRules {
   static const List<JobId> combatArtJobs = [
     JobId.warrior, JobId.archer, JobId.mage, JobId.priest, JobId.rogue, JobId.knight,
     // 묶음 77 #342
-    JobId.blacksmith, JobId.alchemist, JobId.herbalist, JobId.appraiser, JobId.merchant, JobId.tamer,
-    // 묶음 100 #524: 숨은 직업 8은 자기 그림
+    JobId.blacksmith, JobId.alchemist, JobId.herbalist, JobId.merchant, JobId.tamer,
+    // 묶음 100 #524: 숨은 직업은 자기 그림 (묶음 102 #530: 5가지)
     ...hiddenArtJobs,
   ];
 
   /// 묶음 100 #524: 전용 그림(서 있기 · 공격 6칸 · 승리)이 있는 숨은 직업
   static const List<JobId> hiddenArtJobs = [
-    JobId.explorer, JobId.pilgrim, JobId.archaeologist, JobId.adventurer,
-    JobId.nightWalker, JobId.gateHeir, JobId.ashHunter, JobId.allCrafter,
+    JobId.adventurer, JobId.nightWalker, JobId.gateHeir, JobId.ashHunter, JobId.allCrafter,
   ];
 
   static JobId? heroArtJob(JobId? j) => switch (j) {
         null => null,
-        // 묶음 100 #524: 숨은 직업 8은 자기 그림
-        JobId.explorer || JobId.pilgrim || JobId.archaeologist || JobId.adventurer ||
+        // 묶음 100 #524: 숨은 직업은 자기 그림
+        JobId.adventurer ||
         JobId.nightWalker || JobId.gateHeir || JobId.ashHunter || JobId.allCrafter => j,
         _ => statPairJob(j),
       };
@@ -685,16 +635,14 @@ class JobRules {
   static JobId? statPairJob(JobId? j) => switch (j) {
         null => null,
         // 묶음 77 #342: 생산 6직업은 자기 그림
-        JobId.blacksmith || JobId.alchemist || JobId.herbalist || JobId.appraiser ||
+        JobId.blacksmith || JobId.alchemist || JobId.herbalist ||
         JobId.merchant || JobId.tamer => j,
         JobId.warrior || JobId.adventurer || JobId.allCrafter ||
         JobId.weaponsmith => JobId.warrior,
-        JobId.archer || JobId.explorer || JobId.ashHunter ||
-        JobId.hunter || JobId.pathfinder => JobId.archer,
-        JobId.mage || JobId.archaeologist ||
-        JobId.runesmith || JobId.jeweler || JobId.potionMerchant => JobId.mage,
-        JobId.priest || JobId.pilgrim || JobId.healer => JobId.priest,
-        JobId.rogue || JobId.nightWalker || JobId.peddler => JobId.rogue,
+        JobId.archer || JobId.ashHunter || JobId.hunter => JobId.archer,
+        JobId.mage || JobId.runesmith || JobId.potionMerchant => JobId.mage,
+        JobId.priest || JobId.healer => JobId.priest,
+        JobId.rogue || JobId.nightWalker => JobId.rogue,
         JobId.knight || JobId.gateHeir || JobId.beastKnight => JobId.knight,
       };
 
@@ -760,30 +708,6 @@ class JobRules {
     JobSkillInfo(JobSkill.drill, '단련', SkillPlace.map,
         '30분 동안 사냥 경험치와 전투 숙련이 더 쌓여요', 20,
         mode: SkillMode.timed, duration: _min30),
-    // 탐험가
-    JobSkillInfo(JobSkill.galeSlash, '질풍 베기', _b,
-        '빠르게 치고 잠시 몸을 피해요', 10,
-        mode: SkillMode.battle, attack: true),
-    JobSkillInfo(JobSkill.pathFind, '길 찾기', SkillPlace.map,
-        '30분 동안 나에게만 보이는 채집 자리와 보물 상자가 근처에 생겨요', 20,
-        mode: SkillMode.timed, duration: _min30),
-    JobSkillInfo(JobSkill.farSight, '먼 눈', SkillPlace.map,
-        '30분 동안 특별한 몬스터를 찾아내요', 20,
-        mode: SkillMode.timed, duration: _min30),
-    JobSkillInfo(JobSkill.windWalk, '바람 따라 걷기', SkillPlace.map,
-        '30분 동안 주변의 안 가 본 장소가 지도에 보여요', 20,
-        mode: SkillMode.timed, duration: _min30),
-    // 감정사
-    JobSkillInfo(JobSkill.weakStab, '약점 찌르기', _b,
-        '몬스터가 약한 곳을 찔러 크게 다치게 해요', 20,
-        mode: SkillMode.battle, attack: true),
-    JobSkillInfo(JobSkill.trueEye, '진실의 눈', SkillPlace.lens,
-        '이번 감정에서 귀한 재료가 꼭 나와요', 30),
-    JobSkillInfo(JobSkill.wideView, '넓은 시야', SkillPlace.lens,
-        '30분 동안 돋보기가 더 넓게 봐요', 20,
-        mode: SkillMode.timed, duration: _min30),
-    JobSkillInfo(JobSkill.memoryRead, '기억 읽기', SkillPlace.lens,
-        '이번 감정에서 레시피 쪽지가 꼭 나와요', 30),
     // 조련사
     JobSkillInfo(JobSkill.chargeOrder, '돌격 명령', _b,
         '펫이 바로 달려들어 공격하고 펫 게이지가 조금 차요', 10,
@@ -809,9 +733,6 @@ class JobRules {
     JobSkillInfo(JobSkill.spellbladeSlash, '마검 베기', _b,
         '몬스터 약점 속성(없으면 내 속성)을 실어 크게 베어요', 25,
         mode: SkillMode.battle, attack: true),
-    JobSkillInfo(JobSkill.sageStrike, '현자의 일섬', _b,
-        '약점을 꿰뚫어 베어요. 약점이면 훨씬 세요', 25,
-        mode: SkillMode.battle, attack: true),
     JobSkillInfo(JobSkill.masterSlash, '명검 베기', _b,
         '무기로 크게 베어요. 강화한 무기일수록 더 세요', 20,
         mode: SkillMode.battle, attack: true),
@@ -823,12 +744,6 @@ class JobRules {
     JobSkillInfo(JobSkill.runeCarve, '룬 새기기', SkillPlace.smithyWork,
         '코어 없이 금화로 장비에 원하는 속성을 새겨요', 40,
         mode: SkillMode.instant),
-    JobSkillInfo(JobSkill.gemShard, '보석 파편', _b,
-        '보석 조각을 날려 다치게 하고 가끔 멈춰 세워요', 20,
-        mode: SkillMode.battle, attack: true),
-    JobSkillInfo(JobSkill.polish, '광택 내기', SkillPlace.smithyWork,
-        '장신구 능력치를 다시 굴리고, 이전 것과 새것 중 골라요', 30,
-        mode: SkillMode.instant),
     JobSkillInfo(JobSkill.healingLight, '치유의 빛', _b,
         '빛으로 다치게 하고 그만큼 내 HP를 채워요', 20,
         mode: SkillMode.battle, attack: true),
@@ -839,20 +754,6 @@ class JobRules {
     JobSkillInfo(JobSkill.track, '추적', SkillPlace.map,
         '도감에서 만난 몬스터 하나가 잠시 뒤 근처에 나타나요', 20,
         mode: SkillMode.instant),
-    JobSkillInfo(JobSkill.relicLight, '고대 유물의 빛', _b,
-        '다치게 하고 다음 강한 공격을 막아 줘요', 20,
-        mode: SkillMode.battle, attack: true),
-    JobSkillInfo(JobSkill.excavate, '발굴', SkillPlace.relic,
-        '이번 고대 유물에서 귀한 재료가 꼭 나와요', 30),
-    JobSkillInfo(JobSkill.blessedStrike, '축복의 일격', _b,
-        '다치게 하고 몇 턴 동안 HP가 조금씩 차요', 20,
-        mode: SkillMode.battle, attack: true),
-    JobSkillInfo(JobSkill.blessedSteps, '축복의 발걸음', SkillPlace.map,
-        '30분 동안 걸음 게이지가 빨리 차요', 20,
-        mode: SkillMode.timed, duration: _min30),
-    JobSkillInfo(JobSkill.bundleSwing, '짐 보따리 휘두르기', _b,
-        '보따리로 후려쳐 가끔 놀라 멈추게 해요', 10,
-        mode: SkillMode.battle, attack: true),
     JobSkillInfo(JobSkill.bigPack, '큰 짐 보따리', SkillPlace.anywhere,
         '오늘 하루 가방 칸이 늘어나요', 20, mode: SkillMode.instant),
     JobSkillInfo(JobSkill.counterSlash, '반격 베기', _b,
@@ -869,8 +770,6 @@ class JobRules {
     JobSkillInfo(JobSkill.windBlade, '바람 화살', _b,
         '바람을 실어 쏘고 잠시 더 빨라져요', 20,
         mode: SkillMode.battle, attack: true),
-    JobSkillInfo(JobSkill.longRoad, '먼 길 안내', SkillPlace.expeditionSend,
-        '이번 원정을 더 멀리 보낼 수 있어요', 20),
     JobSkillInfo(JobSkill.poisonFlask, '독 물약 뿌리기', _b,
         '독을 뿌려 몇 턴 동안 계속 다치게 해요', 10,
         mode: SkillMode.battle, attack: true),
@@ -952,8 +851,6 @@ class JobRules {
     JobSkillInfo(JobSkill.acidFlask, '산성 플라스크', _b, '방어를 녹이고 몇 턴 동안 계속 다치게 해요', 20,
         mode: SkillMode.battle, attack: true),
     JobSkillInfo(JobSkill.pollenCloud, '꽃가루 날리기', _b, '다치게 하고 몬스터의 다음 공격이 잘 빗나가게 해요', 20,
-        mode: SkillMode.battle, attack: true),
-    JobSkillInfo(JobSkill.dazzleLens, '눈부신 렌즈', _b, '돋보기로 빛을 모아 쏴 다치게 하고 한 턴 멈춰 세워요', 20,
         mode: SkillMode.battle, attack: true),
     JobSkillInfo(JobSkill.scaleWeight, '저울추 던지기', _b, '저울추로 크게 맞히고, 이기면 금화가 조금 더 나와요', 20,
         mode: SkillMode.battle, attack: true),
@@ -1169,7 +1066,7 @@ class JobRules {
 
     final list = [
       for (final j in jobs)
-        if (j.kind != JobKind.hidden && !owned.contains(j.id) && !JobPairRules.lensHidden(j.id)) j,
+        if (j.kind != JobKind.hidden && !owned.contains(j.id) ) j,
     ]..sort((a, b) => need(a).compareTo(need(b)));
     return [for (final j in list.take(3)) j.id];
   }
@@ -1241,10 +1138,6 @@ class JobRules {
     MasterySkillInfo(Mastery.walk, MasteryStage.expert, '도약 차기', '뛰어올라 차고 먼저 움직여요', active: true),
     MasterySkillInfo(Mastery.walk, MasteryStage.master, '방랑자의 발걸음', '걸음 게이지가 많이 늘어요'),
     // 감정
-    MasterySkillInfo(Mastery.appraise, MasteryStage.familiar, '살피는 눈', '감정에서 재료·쪽지가 조금 더 잘 나와요'),
-    MasterySkillInfo(Mastery.appraise, MasteryStage.skilled, '꿰뚫는 눈', '감정에서 재료·쪽지가 더 잘 나와요'),
-    MasterySkillInfo(Mastery.appraise, MasteryStage.expert, '꿰뚫는 일격', '약점을 찔러 다치게 해요', active: true),
-    MasterySkillInfo(Mastery.appraise, MasteryStage.master, '진실을 보는 눈', '감정에서 재료·쪽지가 아주 잘 나와요'),
     // 정령술
     MasterySkillInfo(Mastery.spirit, MasteryStage.familiar, '호흡 맞추기', '원정 기력과 시간이 조금 덜 들어요'),
     MasterySkillInfo(Mastery.spirit, MasteryStage.skilled, '통하는 마음', '원정 기력과 시간이 더 덜 들어요'),

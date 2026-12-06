@@ -10,6 +10,7 @@ import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../town/material_view.dart';
+import '../../data/sound/bgm.dart';
 import 'pet_art.dart';
 
 /// 묶음 92 #459: 진화 갈래 속성 이름 (현자 갈래는 「현자」)
@@ -243,6 +244,7 @@ class _PetEvolveSceneState extends State<PetEvolveScene> with SingleTickerProvid
   @override
   void initState() {
     super.initState();
+    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
     if (widget.at != null) {
       _a.value = widget.at!;
     } else {
@@ -253,6 +255,7 @@ class _PetEvolveSceneState extends State<PetEvolveScene> with SingleTickerProvid
   @override
   void dispose() {
     _a.dispose();
+    Bgm.instance.pop(this); // 묶음 102 #532
     super.dispose();
   }
 

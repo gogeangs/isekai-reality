@@ -234,9 +234,6 @@ extension HeroPetOps on AppController {
   int _sellPreview(int gold) {
     if (!_jobs.awakened || gold <= 0) return gold;
     var g = gold.toDouble();
-    if ((player.today?.steps ?? 0) > JobRules.peddlerSteps) {
-      g *= 1 + JobRules.peddlerGold * jobTrait(JobId.peddler);
-    }
     return g.round();
   }
 

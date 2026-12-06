@@ -20,6 +20,7 @@ import '../bulssi/bulssi_bubble.dart';
 import '../bulssi/spirit_art.dart' show SpiritMood;
 import '../town/material_view.dart';
 import 'sky_turn_view.dart';
+import '../../data/sound/bgm.dart';
 import 'sky_walk_view.dart';
 
 enum _Stage { entry, walk, soldier, guardian, result }
@@ -692,12 +693,14 @@ class _HighlandSceneScreenState extends State<HighlandSceneScreen> {
   @override
   void initState() {
     super.initState();
+    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
     c.holdNoticesWhile(true);
   }
 
   @override
   void dispose() {
     c.holdNoticesWhile(false);
+    Bgm.instance.pop(this); // 묶음 102 #532
     super.dispose();
   }
 

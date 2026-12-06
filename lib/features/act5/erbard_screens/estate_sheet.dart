@@ -42,6 +42,8 @@ Future<String?> showEstateSheet(BuildContext context, AppController c, EstateInf
         final monster = p == null ? MonsterId.blackCaptain : (e.inner ? p.inner : p.outer);
         // 묶음 69 #279: 공성전이 닫혀 있으면 둘러보기만 (수비대 · 공성 · 영지 관리 숨김)
         final open = v.open;
+        // 묶음 102 #531: 닫혀 있어도 빈 영지 야생 수비대와는 혼자 싸울 수 있음 (첫 편을 끝내는 길)
+        final wildSolo = !open && kind == 'wild';
         return SafeArea(
           child: SingleChildScrollView(
             child: Padding(
@@ -77,7 +79,7 @@ Future<String?> showEstateSheet(BuildContext context, AppController c, EstateInf
                   ),
                 ]),
                 const SizedBox(height: 8),
-                if (!mine && open)
+                if (!mine && (open || wildSolo))
                   Row(children: [
                     MonsterPicture(
                         monster: o == null ? monster : (o.kind == 'npc' ? ErbardRules.blackOf(e, 0) : MonsterId.cloneWarrior), size: 44),
@@ -93,7 +95,7 @@ Future<String?> showEstateSheet(BuildContext context, AppController c, EstateInf
                 // 묶음 65: 엿보기 (주 직업 · 함께 선 동료 수, 능력치 숨김) · 상성 한 줄
                 if (!mine && o != null && o.kind != 'ally' && c.erbardGuild && open) _PeekRow(controller: c, estate: e),
                 const SizedBox(height: 6),
-                if (!open)
+                if (!open && !wildSolo)
                   const Padding(
                     key: Key('estateClosed'),
                     padding: EdgeInsets.symmetric(vertical: 6),
@@ -101,10 +103,10 @@ Future<String?> showEstateSheet(BuildContext context, AppController c, EstateInf
                         textAlign: TextAlign.center,
                         style: TextStyle(color: AppColors.goldBright, fontSize: 14, fontWeight: FontWeight.w800)),
                   ),
-                if (open)
+                if (open || wildSolo)
                   KText(
                       o == null
-                          ? (c.erbardGuild
+                          ? (c.erbardGuild && open
                               ? '공성권 한 장으로 한 자리와 싸워요. 길드원이 나눠서 다섯 자리를 모두 깨면 우리 길드가 차지해요.'
                               : '공성권 한 장으로 한 자리와 싸워요. 다섯 자리를 모두 깨면 개척 보상을 받아요. 영지는 길드만 가질 수 있어 빈 채로 남아요.')
                           : mine
@@ -112,7 +114,7 @@ Future<String?> showEstateSheet(BuildContext context, AppController c, EstateInf
                               : '깃발 공성전 기간에 공성권으로 한 자리씩 깨요. 깬 자리는 공성전 동안 되살아나지 않아요.',
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5, height: 1.4)),
                 const SizedBox(height: 10),
-                if (!open)
+                if (!open && !wildSolo)
                   const SizedBox.shrink()
                 else if (kind != null)
                   GoldButton(

@@ -14,7 +14,6 @@ import '../smithy/equipment_view.dart';
 import '../../core/models/pet_state.dart';
 import '../alchemy/alchemy_screen.dart' show PotionIcon;
 import '../battle/auto_use_window.dart';
-import '../lens/lens_screen.dart' show openLens;
 import '../pets/farewell_screen.dart';
 import '../pets/pet_art.dart';
 import 'bag_sheet.dart';
@@ -22,6 +21,7 @@ import 'sell_sheet.dart' show SellGroup;
 import 'shop_screen.dart' show ShopScreen;
 import '../village/market_screen.dart' show MarketScreen;
 import 'material_view.dart';
+import '../awakening/scene_reader.dart';
 import '../../theme/top_notice.dart';
 
 /// 가방 칸 거르기
@@ -59,8 +59,7 @@ class ItemEntry extends BagEntry {
   @override
   BagFilter get kind => switch (item) {
         ShopItem.expeditionCompass ||
-        ShopItem.purifyIncense ||
-        ShopItem.raceLens =>
+        ShopItem.purifyIncense =>
           BagFilter.other,
         _ => BagFilter.consumable,
       };
@@ -80,6 +79,13 @@ class PotionEntry extends BagEntry {
 class PouchEntry extends BagEntry {
   const PouchEntry(this.count);
   final int count;
+  @override
+  BagFilter get kind => BagFilter.other;
+}
+
+/// 묶음 102 #531: 이야기 물건 「흑등의 장부」 (가방 기타 · 읽으면 대사 · 버리거나 팔 수 없음)
+class KeepsakeEntry extends BagEntry {
+  const KeepsakeEntry();
   @override
   BagFilter get kind => BagFilter.other;
 }
@@ -113,6 +119,7 @@ List<BagEntry> bagEntries(AppController c) {
     for (final e in c.bagEggs)
       if (e.incubatedAt == null) EggEntry(e),
     for (final n in split(c.gather.pouches)) PouchEntry(n),
+    if (c.chronicle.ledger) const KeepsakeEntry(),
     for (final e in c.alchemy.potions.entries)
       for (final n in split(e.value)) PotionEntry(e.key, n),
     for (final i in TownRules.bagItems)
@@ -243,7 +250,7 @@ class _BagTabState extends State<BagTab> {
 
   /// 골라서 버릴 수 있는 칸 (알 · 걸음 주머니는 못 버림)
   static bool _pickable(BagEntry e) =>
-      e is! EggEntry && e is! PouchEntry && !(e is MaterialEntry && !BagRules.discardable(e.id));
+      e is! EggEntry && e is! PouchEntry && e is! KeepsakeEntry && !(e is MaterialEntry && !BagRules.discardable(e.id));
 
   /// 등급 (정렬 · 테 색)
   static int _gradeOf(BagEntry e, AppController c) => switch (e) {
@@ -573,6 +580,7 @@ String bagKey(BagEntry e) => switch (e) {
       PotionEntry(:final key) => 'p:$key',
       EggEntry(:final egg) => 'g:${egg.id}',
       PouchEntry() => 'pouch',
+      KeepsakeEntry() => 'k:ledger',
     };
 
 /// 열쇠마다 개수 (99개로 나뉜 칸은 합침)
@@ -927,6 +935,9 @@ class BagSlot extends StatelessWidget {
                     potion: AlchemyRules.parseKey(key)?.id,
                     suspicious: key.startsWith('?:'),
                     size: 64),
+                KeepsakeEntry() => Image.asset(ChronicleRules.ledgerImage,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const Icon(Icons.menu_book_rounded, size: 54, color: AppColors.goldBright)),
                 PouchEntry() => Image.asset('assets/images/item_pouch.webp',
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => const Icon(
@@ -1093,6 +1104,7 @@ String bagEntryName(BagEntry e, [AppController? c]) => switch (e) {
       EggEntry(:final egg) => c != null && c.farewellDone ? egg.grade.label : '신비한 알',
       PotionEntry(:final key) => c == null ? key : c.potionName(key),
       PouchEntry() => '걸음 주머니',
+      KeepsakeEntry() => '흑등의 장부',
     };
 
 /// 칸을 누르면: 설명, 쓰기·입기, 버리기
@@ -1141,7 +1153,7 @@ class _EntrySheet extends StatelessWidget {
         break;
       case PotionEntry(:final key):
         await c.discardPotion(key, n);
-      case PouchEntry():
+      case PouchEntry() || KeepsakeEntry():
         break;
     }
     if (context.mounted) Navigator.of(context).pop();
@@ -1157,7 +1169,7 @@ class _EntrySheet extends StatelessWidget {
       PotionEntry(:final count) ||
       PouchEntry(:final count) =>
         count,
-      EquipEntry() || EggEntry() => 1,
+      EquipEntry() || EggEntry() || KeepsakeEntry() => 1,
     };
     final (String desc, String sell) = switch (e) {
       MaterialEntry(:final id) => (
@@ -1170,6 +1182,7 @@ class _EntrySheet extends StatelessWidget {
         ),
       EggEntry() => ('', ''),
       PotionEntry(:final key) => (c.potionDescription(key), '잡화상에서는 팔지 않아요'),
+      KeepsakeEntry() => ('카스파르의 흑등 연맹이 남긴 장부. 촛불 아래에서 다시 읽어 볼 수 있어요.', '이야기 물건이라 팔 수 없어요'),
       PouchEntry() => (
           '걷다가 길에서 주운 것들이 든 주머니. 열어 보기 전엔 무엇이 들었는지 몰라요.',
           '${GatherRules.pouchSteps}보마다 하나, 하루 ${GatherRules.pouchesPerDay}개까지'
@@ -1194,11 +1207,6 @@ class _EntrySheet extends StatelessWidget {
           height: 44,
           onPressed: check == UseCheck.ok
               ? () async {
-                  if (item == ShopItem.raceLens) {
-                    final nav = Navigator.of(context)..pop();
-                    await openLens(nav, c);
-                    return;
-                  }
                   await c.useItem(item);
                   if (context.mounted) Navigator.of(context).pop();
                 }
@@ -1273,6 +1281,20 @@ class _EntrySheet extends StatelessWidget {
         ]);
       case MaterialEntry() || EggEntry():
         action = null;
+      case KeepsakeEntry():
+        action = GoldButton(
+          key: const Key('ledgerRead'),
+          label: '읽어 보기',
+          height: 44,
+          onPressed: () async {
+            final nav = Navigator.of(context)..pop();
+            await c.readLedger();
+            await nav.push(MaterialPageRoute<void>(
+                fullscreenDialog: true,
+                builder: (_) => IllustratedLines(
+                    controller: c, image: ChronicleRules.sceneLedger, place: '흑등의 장부', lines: ChronicleRules.ledgerLines)));
+          },
+        );
       case PouchEntry():
         action = GoldButton(
           label: '열어 보기',
@@ -1350,7 +1372,8 @@ class _EntrySheet extends StatelessWidget {
             const SizedBox(height: 14),
             if (action != null) ...[action, const SizedBox(height: 8)],
             // 묶음 33 #205: 버튼인 줄 알게 금테 테두리 버튼 + 휴지통, 「모두 버리기」만 붉은 테두리
-            if (!(e is MaterialEntry && !BagRules.discardable(e.id)))
+            // 묶음 102 #531: 이야기 물건(흑등의 장부)은 버리지 않음
+            if (!(e is MaterialEntry && !BagRules.discardable(e.id)) && e is! KeepsakeEntry)
             Row(children: [
               if (count > 1) ...[
                 Expanded(

@@ -613,11 +613,7 @@ class _SkillScreenState extends State<SkillScreen> with TickerProviderStateMixin
       );
 
   List<Widget> _masterySection() {
-    // 묶음 85 #416: 돋보기를 끄면 「감정」 숙련은 숨김 (조금이라도 쌓인 사람은 그대로)
-    final order = [
-      for (final m in Mastery.values)
-        if (m != Mastery.appraise || LensRules.lensOn || c.masteryOf(m) > 0) m
-    ]..sort((a, b) => c.masteryStage(b).index.compareTo(c.masteryStage(a).index));
+    final order = [...Mastery.values]..sort((a, b) => c.masteryStage(b).index.compareTo(c.masteryStage(a).index));
     final growth = !c.jobsOpen
         ? null
         : c.subJobsOpen && c.subJobs.isNotEmpty

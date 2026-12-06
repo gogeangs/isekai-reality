@@ -127,8 +127,9 @@ void main() {
     test('직업: 전투 6 · 숨은 특별 짝 10 · 활은 Lv.15', () {
       expect(JobPairRules.combat, hasLength(6));
       // 묶음 77 #346: 마검사 · 현자 더해 12
-      expect(JobPairRules.specials, hasLength(12));
-      expect(TitleRules.pairTitles, hasLength(12));
+      // 묶음 102 #530: 감정사 · 탐험가 · 순례자가 든 짝 다섯을 지워 7
+      expect(JobPairRules.specials, hasLength(7));
+      expect(TitleRules.pairTitles, hasLength(7));
     });
 
     test('이름 금칙어: 띄어쓰기 · 기호를 빼고 비교', () {

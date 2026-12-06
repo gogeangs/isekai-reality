@@ -363,12 +363,10 @@ void main() {
       }
       for (final (i, s, job) in [
         (4, JobSkill.spellbladeSlash, 'warrior'),
-        (5, JobSkill.sageStrike, 'mage'),
         (6, JobSkill.jointAttack, 'tamer'),
       ]) {
         final b = _b(skills: true);
         if (s == JobSkill.spellbladeSlash) b.spellblade = true;
-        if (s == JobSkill.sageStrike) b.sage = true;
         await _page(tester, _skillBattle(b, s, job: job, look: look));
         await _settle(tester, 3);
         final btn = find.byKey(Key('battleJob_${s.name}'));

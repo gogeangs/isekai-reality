@@ -20,6 +20,7 @@ import '../village/tavern_screen.dart';
 import 'act3_town.dart';
 import 'lamp_turn_view.dart';
 import 'cart_mission.dart';
+import '../../data/sound/bgm.dart';
 import 'region_screens.dart';
 
 /// 3막에 들어간다 (마을의 다리 · 지도 「여정」): 처음이면 다리 장면부터
@@ -55,12 +56,14 @@ class _BridgeSceneScreenState extends State<BridgeSceneScreen> {
   @override
   void initState() {
     super.initState();
+    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
     c.holdNoticesWhile(true);
   }
 
   @override
   void dispose() {
     c.holdNoticesWhile(false);
+    Bgm.instance.pop(this); // 묶음 102 #532
     super.dispose();
   }
 

@@ -54,6 +54,7 @@ import 'theme/ornaments.dart';
 import 'theme/top_notice.dart';
 import 'features/profile/title_celebration.dart';
 import 'features/tutorial/feature_tour.dart';
+import 'data/sound/bgm.dart';
 import 'features/bulssi/bulssi_bubble.dart' show spiritTabVisits, TalkTurns;
 
 part 'shell/home_popups.dart';
@@ -191,7 +192,13 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     if (i == tVillage && _tab != i) villageVisits.value++;
     _tab = i;
     tourBridge.tab = i;
+    Bgm.instance.setBase(_bgmBase); // 묶음 102 #532
   }
+
+  /// 묶음 102 #532: 탭 바탕 곡 — 지도는 낮 「바람 따라 걷는 길」 · 밤 「별 아래 쉼터」, 그 밖은 마을
+  BgmTrack _bgmBase() => _tab == tMap
+      ? (HarvestRules.isNight(widget.controller.now) ? BgmTrack.night : BgmTrack.field)
+      : BgmTrack.town;
   bool _levelUpShowing = false;
 
   /// 묶음 16 #131: 창은 한 번에 하나. 순서 레벨업 → 칭호 → 원정 → 편지(그 밖)
@@ -235,6 +242,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    Bgm.instance.setBase(_bgmBase); // 묶음 102 #532
     tourBridge.openTab = (i) {
       if (mounted) setState(() => _openTab(i));
     };

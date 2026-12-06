@@ -256,6 +256,8 @@ extension InquiryOps on AppController {
       final j = await api.post('/notices', const {});
       // 묶음 69 #279: 정기 공성전 일정 (운영자 스위치)
       if (j['siege'] is Map) await _setSiegeSchedule(Map<String, dynamic>.from(j['siege'] as Map));
+      // 묶음 102 #531: 연대기 편마다 여는 스위치
+      if (j['chronicle'] is Map) await _setChronOpen(j['chronicle']);
       _notices = [
         for (final n in (j['items'] as List?) ?? const [])
           if (n is Map)

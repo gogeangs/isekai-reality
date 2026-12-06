@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:isekai_reality/core/models/lens_state.dart';
 import 'package:isekai_reality/core/models/vitals.dart';
 import 'package:isekai_reality/core/rules/rules.dart';
 
@@ -107,27 +106,4 @@ void main() {
     });
   });
 
-  group('#97 감정 앨범', () {
-    test('앨범 전 감정 기록은 종족마다 한 장씩 옮긴다', () {
-      final s = LensState.fromJson({
-        'seen': ['elf', 'starChild'],
-        'counts': {'elf': 3, 'starChild': 1},
-      });
-      expect(s.album.length, 2);
-      expect(s.album.first.firsts, ['elf']);
-      expect(s.album.first.at, isNull);
-      // 다시 저장·읽어도 그대로
-      final again = LensState.fromJson(s.toJson());
-      expect(again.album.map((p) => p.id), s.album.map((p) => p.id));
-    });
-
-    test('사진 파일을 붙여도 기록이 남는다', () {
-      final p = AlbumPhoto(
-          id: 'p1', races: const ['elf'], at: DateTime(2026, 11, 8));
-      final j = p.withFile('p1.png').toJson();
-      final back = AlbumPhoto.fromJson(j);
-      expect(back.file, 'p1.png');
-      expect(back.races, ['elf']);
-    });
-  });
 }

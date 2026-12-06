@@ -187,26 +187,6 @@ void main() {
     });
   });
 
-  group('#416 돋보기 끄기', () {
-    test('Lv.10이어도 돋보기 안 열림 · 직업 고르기 · 곧 열릴 직업에 감정 직업 없음', () async {
-      expect(LensRules.lensOn, isFalse);
-      final c = await startVillage(15, farewell: true);
-      expect(c.featureOpen(Feature.lens), isFalse);
-      expect(c.jobChoices, isNot(contains(JobId.appraiser)));
-      expect(c.nearJobs.where(JobPairRules.lensJobs.contains), isEmpty);
-      expect(JobPairRules.craftShown(const {}), isNot(contains(JobId.appraiser)));
-      expect(JobPairRules.craftShown(const {JobId.appraiser}), contains(JobId.appraiser));
-      expect(JobPairRules.visibleSpecials.map((p) => p.id), isNot(contains('sage')));
-      expect(JobPairRules.visibleSpecials.map((p) => p.id), isNot(contains('jeweler')));
-    });
-
-    test('이미 감정사인 사람은 그대로', () async {
-      final c = await startVillage(20, farewell: true, more: awakened(main: 'appraiser', owned: ['appraiser']));
-      expect(c.mainJob, JobId.appraiser);
-      expect(c.unlockedJobs, contains(JobId.appraiser));
-    });
-  });
-
   test('#411 약초밭 씨앗마다 그림', () {
     String a(MaterialId? seed, int stage) => GardenScreen.plotAsset(GardenPlotView(slot: 0, seed: seed, walked: stage == 2 ? 10 : stage == 1 ? 6 : 0, need: 10));
     expect(a(null, 0), contains('garden_plot_empty'));

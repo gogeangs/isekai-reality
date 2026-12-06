@@ -1,5 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 
+import 'bgm.dart';
+
 /// 전투 효과음 (11-11 #75 확정). Oculus Audio Pack 01 (Meta), CC BY 4.0, 일부 편집.
 /// 채집 효과음 (묶음 46 #233): Kenney Interface · Impact · RPG Audio, CC0.
 enum SfxKind {
@@ -61,11 +63,18 @@ class Sfx {
 
   static Map<SfxKind, AudioPlayer>? _players;
 
-  /// 앱 시작 때 한 번. 무음 모드를 따르고 다른 앱 음악을 끊지 않는다.
+  /// 묶음 102 #532: 켜기 · 끄기와 크기 (설정 「효과음」)
+  static bool enabled = true;
+  static double master = 1.0;
+
+  /// 다른 앱 음악이 나오는 동안은 섞여서 작게
+  static bool othersPlaying = false;
+
+  /// 앱 시작 때 한 번. 무음 모드를 따르고 다른 앱 음악을 끊지 않는다
+  /// (묶음 102 #532: Android 오디오 포커스도 요청하지 않음 — 배경음악과 같은 설정)
   static Future<void> init() async {
     try {
-      await AudioPlayer.global.setAudioContext(
-          AudioContextConfig(respectSilence: true).build());
+      await AudioPlayer.global.setAudioContext(Bgm.context);
       final m = <SfxKind, AudioPlayer>{};
       for (final k in SfxKind.values) {
         final p = AudioPlayer(playerId: 'sfx_${k.name}');
@@ -82,11 +91,12 @@ class Sfx {
 
   static void play(SfxKind k, {double volume = 0.8}) {
     final p = _players?[k];
-    if (p == null) return;
+    if (p == null || !enabled || master <= 0) return;
+    final v = (volume * master * (othersPlaying ? 0.5 : 1)).clamp(0.0, 1.0).toDouble();
     () async {
       try {
         await p.stop();
-        await p.setVolume(volume);
+        await p.setVolume(v);
         await p.resume();
       } catch (_) {}
     }();

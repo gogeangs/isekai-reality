@@ -186,7 +186,6 @@ void main() {
         expect(c.featureOpen(f), isFalse, reason: f.name);
       }
       expect(c.harvestSpots, isEmpty);
-      expect(c.shopItems.any((i) => i.item == ShopItem.raceLens), isFalse);
       await c.finishIntro();
       expect(c.tutorialStep, TutorialStep.hunt);
     });
@@ -197,8 +196,7 @@ void main() {
       final c = make(store);
       await c.init();
       for (final f in Feature.values) {
-        // 묶음 85 #416: 돋보기는 꺼 둠
-        expect(c.featureOpen(f), f != Feature.lens || LensRules.lensOn, reason: f.name);
+        expect(c.featureOpen(f), isTrue, reason: f.name);
       }
       expect(c.pendingFeatureIntro, isNull);
       expect(c.firstWeaponFree, isFalse);

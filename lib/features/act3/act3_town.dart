@@ -32,6 +32,9 @@ import 'region_screens.dart';
       // 묶음 59: 4막
       'eliel' => (name: '엘리엘', face: 'assets/images/npc_eliel.webp'),
       'dorgun' => (name: '도르군', face: 'assets/images/npc_dorgun.webp'),
+      // 묶음 102 #531: 연대기 새 주민
+      'odel' => (name: '오델', face: 'assets/images/npc_odel.webp'),
+      'brita' => (name: '브리타', face: 'assets/images/npc_brita.webp'),
       _ => _regionSpeaker(c, who),
     };
 

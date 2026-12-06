@@ -14,7 +14,8 @@ import 'title_rules.dart';
 /// 같은 일을 되풀이할수록 그 일에 익숙해진다. 숫자·막대는 보이지 않고
 /// 정령 대사·칭호로만 느낀다. 한 번 오른 숙련도는 줄지 않는다.
 /// 효과는 작고(숨은 규칙) 단계마다 장인 기준 최대값을 나눠 준다.
-enum Mastery { smith, harvest, alchemy, combat, walk, appraise, spirit, trade }
+/// 묶음 102 #530: 감정(appraise) 지움 — 저장된 값은 읽을 때 무시
+enum Mastery { smith, harvest, alchemy, combat, walk, spirit, trade }
 
 extension MasteryLabel on Mastery {
   String get label => switch (this) {
@@ -23,7 +24,6 @@ extension MasteryLabel on Mastery {
         Mastery.alchemy => '연금술',
         Mastery.combat => '전투',
         Mastery.walk => '걷기·탐험',
-        Mastery.appraise => '감정',
         Mastery.spirit => '정령술',
         Mastery.trade => '장사·의뢰',
       };
@@ -43,7 +43,6 @@ class MasteryRules {
   static const double fieldWin = 1, dungeonClear = 3;
   // 묶음 81 #380: 걷기·탐험은 1,000보마다만 (새 장소 · 다시 찾기 없음)
   static const double stepsPerPoint = 1000;
-  static const double appraiseOnce = 3;
   static const double expeditionWin = 2, expeditionLoss = 1;
 
   /// 예전 기록에서 시작 값을 셀 때 (묶음 27 값 그대로)
@@ -81,7 +80,6 @@ class MasteryRules {
         Mastery.trade => '사고팔기 · 의뢰 끝내기',
         Mastery.smith => '장비 만들기 · 강화 · 수리',
         Mastery.alchemy => '물약 끓이기',
-        Mastery.appraise => '감정 렌즈로 살피기',
         Mastery.spirit => '펫 원정 보내기 (이기면 더)',
       };
 
@@ -100,7 +98,6 @@ class MasteryRules {
   static const double brewExtra = 0.15;
   static const double brewSave = 0.10;
   static const double walkGauge = 0.05;
-  static const double appraiseBonus = 0.5; // 재료·쪽지 확률 ×1.5까지
   static const double spiritMpCut = 0.10;
   static const double spiritTimeCut = 0.10;
   static const double tradeGold = 0.05;
@@ -270,7 +267,6 @@ class MasteryRules {
     Mastery.alchemy: (TitleId.alchemyAdept, TitleId.alchemyMaster),
     Mastery.combat: (TitleId.combatAdept, TitleId.combatMaster),
     Mastery.walk: (TitleId.walkAdept, TitleId.walkMaster),
-    Mastery.appraise: (TitleId.appraiseAdept, TitleId.appraiseMaster),
     Mastery.spirit: (TitleId.spiritAdept, TitleId.spiritMaster),
     Mastery.trade: (TitleId.tradeAdept, TitleId.tradeMaster),
   };
@@ -314,12 +310,6 @@ class MasteryRules {
       '이 동네 골목은 이제 네 손바닥 안이네!',
       '지도 없이도 길이 보이는 것 같아!',
       '이 동네에서 네가 안 가 본 길이 있을까?',
-    ],
-    Mastery.appraise: [
-      '돋보기를 드는 손이 자연스러워졌어!',
-      '사람들 사이에 숨은 이세계 종족이 조금씩 보이지?',
-      '네 눈은 웬만한 변장으로는 못 속이겠다!',
-      '이제 돋보기 없이도 다 보일 것 같아. 진실의 눈이야!',
     ],
     Mastery.spirit: [
       '원정 보내는 손발이 조금씩 맞아 가!',
@@ -389,7 +379,6 @@ class MasteryRules {
         Mastery.alchemy => '가마솥 앞에 자주 서네. 연금술사 냄새가 나!',
         Mastery.combat => '요즘 사냥을 많이 하네. 꼭 사냥꾼 같아!',
         Mastery.walk => '정말 많이 걸었어. 꼭 길잡이 같아!',
-        Mastery.appraise => '돋보기를 자주 드네. 감정사가 다 됐어!',
         Mastery.spirit => '나를 자주 믿고 보내 줘서 고마워. 우린 좋은 짝이야!',
         Mastery.trade => '장사 수완이 좋은데? 상인이 다 됐네!',
       };

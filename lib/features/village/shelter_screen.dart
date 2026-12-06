@@ -11,6 +11,7 @@ import '../../theme/top_notice.dart';
 import '../pets/pet_art.dart';
 import '../tutorial/feature_tour.dart' show TourScreenMark;
 import 'hatchery.dart';
+import '../../data/sound/bgm.dart';
 import 'npc_header.dart';
 
 /// 펫 쉼터 (묶음 35): Lv.11 첫 펫과 함께 열린다.
@@ -33,6 +34,7 @@ class _ShelterScreenState extends State<ShelterScreen> {
   @override
   void initState() {
     super.initState();
+    Bgm.instance.push(this, BgmTrack.night); // 묶음 102 #532
     // 남은 시간이 흐르게
     _tick = Timer.periodic(const Duration(seconds: 20), (_) {
       if (mounted) setState(() {});
@@ -42,6 +44,7 @@ class _ShelterScreenState extends State<ShelterScreen> {
   @override
   void dispose() {
     _tick?.cancel();
+    Bgm.instance.pop(this); // 묶음 102 #532
     super.dispose();
   }
 

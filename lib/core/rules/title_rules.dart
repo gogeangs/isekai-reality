@@ -53,8 +53,6 @@ enum TitleId {
   combatMaster,
   walkAdept,
   walkMaster,
-  appraiseAdept,
-  appraiseMaster,
   spiritAdept,
   spiritMaster,
   tradeAdept,
@@ -109,6 +107,10 @@ enum TitleId {
   // 묶음 60 #247: 5막 에르바르드
   erbardCrown,
   pioneer,
+  // 묶음 102 #531: 에르바르드 연대기 1~3편
+  chronBell,
+  chronLedger,
+  chronForge,
   // 묶음 69 #281: 바실리스크 첫 사냥
   basiliskSlayer,
   // 묶음 70 #291·#292: 친구 초대 3명 · 「세계」 첫 인사
@@ -117,17 +119,12 @@ enum TitleId {
   // 묶음 57 #249: 숨은 특별 짝 10 (그림 title_pair_<짝>)
   pairWeaponsmith,
   pairRunesmith,
-  pairJeweler,
   pairPotionMerchant,
-  pairPeddler,
   pairBeastKnight,
-  pairPathfinder,
   pairPaladin,
   pairNightThief,
-  pairRanger,
   // 묶음 77 #346
   pairSpellblade,
-  pairSage,
   // 묶음 65 #251: 공성전 선봉장 (그 공성전부터 다음 공성전 끝까지)
   vanguard,
 }
@@ -186,7 +183,6 @@ class TitleRules {
       TitleId.alchemyAdept || TitleId.alchemyMaster => '물약 끓이기에 익숙해졌어요',
       TitleId.combatAdept || TitleId.combatMaster => '싸움에 익숙해졌어요',
       TitleId.walkAdept || TitleId.walkMaster => '정말 많이 걷고 찾아다녔어요',
-      TitleId.appraiseAdept || TitleId.appraiseMaster => '감정에 익숙해졌어요',
       TitleId.spiritAdept || TitleId.spiritMaster => '원정 보내기에 익숙해졌어요',
       TitleId.tradeAdept || TitleId.tradeMaster => '장사와 의뢰에 익숙해졌어요',
       TitleId.ashRage => '잿불의 분노를 잠재웠어요',
@@ -229,22 +225,20 @@ class TitleRules {
       TitleId.erbardCrown => '공성전에서 에르바르드 왕성을 지켰어요',
       TitleId.vanguard => '공성전에서 길드 가장 앞에 섰어요 (다음 공성전 끝까지)',
       TitleId.pioneer => '5막 「흑등 연맹의 귀환」을 끝냈어요',
+      TitleId.chronBell => '에르바르드 연대기 「종이 다시 울리면」을 끝냈어요',
+      TitleId.chronLedger => '에르바르드 연대기 「흑등의 장부」를 끝냈어요',
+      TitleId.chronForge => '에르바르드 연대기 「잿불 대장간의 겨울」을 끝냈어요',
       TitleId.basiliskSlayer => '아주 드물게 나타나는 바실리스크를 처음 쓰러뜨렸어요',
       TitleId.wayfarers => '초대한 친구 셋이 함께 걷게 됐어요',
       TitleId.firstHello => '「세계」에 처음 인사를 건넸어요',
       TitleId.trialEndurer => '훈련장 시련에서 처음으로 15판을 넘겼어요',
       TitleId.pairWeaponsmith => _pairFound('무기 장인'),
       TitleId.pairRunesmith => _pairFound('룬 대장장이'),
-      TitleId.pairJeweler => _pairFound('보석 세공사'),
       TitleId.pairPotionMerchant => _pairFound('물약 상인'),
-      TitleId.pairPeddler => _pairFound('행상인'),
       TitleId.pairBeastKnight => _pairFound('마수 기사'),
-      TitleId.pairPathfinder => _pairFound('길잡이'),
       TitleId.pairPaladin => _pairFound('성기사'),
       TitleId.pairNightThief => _pairFound('밤의 도둑'),
-      TitleId.pairRanger => _pairFound('레인저'),
       TitleId.pairSpellblade => _pairFound('마검사'),
-      TitleId.pairSage => _pairFound('현자'),
 
       _ => '새 칭호를 얻었어요',
     };
@@ -275,16 +269,11 @@ class TitleRules {
   static const List<TitleId> pairTitles = [
     TitleId.pairWeaponsmith,
     TitleId.pairRunesmith,
-    TitleId.pairJeweler,
     TitleId.pairPotionMerchant,
-    TitleId.pairPeddler,
     TitleId.pairBeastKnight,
-    TitleId.pairPathfinder,
     TitleId.pairPaladin,
     TitleId.pairNightThief,
-    TitleId.pairRanger,
     TitleId.pairSpellblade,
-    TitleId.pairSage,
   ];
 
   /// 묶음 77 #351: 칭호 등급 (한 곳에서)
@@ -295,7 +284,8 @@ class TitleRules {
   };
   static const Set<TitleId> rareTitles = {
     TitleId.smithMaster, TitleId.harvestMaster, TitleId.alchemyMaster, TitleId.combatMaster,
-    TitleId.walkMaster, TitleId.appraiseMaster, TitleId.spiritMaster, TitleId.tradeMaster,
+    TitleId.walkMaster, TitleId.spiritMaster, TitleId.tradeMaster,
+    TitleId.chronBell, TitleId.chronLedger, TitleId.chronForge,
     ...bossTitles,
     TitleId.raidGiant, TitleId.raidDragon, TitleId.raidLich, TitleId.raidTortoise,
     ...ashTitles,
@@ -349,6 +339,9 @@ class TitleRules {
     TitleId.guildLegend,
     TitleId.erbardCrown,
     TitleId.pioneer,
+    TitleId.chronBell,
+    TitleId.chronLedger,
+    TitleId.chronForge,
     TitleId.basiliskSlayer,
     TitleId.wayfarers,
     TitleId.firstHello,
@@ -409,8 +402,6 @@ class TitleRules {
     TitleId.combatMaster,
     TitleId.walkAdept,
     TitleId.walkMaster,
-    TitleId.appraiseAdept,
-    TitleId.appraiseMaster,
     TitleId.spiritAdept,
     TitleId.spiritMaster,
     TitleId.tradeAdept,
@@ -505,8 +496,6 @@ class TitleRules {
     TitleInfo(TitleId.combatMaster, '전장의 장인', '싸움의 장인'),
     TitleInfo(TitleId.walkAdept, '길잡이', '걷고 찾아다니기를 꾸준히'),
     TitleInfo(TitleId.walkMaster, '대륙을 걷는 자', '걷기와 탐험의 장인'),
-    TitleInfo(TitleId.appraiseAdept, '견습 감정사', '감정을 꾸준히'),
-    TitleInfo(TitleId.appraiseMaster, '진실의 눈', '감정의 장인'),
     TitleInfo(TitleId.spiritAdept, '정령의 벗', '원정을 꾸준히'),
     TitleInfo(TitleId.spiritMaster, '정령과 하나 된 자', '정령술의 장인'),
     TitleInfo(TitleId.tradeAdept, '떠돌이 상인', '장사와 의뢰를 꾸준히'),
@@ -552,21 +541,19 @@ class TitleRules {
     TitleInfo(TitleId.erbardCrown, '에르바르드의 왕관', '숨은 칭호'),
     TitleInfo(TitleId.vanguard, '선봉장', '숨은 칭호'),
     TitleInfo(TitleId.pioneer, '에르바르드의 개척자', '숨은 칭호'),
+    TitleInfo(TitleId.chronBell, '종루의 친구', '숨은 칭호'),
+    TitleInfo(TitleId.chronLedger, '장부를 읽은 자', '숨은 칭호'),
+    TitleInfo(TitleId.chronForge, '잿불의 벗', '숨은 칭호'),
     TitleInfo(TitleId.basiliskSlayer, '뱀의 왕을 쓰러뜨린 자', '숨은 칭호'),
     TitleInfo(TitleId.wayfarers, '길동무를 모은 자', '숨은 칭호'),
     TitleInfo(TitleId.firstHello, '첫 인사', '숨은 칭호'),
     TitleInfo(TitleId.pairWeaponsmith, '무기 장인', '숨은 이명'),
     TitleInfo(TitleId.pairRunesmith, '룬 대장장이', '숨은 이명'),
-    TitleInfo(TitleId.pairJeweler, '보석 세공사', '숨은 이명'),
     TitleInfo(TitleId.pairPotionMerchant, '물약 상인', '숨은 이명'),
-    TitleInfo(TitleId.pairPeddler, '행상인', '숨은 이명'),
     TitleInfo(TitleId.pairBeastKnight, '마수 기사', '숨은 이명'),
-    TitleInfo(TitleId.pairPathfinder, '길잡이', '숨은 이명'),
     TitleInfo(TitleId.pairPaladin, '성기사', '숨은 이명'),
     TitleInfo(TitleId.pairNightThief, '밤의 도둑', '숨은 이명'),
-    TitleInfo(TitleId.pairRanger, '레인저', '숨은 이명'),
     TitleInfo(TitleId.pairSpellblade, '마검사', '숨은 이명'),
-    TitleInfo(TitleId.pairSage, '현자', '숨은 이명'),
 
   ];
 

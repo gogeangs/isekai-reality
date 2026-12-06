@@ -22,7 +22,6 @@ String useLabel(ShopItem item, {bool petSnack = false}) =>
     petSnack && item == ShopItem.bulssiPotion ? '주기' : switch (item) {
       ShopItem.expeditionCompass => '쓰기',
       ShopItem.purifyIncense => '피우기',
-      ShopItem.raceLens => '감정하기',
       _ => '마시기',
     };
 

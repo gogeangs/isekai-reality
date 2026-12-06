@@ -20,6 +20,7 @@ import '../bulssi/spirit_art.dart';
 import 'element_view.dart';
 import 'hero_rig.dart';
 import '../smithy/set_aura.dart';
+import '../../data/sound/bgm.dart';
 import '../jobs/skill_icon.dart';
 
 part 'battle_view/buttons.dart';
@@ -758,8 +759,15 @@ class _BattleViewState extends State<BattleView> with SingleTickerProviderStateM
     );
   }
 
+  /// 묶음 102 #532: 전투 곡 (보스가 있거나 레이드 · 공성전 안이면 보스 곡)
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => BgmScope(
+        track: _b.floors.any((f) => f.isBoss) ? BgmTrack.boss : BgmTrack.battle,
+        keepBoss: true,
+        child: Builder(builder: _buildView),
+      );
+
+  Widget _buildView(BuildContext context) {
     final foe = _b.foe;
     if (_b.floor != _shownFloor && widget.onFloor != null) {
       _shownFloor = _b.floor;

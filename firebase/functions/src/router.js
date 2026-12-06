@@ -9,6 +9,7 @@ const { AdminService } = require('./admin');
 const { ChatService } = require('./chat');
 const { SiegeService } = require('./siege');
 const SCH = require('./siege_schedule');
+const CH = require('./chronicle_switch');
 const { SuspectService } = require('./suspect');
 const { adminPage } = require('./admin_page');
 const words = require('./words');
@@ -323,7 +324,9 @@ async function handle(req, res) {
     if (path === '/notices') {
       // 묶음 69 #279: 정기 공성전 일정도 함께 (로그인 안 한 사람의 5막도 같은 일정)
       if (deps.db) await SCH.load(deps.db);
-      return res.json({ ...(await deps.admin.notices({})), siege: SCH.publicView() });
+      // 묶음 102 #531: 연대기 편마다 여는 스위치
+      if (deps.db) await CH.load(deps.db);
+      return res.json({ ...(await deps.admin.notices({})), siege: SCH.publicView(), chronicle: CH.publicView() });
     }
     if (path === '/status') {
       const tok = await caller(req, deps, true);
@@ -389,6 +392,21 @@ async function handle(req, res) {
           SCH.set(next);
           if (deps.admin) await deps.admin.log(tok.email, 'siegeOpen', body.open ? 'open' : 'close', {});
           return { ...SCH.view(Date.now()), guilds: await siegeGuildNames(deps, SCH.get()) };
+        },
+        // 묶음 102 #531: 에르바르드 연대기 편마다 열기
+        '/admin/chronicle': async () => ((deps.db && (await CH.load(deps.db))), { open: CH.publicView() }),
+        '/admin/chronicle/set': async () => {
+          (deps.db && (await CH.load(deps.db)));
+          let next;
+          try {
+            next = CH.toggled(body.part, !!body.open);
+          } catch (e) {
+            return { error: e.code || 'bad' };
+          }
+          if (deps.db) await deps.db.doc('erbard/chronicle').set(next);
+          CH.set(next);
+          if (deps.admin) await deps.admin.log(tok.email, 'chronicle', `${Number(body.part)}편 ${body.open ? '열기' : '닫기'}`, {});
+          return { open: CH.publicView() };
         },
         '/admin/siege/test': async () => {
           (deps.db && (await SCH.load(deps.db)));

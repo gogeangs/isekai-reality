@@ -58,10 +58,6 @@ extension MasteryOps on AppController {
           _mastery.smithFloor ?? 0,
           MasteryRules.smithBluePoints *
               _detailFrac(MasteryRules.smithKey(MasteryRules.smithKind(base)))) +
-      // 묶음 30: 보석 세공사 → 장신구 좋은 등급 (숨김)
-      (EquipmentRules.info(base).slot == EquipSlot.accessory
-          ? JobRules.jewelerGrade * jobTrait(JobId.jeweler)
-          : 0) +
       // 묶음 54: 대장간 ★2 → 좋은 등급이 조금 더 (숨김)
       (_star(Building.smithy, 2) ? BuildingRules.smithGrade : 0);
 
@@ -110,10 +106,6 @@ extension MasteryOps on AppController {
     if ((f <= 0 && a <= 0) || gold <= 0) return hartGold(gold);
     return hartGold((gold * (1 + MasteryRules.errandGold * f) * (1 + a)).round());
   }
-
-  /// 감정 재료·쪽지 확률 (감정)
-  double appraiseChance(double c) =>
-      MasteryRules.scaled(c, _bigFrac(Mastery.appraise), MasteryRules.appraiseBonus);
 
   /// #183: Lv.15 전 지능의 숨은 몫 (감정 드문 결과·연금술 결과). Lv.15 부터는 새 MP 로
   double get intellectCraft => player.level.level < 15
@@ -329,7 +321,6 @@ extension MasteryOps on AppController {
   Future<void> _checkWalkMastery() async {
     if (!_masteryReady) return;
     await _walkGaugeBonus();
-    await _jobGauge();
     await _jobQuests();
     // 묶음 30: 걷기·탐험이 직업 숙련도면 늘어난 만큼 더 (기록에서 센 값은 그대로 두고 따로 쌓음)
     final base = MasteryRules.walkFrom(_history);
@@ -480,8 +471,6 @@ extension MasteryOps on AppController {
       add(detail, MasteryRules.weaponKey(w),
           MasteryRules.legacyWeaponShare(hunts));
     }
-    // 감정: 앨범 사진 수
-    add(big, Mastery.appraise.name, _lens.album.length.toDouble());
     // 정령술: 이긴 원정 1, 진 원정 0.5
     int counter(String k) =>
         _history.fold<int>(0, (s, d) => s + (d.counters[k] ?? 0));

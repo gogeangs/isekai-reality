@@ -18,6 +18,9 @@ import 'batch60_test.dart' as b60;
 import 'support/village_seed.dart';
 
 const _ch2 = Act5State(opened: true, chapter: 2, seen: {'e1a', 'e1b', 'e1c'}, ticketAt: -60000);
+// 묶음 102 #531: 닫혀 있어도 첫 편(2 · 3장)은 혼자 야생 수비대로 이어 감 → 「싸움 없음」은 첫 편을 끝낸 계정으로 봄
+const _done5 = Act5State(
+    opened: true, chapter: 3, seen: {'e1a', 'e1b', 'e1c', 'e2a', 'e2b', 'e3a', 'e3b'}, ticketAt: -60000, pioneered: true, done: true);
 
 void main() {
   setUp(() => b56.now = b52.t0);
@@ -57,12 +60,18 @@ void main() {
     });
 
     test('닫혀 있으면(서버) 공성권 · 싸움 없음 · 일지는 「곧 열려요」', () async {
-      final (c, a) = await b60.act5(guild: true, state: _ch2);
+      final (c, a) = await b60.act5(guild: true, state: _done5);
       a.siegeOpen = false;
       await c.refreshErbard();
       expect(c.siegeOpen, isFalse);
       expect(c.erbardFightKind(ErbardRules.estate('sol_lily')!), isNull);
-      expect(c.act5Goal, ErbardRules.closedGoal);
+      expect(c.act5Goal, ErbardRules.erbardTeaser);
+      // 첫 편 2장이면 닫혀 있어도 혼자 야생 수비대 (묶음 102 #531)
+      final (c2, a2) = await b60.act5(guild: true, state: _ch2);
+      a2.siegeOpen = false;
+      await c2.refreshErbard();
+      expect(c2.erbardFightKind(ErbardRules.estate('sol_lily')!), 'wild');
+      expect(c2.act5Goal, isNot(ErbardRules.closedGoal));
       expect(siegeLine(c.erbard, c.now), ErbardRules.closedLine);
       a.siegeOpen = true;
       await c.refreshErbard();
@@ -71,7 +80,7 @@ void main() {
 
     test('로그인하지 않아도 서버가 알려 준 일정을 따름 (없으면 닫힘)', () async {
       ErbardRules.schedule = ErbardRules.closedSchedule;
-      final (c, _) = await b60.act5(state: _ch2, login: false);
+      final (c, _) = await b60.act5(state: _done5, login: false);
       expect(c.siegeOpen, isFalse);
       expect(c.erbardFightKind(ErbardRules.estate('sol_lily')!), isNull);
       ErbardRules.schedule = ErbardRules.legacySchedule;
@@ -84,7 +93,7 @@ void main() {
       addTearDown(tester.view.reset);
       late AppController c;
       await tester.runAsync(() async {
-        final (cc, a) = await b60.act5(guild: true, state: _ch2);
+        final (cc, a) = await b60.act5(guild: true, state: _done5);
         c = cc;
         a.siegeOpen = false;
         await c.refreshErbard();

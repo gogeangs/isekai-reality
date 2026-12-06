@@ -23,11 +23,11 @@ import 'core/models/party_state.dart';
 import 'core/models/act3_state.dart';
 import 'core/models/act4_state.dart';
 import 'core/models/act5_state.dart';
+import 'core/models/chronicle_state.dart';
 import 'core/models/gather_state.dart';
 import 'core/models/drive_state.dart';
 import 'core/models/harvest_state.dart';
 import 'core/models/job_state.dart';
-import 'core/models/lens_state.dart';
 import 'core/models/mail_state.dart';
 import 'core/models/mastery_state.dart';
 import 'core/models/npc_state.dart';
@@ -51,6 +51,8 @@ import 'features/bulssi/bulssi_lines.dart';
 import 'features/bulssi/bulssi_mood.dart';
 import 'features/map/ansan_area.dart';
 import 'features/map/korea_area.dart';
+import 'data/sound/bgm.dart';
+import 'data/sound/sfx.dart';
 import 'features/status/demo_data.dart';
 
 part 'controller/act2.dart';
@@ -59,6 +61,7 @@ part 'controller/act3_region.dart';
 part 'controller/act3_regions.dart';
 part 'controller/act4.dart';
 part 'controller/act5.dart';
+part 'controller/chronicle.dart';
 part 'controller/ads.dart';
 part 'controller/alchemy.dart';
 part 'controller/bag_hold.dart';
@@ -80,7 +83,6 @@ part 'controller/hero_pets.dart';
 part 'controller/highland.dart';
 part 'controller/jobs.dart';
 part 'controller/jobs57.dart';
-part 'controller/lens.dart';
 part 'controller/mail.dart';
 part 'controller/market.dart';
 part 'controller/mastery.dart';
@@ -515,7 +517,7 @@ class AppController extends ChangeNotifier {
   List<String> revivedVillage = const [];
   static const Set<String> _lateKeys = {
     _masteryKey, _act2Key, _villageKey, _npcKey, _trainingKey, _gardenKey, _highlandKey,
-    _tavernKey, _act3Key, _act4Key, _act5Key, _buildingsKey, _partyKey, _auraKey,
+    _tavernKey, _act3Key, _act4Key, _act5Key, _chronKey, _buildingsKey, _partyKey, _auraKey,
     _titlesKey, 'bagView', 'talkTurns',
   };
 
@@ -694,6 +696,11 @@ class AppController extends ChangeNotifier {
     _vibrate = feel['vibrate'] != false;
     _shake = feel['shake'] != false;
     _sound = feel['sound'] != false;
+    // 묶음 102 #532: 배경음악 (처음 켬 · 60%) · 효과음 크기
+    _bgm = feel['bgm'] != false;
+    _bgmVol = ((feel['bgmVol'] as num?)?.toDouble() ?? Bgm.defaultVolume).clamp(0.0, 1.0).toDouble();
+    _sfxVol = ((feel['sfxVol'] as num?)?.toDouble() ?? 1.0).clamp(0.0, 1.0).toDouble();
+    _syncAudio();
     _fastBattle = feel['fast'] == true;
     _poisonTipSeen = feel['poisonTip'] == true;
     _petCodexSeen = feel['petCodex'] == true;
@@ -757,7 +764,6 @@ class AppController extends ChangeNotifier {
     } else {
       _gifts = {for (final x in (gifts['got'] as List?) ?? const []) '$x'};
     }
-    _lens = await _load(_lensKey, LensState.fromJson, const LensState());
     // 묶음 25 #171: 초반 내 둘레 몬스터의 그날 기준 자리
     final near = await _load(_nearKey, (j) => j, null);
     if (near != null &&
@@ -790,6 +796,7 @@ class AppController extends ChangeNotifier {
     // 묶음 31: 스킬 두 갈래·스킬 페이지 (예전 기록 옮기기)
     await _migrateSkills31();
     await _migrateJobs57(); // 묶음 57 #249 직업 개편
+    await _cleanRemoved102(); // 묶음 102 #530 지운 직업 · 물건 정리
     await _fitSkillPool(); // 묶음 86 #431 한 주머니
     // 묶음 34 2막: 진행 (없으면 처음부터. Lv.12 이상 예전 계정은 분노의 잿빛 틈부터)
     _act2 = await _load(_act2Key, Act2State.fromJson, const Act2State());
@@ -851,6 +858,10 @@ class AppController extends ChangeNotifier {
     _buildings = await _load(_buildingsKey, BuildingState.fromJson, const BuildingState());
     // 묶음 69 #279: 정기 공성전 일정 (서버가 알려 준 것)
     await _loadSiegeSchedule();
+    // 묶음 102 #531: 에르바르드 연대기 · 운영자 스위치
+    _chron = await _load(_chronKey, ChronicleState.fromJson, const ChronicleState());
+    await _loadChronOpen();
+    _chronRoll();
     // 묶음 56: 파티 (발자국 표 · 깃발 · 함께 잡은 몬스터)
     _partyLocal = await _load(_partyKey, PartyLocal.fromJson, const PartyLocal());
     // 묶음 32 #189: 기운(속성 점수) — 처음이면 남은 기록으로 한 번 세고, 대사 없이
@@ -1059,9 +1070,6 @@ class AppController extends ChangeNotifier {
   bool _jobFind = false;
   int _lastTreasureGold = 0;
 
-  /// 먼 눈을 쓸 때 이미 지도에 있던 몬스터 (그 수식어는 그대로)
-  Set<String>? _farSightSeen;
-
   /// 방금 강화 실패가 무사했는지
   bool _lastEnhanceSafe = false;
 
@@ -1108,6 +1116,11 @@ class AppController extends ChangeNotifier {
   static const _act4Key = 'act4';
   static const _act5Key = 'act5';
   Act5State _act5 = const Act5State();
+  // 묶음 102 #531: 에르바르드 연대기
+  static const _chronKey = 'chron';
+  ChronicleState _chron = const ChronicleState();
+  Set<int> _chronOpen = {...ChronicleRules.defaultOpen};
+  _ChronFight? _chronFight;
   ErbardView? _erbardView;
   String? _erbardError;
   bool _erbardBusy = false;
@@ -1177,7 +1190,6 @@ class AppController extends ChangeNotifier {
     Feature.smithy: 3,
     Feature.board: 4,
     Feature.harvest: 5,
-    Feature.lens: 6,
     Feature.alchemy: 7,
     Feature.ore: 8,
     Feature.wood: 9,
@@ -1352,11 +1364,6 @@ class AppController extends ChangeNotifier {
 
   String? _lastRelicLore;
 
-  // ───────────────────────────────────────────── 마법 돋보기 「감정」 (11-11 #60)
-
-  static const _lensKey = 'lens';
-  LensState _lens = const LensState();
-
   // ───────────────────────────────────────────── 대장간 · 장비 (11-10 #27)
 
   static const _armoryKey = 'armory';
@@ -1400,6 +1407,9 @@ class AppController extends ChangeNotifier {
   /// 묶음 90 #448: 화면 흔들림 (설정, 기본 켬)
   bool _shake = true;
   bool _sound = true;
+  bool _bgm = true;
+  double _bgmVol = Bgm.defaultVolume;
+  double _sfxVol = 1.0;
   bool _fastBattle = false;
   bool _poisonTipSeen = false;
   bool _petCodexSeen = false;
@@ -1504,7 +1514,7 @@ enum Feature {
   smithy,
   board,
   harvest,
-  lens,
+  // 묶음 102 #530: 돋보기(lens) 지움 — 저장된 이름은 읽을 때 무시
   // 묶음 28 #181: Lv.7 약초 덤불·연금술 공방 · Lv.8 광석 · Lv.9 나무·물가 · Lv.10 고대 유물
   alchemy,
   ore,
@@ -1538,29 +1548,6 @@ class ExpeditionPlan {
 
   /// 한쪽 길 시간 (돌아오기까지는 두 배)
   final Duration oneWay;
-}
-
-/// 감정 결과
-class AppraiseResult {
-  const AppraiseResult({
-    required this.races,
-    this.firsts = const [],
-    this.exp = 0,
-    this.material,
-    this.note = false,
-    this.albumId,
-  });
-
-  final List<Race> races;
-
-  /// 앨범에 남은 사진 id (11-11 #97)
-  final String? albumId;
-
-  /// 처음 감정한 종족 (도감에 새로 남음)
-  final List<Race> firsts;
-  final int exp;
-  final MaterialId? material;
-  final bool note;
 }
 
 /// 원정 MP를 채울 마나 물약 하나 (11-11 #64)

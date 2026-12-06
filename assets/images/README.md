@@ -100,7 +100,6 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | mat_dewHerb, mat_manaOre, mat_sturdyKnot, mat_riverPearl | 채집 귀한 재료 4종 (256×256, 진주는 붉은 테두리를 지워서 넣음) |
 | filter_elf, filter_dwarf | 마법 돋보기 엘프·드워프 장식 (1024×1024, 엘프는 둘레 얼룩을 지워서 넣음) |
 | filter_fairy, filter_dragonkin | 마법 돋보기 요정·용인 장식 (1024×1024, 둘레 얼룩을 지워서 넣음) |
-| lens_frame | 마법 돋보기 감정 사진 틀 (1080×1440, 둘레 얼룩을 지워서 넣음) |
 | filter_catfolk | 마법 돋보기 고양이 수인 장식 (1024×1024, 뿌연 배경을 지워서 넣음) |
 | filter_foxfolk | 마법 돋보기 여우 수인 장식 (1024×1024) |
 | filter_mermaid, filter_starChild | 마법 돋보기 인어·별의 아이 장식 (1024×1024, 둘레 얼룩을 지워서 넣음) |

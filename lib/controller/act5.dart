@@ -454,6 +454,8 @@ extension Act5Ops on AppController {
           await _saveAct4();
         }
         if (gifts.isNotEmpty) await _applyGifts(gifts);
+        // 묶음 102 #531: 첫 편을 끝내면 바로 연대기 1편
+        if (s.id == 'e3b') _chronRoll();
         _notify();
       });
 

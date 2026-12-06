@@ -219,7 +219,15 @@ extension ChronicleOps on AppController {
   Future<void> _chronCharm() async {
     const base = EquipBase.darkironAcc;
     final act = TierGearRules.tierOf(base)?.act ?? 3;
-    final extras = ExtraRules.roll(EquipGrade.purple, _random, act: act);
+    // 서로 다른 능력 두 개 (같은 능력이 겹치거나 귀한 능력이 더 붙지 않게)
+    final keys = [...ExtraRules.rollable]..shuffle(_random);
+    final extras = <String, int>{
+      for (final k in keys.take(2))
+        k: () {
+          final (lo, hi) = ExtraRules.rangeOf(k, act, EquipGrade.purple);
+          return lo + _random.nextInt(hi - lo + 1);
+        }(),
+    };
     final item = EquipItem(uid: 'eq${_armory.nextId}', base: base, grade: EquipGrade.purple, extras: extras);
     await _saveArmory(_armory.copyWith(items: [..._armory.items, item], nextId: _armory.nextId + 1));
   }

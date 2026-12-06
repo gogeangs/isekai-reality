@@ -12,6 +12,7 @@ import 'bag_sheet.dart';
 import 'material_view.dart';
 import 'sell_sheet.dart';
 import '../../theme/top_notice.dart';
+import '../../data/sound/bgm.dart';
 import '../jobs/job_skill_bar.dart';
 
 /// 사기 탭 묶음 (묶음 41 #227)
@@ -138,6 +139,12 @@ class ShopScreen extends StatefulWidget {
 }
 
 class _ShopScreenState extends State<ShopScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Bgm.instance.push(this, BgmTrack.town); // 묶음 102 #532
+  }
+
   AppController get c => widget.controller;
 
   late int _tab = widget.sellGroup != null ? 1 : 0;
@@ -312,6 +319,12 @@ class _ShopScreenState extends State<ShopScreen> {
   }
 
   Future<void> _tapItem(ShopItemInfo info, PurchaseCheck check) => shopTapItem(context, c, info, check);
+
+  @override
+  void dispose() {
+    Bgm.instance.pop(this); // 묶음 102 #532
+    super.dispose();
+  }
 }
 
 /// 하루 · 주 개수를 다 샀거나 레벨이 모자라면 흐리게 (잡화상 · 노점)

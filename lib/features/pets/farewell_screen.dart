@@ -13,6 +13,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import 'farewell_talk.dart';
 import '../awakening/awakening_screen.dart' show IllustratedScene, SceneWho;
+import '../../data/sound/bgm.dart';
 import 'pet_art.dart';
 
 /// 컷신 한 줄: 그림 · 말하는 이(null 이면 내레이션) · 대사
@@ -123,6 +124,12 @@ enum _Stage { scenes, hatch, name, talk }
 
 class _FarewellScreenState extends State<FarewellScreen>
     with SingleTickerProviderStateMixin {
+  @override
+  void initState() {
+    super.initState();
+    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
+  }
+
   AppController get c => widget.controller;
 
   var _stage = _Stage.scenes;
@@ -153,6 +160,7 @@ class _FarewellScreenState extends State<FarewellScreen>
   void dispose() {
     _hatch.dispose();
     _name.dispose();
+    Bgm.instance.pop(this); // 묶음 102 #532
     super.dispose();
   }
 

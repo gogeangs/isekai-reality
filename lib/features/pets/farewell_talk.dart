@@ -8,6 +8,7 @@ import '../../data/sound/sfx.dart';
 import '../../data/storage/record_store.dart';
 import '../../theme/ornaments.dart';
 import '../battle/element_view.dart';
+import '../../data/sound/bgm.dart';
 import '../bulssi/spirit_art.dart';
 
 /// 묶음 69 #284: 정령 이별 장면에서 「정령이 말하는」 대사창
@@ -86,6 +87,7 @@ class _FarewellTalkSceneState extends State<FarewellTalkScene> with TickerProvid
   @override
   void initState() {
     super.initState();
+    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
     _type.addListener(_onType);
     if (_light) {
       _glow.forward();
@@ -107,6 +109,7 @@ class _FarewellTalkSceneState extends State<FarewellTalkScene> with TickerProvid
   void dispose() {
     _type.dispose();
     _glow.dispose();
+    Bgm.instance.pop(this); // 묶음 102 #532
     super.dispose();
   }
 

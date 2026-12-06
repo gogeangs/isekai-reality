@@ -13,6 +13,7 @@ import '../battle/hero_rig.dart';
 import '../pets/pet_art.dart';
 import '../town/shop_screen.dart' show ShopTabButton;
 import 'npc_header.dart';
+import '../../data/sound/bgm.dart';
 import 'village_screen.dart' show SoftDot;
 
 /// 마을 새 건물 「훈련장」 (묶음 43 #228): 가렌 · 탭 4개(연습 · 하루 훈련 · 펫 훈련 · 시련).
@@ -28,6 +29,12 @@ class TrainingScreen extends StatefulWidget {
 }
 
 class _TrainingScreenState extends State<TrainingScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Bgm.instance.push(this, BgmTrack.town); // 묶음 102 #532
+  }
+
   AppController get c => widget.controller;
 
   late int _tab = widget.tab;
@@ -472,6 +479,12 @@ class _TrainingScreenState extends State<TrainingScreen> {
               },
       ),
     ];
+  }
+
+  @override
+  void dispose() {
+    Bgm.instance.pop(this); // 묶음 102 #532
+    super.dispose();
   }
 }
 

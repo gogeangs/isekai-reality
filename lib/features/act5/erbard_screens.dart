@@ -15,6 +15,7 @@ import '../battle/bag_rest_block.dart' show BattleRestBlock;
 import '../battle/battle_view.dart';
 import '../battle/hero_rig.dart' show weaponKindOf;
 import '../party/party_flag.dart';
+import '../../data/sound/bgm.dart';
 import 'estate_manage_screen.dart';
 
 part 'erbard_screens/estate_sheet.dart';

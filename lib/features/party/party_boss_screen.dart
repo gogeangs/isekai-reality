@@ -6,6 +6,7 @@ import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../battle/battle_view.dart';
+import '../../data/sound/bgm.dart';
 import '../battle/hero_rig.dart' show weaponKindOf;
 
 /// 파티 보스 한 판 (묶음 56 #236): 정해진 턴 동안 싸우고, 준 피해를 파티에 보탠다
@@ -33,12 +34,14 @@ class _PartyBossScreenState extends State<PartyBossScreen> {
   @override
   void initState() {
     super.initState();
+    Bgm.instance.push(this, BgmTrack.boss); // 묶음 102 #532
     c.holdNoticesWhile(true);
   }
 
   @override
   void dispose() {
     c.holdNoticesWhile(false);
+    Bgm.instance.pop(this); // 묶음 102 #532
     super.dispose();
   }
 

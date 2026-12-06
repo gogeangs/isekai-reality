@@ -8,6 +8,7 @@ import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../bulssi/bulssi_mood.dart';
+import '../../data/sound/bgm.dart';
 import '../../theme/top_notice.dart';
 
 /// 여관 (앱 안 시설): 체크인해 있는 동안 HP · MP · 기력이 조금씩 찬다 (묶음 80 #367 · 81 #373).
@@ -36,6 +37,12 @@ class InnScreen extends StatefulWidget {
 }
 
 class _InnScreenState extends State<InnScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Bgm.instance.push(this, BgmTrack.night); // 묶음 102 #532
+  }
+
   AppController get controller => widget.controller;
 
   /// 묶음 95 #476: 마르타가 할 말 (도시락이 가득할 때)
@@ -44,6 +51,7 @@ class _InnScreenState extends State<InnScreen> {
   @override
   void dispose() {
     _say.dispose();
+    Bgm.instance.pop(this); // 묶음 102 #532
     super.dispose();
   }
 

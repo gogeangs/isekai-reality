@@ -20,6 +20,7 @@ import '../bulssi/bulssi_bubble.dart';
 import '../bulssi/spirit_art.dart' show SpiritMood;
 import '../smithy/equipment_view.dart';
 import 'ash_turn_view.dart';
+import '../../data/sound/bgm.dart';
 import '../smithy/equip_now_button.dart';
 
 enum _Stage { entry, battle, result }
@@ -540,6 +541,12 @@ class _KingStoryView extends StatefulWidget {
 
 class _KingStoryViewState extends State<_KingStoryView>
     with SingleTickerProviderStateMixin {
+  @override
+  void initState() {
+    super.initState();
+    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
+  }
+
   late final AnimationController _a = AnimationController(
       vsync: this, duration: const Duration(milliseconds: 1600))
     ..forward();
@@ -547,6 +554,7 @@ class _KingStoryViewState extends State<_KingStoryView>
   @override
   void dispose() {
     _a.dispose();
+    Bgm.instance.pop(this); // 묶음 102 #532
     super.dispose();
   }
 

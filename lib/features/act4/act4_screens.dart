@@ -19,6 +19,7 @@ import '../party/party_flag.dart';
 import '../settings/account_section.dart' show LoginButton, signInFlow;
 import '../smithy/equipment_view.dart' show EquipIcon;
 import '../town/material_view.dart';
+import '../../data/sound/bgm.dart';
 import '../act5/erbard_screens.dart' show openErbard;
 
 part 'act4_screens/guild_hall_members.dart';

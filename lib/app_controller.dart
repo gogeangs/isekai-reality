@@ -50,6 +50,8 @@ import 'features/bulssi/bulssi_lines.dart';
 import 'features/bulssi/bulssi_mood.dart';
 import 'features/map/ansan_area.dart';
 import 'features/map/korea_area.dart';
+import 'data/sound/bgm.dart';
+import 'data/sound/sfx.dart';
 import 'features/status/demo_data.dart';
 
 part 'controller/act2.dart';
@@ -692,6 +694,11 @@ class AppController extends ChangeNotifier {
     _vibrate = feel['vibrate'] != false;
     _shake = feel['shake'] != false;
     _sound = feel['sound'] != false;
+    // 묶음 102 #532: 배경음악 (처음 켬 · 60%) · 효과음 크기
+    _bgm = feel['bgm'] != false;
+    _bgmVol = ((feel['bgmVol'] as num?)?.toDouble() ?? Bgm.defaultVolume).clamp(0.0, 1.0).toDouble();
+    _sfxVol = ((feel['sfxVol'] as num?)?.toDouble() ?? 1.0).clamp(0.0, 1.0).toDouble();
+    _syncAudio();
     _fastBattle = feel['fast'] == true;
     _poisonTipSeen = feel['poisonTip'] == true;
     _petCodexSeen = feel['petCodex'] == true;
@@ -1389,6 +1396,9 @@ class AppController extends ChangeNotifier {
   /// 묶음 90 #448: 화면 흔들림 (설정, 기본 켬)
   bool _shake = true;
   bool _sound = true;
+  bool _bgm = true;
+  double _bgmVol = Bgm.defaultVolume;
+  double _sfxVol = 1.0;
   bool _fastBattle = false;
   bool _poisonTipSeen = false;
   bool _petCodexSeen = false;

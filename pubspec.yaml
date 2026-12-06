@@ -24,6 +24,8 @@ dependencies:
   path_provider: ^2.1.0
   # 11-11 #75 전투 효과음 (Oculus Audio Pack 01, CC BY 4.0)
   audioplayers: ^6.1.0
+  # 묶음 102 #532 배경음악: 다른 앱 음악이 나오는지만 봄 (세션 설정은 audioplayers)
+  audio_session: ^0.2.4
   # 묶음 55 #245: 로그인 (Apple · Google). 기록 백업은 Firestore REST 로 (패키지 없이)
   firebase_core: ">=4.0.0 <6.0.0"
   firebase_auth: ">=6.0.0 <8.0.0"
@@ -46,6 +48,7 @@ flutter:
     - assets/legal/
     - assets/data/
     - assets/sfx/
+    - assets/bgm/
   # 제목·숫자용 글꼴 (고운바탕 Bold, OFL). 자주 쓰는 한글 2,350자만 남겨 크기를 줄였다.
   fonts:
     - family: Title

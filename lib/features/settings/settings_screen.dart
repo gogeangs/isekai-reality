@@ -146,16 +146,26 @@ class SettingsScreen extends StatelessWidget {
                           style: TextStyle(
                               color: AppColors.textMuted, fontSize: 12)),
                     ),
-                  SwitchListTile(
-                    key: const Key('feelSound'),
-                    contentPadding: EdgeInsets.zero,
-                    value: controller.sound,
-                    onChanged: controller.setSound,
-                    title: const Text('소리',
-                        style: TextStyle(color: AppColors.text, fontSize: 14)),
-                    subtitle: const Text('전투와 채집 효과음 · 휴대폰이 무음이면 나지 않아요',
-                        style: TextStyle(
-                            color: AppColors.textMuted, fontSize: 12)),
+                  // 묶음 102 #532: 「소리」를 배경음악 · 효과음 두 줄로 (켜기 · 끄기 + 크기)
+                  _SoundRow(
+                    rowKey: const Key('feelBgm'),
+                    title: '배경음악',
+                    subtitle: '내 음악이 나오고 있으면 틀지 않아요 · 휴대폰이 무음이면 나지 않아요',
+                    on: controller.bgmOn,
+                    volume: controller.bgmVolume,
+                    onToggle: controller.setBgm,
+                    onVolume: (v) => controller.setBgmVolume(v, save: false),
+                    onVolumeEnd: controller.setBgmVolume,
+                  ),
+                  _SoundRow(
+                    rowKey: const Key('feelSound'),
+                    title: '효과음',
+                    subtitle: '전투와 채집 효과음 · 휴대폰이 무음이면 나지 않아요',
+                    on: controller.sound,
+                    volume: controller.sfxVolume,
+                    onToggle: controller.setSound,
+                    onVolume: (v) => controller.setSfxVolume(v, save: false),
+                    onVolumeEnd: controller.setSfxVolume,
                   ),
                 ]),
               ),
@@ -343,6 +353,63 @@ class SettingsScreen extends StatelessWidget {
     await controller.resetAll();
   }
 
+}
+
+/// 묶음 102 #532: 켜기 · 끄기 + 크기 한 묶음 (크기는 숫자 없이 막대만)
+class _SoundRow extends StatelessWidget {
+  const _SoundRow({
+    required this.rowKey,
+    required this.title,
+    required this.subtitle,
+    required this.on,
+    required this.volume,
+    required this.onToggle,
+    required this.onVolume,
+    required this.onVolumeEnd,
+  });
+
+  final Key rowKey;
+  final String title;
+  final String subtitle;
+  final bool on;
+  final double volume;
+  final ValueChanged<bool> onToggle;
+  final ValueChanged<double> onVolume;
+  final ValueChanged<double> onVolumeEnd;
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SwitchListTile(
+          key: rowKey,
+          contentPadding: EdgeInsets.zero,
+          value: on,
+          onChanged: onToggle,
+          title: Text(title, style: const TextStyle(color: AppColors.text, fontSize: 14)),
+          subtitle: Text(subtitle, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+        ),
+        Row(children: [
+          Icon(Icons.volume_down_rounded, size: 18, color: on ? AppColors.textMuted : AppColors.textMuted.withValues(alpha: 0.4)),
+          Expanded(
+            child: SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                activeTrackColor: AppColors.goldBright,
+                inactiveTrackColor: AppColors.gold.withValues(alpha: 0.25),
+                thumbColor: AppColors.goldBright,
+                overlayShape: SliderComponentShape.noOverlay,
+                trackHeight: 3,
+              ),
+              child: Slider(
+                key: Key('${(rowKey as ValueKey).value}Volume'),
+                value: volume.clamp(0.0, 1.0),
+                onChanged: on ? onVolume : null,
+                onChangeEnd: on ? onVolumeEnd : null,
+              ),
+            ),
+          ),
+          Icon(Icons.volume_up_rounded, size: 18, color: on ? AppColors.textMuted : AppColors.textMuted.withValues(alpha: 0.4)),
+        ]),
+        const SizedBox(height: 4),
+      ]);
 }
 
 class _Section extends StatelessWidget {

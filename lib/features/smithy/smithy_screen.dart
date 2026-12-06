@@ -23,6 +23,7 @@ import '../battle/element_view.dart';
 import '../harvest/harvest_sheet.dart' show ToolRepairPanel;
 import '../../theme/top_notice.dart';
 import '../../theme/bench_feedback.dart';
+import '../../data/sound/bgm.dart';
 import '../jobs/job_skill_bar.dart';
 
 part 'smithy_screen/tabs.dart';
@@ -44,6 +45,12 @@ class SmithyScreen extends StatefulWidget {
 }
 
 class _SmithyScreenState extends State<SmithyScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Bgm.instance.push(this, BgmTrack.town); // 묶음 102 #532
+  }
+
   /// 묶음 102 #533: 대장간 가공 판의 화로 그림
   final _forgeKey = GlobalKey();
 
@@ -480,5 +487,11 @@ class _SmithyScreenState extends State<SmithyScreen> {
       if (picked != null && !_canSmith(a, picked))
         _Short(lines: _smithShort(a, picked)),
     ]);
+  }
+
+  @override
+  void dispose() {
+    Bgm.instance.pop(this); // 묶음 102 #532
+    super.dispose();
   }
 }

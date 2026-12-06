@@ -95,7 +95,6 @@ void main() {
     test('이월은 상한 없음 (묶음 70 #296)', () {
       final g = DungeonGaugeRules.today(steps: 10000, carriedKeys: 1);
       expect(g.keysAvailable, 5);
-      expect(DungeonGaugeRules.carryOverToTomorrow(g), 5);
     });
 
     test('자기 걸음 목표를 채운 날은 보너스 열쇠 1개 (걸음 한도와 별도)', () {
@@ -114,13 +113,6 @@ void main() {
       expect(max.dailyKeyLimitReached, isTrue);
     });
 
-    test('보너스 열쇠도 다음 날로 넘어간다 (이월 최대 3개)', () {
-      final carried = DungeonGaugeRules.carriedIntoLastDay([
-        (date: DateTime(2026, 11, 1), steps: 3000, goal: 3000, extra: 0, runs: 0, bonus: 0),
-        (date: DateTime(2026, 11, 2), steps: 0, goal: 3000, extra: 0, runs: 0, bonus: 0),
-      ]);
-      expect(carried, 2);
-    });
 
     test('쓴 열쇠는 빠진다', () {
       final g = DungeonGaugeRules.today(steps: 6400, keysUsedToday: 1);

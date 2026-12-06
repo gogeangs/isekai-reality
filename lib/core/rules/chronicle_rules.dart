@@ -22,8 +22,6 @@ class ChronGive {
   /// 아무 젤리나 (슬라임 · 속성 젤리)
   final bool anyJelly;
 
-  /// 이 재료로 낼 수 있는지
-  bool accepts(MaterialId m) => anyJelly ? ChronicleRules.isJelly(m) : m == material;
 }
 
 /// 싸움 한 곳 (자리마다 한 판)
@@ -124,7 +122,6 @@ abstract final class ChronicleRules {
     MaterialId.mudJelly, MaterialId.lightJelly, MaterialId.darkJelly, MaterialId.iceJelly,
     MaterialId.thunderJelly, MaterialId.metalJelly, MaterialId.poisonJelly,
   ];
-  static bool isJelly(MaterialId m) => jellies.contains(m);
 
   // ───────────── 1편 「종이 다시 울리면」 — 솔레안 평원 · 오델
 
@@ -192,8 +189,6 @@ abstract final class ChronicleRules {
         ChronFight('mushroom', 'sil_mushroom', [null, null], label: '버섯 골짜기 야생 수비대', piece: true),
       ]);
 
-  /// 2편 2장 거점 셋 (우리 길드 영지면 싸움 없이 조각)
-  static const List<String> strongholds = ['sol_silver', 'dor_bronze', 'sil_vine'];
 
   static const ChronChapter c22 = ChronChapter(2, 2, '세 거점',
       opening: Act4Scene('c22a', '왕성이 보이는 언덕', map, [

@@ -71,7 +71,7 @@ void main() {
       a2.siegeOpen = false;
       await c2.refreshErbard();
       expect(c2.erbardFightKind(ErbardRules.estate('sol_lily')!), 'wild');
-      expect(c2.act5Goal, isNot(ErbardRules.closedGoal));
+      expect(c2.act5Goal, isNot('깃발 공성전이 곧 열려요 · 지도와 영지를 둘러봐요'));
       expect(siegeLine(c.erbard, c.now), ErbardRules.closedLine);
       a.siegeOpen = true;
       await c.refreshErbard();

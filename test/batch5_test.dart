@@ -142,7 +142,6 @@ void main() {
       expect(got, contains('작은 회복 물약'));
       expect(c.bagCount(ShopItem.healSmall), 2);
       expect(c.giftMails.where((x) => x.id == m.id), isEmpty);
-      expect(c.letterMails.any((x) => x.id == m.id && x.claimed), isTrue);
       // 다시 보내지 않는다
       await c.refreshVitals();
       expect(c.mail.mails.where((x) => x.id == m.id).length, 1);

@@ -139,7 +139,6 @@ abstract final class ErbardRules {
 
   /// 묶음 69 #279: 공성전이 닫혀 있을 때 (운영자가 열면 그다음 토요일부터 격주)
   static const String closedLine = '깃발 공성전은 곧 열려요';
-  static const String closedGoal = '깃발 공성전이 곧 열려요 · 지도와 영지를 둘러봐요';
 
   /// 공성전: 2주에 한 번, 격주 토 · 일 48시간 (한국 시각)
   /// 묶음 69 #279: 날짜를 정해 두지 않고 운영자 스위치로 연다 — 서버가 알려 준 일정([schedule])을 따름.

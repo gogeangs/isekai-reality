@@ -624,13 +624,6 @@ class HuntReward {
   bool get isEmpty =>
       exp == 0 && manaStones == 0 && gold == 0 && materials.isEmpty;
 
-  /// '마석 +1 · 슬라임 젤리 +1' 처럼 (경험치 빼고)
-  String get itemsLabel => [
-        if (manaStones > 0) '마석 +$manaStones',
-        if (gold > 0) '금화 +$gold',
-        for (final e in materials.entries)
-          '${Materials.info(e.key).name} +${e.value}',
-      ].join(' · ');
 
   /// 기록에 더할 지갑 변화 (마석은 규칙으로 계산하는 몫을 뺀 '추가'만)
   static Map<String, int> ledger(

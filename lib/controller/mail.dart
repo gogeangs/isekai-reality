@@ -25,11 +25,6 @@ extension MailOps on AppController {
   List<MailItem> get allMails => [..._mail.mails]
     ..sort((a, b) => b.sentAt.compareTo(a.sentAt));
 
-  /// 편지·공지 (새것부터)
-  List<MailItem> get letterMails => [
-        for (final m in _mail.mails)
-          if (m.kind != MailKind.reward) m,
-      ]..sort((a, b) => b.sentAt.compareTo(a.sentAt));
 
   /// 우편을 보낸다 (같은 id는 한 번만)
   Future<bool> _sendMail(MailItem m) async {

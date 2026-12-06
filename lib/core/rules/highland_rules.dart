@@ -147,12 +147,6 @@ class HighlandRules {
 
   static IsleInfo info(Isle i) => isles[i.index];
 
-  static IsleInfo? ofGuardian(MonsterId m) {
-    for (final i in isles) {
-      if (i.guardian == m) return i;
-    }
-    return null;
-  }
 
   static IsleInfo? ofMove(SkyMove m) {
     for (final i in isles) {

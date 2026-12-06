@@ -13,8 +13,6 @@ class NoteGrid extends StatelessWidget {
 
   static const double gap = 10;
 
-  /// 줄 사이 (쪽지 위아래 여백 14 + 이것 = 핀이 튀어나온 높이 17 + 여유)
-  static const double rowGap = 14;
 
   @override
   Widget build(BuildContext context) => Column(

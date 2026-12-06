@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isekai_reality/app_controller.dart';
 import 'package:isekai_reality/core/models/daily_record.dart';
-import 'package:isekai_reality/core/models/job_state.dart';
 import 'package:isekai_reality/core/models/pet_state.dart';
 import 'package:isekai_reality/core/rules/rules.dart';
 import 'package:isekai_reality/data/health/health_source.dart';
@@ -69,20 +68,6 @@ void main() {
       expect(JobRules.pointsFor(20), 12);
     });
 
-    test('트리: 기본 ① → ②·③, ②나 ③ Lv.2 → ④ / 복합 ① → ②', skip: '묶음 57 직업 개편으로 바뀐 규칙 (batch57_test 에서 확인)', () {
-      final lv = <JobSkill, int>{};
-      int of(JobSkill s) => lv[s] ?? 0;
-      expect(JobRules.canLearn(JobSkill.focusForge, of), isFalse);
-      lv[JobSkill.hotHammer] = 1;
-      expect(JobRules.canLearn(JobSkill.focusForge, of), isTrue);
-      expect(JobRules.canLearn(JobSkill.masterTouch, of), isTrue);
-      expect(JobRules.canLearn(JobSkill.quickRepair, of), isFalse);
-      lv[JobSkill.masterTouch] = 2;
-      expect(JobRules.canLearn(JobSkill.quickRepair, of), isTrue);
-      lv[JobSkill.masterSlash] = 1;
-      expect(JobRules.canLearn(JobSkill.masterBlade, of), isTrue);
-    });
-
     test('설명에 숫자 없음, 단계마다 세기·MP', () {
       for (final s in JobRules.skills) {
         // 묶음 31 확인 답: 「30분 동안」 같은 지속 시간은 보여도 됨 (숨은 배율·확률만 숨김)
@@ -148,8 +133,6 @@ void main() {
       expect(c.skillPageOpen, isTrue);
       expect(c.skillIntroPending, isTrue);
       expect(c.battleLoadout, ['mastery:combat']);
-      expect(c.masterySkillsOwned.map((x) => x.name),
-          containsAll(['매서운 손', '연속 베기']));
       expect(c.takeJobNotice(), '숙련 스킬을 익혔어요 · 몸에 밴 자세 외 2개');
       await c.markSkillIntro();
       expect(c.skillIntroPending, isFalse);
@@ -169,65 +152,6 @@ void main() {
       expect(again.takeJobNotice(), isNull);
     });
 
-    test('각성: ①만 Lv.1, 포인트로 배우고 강화, 다시 나누기는 무료', skip: '묶음 57 직업 개편으로 바뀐 규칙 (batch57_test 에서 확인)', () async {
-      final c = await start(account(16, big: {'smith': 50, 'combat': 50}));
-      await c.awakenJob(JobId.blacksmith, subs: [JobId.warrior]);
-      expect(c.skillPageOpen, isTrue);
-      expect(c.skillLevel(JobSkill.hotHammer), 1);
-      expect(c.skillLevel(JobSkill.rush), 1);
-      expect(c.skillLevel(JobSkill.focusForge), 0);
-      expect(c.skillPointsLeft, 4);
-      expect(c.canRaiseSkill(JobSkill.quickRepair), isFalse);
-      expect(await c.raiseSkill(JobSkill.focusForge), isTrue);
-      expect(await c.raiseSkill(JobSkill.focusForge), isTrue);
-      expect(c.skillLevel(JobSkill.focusForge), 2);
-      expect(await c.raiseSkill(JobSkill.quickRepair), isTrue);
-      expect(await c.raiseSkill(JobSkill.hotHammer), isTrue);
-      expect(c.skillLevel(JobSkill.hotHammer), 2);
-      expect(c.skillPointsLeft, 0);
-      expect(await c.raiseSkill(JobSkill.masterTouch), isFalse);
-      // 전투 칸: 주 직업 ① 먼저
-      expect(c.battleLoadout.first, 'job:hotHammer');
-      expect(c.battleJobSlots.first.$3, greaterThan(1));
-      await c.resetSkills();
-      expect(c.skillPointsLeft, 4);
-      expect(c.skillLevel(JobSkill.hotHammer), 1);
-      expect(c.skillLevel(JobSkill.focusForge), 0);
-      // 칸 바꾸기
-      await c.setLoadout(0, 'job:rush');
-      expect(c.battleLoadout.first, 'job:rush');
-      await c.setLoadout(1, null);
-      expect(c.battleLoadout, ['job:rush']);
-    });
-
-    test('예전 각성 계정: 쓰던 스킬은 포인트 없이 Lv.1, ① 더, 빠진 스킬은 MP 돌려줌', skip: '묶음 57 직업 개편으로 바뀐 규칙 (batch57_test 에서 확인)',
-        () async {
-      final store = account(17,
-          big: {'smith': 50},
-          jobs: const JobState(
-            awakened: true,
-            owned: ['blacksmith', 'warrior'],
-            main: 'blacksmith',
-            subs: ['warrior'],
-            mp: 10,
-            pending: ['focusForge', 'oldThing'],
-          ).toJson());
-      final c = await start(store);
-      expect(c.skillLevel(JobSkill.focusForge), 1);
-      expect(c.skillLevel(JobSkill.hotHammer), 1);
-      expect(c.skillLevel(JobSkill.warCry), 1); // 힘의 일격 → 전투 함성
-      expect(c.skillPointsLeft, JobRules.pointsFor(17));
-      expect(c.skillPending(JobSkill.focusForge), isTrue);
-      expect(c.jobState.pending, isNot(contains('oldThing')));
-      expect(c.jobMp, 30);
-      expect(c.jobState.v31, isTrue);
-      // 다시 열어도 한 번만
-      final again = await start(store);
-      expect(again.jobMp, 30);
-      expect(again.skillPointsLeft, JobRules.pointsFor(17));
-      await again.resetSkills();
-      expect(again.skillLevel(JobSkill.focusForge), 1);
-    });
   });
 
   group('#193 #194 직업 다듬기', () {
@@ -291,7 +215,6 @@ void main() {
       expect(near.first, JobId.blacksmith);
       for (final j in near) {
         expect(JobRules.info(j).kind, isNot(JobKind.hidden));
-        expect(RegExp(r'[0-9]').hasMatch(JobRules.hintLine(j)), isFalse);
       }
     });
   });

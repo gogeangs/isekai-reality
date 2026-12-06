@@ -173,7 +173,7 @@ void main() {
       // 보조 바꾸기 · 빼기: 레벨 × 250
       expect(c.planChange(JobId.archer, JobId.warrior).gold, 5000);
       expect(c.planChange(JobId.archer, null).gold, 5000);
-      expect(await c.removeSubJob(), JobChange.ok);
+      expect(await c.changeJobs(JobId.archer, null), JobChange.ok);
       expect(c.subJob, isNull);
     });
 

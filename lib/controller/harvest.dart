@@ -110,21 +110,6 @@ extension HarvestOps on AppController {
   /// 마지막으로 받은 위치
   GeoPoint? get lastPoint => _lastFix?.point;
 
-  /// 가까이 있는 채집 자리 (40m 안)
-  HarvestSpot? get nearbyHarvest {
-    final fix = _lastFix;
-    if (fix == null) return null;
-    HarvestSpot? best;
-    double? bd;
-    for (final s in harvestSpots) {
-      final d = s.point.distanceTo(fix.point);
-      if (d <= HarvestRules.reachM && (bd == null || d < bd)) {
-        best = s;
-        bd = d;
-      }
-    }
-    return best;
-  }
 
   int harvestCharges(HarvestSpot s) =>
       _harvest.chargesOf(s.id, _clock(), recharge: _spotRecharge);
@@ -173,8 +158,6 @@ extension HarvestOps on AppController {
   /// 광석 바위 단단함 (높은 광석 · 곡괭이가 모자랄수록)
   int get oreHardness => HarvestRules.oreHardness(oreAct, _harvest.tierOf(HarvestTool.pickaxe));
 
-  /// 채집가 직업 (#55 각성 뒤, 지금은 늘 false. 규칙만 준비)
-  bool get gatherer => false;
 
   /// 도구를 다음 등급으로 (묶음 70: 모두 대장간)
   CraftCheck canUpgradeTool(HarvestTool t) {

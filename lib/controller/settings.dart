@@ -107,7 +107,6 @@ extension SettingsOps on AppController {
     await store.clearAll();
     _history = [];
     _lastFix = null;
-    _lastDiscovery = null;
     _vitals = const Vitals();
     _board = const BoardState();
     _armory = const Armory();

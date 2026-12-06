@@ -67,8 +67,6 @@ abstract final class TierGearRules {
   static TierPart? partOf(EquipBase b) => _of[b]?.$2;
   static bool isTier(EquipBase b) => _of.containsKey(b);
 
-  /// 철 단계 (지금 대장간 장비)
-  static List<EquipBaseInfo> ironList() => EquipmentRules.all;
 
   /// 단계 장비 무기 종류 (#hero_rig · 숙련 열쇠)
   static String? weaponKindOf(EquipBase b) => switch (partOf(b)) {

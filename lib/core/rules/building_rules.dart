@@ -41,10 +41,6 @@ class BuildingInfo {
   BuildingNeed needFor(int toStar) => toStar >= 3 ? to3 : to2;
   String textFor(int star) => star >= 3 ? text3 : text2;
 
-  /// 그 단계 그림 (★1 은 지금 그림)
-  String assetFor(int star) => star >= 2
-      ? 'assets/images/village_${id.name}_$star.webp'
-      : 'assets/images/village_${id.name}.webp';
 }
 
 class BuildingRules {

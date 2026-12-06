@@ -315,18 +315,6 @@ class AlchemyRules {
     };
   }
 
-  static PotionId weaponOf(Element e) => switch (e) {
-        Element.fire => PotionId.weaponFire,
-        Element.water => PotionId.weaponWater,
-        Element.wind => PotionId.weaponWind,
-        Element.earth => PotionId.weaponEarth,
-        Element.light => PotionId.weaponLight,
-        Element.dark => PotionId.weaponDark,
-        Element.ice => PotionId.weaponIce,
-        Element.thunder => PotionId.weaponThunder,
-        Element.metal => PotionId.weaponMetal,
-        Element.poison => PotionId.weaponPoison,
-      };
 
   /// 수상한 물약: 10분, 1개
   static const int suspiciousMinutes = 10;

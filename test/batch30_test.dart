@@ -59,33 +59,6 @@ void main() {
       );
 
   group('직업 규칙', () {
-    test('24가지: 기본 8 · 복합 12 · 숨은 4, 스킬 칸 4/2, 첫 스킬 하나씩', skip: '묶음 57 직업 개편으로 바뀐 규칙 (batch57_test 에서 확인)', () {
-      expect(JobRules.jobs, hasLength(24));
-      final kinds = [for (final j in JobRules.jobs) j.kind];
-      expect(kinds.where((k) => k == JobKind.basic), hasLength(8));
-      expect(kinds.where((k) => k == JobKind.complex), hasLength(12));
-      expect(kinds.where((k) => k == JobKind.hidden), hasLength(4));
-      var slots = 0;
-      final skills = <JobSkill>{};
-      for (final j in JobRules.jobs) {
-        expect(JobRules.info(j.id), same(j));
-        expect(j.skills, hasLength(j.kind == JobKind.basic ? 4 : 2));
-        // 묶음 31: 직업을 얻으면 ① 공격 스킬만 열린다
-        skills.add(JobRules.firstOf(j.id));
-        expect(JobRules.skill(JobRules.firstOf(j.id)).attack, isTrue);
-        slots += j.skills.length;
-        // 화면 문구에 숫자·% 없음
-        expect(RegExp(r'[0-9%]').hasMatch(j.trait), isFalse, reason: j.name);
-      }
-      expect(slots, 64);
-      expect(skills, hasLength(24));
-      for (final s in JobRules.skills) {
-        expect(JobRules.skill(s.id), same(s));
-        // 묶음 31 확인 답: 「30분 동안」 같은 지속 시간은 보여도 됨 (숨은 배율·확률만 숨김)
-        expect(RegExp(r'[0-9%]').hasMatch(s.text.replaceAll(RegExp(r'\d+(분|시간) 동안'), '')), isFalse, reason: s.name);
-      }
-    });
-
     test('MP·슬롯·비용', () {
       expect(JobRules.maxMp(10), 50);
       expect(JobRules.maxMp(25), 80);
@@ -97,28 +70,6 @@ void main() {
       expect(JobRules.skillCost(JobSkill.focusForge, sub: true), 45);
       expect(JobRules.skillCost(JobSkill.runeCarve, sub: true), 60);
       expect(JobRules.skillCost(JobSkill.focusForge, half: true), 15);
-    });
-
-    test('열림: 기본은 능숙한, 복합은 둘 다 숙련된', skip: '묶음 57 직업 개편으로 바뀐 규칙 (batch57_test 에서 확인)', () {
-      MasteryStage Function(Mastery) st(Map<Mastery, MasteryStage> m) =>
-          (x) => m[x] ?? MasteryStage.clumsy;
-      expect(JobRules.unlocked(st({})), isEmpty);
-      expect(JobRules.unlocked(st({Mastery.smith: MasteryStage.familiar})),
-          isEmpty);
-      expect(JobRules.unlocked(st({Mastery.smith: MasteryStage.skilled})),
-          {JobId.blacksmith});
-      expect(
-          JobRules.unlocked(st({
-            Mastery.smith: MasteryStage.expert,
-            Mastery.combat: MasteryStage.skilled,
-          })),
-          {JobId.blacksmith, JobId.warrior});
-      expect(
-          JobRules.unlocked(st({
-            Mastery.smith: MasteryStage.expert,
-            Mastery.combat: MasteryStage.expert,
-          })),
-          containsAll([JobId.blacksmith, JobId.warrior])); // 묶음 103: 무기 장인 직업 지움
     });
 
     test('마나 물약 레시피는 다른 물약과 겹치지 않음', () {
@@ -146,80 +97,6 @@ void main() {
       expect(c.shopItems.any((i) => i.item == ShopItem.jobManaSmall), isFalse);
       expect(c.knownRecipes.contains(PotionId.jobManaSmall), isFalse);
       expect(c.mainJobLabel, isNull);
-    });
-
-    test('Lv.15: 추천 맨 위 → 주 직업 + 보조 1칸 → MP 가득, 한 번만', skip: '묶음 57 직업 개편으로 바뀐 규칙 (batch57_test 에서 확인)', () async {
-      final store = account(15, big: {
-        'smith': 50,
-        'combat': 130,
-        'trade': 15,
-      });
-      final c = await start(store);
-      expect(c.jobAwakenPending, isTrue);
-      expect(c.recommendedJob, JobId.warrior);
-      expect(c.jobChoices.first, JobId.warrior);
-      expect(c.jobChoices, containsAll([JobId.warrior, JobId.blacksmith]));
-      expect(c.jobChoices, isNot(contains(JobId.merchant)));
-      expect(c.subJobSlots, 1);
-      expect(await c.awakenJob(JobId.warrior,
-          subs: [JobId.blacksmith, JobId.warrior]), isTrue);
-      expect(c.jobsOpen, isTrue);
-      expect(c.mainJob, JobId.warrior);
-      expect(c.subJobs, [JobId.blacksmith]);
-      expect(c.jobApprentice, isFalse);
-      expect(c.jobMp, c.jobMpMax);
-      expect(c.jobTrait(JobId.warrior), 1);
-      expect(c.jobTrait(JobId.blacksmith), 0.5);
-      expect(c.jobGrowth(Mastery.combat), 1.5);
-      expect(c.jobGrowth(Mastery.smith), 1.2);
-      expect(c.jobGrowth(Mastery.trade), 1);
-      expect(c.mainJobLabel, '전사');
-      // 다시 열어도 한 번만
-      final again = await start(store);
-      expect(again.jobAwakenPending, isFalse);
-      expect(again.mainJob, JobId.warrior);
-      // 같은 직업 두 칸 안 됨
-      expect(await again.setSubJob(0, JobId.warrior), isFalse);
-      expect(again.shopItems.any((i) => i.item == ShopItem.jobManaSmall), isTrue);
-    });
-
-    test('열린 직업이 없으면 견습, 조건을 채우면 견습이 떨어짐', skip: '묶음 57 직업 개편으로 바뀐 규칙 (batch57_test 에서 확인)', () async {
-      final c = await start(account(15, big: {'alchemy': 12}));
-      expect(c.jobStartsApprentice, isTrue);
-      expect(c.jobChoices, [JobId.alchemist]);
-      expect(await c.awakenJob(JobId.alchemist), isTrue);
-      expect(c.jobApprentice, isTrue);
-      expect(c.mainJobLabel, '견습 연금술사');
-      expect(c.jobTrait(JobId.alchemist), 0.5);
-      await c.gainMastery(Mastery.alchemy, 20); // ×1.5
-      expect(c.masteryStage(Mastery.alchemy), MasteryStage.skilled);
-      expect(c.jobApprentice, isFalse);
-      expect(c.takeJobNotice(), contains('견습을 마쳤어요'));
-    });
-
-    test('숙련도가 오르면 새 직업 + 띠 + 첫 펫 한마디', skip: '묶음 57 직업 개편으로 바뀐 규칙 (batch57_test 에서 확인)', () async {
-      final c = await start(account(15, big: {'combat': 50}));
-      await c.awakenJob(JobId.warrior);
-      expect(c.ownedJobs, [JobId.warrior]);
-      await c.gainMastery(Mastery.trade, 40);
-      expect(c.ownedJobs.first, JobId.merchant);
-      expect(c.takeJobNotice(), '새 직업을 얻었어요 · 상인');
-      expect(c.masteryState.pending.any((l) => l.contains('상인')), isTrue);
-    });
-
-    test('Lv.20 보조 2칸, 길드에서 주 직업 바꾸면 자리를 맞바꿈', skip: '묶음 57 직업 개편으로 바뀐 규칙 (batch57_test 에서 확인)', () async {
-      final c = await start(account(20, big: {
-        'combat': 50,
-        'smith': 50,
-        'trade': 50,
-      }));
-      expect(c.subJobSlots, 2);
-      await c.awakenJob(JobId.warrior,
-          subs: [JobId.blacksmith, JobId.merchant]);
-      expect(c.subJobs, [JobId.blacksmith, JobId.merchant]);
-      await c.setMainJob(JobId.merchant);
-      expect(c.mainJob, JobId.merchant);
-      expect(c.subJobs, [JobId.blacksmith, JobId.warrior]);
     });
 
     // 묶음 77 #345: 조건이 저녁 걸음 50만 보로

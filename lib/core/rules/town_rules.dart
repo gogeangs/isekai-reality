@@ -112,8 +112,6 @@ class ShopItemInfo {
   /// assets/images/<icon>.png (icon_ 으로 시작하지 않는 그림도 있다)
   final String icon;
 
-  String get limitLabel =>
-      '${limit == ShopLimit.perDay ? '하루' : '일주일'} $perLimit개';
 }
 
 /// 살 수 있는지 판정 결과

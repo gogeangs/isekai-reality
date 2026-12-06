@@ -118,22 +118,6 @@ class DungeonGaugeRules {
     );
   }
 
-  /// 날짜순 기록에서 마지막 날(오늘)로 넘어온 열쇠 수를 계산한다.
-  /// 하루에 쓴 열쇠 수 = 그날 연 던전 수. 묶음 70 #296: 상한 없이 모두 넘어가고, 앱을 안 연 날이 있어도 그대로.
-  static int carriedIntoLastDay(
-      List<({DateTime date, int steps, int? goal, int extra, int runs, int bonus})>
-          days) {
-    var carried = 0;
-    for (var i = 0; i < days.length - 1; i++) {
-      final left = carried +
-          keysEarnedForDay(days[i].steps,
-              stepGoal: days[i].goal, bonusSteps: days[i].bonus) +
-          days[i].extra -
-          days[i].runs;
-      carried = left < 0 ? 0 : left;
-    }
-    return carried;
-  }
 
   /// 묶음 65: 마지막 날(오늘)로 넘어온 열쇠 · 열쇠 조각. [shards] 는 [days] 와 같은 순서로 그날 얻은 조각.
   /// 조각은 날이 비어도 남고, 두 개가 모이면 늘 바로 열쇠가 된다 (묶음 70 #296).
@@ -156,6 +140,4 @@ class DungeonGaugeRules {
     return (keys: carried, shards: pool);
   }
 
-  /// 하루가 끝날 때 다음 날로 넘어가는 열쇠 수
-  static int carryOverToTomorrow(DungeonGaugeState endOfDay) => endOfDay.keysAvailable;
 }

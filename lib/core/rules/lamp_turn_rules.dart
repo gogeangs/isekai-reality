@@ -412,7 +412,6 @@ class LampTurn {
   bool get lost => hp <= 0;
   bool get isOver => won || lost;
   bool get bigNext => intent == LampIntent.devour ? devour <= 1 : LampTurnRules.big(intent);
-  bool get withSera => allies.any((a) => a.story == StoryAlly.sera.name);
   bool get withTeo => allies.any((a) => a.story == StoryAlly.teo.name);
 
   /// 오르벤 그림 (단계마다)

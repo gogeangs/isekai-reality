@@ -308,12 +308,6 @@ extension Act5Ops on AppController {
   bool get act5Available => _act4.done;
   bool get act5Open => act5Available && _act5.opened;
 
-  Future<void> openAct5() => _serial(() async {
-        if (!act5Available || _act5.opened) return;
-        _act5 = _act5.copyWith(opened: true, chapter: 1, chapterSteps: _totalSteps);
-        await _saveAct5();
-        _notify();
-      });
 
   int get act5Chapter => _act5.chapter;
   bool get act5Done => _act5.done;
@@ -652,8 +646,9 @@ extension Act5Ops on AppController {
   // ───────────── 묶음 65 #251: 집결 깃발 · 성벽 보수 영지 · 엿보기
 
   Future<bool> setRally(String estate) async => await _siegeCall('/siege/rally', {'estate': estate}) != null;
-
+  // 묶음 103 #535: 화면에서 아직 부르지 않음 — 서버 /siege/repair 와 짝이라 남김 (공성전 수리 지정)
   Future<bool> setRepairTarget(String estate) async => await _siegeCall('/siege/repair', {'estate': estate}) != null;
+
 
   /// 묶음 66: 모인 힘 쓰기 — 'ram'(집결 영지 다음 자리) · 'repair'(우리 영지 깨진 자리, [estate] 없으면 가장 많이 깨진 곳)
   Future<bool> usePower(String kind, {String? estate}) async =>

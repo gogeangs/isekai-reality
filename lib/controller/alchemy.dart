@@ -776,8 +776,6 @@ extension AlchemyOps on AppController {
     return j != null && !_clock().isBefore(j.readyAt);
   }
 
-  /// 연금술사 숙련도 단계 (직업 각성 뒤에 효과가 생긴다)
-  AlchemistRank get alchemistRank => AlchemistRules.rankOf(_alc.mastery);
 
   /// 변환할 수 있는지 (금화·재료·마석·물약, 시간이 드는 변환은 변환대가 비어야 한다)
   bool canConvert(ConvertPlan p) {

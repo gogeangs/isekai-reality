@@ -67,10 +67,6 @@ void main() {
         expect(c.shards, lessThanOrEqualTo(w.shards));
         expect(c.gold, lessThanOrEqualTo(w.gold));
       }
-      expect(BossGearRules.failChance(blacksmith: true),
-          lessThan(BossGearRules.failChance()));
-      expect(BossGearRules.cost(EquipSlot.weapon, blacksmith: true).gold,
-          lessThan(w.gold));
     });
 
     test('세트 효과 2·4·6개, 장비 속성을 바꿔도 세트 속성은 그대로', () {

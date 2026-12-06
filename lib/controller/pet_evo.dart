@@ -94,14 +94,7 @@ extension PetEvoOps on AppController {
   /// 묶음 92 #459: 진화의 돌을 얻는다 (가방 넣기 규칙 그대로 — 가득하면 우편함). 얻었으면 true
   Future<bool> _giveEvoStone(String title) async {
     await _admitBag({MaterialId.evoStone.name: 1}, title: title);
-    _evoStoneGot = true;
     return true;
   }
 
-  /// 방금 진화의 돌을 얻었는지 (결과 화면이 한 번 보여 주고 비움)
-  bool takeEvoStoneGot() {
-    final g = _evoStoneGot;
-    _evoStoneGot = false;
-    return g;
-  }
 }

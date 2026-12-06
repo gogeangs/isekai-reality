@@ -129,8 +129,6 @@ class GardenRules {
         _ => null,
       };
 
-  /// 감정 보상으로 가끔 빛나는 씨앗 (감정 보상이 남은 날, 다른 재료가 안 나왔을 때)
-  static const double appraiseGlow = 0.08;
 
   /// 주간 의뢰를 모두 끝낸 주마다 빛나는 씨앗 하나 (약초밭이 열린 주부터)
   static const int weeklyGlow = 1;

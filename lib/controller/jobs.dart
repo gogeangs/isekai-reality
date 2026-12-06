@@ -132,19 +132,7 @@ extension JobOps on AppController {
     return '지금까지 전투를 가장 많이 했어요';
   }
 
-  /// 직업 고르기 목록: 추천이 맨 위, 그다음 전투 · 생산 · (열린) 히든
-  List<JobId> get jobChoices {
-    final open = unlockedJobs;
-    final rec = recommendedJob;
-    return [
-      rec,
-      for (final j in JobPairRules.all)
-        if (open.contains(j) && j != rec) j,
-    ];
-  }
 
-  /// 견습은 개편(묶음 57)으로 없어짐
-  bool get jobStartsApprentice => false;
 
   /// 얻은 직업 (얻은 순서, 새것이 맨 위)
   List<JobId> get ownedJobs => [
@@ -157,7 +145,6 @@ extension JobOps on AppController {
   /// 묶음 76 #307: 주인공 그림 직업 이름 ('warrior' …, 직업 각성 전이면 null)
   String? get heroJobArt => JobRules.heroArtJob(mainJob)?.name;
   List<JobId> get subJobs => _jobs.subJobs;
-  bool get jobApprentice => _jobs.apprentice;
   /// 묶음 57: 보조는 한 칸
   /// 묶음 77 #357: Lv.20부터 (그 전엔 보조 · 이명 · 각인이라는 말도 보이지 않음)
   int get subJobSlots => player.level.level >= JobPairRules.subJobLevel ? 1 : 0;
@@ -213,36 +200,7 @@ extension JobOps on AppController {
         return true;
       });
 
-  /// 길드에서 주 직업 바꾸기 (언제든 무료). 보조에 있던 직업이면 자리를 맞바꾼다
-  Future<bool> setMainJob(JobId j) async {
-    if (!_jobs.ownedJobs.contains(j)) return false;
-    final old = mainJob;
-    if (old == j) return true;
-    final subs = [
-      for (final s in _jobs.subs)
-        if (s == j.name) ...[if (old != null) old.name] else s,
-    ];
-    await _saveJobs(_jobs.copyWith(main: j.name, subs: subs));
-    await _npcUse(Npc.sera);
-    return true;
-  }
 
-  /// 보조 슬롯 [i] 에 [j] (null 이면 비움). 같은 직업은 두 칸에 둘 수 없다
-  Future<bool> setSubJob(int i, JobId? j) async {
-    if (i < 0 || i >= subJobSlots) return false;
-    if (j != null && (!_jobs.ownedJobs.contains(j) || j == mainJob)) {
-      return false;
-    }
-    final subs = [..._jobs.subs];
-    while (subs.length <= i) {
-      subs.add('');
-    }
-    if (j != null && subs.contains(j.name) && subs[i] != j.name) return false;
-    subs[i] = j?.name ?? '';
-    await _saveJobs(_jobs.copyWith(
-        subs: [for (final s in subs) if (s.isNotEmpty) s]));
-    return true;
-  }
 
   /// 숙련도가 오르면 새 직업이 열리고, 견습이 떨어진다
   Future<void> _checkJobs() async {
@@ -463,15 +421,6 @@ extension JobOps on AppController {
     return n + _jobs.drillOf(job);
   }
 
-  /// 공용 스킬에 쓴 포인트
-  int get skillPointsSpentCommon {
-    var n = 0;
-    _jobs.learned.forEach((k, lv) {
-      final s = JobRules.parseSkill(k);
-      if (s != null && JobRules.isCommon(s)) n += _paidOf(k, lv);
-    });
-    return n;
-  }
 
   /// 주머니에서 쓴 포인트 모두
   int get skillPointsSpentAll {
@@ -486,7 +435,6 @@ extension JobOps on AppController {
 
   /// 예전 이름 — 이제 직업과 상관없이 같은 주머니
   int skillPointsLeftOn(JobId job) => skillPointsLeft;
-  int get skillPointsSpent => skillPointsSpentAll;
 
   /// 배우거나(0 → 1) 한 단계 올릴 수 있는지 (트리 없이 원하는 순서대로)
   bool canRaiseSkill(JobSkill s) {
@@ -926,12 +874,6 @@ extension JobOps on AppController {
   /// 오늘 늘어난 가방 칸
   int get jobBagSlots => bigPackToday ? JobRules.bigPackSlots : 0;
 
-  /// 묶음 72 #305: 어제 큰 짐 보따리로 늘었던 칸이 오늘 끝났는지 (가방이 칸보다 많을 때 까닭)
-  bool get bigPackEnded {
-    final y = _clock().subtract(const Duration(days: 1));
-    return !bigPackToday &&
-        _jobs.marks['bigPackDay'] == int.parse(DailyRecord.dayKeyOf(y).replaceAll('-', ''));
-  }
 
   /// 전투 스킬: MP만 쓴다 (효과는 전투가 낸다). 쓸 수 없으면 false
   Future<bool> payBattleSkill(JobSkill s) async {
@@ -1121,7 +1063,6 @@ extension JobOps on AppController {
 
   /// 지금 주 직업의 주 스탯 (없으면 null)
   StatKind? get mainJobStat => mainJob == null ? null : JobRules.mainStat(mainJob!);
-  StatKind? get subJobStat => subJob == null ? null : JobRules.mainStat(subJob!);
 
   /// 숙련 스킬을 썼을 때: 장사·의뢰(동전 튕기기)는 금화가 조금 든다
   Future<void> payMasterySkill(Mastery m) async {
@@ -1196,11 +1137,6 @@ extension JobOps on AppController {
     await _saveJobs(_jobs.copyWith(pageIntro: true));
   }
 
-  /// 지금 가진 숙련 스킬 (패시브는 가장 높은 단계 하나, 숙련된 이상이면 액티브)
-  List<MasterySkillInfo> get masterySkillsOwned => [
-        for (final m in Mastery.values)
-          ...JobRules.masterySkillsAt(m, masteryStage(m)),
-      ];
 
   /// 스킬 페이지가 열리는지 · 숙련 스킬을 새로 익혔는지 살핀다 (단계가 오를 때)
   Future<void> _checkSkillPage({bool quiet = false}) async {
@@ -1310,14 +1246,8 @@ extension JobOps on AppController {
     return r;
   }
 
-  /// 안 가 본 장소 이름을 미리 보여 주는지 (묶음 102 #530: 바람 따라 걷기 지움 — 늘 아니오)
-  bool placeRevealed(GamePlace place) => false;
-
   /// 수식어(희귀) 몬스터가 붙는 몫 (행운)
   double get modLuckBonus => StatRules.modifierBonus(combatStats);
-
-  /// 묶음 102 #530: 먼 눈(탐험가) 지움 — 몬스터 목록 그대로
-  List<FieldSpawn> _withFarSight(List<FieldSpawn> list) => list;
 
   /// 먼 눈: 이 몬스터를 지도에 눈에 띄게 (희귀·전설 수식어)
   bool spotsSpecial(FieldSpawn s) =>

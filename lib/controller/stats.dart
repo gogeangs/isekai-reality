@@ -19,7 +19,6 @@ extension StatsOps on AppController {
 
   /// 초기화 비용 (처음 1번 무료)
   int get statResetCost => StatRules.resetCost(_alloc.resets);
-  int get statResets => _alloc.resets;
 
   /// 포인트를 나눈다. [add] 의 합이 남은 포인트보다 많으면 false.
   Future<bool> allocateStats(Stats add) =>

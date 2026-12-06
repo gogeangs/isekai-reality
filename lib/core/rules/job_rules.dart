@@ -29,13 +29,6 @@ extension AlchemistRankInfo on AlchemistRank {
         AlchemistRank.master => 1000,
       };
 
-  /// 품질 점수 보너스
-  int get qualityBonus => switch (this) {
-        AlchemistRank.apprentice => 0,
-        AlchemistRank.skilled => 1,
-        AlchemistRank.artisan => 1,
-        AlchemistRank.master => 2,
-      };
 
   /// 끓는 시간 배율
   double get brewTime => switch (this) {
@@ -116,15 +109,14 @@ class SmithRules {
   /// 속성 강화 최대 단계 (1단계 = 입힌 상태, 강화 0~3)
   static const int maxLevel = 3;
 
-  /// 금화 (NPC 도르군). 대장장이 직업은 절반.
-  static int gold(SmithAction a, {bool blacksmith = false}) {
-    final g = switch (a) {
+  /// 금화 (NPC 도르군)
+  static int gold(SmithAction a) {
+    return switch (a) {
       SmithAction.apply => 100,
       SmithAction.change => 150,
       SmithAction.extract => 80,
       SmithAction.upgrade => 200,
     };
-    return blacksmith ? g ~/ 2 : g;
   }
 
   /// 들어가는 빛나는 속성 코어 (추출은 돌려받는다)
@@ -134,9 +126,9 @@ class SmithRules {
         SmithAction.upgrade => 2,
       };
 
-  /// 실패 확률 (숨김). [level] 은 지금 강화 단계 (0~2). 대장장이 직업은 절반.
-  static double failChance(SmithAction a, {int level = 0, bool blacksmith = false}) {
-    final f = switch (a) {
+  /// 실패 확률 (숨김). [level] 은 지금 강화 단계 (0~2)
+  static double failChance(SmithAction a, {int level = 0}) {
+    return switch (a) {
       SmithAction.apply || SmithAction.change => 0.25,
       SmithAction.extract => 0.0,
       SmithAction.upgrade => switch (level) {
@@ -145,7 +137,6 @@ class SmithRules {
           _ => 0.60,
         },
     };
-    return blacksmith ? f / 2 : f;
   }
 
   /// 공격 속성의 강함 배율 (강화 단계마다 +0.1, 숨김)
@@ -319,7 +310,6 @@ class JobInfo {
   /// 스킬 트리: 기본 ①②③④ · 복합·숨은 ①②
   final List<JobSkill> skills;
 
-  List<JobSkill> get openSkills => skills;
 
   /// 묶음 76 #341: 이 직업 스킬이 세지는 스탯 (한 곳에서: [JobRules.mainStat])
   StatKind get mainStat => JobRules.mainStat(id);
@@ -394,17 +384,6 @@ class JobRules {
   static const double drillPer = 0.01;
   static const int drillMax = 30;
 
-  /// 트리에서 [s] 를 배우려면 먼저 무엇이 있어야 하는지
-  /// 기본: ① → ②·③, ② 또는 ③이 Lv.2 → ④ / 복합·숨은: ① → ②
-  static bool canLearn(JobSkill s, int Function(JobSkill) levelOf) {
-    final j = jobOf(s);
-    final i = info(j).skills.indexOf(s);
-    final tree = info(j).skills;
-    if (i == 0) return true;
-    if (levelOf(tree[0]) <= 0) return false;
-    if (i < 3) return true;
-    return levelOf(tree[1]) >= 2 || levelOf(tree[2]) >= 2;
-  }
 
   /// 스킬의 직업
   static JobId jobOf(JobSkill s) {
@@ -1032,36 +1011,7 @@ class JobRules {
     return [for (final j in list.take(3)) j.id];
   }
 
-  /// 힌트 문구: 「대장일과 전투를 더 해 보세요」
-  static String hintLine(JobId j) {
-    final ms = info(j).masteries.map((m) => m.label).toList();
-    // 묶음 85 #418: 연금술사는 레시피 쪽지도 더 자주
-    if (j == JobId.alchemist) return '${josaOf(ms.first, '을/를')} 더 해 보세요 · 레시피 쪽지를 더 자주 찾아요';
-    if (ms.length == 1) return '${josaOf(ms.first, '을/를')} 더 해 보세요';
-    return '${josaOf(ms.first, '와/과')} ${josaOf(ms.last, '을/를')} 더 해 보세요';
-  }
 
-  /// 묶음 54: 조합 ★2 → 더 자세한 힌트 (숙련도마다 얼마나 왔는지, 숫자 없이)
-  /// 「대장일은 거의 다 왔어요 · 전투는 아직 갈 길이 멀어요」
-  static String detailLine(JobId j, double Function(Mastery) value) {
-    final ji = info(j);
-    final goal = ji.kind == JobKind.basic
-        ? MasteryRules.bigSteps[MasteryStage.skilled.index]
-        : MasteryRules.bigSteps[MasteryStage.expert.index];
-    String how(Mastery m) {
-      final left = (goal - value(m)).clamp(0, goal) / goal;
-      return left <= 0
-          ? '충분해요'
-          : left < 0.25
-              ? '거의 다 왔어요'
-              : left < 0.6
-                  ? '절반쯤 왔어요'
-                  : '아직 갈 길이 멀어요';
-    }
-
-    return [for (final m in ji.masteries) '${josaOf(m.label, '은/는')} ${how(m)}']
-        .join(' · ');
-  }
 
   /// 첫 펫 한마디
   static const String awakenLine = '이제 너만의 길을 찾을 때야. 조합에 가 보자!';

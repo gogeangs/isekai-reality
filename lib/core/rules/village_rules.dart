@@ -252,8 +252,6 @@ class VillageRules {
 
   // ───────────── 묶음 51 #242·#229: 주점 · 거래소 (결말 뒤)
 
-  static const tavernGuide = '피곤하면 앉아 가요. 소문도 듣고, 한 끼 먹고 가면 오늘 걸음이 가벼워져요.';
-  static const marketGuide = '장부를 정리하는 중일세. 각성자들이 더 모이면 장을 열겠네.';
 
   /// 거래소가 완공된 날 미나 말풍선 (한 번)
   static const minaBarkan = '바르칸 할아버지가… 할머니 수레를 끌고 왔어요!';

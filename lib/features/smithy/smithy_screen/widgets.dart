@@ -656,3 +656,92 @@ class _TierChip extends StatelessWidget {
         ),
       );
 }
+
+/// 묶음 102 #533: 대장간 가공 판 위의 화로 (증류기 · 변환 제단 판과 같은 크기).
+/// 가공이 도는 동안 불이 살짝 밝아짐 (가마솥 반짝과 같은 정도)
+class ForgeStage extends StatefulWidget {
+  const ForgeStage({super.key, required this.controller});
+
+  final AppController controller;
+
+  @override
+  State<ForgeStage> createState() => _ForgeStageState();
+}
+
+class _ForgeStageState extends State<ForgeStage> with SingleTickerProviderStateMixin {
+  late final AnimationController _a =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1600));
+
+  bool get _busy => widget.controller.processJob(true) != null;
+
+  void _sync() {
+    if (!mounted) return;
+    if (_busy) {
+      if (!_a.isAnimating) _a.repeat(reverse: true);
+    } else if (_a.isAnimating || _a.value != 0) {
+      _a.stop();
+      _a.value = 0;
+    }
+    setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_sync);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_sync);
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = math.min(MediaQuery.sizeOf(context).width * 0.54, 230.0);
+    return Center(
+      child: SizedBox(
+        key: const Key('benchArt_smithy_forge'),
+        width: size,
+        height: size,
+        child: AnimatedBuilder(
+          animation: _a,
+          builder: (context, child) {
+            final glow = _busy ? 0.25 + 0.30 * Curves.easeInOut.transform(_a.value) : 0.0;
+            return Stack(alignment: Alignment.center, children: [
+              if (glow > 0)
+                Positioned.fill(
+                  child: DecoratedBox(
+                    key: const Key('forgeGlow'),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        center: const Alignment(0, 0.25),
+                        radius: 0.55,
+                        colors: [
+                          const Color(0xFFFF9A3C).withValues(alpha: glow),
+                          const Color(0xFFFF6A1A).withValues(alpha: glow * 0.4),
+                          const Color(0x00FF6A1A),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              child!,
+            ]);
+          },
+          child: Image.asset(
+            'assets/images/smithy_forge.webp',
+            width: size,
+            height: size,
+            errorBuilder: (_, __, ___) =>
+                Icon(Icons.local_fire_department_rounded, size: size * 0.5, color: AppColors.goldBright),
+          ),
+        ),
+      ),
+    );
+  }
+}

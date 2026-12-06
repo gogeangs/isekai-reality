@@ -22,6 +22,7 @@ import '../tutorial/feature_tour.dart';
 import '../battle/element_view.dart';
 import '../harvest/harvest_sheet.dart' show ToolRepairPanel;
 import '../../theme/top_notice.dart';
+import '../../theme/bench_feedback.dart';
 import '../jobs/job_skill_bar.dart';
 
 part 'smithy_screen/tabs.dart';
@@ -43,6 +44,9 @@ class SmithyScreen extends StatefulWidget {
 }
 
 class _SmithyScreenState extends State<SmithyScreen> {
+  /// 묶음 102 #533: 대장간 가공 판의 화로 그림
+  final _forgeKey = GlobalKey();
+
   int _tab = 0;
 
   /// 묶음 82 #395: 강화 탭에서 「재료 가공에서 만들기」로 온 재료
@@ -160,7 +164,17 @@ class _SmithyScreenState extends State<SmithyScreen> {
                           1 => _enhanceTab(),
                           2 => _repairTab(),
                           3 => _elementTab(),
-                          4 => [ProcessPanel(controller: c, smithy: true, focus: _processFocus)],
+                          // 묶음 102 #533: 위에 화로 그림 (시작하면 재료가 화로로 날아감)
+                          4 => [
+                            BenchStage(
+                              art: _forgeKey,
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                                ForgeStage(key: _forgeKey, controller: c),
+                                const SizedBox(height: 8),
+                                ProcessPanel(controller: c, smithy: true, focus: _processFocus),
+                              ]),
+                            ),
+                          ],
                           _ => [BossGearTab(controller: c)],
                         },
                       ),

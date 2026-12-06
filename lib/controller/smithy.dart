@@ -133,7 +133,7 @@ extension SmithyOps on AppController {
       }
     }
     // 묶음 30: 룬 대장장이 → 가끔 속성이 붙음 (숨김)
-    final rune = _jobRoll(JobId.runesmith, JobRules.runesmithElement)
+    final rune = _pairRoll('runesmith', JobRules.runesmithElement)
         ? Element.values[_random.nextInt(Element.values.length)]
         : null;
     final item = EquipItem(

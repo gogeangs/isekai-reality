@@ -118,7 +118,7 @@ void main() {
             Mastery.smith: MasteryStage.expert,
             Mastery.combat: MasteryStage.expert,
           })),
-          containsAll([JobId.blacksmith, JobId.warrior, JobId.weaponsmith]));
+          containsAll([JobId.blacksmith, JobId.warrior])); // 묶음 103: 무기 장인 직업 지움
     });
 
     test('마나 물약 레시피는 다른 물약과 겹치지 않음', () {

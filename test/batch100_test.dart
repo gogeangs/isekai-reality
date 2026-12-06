@@ -146,7 +146,6 @@ void main() {
         JobId.nightWalker: StatKind.luck,
       };
       was.forEach((j, s) => expect(JobRules.mainStat(j), s, reason: j.name));
-      expect(JobRules.heroArtJob(JobId.hunter), JobId.archer, reason: '그 밖 히든은 그대로');
     });
 
     test('승리 그림: 직업이 있으면 그 직업, 각성 전엔 성별', () {

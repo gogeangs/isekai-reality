@@ -293,7 +293,6 @@ void main() {
         expect(JobRules.info(j).kind, isNot(JobKind.hidden));
         expect(RegExp(r'[0-9]').hasMatch(JobRules.hintLine(j)), isFalse);
       }
-      expect(JobRules.hintLine(JobId.weaponsmith), '대장일과 전투를 더 해 보세요');
     });
   });
 }

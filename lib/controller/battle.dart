@@ -293,13 +293,6 @@ extension BattleOps on AppController {
           modifiers: ModifierRules.roll(id, mon, player.level.level,
               bonus: modLuckBonus)));
     }
-    // 묶음 31: 사냥꾼 → 주변에 사냥감이 더 (그날 기준 자리 둘레)
-    final hunt = (4 * JobRules.hunterSpawns * jobTrait(JobId.hunter)).round();
-    final day = DailyRecord.dayKeyOf(_clock());
-    final anchor = _nearAnchor;
-    if (hunt > 0 && anchor != null && _nearDay == day) {
-      out.addAll(around(anchor, '$day-hunt', hunt));
-    }
     // 묶음 49 #235: 녹턴(밤 몬스터) · 엠버(잿빛 몬스터)
     out.addAll(_heroSpawns(around));
     return out;

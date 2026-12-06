@@ -324,9 +324,6 @@ extension JobOps on AppController {
   /// 직업 [j] 의 고유 기술 세기 (0 없음 · 보조·견습 ½ · 주 1)
   double jobTrait(JobId j) {
     if (!_jobs.awakened) return 0;
-    // 묶음 57: 숨은 특별 짝이면 옛 직업 고유 기술이 주 직업처럼
-    final sp = activePair;
-    if (sp != null && sp.legacy == j) return JobRules.mainTrait;
     if (_jobs.main == j.name) {
       return _jobs.apprentice ? JobRules.apprenticeTrait : JobRules.mainTrait;
     }
@@ -355,6 +352,18 @@ extension JobOps on AppController {
   }
 
   /// [chance] 에 직업 세기를 곱해 한 번 굴린다 (0이면 굴리지 않음)
+  /// 묶음 57: 옛 직업 고유 기술을 이어받은 숨은 짝이면 주 직업처럼 (묶음 103: 직업 대신 짝 id로)
+  double pairTrait(String id) {
+    if (!_jobs.awakened) return 0;
+    final sp = activePair;
+    return sp != null && sp.trait && sp.id == id ? JobRules.mainTrait : 0;
+  }
+
+  bool _pairRoll(String id, double chance) {
+    final t = pairTrait(id);
+    return t > 0 && _random.nextDouble() < chance * t;
+  }
+
   bool _jobRoll(JobId j, double chance) {
     final t = jobTrait(j);
     return t > 0 && _random.nextDouble() < chance * t;
@@ -1285,13 +1294,7 @@ extension JobOps on AppController {
         JobId.warrior: 'powerStrike',
         JobId.tamer: 'cheer',
         JobId.merchant: 'bargain',
-        JobId.weaponsmith: 'masterBlade',
-        JobId.runesmith: 'runeCarve',
-        JobId.healer: 'healingLight',
-        JobId.hunter: 'vitalStrike',
         JobId.adventurer: 'negotiate',
-        JobId.beastKnight: 'jointAttack',
-        JobId.potionMerchant: 'specialSale',
         JobId.nightWalker: 'moonWalk',
         JobId.gateHeir: 'lightResonance',
         JobId.ashHunter: 'ashPurge',
@@ -1331,10 +1334,10 @@ extension JobOps on AppController {
       p *= 1 +
           JobRules.weaponsmithPerLevel *
               weapon.enhance *
-              jobTrait(JobId.weaponsmith);
+              pairTrait('weaponsmith');
     }
     if (companionPet != null) {
-      p *= 1 + JobRules.beastKnightDamage * jobTrait(JobId.beastKnight);
+      p *= 1 + JobRules.beastKnightDamage * pairTrait('beastKnight');
     }
     if (JobRules.isNight(_clock())) {
       p *= 1 + JobRules.nightDamage * jobTrait(JobId.nightWalker);
@@ -1392,7 +1395,7 @@ extension JobOps on AppController {
     b.nightTime = JobRules.isNight(_clock());
     b.lowHpBoost = JobRules.warriorLowHp * jobTrait(JobId.warrior);
     b.ashBoost = JobRules.ashDamage * jobTrait(JobId.ashHunter);
-    b.healBoost = JobRules.healerHeal * math.max(jobTrait(JobId.healer), jobTrait(JobId.priest));
+    b.healBoost = JobRules.healerHeal * jobTrait(JobId.priest);
     _withJob57(b);
     return b;
   }
@@ -1463,7 +1466,7 @@ extension JobOps on AppController {
     if (!_jobs.awakened || gold <= 0) return gold;
     var g = gold.toDouble();
     if (potion) {
-      g *= 1 + JobRules.potionMerchantGold * jobTrait(JobId.potionMerchant);
+      g *= 1 + JobRules.potionMerchantGold * pairTrait('potionMerchant');
       if (await _consumeSkill(JobSkill.specialSale)) g *= JobRules.specialSale;
     }
     if (await _consumeSkill(JobSkill.bargain)) g *= 1 + JobRules.bargain;
@@ -1476,7 +1479,7 @@ extension JobOps on AppController {
     var cut = 0.0;
     // 묶음 87 #435: 공용 「흥정」은 값 자체를 깎아 보여 줌 (shopPrice) — 여기서는 안 셈
     if (potion) {
-      cut += JobRules.potionWholesale * jobTrait(JobId.potionMerchant);
+      cut += JobRules.potionWholesale * pairTrait('potionMerchant');
     }
     if (await _consumeSkill(JobSkill.bargain)) {
       cut += JobRules.bargain * skillPower(JobSkill.bargain);

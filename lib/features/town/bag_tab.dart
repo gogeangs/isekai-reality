@@ -1372,7 +1372,8 @@ class _EntrySheet extends StatelessWidget {
             const SizedBox(height: 14),
             if (action != null) ...[action, const SizedBox(height: 8)],
             // 묶음 33 #205: 버튼인 줄 알게 금테 테두리 버튼 + 휴지통, 「모두 버리기」만 붉은 테두리
-            if (!(e is MaterialEntry && !BagRules.discardable(e.id)))
+            // 묶음 102 #531: 이야기 물건(흑등의 장부)은 버리지 않음
+            if (!(e is MaterialEntry && !BagRules.discardable(e.id)) && e is! KeepsakeEntry)
             Row(children: [
               if (count > 1) ...[
                 Expanded(

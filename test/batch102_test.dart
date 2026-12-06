@@ -100,7 +100,10 @@ void main() {
         expect(pub, isNot(contains(p)), reason: p);
       }
       expect(pub, contains('share_plus'));
-      expect(File('tool/prepare_ios.py').readAsStringSync(), isNot(contains('NSCameraUsageDescription')));
+      // #538: 문의 사진 첨부(image_picker) 때문에 설명은 남김 — 문구는 마법 돋보기가 아니라 문의용
+      final ios = File('tool/prepare_ios.py').readAsStringSync();
+      expect(ios, contains('NSCameraUsageDescription'));
+      expect(ios, isNot(contains('마법 돋보기')));
       expect(File('tool/prepare_android.py').readAsStringSync(), isNot(contains('permission.CAMERA')));
       final privacy = File('assets/legal/privacy.txt').readAsStringSync();
       expect(privacy, isNot(contains('마법 돋보기')));

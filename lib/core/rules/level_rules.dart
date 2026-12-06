@@ -27,7 +27,7 @@ class LevelRules {
   static const int steepFrom = 20;
   static const double steepStep = 0.06;
 
-  /// 레벨 표 차례: 96 = 묶음 96까지 (곡선 없음) · 97 = 0.04 · 98 = 0.06 (지금)
+  /// 레벨 표 차례: 96 = 첫 표 (곡선 없음) · 97 = 0.04 · 98 = 0.06 (지금)
   static const int current = 98;
   static double stepOf(int curve) => curve >= 98
       ? steepStep
@@ -47,7 +47,7 @@ class LevelRules {
 
   static int _curve(bool legacy, int? curve) => legacy ? 96 : curve ?? current;
 
-  /// Lv.[level] 에서 Lv.[level]+1 로 가는 데 필요한 경험치. [legacy]면 묶음 96까지의 표, [curve]면 그 차례 표
+  /// Lv.[level] 에서 Lv.[level]+1 로 가는 데 필요한 경험치. [legacy]면 첫 표, [curve]면 그 차례 표
   static int expRequiredFor(int level, {bool legacy = false, int? curve}) {
     assert(level >= 1);
     final base = RuleConstants.levelBaseExp + RuleConstants.levelStepExp * (level - 1);

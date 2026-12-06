@@ -16,7 +16,7 @@ class BookDropRules {
   /// 걸음 상자 (첫 상자) 2장
   static const int stepPages = 2;
 
-  /// 희귀 책 조각은 책마다 하루(게임 날짜) 최대 1장 · 확률은 묶음 97의 절반쯤 (#500)
+  /// 희귀 책 조각은 책마다 하루(게임 날짜) 최대 1장 · 확률은 처음 값의 절반쯤 (#500)
   static const int shardPerDay = 1;
 
   /// 유성 베기: 보스 싸움을 이기면

@@ -414,7 +414,7 @@ extension Act3AllyOps on AppController {
     );
   }
 
-  // ───────────── 싸움 (필드 · 요새 층 · 보스 · 이야기 싸움): 묶음 53에서 [A3Enc] 로 묶음
+  // ───────────── 싸움 (필드 · 요새 층 · 보스 · 이야기 싸움)은 [A3Enc] 하나로
 
   bool canFieldFight(String placeId) =>
       act3Open && _act3.energy >= Act3Rules.energyField && hp > 0 && Act3Rules.place(placeId)?.monster != null;

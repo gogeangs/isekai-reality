@@ -3,7 +3,7 @@ part of '../app_controller.dart';
 /// 문의 보내기 결과
 enum InquirySend { ok, tooMany, offline, bad }
 
-/// 문의 (묶음 56 #248): 설정 → 문의. 로그인 안 해도 보냄(그 휴대폰 설치 번호로 답을 받음).
+/// 문의: 설정 → 문의. 로그인 안 해도 보냄(그 휴대폰 설치 번호로 답을 받음).
 /// 답은 게임 안 우편 「문의에 답이 왔어요」 (+ 보상). 비밀번호 · 위치는 보내지 않는다.
 extension InquiryOps on AppController {
   static const int perDay = 3;
@@ -74,7 +74,7 @@ extension InquiryOps on AppController {
       for (final m in (j['msgs'] as List?) ?? const []) {
         if (m is! Map) continue;
         final r = ((m['reward'] as Map?) ?? const {}).cast<String, dynamic>();
-        // 묶음 58: 거래소(바르칸) · 심층 순위(하르트) 우편도 같은 길로. 장비는 이 휴대폰 번호를 새로 붙임
+        // 거래소(바르칸) · 심층 순위(하르트) 우편도 같은 길로. 장비는 이 휴대폰 번호를 새로 붙임
         final equips = <EquipItem>[];
         for (final e in (m['equips'] as List?) ?? const []) {
           if (e is! Map) continue;
@@ -110,7 +110,7 @@ extension InquiryOps on AppController {
           sentAt: _clock(),
           expiresAt: _clock().add(const Duration(days: 30)),
         ));
-        // 묶음 59: 운영 · 길드 우편이 하는 일 (이름 바꾸기 · 되돌린 거래 거두기 · 칭호) — 처음 받을 때 한 번
+        // 운영 · 길드 우편이 하는 일 (이름 바꾸기 · 되돌린 거래 거두기 · 칭호) — 처음 받을 때 한 번
         if (fresh && m['op'] is Map) await _applyOp((m['op'] as Map).cast<String, dynamic>());
         n++;
       }
@@ -121,7 +121,7 @@ extension InquiryOps on AppController {
     }
   }
 
-  /// 묶음 57: 서버에서 바뀐 금칙어 목록을 받는다 (앱을 켤 때 한 번)
+  /// 서버에서 바뀐 금칙어 목록을 받는다 (앱을 켤 때 한 번)
   Future<void> refreshBannedWords() async {
     final api = arcaApi;
     if (api == null || _wordsFetched) return;
@@ -133,7 +133,7 @@ extension InquiryOps on AppController {
     } catch (_) {}
   }
 
-  /// 묶음 59: 서버 우편의 일 — rename(운영자 이름 바꾸기) · take(되돌린 거래: 남은 만큼만 거둠) · title(레이드 칭호)
+  /// 서버 우편의 일 — rename(운영자 이름 바꾸기) · take(되돌린 거래: 남은 만큼만 거둠) · title(레이드 칭호)
   Future<void> _applyOp(Map<String, dynamic> op) async {
     if (op['rename'] is Map) {
       final r = (op['rename'] as Map).cast<String, dynamic>();
@@ -209,7 +209,7 @@ extension InquiryOps on AppController {
         }
       });
     }
-    // 묶음 65 #251: 선봉장 (그 공성전부터 다음 공성전 끝까지)
+    // 선봉장 (그 공성전부터 다음 공성전 끝까지)
     if (op['vanguard'] is num) {
       final k = '${TitleRules.vanguardPrefix}${(op['vanguard'] as num).toInt()}';
       if (!_history.any((d) => (d.counters[k] ?? 0) > 0)) {
@@ -230,7 +230,7 @@ extension InquiryOps on AppController {
     _notify();
   }
 
-  // ───────────── 묶음 59: 공지 · 내 제재 상태
+  // ───────────── 공지 · 내 제재 상태
 
   List<({String id, String title, String body, DateTime from})> get notices => _notices;
 
@@ -254,9 +254,9 @@ extension InquiryOps on AppController {
     try {
       _noticeSeen = {...((await store.loadSide('noticeSeen')) ?? '').split(',').where((x) => x.isNotEmpty)};
       final j = await api.post('/notices', const {});
-      // 묶음 69 #279: 정기 공성전 일정 (운영자 스위치)
+      // 정기 공성전 일정 (운영자 스위치)
       if (j['siege'] is Map) await _setSiegeSchedule(Map<String, dynamic>.from(j['siege'] as Map));
-      // 묶음 102 #531: 연대기 편마다 여는 스위치
+      // 연대기 편마다 여는 스위치
       if (j['chronicle'] is Map) await _setChronOpen(j['chronicle']);
       _notices = [
         for (final n in (j['items'] as List?) ?? const [])

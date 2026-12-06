@@ -21,7 +21,7 @@ import 'targets.dart';
 part 'feature_tour/bridge.dart';
 part 'feature_tour/views.dart';
 
-/// Lv.3~6 기능 안내 (묶음 19 #4-2).
+/// Lv.3~6 기능 안내 (-2).
 ///
 /// Lv.1~2 튜토리얼처럼 단계마다 누를 곳 하나만 밝게 + 손가락, 말풍선 하나,
 /// 「건너뛰기」는 언제든. 밝힌 곳은 실제 버튼을 그대로 누르게 비워 둔다.
@@ -190,7 +190,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
     }
   }
 
-  // ───────────── 묶음 28 #181: Lv.8~10 새 채집 자리 (가볍게)
+  // ───────────── Lv.8~10 새 채집 자리 (가볍게)
   // 「새로 열렸어요」 카드 + 정령 한마디. 가까이에 새 채집 자리 하나가 생긴다.
   // 그 도구가 없으면 마을 → 대장간 칸만 가리키고 끝 (도구 만들기는 스스로)
 
@@ -227,7 +227,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
   /// 첫 물약 뒤 두 번째 한마디 (가마솥 시간)
   bool _potionMore = false;
 
-  // ───────────── 묶음 28 #181: Lv.7 약초 덤불 + 연금술 공방 → 첫 물약
+  // ───────────── Lv.7 약초 덤불 + 연금술 공방 → 첫 물약
   TourStep? _alchemy(Feature f) {
     final line = _openedLines[f]!;
     if (!c.featureAnnounced(f)) {
@@ -309,7 +309,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
         label: '골라 보세요');
   }
 
-  // ───────────── Lv.2 능력치 나누기 (묶음 25 #165): 상태 탭 → 스탯 → + → 확정
+  // ───────────── Lv.2 능력치 나누기: 상태 탭 → 스탯 → + → 확정
 
   TourStep? _stats(Feature f) {
     if (c.unspentPoints <= 0) {
@@ -399,7 +399,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
     }
     if (accepted == null) {
       _guide(hunt: false);
-      // 묶음 33 #201: 쪽지 → 상세 창 → 수락하기
+      // 쪽지 → 상세 창 → 수락하기
       if (b.top == 'errandDetail') {
         final slot = bd.slots.indexWhere((s) => s.templateId != null);
         return _here(Key('errandAccept_${slot < 0 ? 0 : slot}'), '수락하기를 눌러 봐!');
@@ -426,7 +426,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
         _doOnce('toMap', () => _goHome(FeatureTourLayer.tMap));
         return const TourStep('', wait: true);
       }
-      // 묶음 26 #179: 만남 카드가 뜨면 카드의 「사냥하기」를 가리킨다
+      // 만남 카드가 뜨면 카드의 「사냥하기」를 가리킨다
       final hunt = rectOfKey(const Key('monsterCardHunt'));
       if (hunt != null) {
         return TourStep('바로 여기야! 사냥하기를 눌러 봐.',
@@ -507,7 +507,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
         button: ('알겠어', () => _finish(f)));
   }
 
-  // 묶음 26 #173: 가리키는 곳이 화면 안에 다 들어올 때까지 굴린다.
+  // 가리키는 곳이 화면 안에 다 들어올 때까지 굴린다.
   // 굴린 뒤 자리를 다시 재고, 아직 덜 보이면 몇 번 더 (손으로 굴리는 것과 싸우지 않게
   // 한 단계에 6번까지, 0.4초 간격)
   String _scrollSig = '';
@@ -522,7 +522,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
     final pad = MediaQuery.paddingOf(context);
     var top = pad.top + 56; // 위쪽 제목·건너뛰기 줄
     var bottom = size.height - pad.bottom - 12;
-    // 묶음 40: 굴러가는 칸이 화면 일부만 쓰면(대장간처럼 위쪽이 붙어 있으면) 그 칸 안에 다 보여야 함
+    // 굴러가는 칸이 화면 일부만 쓰면(대장간처럼 위쪽이 붙어 있으면) 그 칸 안에 다 보여야 함
     final target = elementOfKey(key);
     if (target != null && target.mounted) {
       final vp = Scrollable.maybeOf(target)?.context.findRenderObject();
@@ -595,7 +595,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
         (a.onTap == null) == (b.onTap == null);
   }
 
-  // ───────────── 묶음 31 #198 스킬 페이지가 열렸을 때: 카드 → 상태 → 스킬 → 전투 칸
+  // ───────────── 스킬 페이지가 열렸을 때: 카드 → 상태 → 스킬 → 전투 칸
 
   /// 스킬 안내를 그리는 중인지
   bool _skillMode = false;
@@ -623,7 +623,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
     _queue();
   }
 
-  /// 묶음 77 #357: Lv.20 보조 직업 카드 → 「가 보기」 조합 (빈 보조 칸이 세 번 빛남)
+  /// Lv.20 보조 직업 카드 → 「가 보기」 조합 (빈 보조 칸이 세 번 빛남)
   Future<void> _finishSubJob({bool go = false}) async {
     await c.markSubJobIntro();
     if (go) {
@@ -641,7 +641,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
 
   TourStep? _skillIntro() {
     if (!_skillCardSeen) {
-      // 묶음 77 #348: 내 주 직업 ① 스킬 그림 (직업이 없으면 icon_medal)
+      // 내 주 직업 ① 스킬 그림 (직업이 없으면 icon_medal)
       final mj = c.mainJob;
       return TourStep('스킬 페이지가 열렸어! 전투에서 쓸 스킬을 고를 수 있어.',
           opened: ('스킬', mj == null ? 'icon_medal' : 'job_skill:${JobRules.firstOf(mj).name}'),
@@ -675,12 +675,12 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
       Feature.relic => ('고대 유물', 'map_harvest_relic', _openedLines[f]!),
     };
     return TourStep(line, opened: (name, icon), button: ('가 보기', () {
-      // 묶음 22: 한 번만 (껐다 켜면 남은 안내 단계부터)
+      // 한 번만 (껐다 켜면 남은 안내 단계부터)
       c.markFeatureAnnounced(f).then((_) => _queue());
     }));
   }
 
-  /// 묶음 82 #383: 누를 곳을 기다리기 시작하면 3초 타이머 (끝내 못 찾으면 안내 끝 = 봤음)
+  /// 누를 곳을 기다리기 시작하면 3초 타이머 (끝내 못 찾으면 안내 끝 = 봤음)
   String? _waitSig;
   Timer? _waitTimer;
   bool _waitExpired = false;
@@ -730,7 +730,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
         !c.holdNotices &&
         c.ready &&
         (b.top == null || b.top == 'home')) {
-      // 묶음 35: 펫 쉼터 「새로 열렸어요」 카드 (한 번만, 예전 Lv.11 이상 계정도)
+      // 펫 쉼터 「새로 열렸어요」 카드 (한 번만, 예전 Lv.11 이상 계정도)
       skill = true;
       kind = 'shelter';
       step = TourStep('펫 쉼터가 열렸어! 알은 둥지에서, 지친 펫은 여기서 쉬어.',
@@ -753,7 +753,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
         !c.holdNotices &&
         c.ready &&
         (b.top == null || b.top == 'home')) {
-      // 묶음 43 #228: 훈련장 「새로 열렸어요」 카드 (한 번만, 예전 Lv.13 이상 계정도)
+      // 훈련장 「새로 열렸어요」 카드 (한 번만, 예전 Lv.13 이상 계정도)
       skill = true;
       kind = 'training';
       step = TourStep(TrainingRules.openedLine,
@@ -765,7 +765,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
         !c.holdNotices &&
         c.ready &&
         (b.top == null || b.top == 'home')) {
-      // 묶음 48 #230: 약초밭 「새로 열렸어요」 카드 (한 번만, 예전 Lv.9 이상 계정도)
+      // 약초밭 「새로 열렸어요」 카드 (한 번만, 예전 Lv.9 이상 계정도)
       skill = true;
       kind = 'garden';
       step = TourStep(GardenRules.openedLine,
@@ -777,7 +777,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
         !c.holdNotices &&
         c.ready &&
         (b.top == null || b.top == 'home')) {
-      // 묶음 51 #242: 주점 「새로 열렸어요」 카드 (만남 장면 뒤 한 번)
+      // 주점 「새로 열렸어요」 카드 (만남 장면 뒤 한 번)
       skill = true;
       kind = 'tavern';
       step = TourStep(TavernRules.openedLine,
@@ -787,7 +787,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
       if (tourGlowSlot.value != null) tourGlowSlot.value = null;
     } else if (!b.paused && !c.holdNotices && c.ready) {
       step = _step(f);
-      // 묶음 20 #157: 안내 앞에 「새로 열렸어요」 한 번
+      // 안내 앞에 「새로 열렸어요」 한 번
       // (능력치 안내는 튜토리얼처럼 바로 시작)
       if (step != null &&
           step.line.isNotEmpty &&
@@ -812,7 +812,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
       _waitSig = null;
       _waitTimer?.cancel();
     }
-    // 묶음 82 #383: 첫 카드를 보여 주는 순간 「봤음」 저장 (이번 실행에서는 끝까지 이어 감)
+    // 첫 카드를 보여 주는 순간 「봤음」 저장 (이번 실행에서는 끝까지 이어 감)
     if (step != null && kind != null && !c.tourHeld(kind)) unawaited(c.beginTour(kind));
     if (!_same(step, _shown) || f != _shownFeature || skill != _skillMode) {
       setState(() {

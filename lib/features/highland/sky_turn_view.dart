@@ -11,7 +11,7 @@ import '../battle/battle_view.dart' show HeroSprite, HeroPose, MonsterPicture;
 import '../jobs/skill_icon.dart' show SkillArt;
 import '../pets/pet_art.dart';
 
-/// 묶음 83 #389: 하이랜드 수호자 턴제 화면.
+/// 하이랜드 수호자 턴제 화면.
 /// 위: 수호자 이름 · HP 막대 · 상태 → 무대(수호자 · 다음 턴 말풍선 · 주인공 · 펫) →
 /// 한 줄 소식 → 내 HP · MP → 명령 6칸(3 × 2). 말풍선이 「다음 턴에 할 일」을 미리 알려 주고,
 /// 큰 기술은 붉은 테 + 이름. 처음 그 섬 수호자와 싸울 땐 맞는 명령에 초록 테(예고 세 번까지).

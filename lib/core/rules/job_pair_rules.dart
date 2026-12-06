@@ -1,5 +1,5 @@
-// 묶음 57 #249: 직업 개편 — 전투 6 · 생산 6 · 히든 8, 주 1 + 보조 1, 보조 각인 · 짝 이름 · 숨은 특별 짝 10,
-// 직업마다 따로 쌓이는 스킬 포인트(묶음 86부터 한 주머니). 수치는 모두 숨은 규칙 (화면엔 문장만).
+// 직업 개편 — 전투 6 · 생산 6 · 히든 8, 주 1 + 보조 1, 보조 각인 · 짝 이름 · 숨은 특별 짝 10
+// 직업마다 따로 쌓이는 스킬 포인트(부터 한 주머니). 수치는 모두 숨은 규칙 (화면엔 문장만).
 
 import 'job_rules.dart';
 import 'mastery_rules.dart';
@@ -56,7 +56,7 @@ abstract final class JobPairRules {
     JobId.merchant,
     JobId.tamer,
   ];
-  /// 묶음 102 #530: 숨은 직업 5가지 (탐험가 · 순례자 · 고고학자 지움)
+  /// 숨은 직업 5가지 (탐험가 · 순례자 · 고고학자 지움)
   static const hidden = [
     JobId.adventurer,
     JobId.nightWalker,
@@ -116,13 +116,13 @@ abstract final class JobPairRules {
     SpecialPair('paladin', '성기사', JobId.knight, JobId.priest,
         '대신 맞을 때 HP가 조금 차고, 잿빛 몬스터에게 빛 피해를 줘요'),
     SpecialPair('nightThief', '밤의 도둑', JobId.rogue, JobId.nightWalker, '밤에는 훔치기가 꼭 되고 한 번 더 베어요'),
-    // 묶음 77 #346: 공격형 숨은 이명 둘
+    // 공격형 숨은 이명 둘
     SpecialPair('spellblade', '마검사', JobId.warrior, JobId.mage,
         '강타에 내 속성이 실리고, 몬스터가 그 속성에 약하면 더 세요',
         skill: JobSkill.spellbladeSlash),
   ];
 
-  /// 게임에 보이는 숨은 이명 (묶음 102 #530: 장소 · 감정 짝을 지워 모두 보임)
+  /// 게임에 보이는 숨은 이명 (장소 · 감정 짝을 지워 모두 보임)
   static List<SpecialPair> get visibleSpecials => specials;
 
   /// 생산 탭에 보이는 직업
@@ -131,10 +131,10 @@ abstract final class JobPairRules {
   /// 게임에 보이는 히든 직업
   static List<JobId> get visibleHidden => hidden;
 
-  /// 묶음 102 #530: 지운 직업 · 짝 (저장에 남아 있으면 읽을 때 각성 전으로 되돌림)
+  /// 지운 직업 · 짝 (저장에 남아 있으면 읽을 때 각성 전으로 되돌림)
   static const Set<String> removedJobs = {
     'explorer', 'appraiser', 'archaeologist', 'pilgrim', 'jeweler', 'peddler', 'pathfinder',
-    // 묶음 103 #535: 묶음 57 전 은퇴 직업 (같은 이름의 숨은 짝은 그대로)
+    // 전 은퇴 직업 (같은 이름의 숨은 짝은 그대로)
     'weaponsmith', 'runesmith', 'healer', 'hunter', 'beastKnight', 'potionMerchant',
   };
   static const Set<String> removedPairs = {'jeweler', 'peddler', 'pathfinder', 'ranger', 'sage'};
@@ -172,18 +172,18 @@ abstract final class JobPairRules {
   // ───────────── 숨은 수치
 
   /// 보조 각인 세기 (Lv.20 보조 각인 2단계에 더 셈)
-  /// 묶음 77 #357: 각인 2단계(1.5배)는 Lv.30부터 · 보조 직업은 Lv.20부터
+  /// 각인 2단계(1.5배)는 Lv.30부터 · 보조 직업은 Lv.20부터
   static double imprintPower(int level) => level >= imprintDeepLevel ? 1.5 : 1.0;
   static const int imprintDeepLevel = 30;
   static const int subJobLevel = 20;
 
 
-  /// 묶음 86 #432: 주 직업 바꾸기 레벨 × 500 · 보조 바꾸기 · 빼기 레벨 × 250
+  /// 주 직업 바꾸기 레벨 × 500 · 보조 바꾸기 · 빼기 레벨 × 250 (#432)
   static const int mainChangePerLevel = 500;
   static const int subChangePerLevel = 250;
 
   /// 히든 조건 (게임엔 보여 주지 않음)
-  /// 묶음 77 #345 · #347: 히든 직업은 극소수만 (숨은 값)
+  /// 히든 직업은 극소수만 (숨은 값) (#345)
   static const int adventurerDungeons = 200;
   static const int adventurerQuests = 500;
   static const int ashHunterKills = 500;

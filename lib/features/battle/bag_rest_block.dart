@@ -11,7 +11,7 @@ import '../pets/pet_art.dart' show EggArt;
 import '../smithy/equipment_view.dart' show EquipIcon;
 import '../town/material_view.dart' show MaterialIcon;
 
-/// 묶음 95 #479: 가방이 가득해 들어가지 못한 보통 전투 보상 — 결과 창 안 한 덩어리.
+/// 가방이 가득해 들어가지 못한 보통 전투 보상 — 결과 창 안 한 덩어리.
 /// 「가방이 가득해 ○개가 남았어요」 + 아이콘 줄 + [모두 팔기 · 금화 ○] [버리기(한 번 더)].
 /// 고르지 않고 닫으면 부르는 쪽이 팔기로 마무리한다
 class BagRestBlock extends StatefulWidget {

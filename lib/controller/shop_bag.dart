@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 여관·잡화상·가방 칸 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 여관·잡화상·가방 칸 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension ShopBagOps on AppController {
 
   // ───────────────────────────────────────────── 여관 · 잡화상 (앱 안 시설)
@@ -14,22 +14,22 @@ extension ShopBagOps on AppController {
     final check = canBuy(item, hasLocation: fix != null);
     if (check != PurchaseCheck.ok) return check;
 
-    // 묶음 87 #435: 공용 「흥정」 → 깎인 값만 냄 (원래 값으로 적고 깎인 몫은 바로 돌려줌)
+    // 공용 「흥정」 → 깎인 값만 냄 (원래 값으로 적고 깎인 몫은 바로 돌려줌)
     final cut = listPrice(item) - shopPrice(item);
-    // 묶음 97 #494: 막마다 오른 물약 값 — 기록의 기본 값과의 차이를 더 냄
+    // 막마다 오른 물약 값 — 기록의 기본 값과의 차이를 더 냄
     final more = listPrice(item) - TownRules.info(item).price;
     await _save(today.copyWith(
       goldPurchases: [...today.goldPurchases, item.name],
       gains: cut > 0 ? DailyRecord.addCounts(today.gains, {Wallet.gold: cut}) : today.gains,
       spends: more > 0 ? DailyRecord.addCounts(today.spends, {Wallet.gold: more}) : today.spends,
     ));
-    // 묶음 31: 단골 손님 → 하루 개수를 넘겨 산 거면 이번에 쓴다
+    // 단골 손님 → 하루 개수를 넘겨 산 거면 이번에 쓴다
     final i = TownRules.info(item);
     final starExtra = _shopExtra(item) - (skillPending(JobSkill.regular) ? 1 : 0);
     if (TownRules.boughtInLimit(_history, item) > i.perLimit + starExtra) {
       await _consumeSkill(JobSkill.regular);
     }
-    // 묶음 31: 물약 상인 물약 도매 · 대흥정 → 산 값 일부를 돌려받는다 (숨김)
+    // 물약 상인 물약 도매 · 대흥정 → 산 값 일부를 돌려받는다 (숨김)
     final back = await _jobBuyRefund(listPrice(i.item),
         potion: i.hpRatio > 0 || i.mpRatio > 0 || i.jobMpRatio > 0);
     if (back > 0) {
@@ -37,7 +37,7 @@ extension ShopBagOps on AppController {
       await _save(t.copyWith(
           gains: DailyRecord.addCounts(t.gains, {Wallet.gold: back})));
     }
-    // 묶음 42 #226: 미나와 단짝이면 산 값 일부를 돌려받음 (숨김)
+    // 미나와 단짝이면 산 값 일부를 돌려받음 (숨김)
     final mina = minaRefund(listPrice(i.item));
     if (mina > 0) {
       final t = await _todayRecord();
@@ -46,7 +46,7 @@ extension ShopBagOps on AppController {
     }
     await _shopTraded();
     await _npcUse(Npc.mina);
-    // 묶음 27 #176: 잡화상 거래 1건마다 장사·의뢰 숙련도
+    // 잡화상 거래 1건마다 장사·의뢰 숙련도
     await gainMastery(Mastery.trade, MasteryRules.tradeOnce);
     return PurchaseCheck.ok;
   });
@@ -56,9 +56,9 @@ extension ShopBagOps on AppController {
   List<ShopItemInfo> get shopItems => [
         for (final i in TownRules.items)
           if (
-              // 묶음 30: 마나 물약은 직업 각성 뒤에만 (그 전엔 MP가 없다)
+              // 마나 물약은 직업 각성 뒤에만 (그 전엔 MP가 없다)
               (i.jobMpRatio <= 0 || jobsOpen) &&
-              // 묶음 54: 잡화상 ★2 물건 · ★3 그날 특별한 물건
+              // 잡화상 ★2 물건 · ★3 그날 특별한 물건
               (!TownRules.star2Items.contains(i.item) || _star(Building.shop, 2)) &&
               (!TownRules.specials.contains(i.item) ||
                   (_star(Building.shop, 3) &&
@@ -66,7 +66,7 @@ extension ShopBagOps on AppController {
             i,
       ];
 
-  /// 묶음 54: 잡화상 ★3 → 하루 살 수 있는 개수 +1 (특별한 물건은 그대로 하나)
+  /// 잡화상 ★3 → 하루 살 수 있는 개수 +1 (특별한 물건은 그대로 하나)
   int _shopExtra(ShopItem item) =>
       (skillPending(JobSkill.regular) ? 1 : 0) +
       (_star(Building.shop, 3) && !TownRules.specials.contains(item)
@@ -88,11 +88,11 @@ extension ShopBagOps on AppController {
         price: shopPrice(item));
   }
 
-  /// 묶음 87 #435: 공용 「흥정」 단계 (각성 · 책이 없으면 0)
+  /// 공용 「흥정」 단계 (각성 · 책이 없으면 0)
   int get haggleLevel => _jobs.awakened ? commonLevel(JobSkill.bookHaggle) : 0;
 
   /// 잡화상에서 실제로 내는 값 (흥정을 배웠으면 깎인 값 · 1 금화 아래는 버림 · 최소 1)
-  /// 묶음 97 #494: 잡화상 원래 값 (물약은 막이 오를수록 비싸짐)
+  /// 잡화상 원래 값 (물약은 막이 오를수록 비싸짐)
   int listPrice(ShopItem item) => PotionPriceRules.buyPrice(item, oreAct);
 
   int shopPrice(ShopItem item) {
@@ -102,7 +102,7 @@ extension ShopBagOps on AppController {
     return math.max(1, (p * (1 - JobRules.haggleCut(hg))).floor());
   }
 
-  /// 묶음 41 #227: 이번 기간(오늘·이번 주)에 더 살 수 있는 개수 (단골 손님 몫 포함)
+  /// 이번 기간(오늘·이번 주)에 더 살 수 있는 개수 (단골 손님 몫 포함)
   int shopLeft(ShopItem item) {
     final i = TownRules.info(item);
     final extra = _shopExtra(item);
@@ -110,7 +110,7 @@ extension ShopBagOps on AppController {
         0, i.perLimit + extra - TownRules.boughtInLimit(_history, item));
   }
 
-  /// 묶음 41 #227: 한 번에 살 수 있는 가장 많은 개수
+  /// 한 번에 살 수 있는 가장 많은 개수
   /// (남은 개수 · 금화 · 가방 빈칸 중 가장 적은 수). 살 수 없으면 0
   int shopMaxBuy(ShopItem item, {bool? hasLocation}) {
     if (canBuy(item, hasLocation: hasLocation) != PurchaseCheck.ok) return 0;
@@ -136,7 +136,7 @@ extension ShopBagOps on AppController {
     return math.max(0, n);
   }
 
-  /// 묶음 41 #227: [n] 개를 한 번에 산다 (규칙은 하나씩 살 때와 같다).
+  /// [n] 개를 한 번에 산다 (규칙은 하나씩 살 때와 같다).
   /// 산 개수와 마지막 판정을 돌려준다.
   Future<(int, PurchaseCheck)> buyMany(ShopItem item, int n) async {
     var bought = 0;
@@ -159,8 +159,8 @@ extension ShopBagOps on AppController {
       extraSlots: _bag.extraSlots,
       singleSlots: _bag.singleSlots) +
       jobBagSlots +
-      npcBagSlots + // 묶음 42: 미나의 짐 주머니
-      // 묶음 97 #488: 짐 꾸리기 요령
+      npcBagSlots + // 미나의 짐 주머니
+      // 짐 꾸리기 요령
       (commonLevel(JobSkill.bookPacking) > 0 ? JobRules.packingSlots(commonLevel(JobSkill.bookPacking)) : 0);
 
   /// 쓰고 있는 칸 (예전 저장본은 칸보다 많을 수 있다. 그래도 다 남긴다)
@@ -171,8 +171,8 @@ extension ShopBagOps on AppController {
             if (bagCount(i) > 0) i: bagCount(i),
         },
         armory: _armory,
-        // 묶음 69 #282: 품는 중인 알은 가방 칸에서 뺌
-        // 묶음 82 #386: 정령 이별 전 숨은 알은 칸에 넣지 않음 (보이게 되는 이별부터 한 칸)
+        // 품는 중인 알은 가방 칸에서 뺌
+        // 정령 이별 전 숨은 알은 칸에 넣지 않음 (보이게 되는 이별부터 한 칸)
         eggs: _pets.farewellDone ? _pets.eggs.where((e) => e.incubatedAt == null).length : 0,
         extraStacks: [..._alc.potions.values, ..._extraBagCounts()],
       );
@@ -180,7 +180,7 @@ extension ShopBagOps on AppController {
   /// 빈칸 (넘치면 0)
   int get bagFree => math.max(0, bagCapacity - bagUsed);
 
-  /// 다음 한 칸 가격 (더 늘릴 수 없으면 null). 묶음 15 #106: 한 칸씩, 열수록 오른다
+  /// 다음 한 칸 가격 (더 늘릴 수 없으면 null). 한 칸씩, 열수록 오른다
   int? get bagExpandCost => bagCapacity >= BagRules.maxSlots
       ? null
       : BagRules.slotCost(_bag.singleSlots);

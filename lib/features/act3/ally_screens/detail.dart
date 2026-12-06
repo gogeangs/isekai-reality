@@ -7,7 +7,7 @@ class AllyDetailScreen extends StatefulWidget {
   final AppController controller;
   final String allyId;
 
-  /// 묶음 93 #468: 동료 탭에서 보던 목록 순서 (‹ › · 밀어서 넘기기). 없으면 넘기기 없음
+  /// 동료 탭에서 보던 목록 순서 (‹ › · 밀어서 넘기기). 없으면 넘기기 없음
   final List<String>? order;
 
   @override
@@ -84,7 +84,7 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
     final i = ids.indexOf(a.id);
     await controller.releaseAlly(a.id);
     if (!context.mounted) return;
-    // 묶음 93 #468: 다음 동료로 (없으면 목록으로)
+    // 다음 동료로 (없으면 목록으로)
     final left = _ids;
     if (left.isEmpty) {
       Navigator.of(context).pop();
@@ -100,7 +100,7 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
       for (final g in a.gear)
         if (g.slot == slot) g
     ].firstOrNull;
-    // 묶음 95 #483: 좋은 것부터 (▲ 먼저)
+    // 좋은 것부터 (▲ 먼저)
     final choices = [...c.allyGearChoices(slot)]
       ..sort((x, y) => (c.allyGearBetter(a, y) ? 1 : 0) - (c.allyGearBetter(a, x) ? 1 : 0));
     await showGameSheet<void>(
@@ -119,7 +119,7 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
               const KText('가방에 있는 장비를 건네요. 동료가 입은 장비는 내가 입을 수 없어요.',
                   style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
               const SizedBox(height: 10),
-              // 묶음 95 #483: 맨 위 「지금 입은 것」 한 줄 + 「벗겨서 가방으로」
+              // 맨 위 「지금 입은 것」 한 줄 + 「벗겨서 가방으로」
               if (worn != null) ...[
                 Container(
                   key: const Key('allyGearWorn'),
@@ -209,7 +209,7 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
                   ),
                 );
             return GestureDetector(
-              // 묶음 93 #468: 좌우로 밀어 옆 동료로
+              // 좌우로 밀어 옆 동료로
               onHorizontalDragEnd: paging
                   ? (e) {
                       final v = e.primaryVelocity ?? 0;
@@ -313,7 +313,7 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
                           physics: const NeverScrollableScrollPhysics(),
                           mainAxisSpacing: 8,
                           crossAxisSpacing: 8,
-                          // 묶음 95 #482: 내구도 줄이 들어가도 넘치지 않게
+                          // 내구도 줄이 들어가도 넘치지 않게
                           childAspectRatio: 0.8,
                           children: [
                             for (final s in EquipSlot.values)
@@ -403,7 +403,7 @@ class _GearSlot extends StatelessWidget {
   final EquipItem? item;
   final VoidCallback onTap;
 
-  /// 직업에 잘 맞는 무기 (묶음 53)
+  /// 직업에 잘 맞는 무기
   final bool fits;
 
   @override
@@ -431,7 +431,7 @@ class _GearSlot extends StatelessWidget {
               if (fits)
                 const Text('잘 맞아요',
                     key: Key('weaponFits'), style: TextStyle(color: AppColors.goldBright, fontSize: 10.5)),
-              // 묶음 95 #482: 내 장비와 같은 내구도 (낮으면 빨강)
+              // 내 장비와 같은 내구도 (낮으면 빨강)
               if (item case final it?) ...[
                 const SizedBox(height: 3),
                 AllyDurability(key: Key('allyDur_${slot.name}'), value: it.durability),

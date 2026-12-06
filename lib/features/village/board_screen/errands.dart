@@ -19,7 +19,7 @@ class _ErrandPanel extends StatelessWidget {
               note: '오늘 ${b.doneToday} / ${controller.errandsPerDay}'),
           const _BoardNote('수락하면 시작 · 끝내면 2시간 뒤 새 의뢰 · 자정에 모두 바뀌어요'),
           const SizedBox(height: 4),
-          // 묶음 78 #309: 다 한 의뢰(받기)가 맨 위
+          // 다 한 의뢰(받기)가 맨 위
           NoteGrid(children: [
             for (final i in _errandOrder(controller, [for (var i = 0; i < b.slots.length; i++) i]))
               _ErrandNote(controller: controller, slot: i),
@@ -90,7 +90,7 @@ class _ErrandNoteState extends State<_ErrandNote> {
       } else {
         text = '오늘은 더 붙지 않아요';
       }
-      // 묶음 78 #309: 「새 의뢰가 붙기까지」 빈칸 (흐린 넓은 카드)
+      // 「새 의뢰가 붙기까지」 빈칸 (흐린 넓은 카드)
       return QuestCard(
         key: Key('errandEmpty_$slot'),
         seed: slot + 7,
@@ -182,7 +182,7 @@ class _ErrandDetailState extends State<_ErrandDetail> {
             rewards: ErrandRewards(t: t),
             timeLeft: '자정까지 ${_untilMidnight(c.now)}',
             actions: [
-              // 묶음 47 #239: 「포기」는 왼쪽에 붉은 테두리 작은 버튼, 누르면 확인 창
+              // 「포기」는 왼쪽에 붉은 테두리 작은 버튼, 누르면 확인 창
               if (s.accepted && !done) ...[
                 _AbandonButton(
                   key: Key('errandAbandon_$slot'),
@@ -234,8 +234,8 @@ class _ErrandDetailState extends State<_ErrandDetail> {
       );
 }
 
-/// 길드 의뢰 보상 띠: 금화·마석·재료를 아이콘과 함께 (11-11 #46)
-/// 묶음 45 #231: 마을 사람 쪽지의 그 사람
+/// 길드 의뢰 보상 띠: 금화·마석·재료를 아이콘과 함께
+/// 마을 사람 쪽지의 그 사람
 Npc? _npcOf(ErrandTemplate t) =>
     Npc.values.where((n) => n.name == t.npc).firstOrNull;
 
@@ -268,7 +268,7 @@ class ErrandRewards extends StatelessWidget {
       ]);
 }
 
-/// 묶음 47 #239: 의뢰 포기 버튼 (붉은 테두리, 누르면 확인 창)
+/// 의뢰 포기 버튼 (붉은 테두리, 누르면 확인 창)
 class _AbandonButton extends StatelessWidget {
   const _AbandonButton({super.key, required this.onConfirmed});
 

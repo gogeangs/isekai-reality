@@ -12,7 +12,7 @@ import '../pets/farewell_screen.dart' show showHatchSheet;
 import '../pets/pet_art.dart';
 import '../town/bag_tab.dart' show showBagEntry, EggEntry;
 
-/// 묶음 69 #285: 알 부화장 — 바탕 그림 위 둥지(뒤 · 알 · 앞) · 남은 시간 고리 · 알 움직임 · 빈 둥지
+/// 알 부화장 — 바탕 그림 위 둥지(뒤 · 알 · 앞) · 남은 시간 고리 · 알 움직임 · 빈 둥지
 /// 그림(bg_hatchery · nest_back · nest_front)이 없으면 예전 모양(밤빛 판 · 짚 받침)
 class HatcheryPanel extends StatelessWidget {
   const HatcheryPanel({super.key, required this.controller});
@@ -31,7 +31,7 @@ class HatcheryPanel extends StatelessWidget {
     final warm = [for (final e in c.bagEggs) if (e.incubatedAt != null) e];
     final inBag = [for (final e in c.bagEggs) if (e.incubatedAt == null) e];
     final empty = c.canIncubateMore;
-    // 묶음 73 #308: 판 높이는 바탕 그림 비율(1024:640), 둥지는 아래쪽 바닥 위(둥지 바닥이 판 높이 약 88%)
+    // 판 높이는 바탕 그림 비율(1024:640), 둥지는 아래쪽 바닥 위(둥지 바닥이 판 높이 약 88%)
     return OrnatePanel(
       key: const Key('shelterNests'),
       padding: EdgeInsets.zero,
@@ -57,7 +57,7 @@ class HatcheryPanel extends StatelessWidget {
                 top: 10,
                 child: _Pill(child: Text('알 부화장', key: const Key('hatcheryTitle'), style: AppText.title(15))),
               ),
-              // 묶음 81 #372: 펫이 가득이면 알은 깨울 수 없음 (품기 · 팔기는 그대로)
+              // 펫이 가득이면 알은 깨울 수 없음 (품기 · 팔기는 그대로)
               if (c.petsFull && c.bagEggs.isNotEmpty)
                 const Positioned(
                   right: 10,
@@ -86,7 +86,7 @@ class HatcheryPanel extends StatelessWidget {
                       _EmptyNest(
                         key: const Key('nestEmpty'),
                         band: band,
-                        // 묶음 76 #316: 둥지 하나뿐이면 안내 글은 판 가운데 아래(넓게), 여러 개면 그 둥지 아래 두 줄까지
+                        // 둥지 하나뿐이면 안내 글은 판 가운데 아래(넓게), 여러 개면 그 둥지 아래 두 줄까지
                         line: warm.isEmpty ? null : emptyLine,
                         onTap: inBag.isEmpty ? null : () => _pickEgg(context, c, inBag),
                       ),
@@ -212,7 +212,7 @@ class _NestState extends State<_Nest> with SingleTickerProviderStateMixin {
                   if (ph < 0.18) angle = math.sin(ph / 0.18 * math.pi * 3) * amp;
                 }
                 return Stack(alignment: Alignment.bottomCenter, clipBehavior: Clip.none, children: [
-                  // 묶음 76 #316: 둥지 그림의 실제 바닥(칸 높이 80%)에 붙임
+                  // 둥지 그림의 실제 바닥(칸 높이 80%)에 붙임
                   const Positioned(bottom: 13, child: _NestShadow()),
                   if (ready)
                     Positioned(
@@ -238,7 +238,7 @@ class _NestState extends State<_Nest> with SingleTickerProviderStateMixin {
                         errorBuilder: (_, __, ___) => const _StrawNest()),
                   ),
                   Positioned(
-                    // 묶음 72 #285: 알 아랫선을 둥지 그림 높이의 78%에 (반쯤 묻히고 양옆 테가 감쌈)
+                    // 알 아랫선을 둥지 그림 높이의 78%에 (반쯤 묻히고 양옆 테가 감쌈)
                     bottom: 110 * (1 - 0.78) - lift,
                     child: Transform.rotate(
                       angle: angle,
@@ -384,7 +384,7 @@ class _Pill extends StatelessWidget {
       );
 }
 
-/// 빈 둥지 하나 (누르면 가방의 알 고르기). 묶음 73 #308: 둥지는 불투명, 비었다는 표시는 + · 안내 글로만
+/// 빈 둥지 하나 (누르면 가방의 알 고르기). 둥지는 불투명, 비었다는 표시는 + · 안내 글로만
 class _EmptyNest extends StatelessWidget {
   const _EmptyNest({super.key, required this.line, required this.band, this.onTap});
 
@@ -403,7 +403,7 @@ class _EmptyNest extends StatelessWidget {
               width: 126,
               height: _Nest.pic,
               child: Stack(alignment: Alignment.bottomCenter, clipBehavior: Clip.none, children: [
-                // 묶음 76 #316: 둥지 그림의 실제 바닥(칸 높이 80%)에 붙임
+                // 둥지 그림의 실제 바닥(칸 높이 80%)에 붙임
                   const Positioned(bottom: 13, child: _NestShadow()),
                 Positioned(
                   bottom: 0,

@@ -38,7 +38,7 @@ part 'naver_map_layer.dart';
 
 /// 지도: 내 둘레의 필드 몬스터 · 정령 · 내 위치 (11-10 전국, 안개 없음)
 ///
-/// 11-11 #76~#78: 위쪽 「내 주변」 박스를 없애 지도를 넓게. 아래는 던전 띠 + 원정 한 줄 띠,
+/// ~ 위쪽 「내 주변」 박스를 없애 지도를 넓게. 아래는 던전 띠 + 원정 한 줄 띠
 /// 지도의 내 위치 버튼·NAVER 로고·축척은 늘 그 위에 오도록 지도 여백을 띠 높이만큼 올린다.
 class MapScreen extends StatefulWidget {
   const MapScreen({
@@ -54,16 +54,16 @@ class MapScreen extends StatefulWidget {
   /// 가방 탭으로 (튜토리얼: 받은 것 보기)
   final VoidCallback? onOpenBag;
 
-  /// 던전 열기 (11-11 #68: 상태 화면에서 지도 아래 띠로 옮겼다)
+  /// 던전 열기 (상태 화면에서 지도 아래 띠로 옮겼다)
   final VoidCallback? onOpenDungeon;
 
-  /// 돌아온 원정 결과 카드 보기 (11-11 #78: 띠를 눌러서)
+  /// 돌아온 원정 결과 카드 보기 (띠를 눌러서)
   final VoidCallback? onShowExpeditionResults;
 
   /// 아래 던전 띠 높이
   static const double stripH = 58;
 
-  /// 묶음 87 #436: 「문 앞 · 잿빛 군주」 한 줄 높이
+  /// 「문 앞 · 잿빛 군주」 한 줄 높이 (#436)
   static const double kingH = 34;
 
   /// 원정 한 줄 띠 높이 (던전 띠보다 낮게)
@@ -81,7 +81,7 @@ class _MapScreenState extends State<MapScreen> {
 
   AppController get controller => widget.controller;
 
-  /// 묶음 87 #436: 「문 앞」 한 줄 → 본체 전투 바로 (HP가 없거나 움직이는 중이면 던전과 같은 안내)
+  /// 「문 앞」 한 줄 → 본체 전투 바로 (HP가 없거나 움직이는 중이면 던전과 같은 안내)
   void _openKing() {
     final c = controller;
     if (c.hp <= 0) {
@@ -96,7 +96,7 @@ class _MapScreenState extends State<MapScreen> {
         builder: (_) => AshBattleScreen(controller: c, king: true, autoStart: true)));
   }
 
-  // 묶음 66 #267: 몬스터 칸이 바뀌는 때 (30초마다 확인, 바뀌면 짧게 사라졌다 나타남)
+  // 몬스터 칸이 바뀌는 때 (30초마다 확인, 바뀌면 짧게 사라졌다 나타남)
   Timer? _slotTimer;
   late String _slot;
   bool _slotFade = false;
@@ -122,7 +122,7 @@ class _MapScreenState extends State<MapScreen> {
       return;
     }
     _slot = now;
-    // 묶음 67: 지도를 보고 있을 때만 위쪽 띠 한 번 (다른 탭 · 다른 화면이 위에 있으면 안 띄움)
+    // 지도를 보고 있을 때만 위쪽 띠 한 번 (다른 탭 · 다른 화면이 위에 있으면 안 띄움)
     final onMap = TickerMode.valuesOf(context).enabled && (ModalRoute.of(context)?.isCurrent ?? true);
     if (onMap) showTopNotice(context, '새 몬스터가 나타났어요!', icon: Icons.pets_rounded);
     setState(() => _slotFade = true);
@@ -133,7 +133,7 @@ class _MapScreenState extends State<MapScreen> {
     });
   }
 
-  /// 원정 하나를 바로 돌아오게 할지 묻는다 (묶음 18 #151). 돌아오면 결과 카드
+  /// 원정 하나를 바로 돌아오게 할지 묻는다 . 돌아오면 결과 카드
   Future<void> _rush(Expedition ex) async {
     final done = await showRushSheet(context, controller, ex);
     if (done && mounted) widget.onShowExpeditionResults?.call();
@@ -159,9 +159,9 @@ class _MapScreenState extends State<MapScreen> {
             ? math.min(MapScreen.expStripH + 4 + MapScreen.expCardH * actives.length,
                 MediaQuery.sizeOf(context).height * 0.5)
             : MapScreen.expStripH;
-    // 묶음 78 #360: 원정 목록을 펼친 동안 (뒤 지도 어둡게 · 돋보기 · 칩은 숨김)
+    // 원정 목록을 펼친 동안 (뒤 지도 어둡게 · 돋보기 · 칩은 숨김)
     final expOpen = _expOpen && actives.isNotEmpty && returned.isEmpty;
-    // 묶음 87 #436: 본체 「문 앞」이 열려 있으면 던전 띠 위에 금색 한 줄
+    // 본체 「문 앞」이 열려 있으면 던전 띠 위에 금색 한 줄
     final tut = controller.inTutorial;
     final kingH = controller.kingOpen && !tut ? MapScreen.kingH : 0.0;
     final expBottom = MapScreen.stripH + 2 + kingH;
@@ -169,7 +169,7 @@ class _MapScreenState extends State<MapScreen> {
     final card = spawn != null;
     final coverBottom = cardBottom + (card ? 150 : 0) + 4;
     // 위쪽: 프로필·설정 버튼 줄 (+ 걸린 물약이 있으면 작은 줄)
-    // 묶음 20 #158: 프로필·정령 배지·우편·설정 아래까지 (그 뒤에 몬스터·채집이 숨지 않게)
+    // 프로필·정령 배지·우편·설정 아래까지 (그 뒤에 몬스터·채집이 숨지 않게)
     final coverTop = top + 112 + (buffs.isEmpty ? 0 : 34);
     return Stack(
       children: [
@@ -188,7 +188,7 @@ class _MapScreenState extends State<MapScreen> {
               : _ExploreSummary(controller: controller),
           ),
         ),
-        // 상태 표시줄 뒤로 몬스터 이름표가 비치지 않게 가린다 (11-11 #43)
+        // 상태 표시줄 뒤로 몬스터 이름표가 비치지 않게 가린다
         Positioned(
           left: 0,
           right: 0,
@@ -198,8 +198,8 @@ class _MapScreenState extends State<MapScreen> {
             child: ColoredBox(color: Color(0xE60B0D26)),
           ),
         ),
-        // 묶음 16 #126: 상태 화면의 정령 한마디를 지도 구석에도 작게
-        // 묶음 33 #199: 기능 안내(손가락) 중에는 배지 말풍선을 띄우지 않는다
+        // 상태 화면의 정령 한마디를 지도 구석에도 작게
+        // 기능 안내(손가락) 중에는 배지 말풍선을 띄우지 않는다
         if (!controller.inTutorial &&
             !controller.guideTourActive &&
             controller.player.today != null)
@@ -208,7 +208,7 @@ class _MapScreenState extends State<MapScreen> {
             top: top + 64,
             child: _SpiritCorner(controller: controller),
           ),
-        // 걸린 물약만 작게 (11-11 #76). 없으면 아무것도 띄우지 않는다
+        // 걸린 물약만 작게 . 없으면 아무것도 띄우지 않는다
         if (!tut && (buffs.isNotEmpty || controller.tired))
           Positioned(
             left: 70,
@@ -216,7 +216,7 @@ class _MapScreenState extends State<MapScreen> {
             top: top + 114,
             child: _BuffBar(controller: controller, buffs: buffs),
           ),
-        // 묶음 77 #354: 기력 칩 — 위쪽 버튼 줄 아래 오른쪽 고정 (몬스터 · 채집 아이콘을 덮지 않게)
+        // 기력 칩 — 위쪽 버튼 줄 아래 오른쪽 고정 (몬스터 · 채집 아이콘을 덮지 않게)
         if (!tut && controller.player.today != null)
           Positioned(
             right: 14,
@@ -247,7 +247,7 @@ class _MapScreenState extends State<MapScreen> {
               ),
             ),
           ),
-        // 묶음 18 #148: 튜토리얼 중에는 아래 몬스터 카드·발견 카드·던전 띠를 숨긴다
+        // 튜토리얼 중에는 아래 몬스터 카드·발견 카드·던전 띠를 숨긴다
         if (!tut && spawn != null)
           Positioned(
             left: 16,
@@ -258,14 +258,14 @@ class _MapScreenState extends State<MapScreen> {
               onPurify: () => showSpawnSheet(context, controller, spawn),
             ),
           ),
-        // 묶음 52 #243: 3막 「여정」 (묶음 102 #530: 돋보기 자리를 지워 그 자리에)
+        // 3막 「여정」 (돋보기 자리를 지워 그 자리에)
         if (!tut && !expOpen && controller.act3Available)
           Positioned(
             right: 12,
             bottom: (card ? cardBottom + 150 : cardBottom) + 8,
             child: _JourneyButton(controller: controller),
           ),
-        // 묶음 66 #267: 몬스터가 바뀌기까지 (던전 띠 바로 위 왼쪽 작은 줄)
+        // 몬스터가 바뀌기까지 (던전 띠 바로 위 왼쪽 작은 줄)
         if (!tut && !expOpen)
           Positioned(
             left: 12,
@@ -288,7 +288,7 @@ class _MapScreenState extends State<MapScreen> {
               ),
             ),
           ),
-        // 던전 게이지·열쇠·던전 열기 (11-11 #68): 아래 메뉴 바로 위 얇은 띠
+        // 던전 게이지·열쇠·던전 열기: 아래 메뉴 바로 위 얇은 띠
         if (!tut)
         Positioned(
           left: 10,

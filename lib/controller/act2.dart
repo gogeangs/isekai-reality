@@ -13,7 +13,7 @@ class AshResult {
     this.exp = 0,
   });
 
-  /// 처음 쓰러뜨릴 때 받은 경험치 (묶음 34 확인 답)
+  /// 처음 쓰러뜨릴 때 받은 경험치 (확인 답)
   final int exp;
 
   final bool won;
@@ -33,7 +33,7 @@ class AshResult {
   final int phasesCleared;
 }
 
-/// 2막 (묶음 34): 잿빛 틈 · 분신 다섯 · 본체 · 결말 · 유품 세트
+/// 2막: 잿빛 틈 · 분신 다섯 · 본체 · 결말 · 유품 세트
 extension Act2Ops on AppController {
   Act2State get act2 => _act2;
 
@@ -157,11 +157,11 @@ extension Act2Ops on AppController {
   Battle? startAshBattle() {
     final a = nextAvatar;
     if (a == null || riftClosedToday || hp <= 0 || !canFightNow) return null;
-    // 묶음 97 #492: 잿빛 틈 (보스)
+    // 잿빛 틈 (보스)
     return _withEdge(AlchemyRules.edgeRift, _ashBattle([Act2Rules.avatarFoe(a, player.level.level)]));
   }
 
-  /// 묶음 82 #394: 잿빛 틈 분신 턴제 한 판 (걸어서 닿았거나 펫이 기다릴 때). 못 들어가면 null
+  /// 잿빛 틈 분신 턴제 한 판 (걸어서 닿았거나 펫이 기다릴 때). 못 들어가면 null
   AshTurn? startAshTurn() {
     final a = nextAvatar;
     if (a == null || riftClosedToday || hp <= 0 || !canFightNow) return null;
@@ -214,7 +214,7 @@ extension Act2Ops on AppController {
   Future<AshResult> finishAshBattle(Battle battle) => _serial(() async {
         final a = Act2Rules.ofMonster(battle.floors.first.monster);
         if (a == null || !battle.isOver) return const AshResult(won: false);
-        await _tripFought('rift'); // 묶음 81 #375: 펫은 돌아오는 길
+        await _tripFought('rift'); // 펫은 돌아오는 길
         await keepBattleHp(battle);
         await _spendBattleBuffs();
         return _ashOutcome(a, battle.phase == BattlePhase.cleared);
@@ -240,7 +240,7 @@ extension Act2Ops on AppController {
               ? DailyRecord.addCounts(today.gains, {'exp': exp})
               : today.gains,
         ));
-    _battleEgg = null; // 묶음 75 #327: 이번 전투에서 얻은 알만
+    _battleEgg = null; // 이번 전투에서 얻은 알만
         EquipItem? item;
         var egg = false;
         if (first) {
@@ -249,10 +249,10 @@ extension Act2Ops on AppController {
           _act2 = _act2.copyWith(beaten: a.id.index + 1);
           await _saveAct2();
           await gainMastery(Mastery.combat, MasteryRules.dungeonClear);
-          await _npcTally(NpcTally.clone); // 묶음 42: 세라 부탁
+          await _npcTally(NpcTally.clone); // 세라 부탁
           _checkAct2();
         }
-        // 묶음 97 #488: 2막 잿빛 틈 (보스) → 유성 베기 조각
+        // 2막 잿빛 틈 (보스) → 유성 베기 조각
         final book = <MaterialId, int>{};
         _bossBookDrops(book);
         if (book.isNotEmpty) await _grant(0, 0, book, title: '잿빛 틈');
@@ -268,7 +268,7 @@ extension Act2Ops on AppController {
         );
   }
 
-  /// 유품 장비 한 부위. 묶음 47 #240: 가방이 가득하면 잃지 않게 우편함에 맡긴다
+  /// 유품 장비 한 부위. 가방이 가득하면 잃지 않게 우편함에 맡긴다
   Future<EquipItem> _giveRelic(EquipBase base, Element? element) async {
     final a = _armory;
     final grade = EquipmentRules.rollGrade(_random, rare: true);
@@ -286,7 +286,7 @@ extension Act2Ops on AppController {
 
   // ───────────── 본체
 
-  /// 묶음 80 #368: 본체(잿빛 군주)를 쓰러뜨렸는지 — 주점 · 거래소 · 건물 레벨업이 이 뒤에 열린다
+  /// 본체(잿빛 군주)를 쓰러뜨렸는지 — 주점 · 거래소 · 건물 레벨업이 이 뒤에 열린다
   bool get ashKingBeaten => _act2.kingDone;
 
   /// 분신 다섯을 모두 쓰러뜨려 던전 끝 「문 앞」이 열렸는지 (레벨과 상관없이)
@@ -359,7 +359,7 @@ extension Act2Ops on AppController {
   }
 
   /// 기록 탭 「왕의 사연」: 쓰러뜨린 분신 순서대로
-  /// 묶음 82 #394: 본 왕의 기억 조각만 (못 본 조각은 「아직 보지 못한 기억」)
+  /// 본 왕의 기억 조각만 (못 본 조각은 「아직 보지 못한 기억」)
   List<String> get kingStories => [
         for (var i = 0; i < _act2.beaten && i < Act2Rules.avatars.length; i++)
           [
@@ -380,7 +380,7 @@ extension Act2Ops on AppController {
     final next = nextAvatar;
     if (next != null && announced <= next.index) {
       announced = next.index + 1;
-      // 묶음 82 #390: 긴 설명은 첫 잿빛 틈(분노)에만, 두 번째부터는 짧은 소식 띠
+      // 긴 설명은 첫 잿빛 틈(분노)에만, 두 번째부터는 짧은 소식 띠
       if (next == AshAvatar.rage) {
         lines.add(Act2Rules.riftFirstLine);
       } else {
@@ -399,7 +399,7 @@ extension Act2Ops on AppController {
     unawaited(_saveAct2());
   }
 
-  /// 묶음 82 #390: 새 잿빛 틈 소식 띠 (한 번 꺼내면 끝)
+  /// 새 잿빛 틈 소식 띠 (한 번 꺼내면 끝)
   AshAvatar? takeRiftNews() {
     final n = _riftNews;
     _riftNews = null;

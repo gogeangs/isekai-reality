@@ -4,7 +4,7 @@ import 'job_rules.dart' show JobId;
 import 'materials.dart';
 import 'monsters.dart';
 
-/// 5막 첫 편 「흑등 연맹의 귀환」 (#247 · 묶음 60): 새 대륙 에르바르드 · 영지 30 + 왕성 · 야생 수비대 · 깃발 공성전.
+/// 5막 첫 편 「흑등 연맹의 귀환」: 새 대륙 에르바르드 · 영지 30 + 왕성 · 야생 수비대 · 깃발 공성전.
 /// 숫자는 숨은 값(처음 값), 화면엔 문장만. 서버(firebase/functions/src/siege.js)가 같은 영지 표(siege_estates.json)로 판정한다.
 
 /// 속성 지방 다섯
@@ -137,11 +137,11 @@ abstract final class ErbardRules {
   static const int ticketSteps = 2000;
   static const int ticketMax = 20;
 
-  /// 묶음 69 #279: 공성전이 닫혀 있을 때 (운영자가 열면 그다음 토요일부터 격주)
+  /// 공성전이 닫혀 있을 때 (운영자가 열면 그다음 토요일부터 격주)
   static const String closedLine = '깃발 공성전은 곧 열려요';
 
   /// 공성전: 2주에 한 번, 격주 토 · 일 48시간 (한국 시각)
-  /// 묶음 69 #279: 날짜를 정해 두지 않고 운영자 스위치로 연다 — 서버가 알려 준 일정([schedule])을 따름.
+  /// 날짜를 정해 두지 않고 운영자 스위치로 연다 — 서버가 알려 준 일정([schedule])을 따름.
   /// 시험은 예전 고정 일정(11-28 첫 공성전, [legacySchedule])을 쓴다 (test/flutter_test_config.dart).
   static const Duration siegePeriod = Duration(days: 14);
   static const Duration siegeLength = Duration(days: 2);
@@ -187,7 +187,7 @@ abstract final class ErbardRules {
   static const int siegeJoinSeals = 5;
   static const int royalWeight = 3;
 
-  // ───────────── 묶음 61: 길드 금고 (금화) · 서버 확인
+  // ───────────── 길드 금고 (금화) · 서버 확인
 
   /// 수비대 강화 3단계: 금고 금화 (길드장 · 부길드장에게 보임) · 세기 (숨김). 그 영지 · 다음 공성전 끝까지
   static const List<int> boostCost = [3000, 7000, 12000];
@@ -206,7 +206,7 @@ abstract final class ErbardRules {
   /// 공성 · 야생 한 판은 이보다 빨리 끝나면 이김으로 세지 않음 (서버)
   static const int minFightMs = 4000;
 
-  // ───────────── 묶음 65 #251: 공성전 다듬기 (숨은 값)
+  // ───────────── 공성전 다듬기 (숨은 값)
 
   /// 집결 깃발: 6시간마다 바꿈 · 그 영지를 치면 조금 강해짐
   static const int rallyHours = 6;
@@ -228,7 +228,7 @@ abstract final class ErbardRules {
   /// 엿보기 · 상성: 수비대 직업에 강한 직업 (내 주 직업이면 +25% · 받는 피해 −30%, 보조면 절반 — 레이드 약점과 같음)
   static const Map<String, List<JobId>> cloneWeakTo = {
     'cloneWarrior': [JobId.mage, JobId.archer],
-    // 묶음 77 #343: 고르게
+    // 고르게
     'cloneKnight': [JobId.mage, JobId.priest],
     'cloneArcher': [JobId.knight, JobId.warrior],
     'cloneMage': [JobId.rogue, JobId.archer],
@@ -258,20 +258,20 @@ abstract final class ErbardRules {
   static double guardMult(EstateInfo e, int slot) =>
       (e.royal ? royalMult : e.inner ? innerMult : 1.0) * (1 + slotStep * slot);
 
-  /// 길드원 분신 그림 — 주 직업 그림 6장 (묶음 62: 지금 직업 20가지 기준, 예전 직업 이름은 예전 기록 대비)
+  /// 길드원 분신 그림 — 주 직업 그림 6장 (지금 직업 20가지 기준, 예전 직업 이름은 예전 기록 대비)
   static MonsterId cloneOf(String? job) => switch (job) {
         'archer' || 'herbalist' || 'explorer' || 'ashHunter' => MonsterId.cloneArcher,
         'mage' || 'alchemist' || 'appraiser' || 'archaeologist' => MonsterId.cloneMage,
         'priest' || 'pilgrim' => MonsterId.clonePriest,
         'rogue' || 'merchant' || 'nightWalker' => MonsterId.cloneRogue,
         'knight' || 'tamer' || 'gateHeir' => MonsterId.cloneKnight,
-        // 예전 직업 (#249 전 기록)
+        // 예전 직업 (전 기록)
         'hunter' || 'pathfinder' => MonsterId.cloneArcher,
         'runesmith' || 'jeweler' || 'potionMerchant' => MonsterId.cloneMage,
         'healer' => MonsterId.clonePriest,
         'peddler' => MonsterId.cloneRogue,
         'beastKnight' => MonsterId.cloneKnight,
-        // 묶음 77 #346: 숨은 이명 그림 짝
+        // 숨은 이명 그림 짝
         'sage' => MonsterId.cloneMage,
         _ => MonsterId.cloneWarrior, // 전사 · 대장장이 · 모험가 · 만물 장인 · 직업 없음 (예전 무기 장인)
       };
@@ -287,7 +287,7 @@ abstract final class ErbardRules {
     return e.inner || slot == slots - 1 ? p.inner : p.outer;
   }
 
-  // ───────────── 이야기 (#247 세부 2, 대사 그대로)
+  // ───────────── 이야기 (세부 2, 대사 그대로)
 
   static const Act4Scene e1a = Act4Scene('e1a', '길드 회관', GuildRules.sceneHall, [
     ('lian', '저 너머에서 깃발 소리가 들렸죠? 가 봐요, 같이.'),
@@ -399,7 +399,7 @@ abstract final class ErbardRules {
       };
 }
 
-/// 묶음 69 #279: 정기 공성전 일정 (서버 siege_schedule.js 의 정기 부분과 같은 셈)
+/// 정기 공성전 일정 (서버 siege_schedule.js 의 정기 부분과 같은 셈)
 class SiegeSchedule {
   const SiegeSchedule({this.anchor, this.firstNo = 0, this.stopAfter, this.doneBefore = -1});
 

@@ -1,7 +1,7 @@
 part of '../app_controller.dart';
 
 /// 3막 필드 싸움 결과
-/// 묶음 99 #518: 마차 임무 결과
+/// 마차 임무 결과
 class CartResult {
   const CartResult({
     required this.kind,
@@ -38,10 +38,10 @@ class Act3FightResult {
     this.road = 0,
   });
 
-  /// 묶음 98 #505: 이 싸움으로 채운 길 (걸음)
+  /// 이 싸움으로 채운 길 (걸음)
   final int road;
 
-  /// 묶음 53: 이야기 한 줄 (은빛 털 · 편지 · 퀘스트 진행 등)
+  /// 이야기 한 줄 (은빛 털 · 편지 · 퀘스트 진행 등)
   final List<String> lines;
 
   /// 받은 모집권
@@ -64,7 +64,7 @@ class Act3FightResult {
   final bool firstFight;
 }
 
-/// 3막 다리 너머 탐험 (묶음 52 #243): 틀.
+/// 3막 다리 너머 탐험: 틀.
 /// 열리는 때 · 다리 장면 · 걸음(다음 지역 길 · 여정 기력 · 모집권) · 동료(주점) · 지역 1 필드 사냥 · 전리품
 extension Act3Ops on AppController {
   Act3State get act3 => _act3;
@@ -80,7 +80,7 @@ extension Act3Ops on AppController {
       _village.contains('meet') &&
       player.level.level >= Act3Rules.openLevel;
 
-  /// 처음 다리를 건너는 장면을 볼 때 (#124: 예전 Lv.21 이상 결말 계정도 다음에 다리를 누르면)
+  /// 처음 다리를 건너는 장면을 볼 때 (예전 Lv.21 이상 결말 계정도 다음에 다리를 누르면)
   bool get bridgeScenePending => act3Available && !_act3.sceneSeen;
 
   /// 다리 장면을 끝냈을 때: 3막이 열린다 (리안 · 가렌이 주점 동료 · 처음 모집권 · 이때부터 걸음을 셈)
@@ -120,7 +120,7 @@ extension Act3Ops on AppController {
 
   bool get act3Open => act3Available && _act3.opened;
 
-  /// 묶음 91 #453: 새로 온 동료인지 (모집으로 온 모험가 · 지역에서 합류한 이야기 동료)
+  /// 새로 온 동료인지 (모집으로 온 모험가 · 지역에서 합류한 이야기 동료)
   bool allyIsNew(String id) => _act3.flags.contains('new:$id');
 
   /// 새로 온 동료가 있는지 (주점 「동료」 탭 · 마을 주점 빨간 점)
@@ -151,11 +151,11 @@ extension Act3Ops on AppController {
     if (delta > 0) {
       final rem = s.energyRem + delta;
       var add = rem ~/ Act3Rules.energyStepUnit * Act3Rules.energyPerStep;
-      // 묶음 57 #244 아스트라(페가수스)와 걸으면 여정 기력이 조금 더 (숨김)
+      // 아스트라(페가수스)와 걸으면 여정 기력이 조금 더 (숨김)
       if (add > 0 && _heroWith(PetSpecies.pegasus)) add += (add * PetRules.pegasusEnergy).ceil();
-      // 묶음 59: 길드 Lv.5 → 함께 걸으면 조금 더 (숨김)
+      // 길드 Lv.5 → 함께 걸으면 조금 더 (숨김)
       if (add > 0 && guildEnergyBonus > 0) add += (add * guildEnergyBonus).ceil();
-      // 묶음 58: 나오미의 순례 지팡이를 들고 걸으면 조금 더 (숨김)
+      // 나오미의 순례 지팡이를 들고 걸으면 조금 더 (숨김)
       if (add > 0 && _armory.items.any((i) => i.base == EquipBase.uniqNaomiStaff && _armory.isWorn(i))) {
         add += (add * RegionRules.naomiStaffEnergy).ceil();
       }
@@ -207,7 +207,7 @@ extension Act3Ops on AppController {
 
   RegionInfo get currentRegion => Act3Rules.regions[_act3.region.clamp(0, 4)];
 
-  // ───────────── 묶음 99 #518: 길의 단서 3개 (또는 걸어서 2만 보) · 마차 임무
+  // ───────────── 길의 단서 3개 (또는 걸어서 2만 보) · 마차 임무
 
   /// 다음 지역 길이 남아 있는지 (마지막 지역이면 길이 없음)
   bool get _roadOpen => _act3.opened && road.next != null;
@@ -347,7 +347,7 @@ extension Act3Ops on AppController {
         } else {
           final n = ((job['allies'] as List?) ?? const []).length;
           gold = Act3Rules.cartEscortGold(ri, n);
-          // 묶음 98 #505 걸음 의뢰 → 마차 호위
+          // 걸음 의뢰 → 마차 호위
           for (final r in RegionRules.all) {
             for (final q in r.quests) {
               if (q.kind == RQKind.escort && questState(q) == 1 && questProg(q) < q.target) {
@@ -389,7 +389,7 @@ extension Act3Ops on AppController {
   /// 광고로 모집권 (하루 1장)
   bool get canAdTicket => adsReady && act3Open && _act3.adDay != _a3Day;
 
-  /// 묶음 93 #465: 오늘 광고 모집권을 이미 받았는지
+  /// 오늘 광고 모집권을 이미 받았는지
   bool get adTicketUsedToday => adsReady && act3Open && _act3.adDay == _a3Day;
 
   Future<bool> adTicket() async {

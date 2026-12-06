@@ -30,7 +30,7 @@ Widget _face(String? asset, {double size = 44}) => ClipOval(
 
 const _sideReward = '모집권 ${RegionRules.sideTickets} · 금화 ${RegionRules.sideGold}';
 
-/// 지역 2~5 마을 (묶음 57 #243): 주민 4 · 여관 · 가게 · (셀레니아 경매장) · 의뢰판
+/// 지역 2~5 마을: 주민 4 · 여관 · 가게 · (셀레니아 경매장) · 의뢰판
 class RegionTownScreen extends StatefulWidget {
   const RegionTownScreen({super.key, required this.controller, required this.region});
 
@@ -41,7 +41,7 @@ class RegionTownScreen extends StatefulWidget {
   State<RegionTownScreen> createState() => _RegionTownScreenState();
 }
 
-/// 묶음 99 #517: 카드를 맡은 사람 (여관 · 가게 · 의뢰판) — 지역마다
+/// 카드를 맡은 사람 (여관 · 가게 · 의뢰판) — 지역마다
 const _cardKeepers = {
   Region.selenia: ('mir', 'oscar', 'eni'),
   Region.elowin: ('arbel', 'doto', 'momo'),
@@ -53,7 +53,7 @@ class _RegionTownScreenState extends State<RegionTownScreen> {
   AppController get controller => widget.controller;
   RegionContent get region => widget.region;
 
-  /// 묶음 99 #517: 지금 배경 위에 서 있는 사람 · 말풍선 (#504 야영지처럼)
+  /// 지금 배경 위에 서 있는 사람 · 말풍선 (야영지처럼)
   RResident? _who;
   String? _line;
 
@@ -317,7 +317,7 @@ class _RegionTownScreenState extends State<RegionTownScreen> {
                 ],
               ]),
               const SizedBox(height: 12),
-              // 묶음 99 #517: 카드를 누르면 맡은 사람이 나와 말함
+              // 카드를 누르면 맡은 사람이 나와 말함
               _card(const Key('cardInn'), 0, '쉬어 가요. 하룻밤이면 여정 기력이 차요.', _inn(context)),
               const SizedBox(height: 10),
               _card(const Key('cardStall'), 1, '골라 봐요! 아르카 잡화상이랑 같은 값이에요.', _shop(context)),
@@ -353,7 +353,7 @@ class _RegionTownScreenState extends State<RegionTownScreen> {
           const SizedBox(height: 4),
           const KText('하룻밤 쉬면 여정 기력이 차요 (하루 한 번).', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
           const SizedBox(height: 8),
-          // 묶음 98 #499: 하루 한 번 여정 기력만 — 받았으면 흐리게
+          // 하루 한 번 여정 기력만 — 받았으면 흐리게
           GoldButton(
             key: const Key('innRest'),
             label: c.innEnergyToday ? '쉬기 · 여정 기력 +${BaldrinRules.innEnergy}' : '오늘은 쉬었어요 · 내일 또',
@@ -420,7 +420,7 @@ class _RegionTownScreenState extends State<RegionTownScreen> {
                       ],
                     ),
                   ),
-                  // 묶음 88 #441: 흥정이면 원래 값 줄 그음 + 「흥정」
+                  // 흥정이면 원래 값 줄 그음 + 「흥정」
                   if (price < list) ...[
                     Text('$list',
                         key: Key('stallWas_${item.name}'),
@@ -709,7 +709,7 @@ class RegionChoiceScreen extends StatelessWidget {
   }
 }
 
-/// 3막 끝 (묶음 57): 다섯 등불 → 카스파르가 빛 병을 들고 사라짐 → 테오와 마르타
+/// 3막 끝: 다섯 등불 → 카스파르가 빛 병을 들고 사라짐 → 테오와 마르타
 class Act3EndScreen extends StatefulWidget {
   const Act3EndScreen({super.key, required this.controller});
 
@@ -778,7 +778,7 @@ class _Act3EndScreenState extends State<Act3EndScreen> {
 }
 
 
-/// 심층 주간 순위 (묶음 58): 이번 주 심층 지역 · 순위 50 · 내 순위
+/// 심층 주간 순위: 이번 주 심층 지역 · 순위 50 · 내 순위
 class DeepRankScreen extends StatefulWidget {
   const DeepRankScreen({super.key, required this.controller});
 

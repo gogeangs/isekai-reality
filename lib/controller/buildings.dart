@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 건물 레벨업 (묶음 54): 결말(본체) 뒤 마을 건물 10채를 ★1 → ★3 으로 고친다.
+/// 건물 레벨업: 결말(본체) 뒤 마을 건물 10채를 ★1 → ★3 으로 고친다.
 /// 금화 + 재료를 그 시설 마을 사람에게 가져다 주면 「고치는 중」(★2 1시간 · ★3 4시간) →
 /// 다 고치면 그 단계 효과가 바로 켜지고, 마을에 들어올 때 레벨업 연출 한 번.
 extension BuildingOps on AppController {
@@ -119,7 +119,7 @@ extension BuildingOps on AppController {
 
   bool _star(Building b, int s) => buildingsOpen && buildingStar(b) >= s;
 
-  /// 여관 ★3 (묶음 81 #373): 가득 찬 뒤 일어나면 잠시 HP · 기력 최대가 조금 늘어요 (숨김)
+  /// 여관 ★3: 가득 찬 뒤 일어나면 잠시 HP · 기력 최대가 조금 늘어요 (숨김)
   bool get innBoostOn {
     final u = _buildings.innBoostUntil;
     return u != null && _clock().isBefore(u);

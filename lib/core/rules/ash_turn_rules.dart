@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'act2_rules.dart';
 import 'battle_rules.dart';
 
-/// 묶음 82 #394: 잿빛 틈 분신 턴제 (본체 잿빛 군주는 지금 자동 전투 그대로).
+/// 잿빛 틈 분신 턴제 (본체 잿빛 군주는 지금 자동 전투 그대로).
 ///
 /// 흐름: 내 차례 명령 하나 → 펫이 따라 한 번(자동) → 분신 차례(말풍선 + 공격) → 다음 턴.
 /// 감정 게이지 5칸: 분신 차례마다 1칸 · 공격 스킬에 맞으면 1칸 더. 다 차면 붉은 말풍선으로
@@ -156,7 +156,7 @@ class AshTurnRules {
   /// 탐욕 · 두려움 · 외로움 특별 공격 턴의 공격 × (방어로 막을 만큼 세게)
   static const double specialHit = 1.6;
 
-  /// 묶음 85 #408: 턴제는 새 기준 각성자 공격으로 HP를 정함 (레벨 배수 없이 — 평균 턴 10~14 그대로)
+  /// 턴제는 새 기준 각성자 공격으로 HP를 정함 (레벨 배수 없이 — 평균 턴 10~14 그대로)
   static int foeMaxHp(int level) => math.max(1, (BattleRules.baselineAttack(level) * foeHpMul).round());
   static int foeHit(int level) => math.max(1, (BattleRules.expectedMaxHp(level) * foeHitMul).round());
   static int foeBurst(int level) => math.max(1, (BattleRules.expectedMaxHp(level) * rageBurst).round());

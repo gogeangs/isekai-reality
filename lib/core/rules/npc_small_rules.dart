@@ -3,7 +3,7 @@ import 'materials.dart';
 import 'npc_rules.dart';
 import 'village_rules.dart';
 
-/// 묶음 45 #231: 마을 사람 작은 부탁 하나 (상황에 따라, 사연 없음)
+/// 마을 사람 작은 부탁 하나 (상황에 따라, 사연 없음)
 class NpcSmall {
   const NpcSmall(this.say, this.steps, this.thanks);
 
@@ -14,7 +14,7 @@ class NpcSmall {
   final String thanks;
 }
 
-/// 묶음 45 #232: 전용 아이템 퀘스트 한 단계 (단계마다 마을 사람 한마디)
+/// 전용 아이템 퀘스트 한 단계 (단계마다 마을 사람 한마디)
 class NpcRelicStage {
   const NpcRelicStage(this.line, this.steps);
 
@@ -22,7 +22,7 @@ class NpcRelicStage {
   final List<NpcRequestStep> steps;
 }
 
-/// 묶음 45 #232: 마을 사람 전용 아이템 (가방 「소중한 물건」, 가지고만 있으면 효과)
+/// 마을 사람 전용 아이템 (가방 「소중한 물건」, 가지고만 있으면 효과)
 class NpcRelic {
   const NpcRelic({
     required this.npc,
@@ -54,7 +54,7 @@ class NpcRelic {
 /// 부탁 종류: 큰 부탁(사연) · 작은 부탁 · 특별한 부탁(전용 아이템)
 enum AskKind { big, small, special }
 
-/// 마을 사람 작은 부탁 · 게시판 쪽지 · 전용 아이템 퀘스트 (묶음 45 #231·#232).
+/// 마을 사람 작은 부탁 · 게시판 쪽지 · 전용 아이템 퀘스트 .
 /// 확률·크기는 숨은 값(처음 값, 테스트로 조정)
 class NpcSmallRules {
   NpcSmallRules._();
@@ -169,14 +169,12 @@ class NpcSmallRules {
     ErrandTemplate(
         id: 'npc_garen_1', npc: 'garen', title: '3,000보 더 걷기',
         counter: 'steps', target: 3000, unit: '보', exp: boardExp),
-    // 묶음 48 #230
     ErrandTemplate(
         id: 'npc_popo_0', npc: 'popo', title: '채집 2번',
         counter: 'harvest', target: 2, unit: '번', exp: boardExp),
     ErrandTemplate(
         id: 'npc_popo_1', npc: 'popo', title: '2,000보 더 걷기',
         counter: 'steps', target: 2000, unit: '보', exp: boardExp),
-    // 묶음 51 #242·#229
     ErrandTemplate(
         id: 'npc_lian_0', npc: 'lian', title: '3,000보 더 걷기',
         counter: 'steps', target: 3000, unit: '보', exp: boardExp),
@@ -327,7 +325,7 @@ class NpcSmallRules {
             mats: NpcRules.flowerMushroom),
       ], '씨앗이 잔뜩 들었어요! 고마워요!'),
     ],
-    // 묶음 51 #242 리안 (한 끼 먹을 때 · 소문 들을 때)
+    // 리안 (한 끼 먹을 때 · 소문 들을 때)
     Npc.lian: [
       NpcSmall('같이 걸을 사람을 찾는 중이에요. 2,000보만 먼저 걸어 볼래요?', [
         NpcRequestStep(RequestStepKind.stepsSince, 2000, '2,000보 걷기'),
@@ -341,7 +339,7 @@ class NpcSmallRules {
             key: NpcTally.fieldKill),
       ], '소문이 맞았네요. 역시 당신이에요.'),
     ],
-    // 묶음 51 #229 바르칸 (나무·광석을 캘 때)
+    // 바르칸 (나무·광석을 캘 때)
     Npc.barkan: [
       NpcSmall('수레에 실을 짐이 모자라구먼. 채집 두 번만 해 오게.', [
         NpcRequestStep(RequestStepKind.tally, 2, '채집 2번', key: NpcTally.gather),
@@ -523,7 +521,6 @@ class NpcSmallRules {
       ],
       done: '가져가라! 걸을 때마다 몸이 싸움을 기억할 거다!',
     ),
-    // 묶음 48 #230
     NpcRelic(
       npc: Npc.popo,
       asset: 'item_popoDew',
@@ -544,7 +541,6 @@ class NpcSmallRules {
       ],
       done: '이슬병 완성! 이걸 가지고 있으면 밭이 덜 목말라해요!',
     ),
-    // 묶음 51 #242
     NpcRelic(
       npc: Npc.lian,
       asset: 'item_lianCompass',
@@ -564,7 +560,6 @@ class NpcSmallRules {
       ],
       done: '자, 이제 당신 거예요. 어디서든 주점으로 돌아오는 길을 알려 줄 거예요.',
     ),
-    // 묶음 51 #229
     NpcRelic(
       npc: Npc.barkan,
       asset: 'item_barkanPurse',
@@ -587,7 +582,7 @@ class NpcSmallRules {
     ),
   ];
 
-  /// 묶음 51 바르칸 4번째 부탁 특별 보상 (가방 「소중한 물건」, 효과는 거래소가 열릴 때)
+  /// 바르칸 4번째 부탁 특별 보상 (가방 「소중한 물건」, 효과는 거래소가 열릴 때)
   static const NpcRelic barkanSeal = NpcRelic(
     npc: Npc.barkan,
     asset: 'item_barkanSeal',

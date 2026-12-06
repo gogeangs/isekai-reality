@@ -126,7 +126,7 @@ const Map<PetSpecies, PetSpeciesInfo> _petInfo = {
     skillTextAdult: '받는 피해를 오래 막아 줘요',
     favorite: MaterialId.slimeCore,
   ),
-  // ───────── 묶음 33 #185 희귀 펫
+  // ───────── 희귀 펫
   PetSpecies.griffin: PetSpeciesInfo(
     id: PetSpecies.griffin,
     element: Element.thunder,
@@ -294,7 +294,7 @@ const Map<PetSpecies, PetSpeciesInfo> _petHeroInfo = {
   ),
 };
 
-/// 묶음 57 #244 전설 펫 6 (속성마다 하나)
+/// 전설 펫 6 (속성마다 하나)
 const Map<PetSpecies, PetSpeciesInfo> _petLegendInfo = {
   PetSpecies.pegasus: PetSpeciesInfo(
     id: PetSpecies.pegasus,

@@ -53,7 +53,7 @@ class BackupOffline implements Exception {
   String toString() => 'BackupOffline($message)';
 }
 
-/// 묶음 55 #245: 기록 백업 서버. 실제는 Firestore(REST), 테스트는 [FakeBackupServer]
+/// 기록 백업 서버. 실제는 Firestore(REST), 테스트는 [FakeBackupServer]
 abstract class BackupServer {
   /// 서버 시간 (못 닿으면 null)
   Future<DateTime?> serverTime();
@@ -123,7 +123,7 @@ class FirestoreBackupServer implements BackupServer {
     try {
       final req = await _http.openUrl(method, Uri.parse(url)).timeout(_timeout);
       if (token != null) req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
-      // 묶음 61: 진짜 앱 확인 (Firestore 도 같은 머리말)
+      // 진짜 앱 확인 (Firestore 도 같은 머리말)
       final check = await AppCheckToken.get();
       if (check != null) req.headers.set('X-Firebase-AppCheck', check);
       if (body != null) {

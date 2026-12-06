@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 
-/// 전투에서 자동으로 마시기 (11-11 #93): 전투·설정·가방 세 곳이 같은 설정을 쓴다.
+/// 전투에서 자동으로 마시기: 전투·설정·가방 세 곳이 같은 설정을 쓴다.
 /// 작은 금테 창. HP 기준(안 마심/30%/50%) · 상태 이상 풀기.
 Future<void> showAutoUseWindow(
   BuildContext context, {
@@ -19,7 +19,7 @@ Future<void> showAutoUseWindow(
     );
 
 /// 전투 물약 줄 끝 작은 표시: 「자동 HP 50% · MP 30% · 해독」 / 「자동 끔」
-/// 묶음 82 #392: [short] 면 「자동 50·30·✚」처럼 줄임
+/// [short] 면 「자동 50·30·✚」처럼 줄임
 String autoUseLabel(int hp, bool cure, {int mp = 0, bool short = false}) {
   if (hp <= 0 && !cure && mp <= 0) return '자동 끔';
   final full = '자동 ${[if (hp > 0) 'HP $hp%', if (mp > 0) 'MP $mp%', if (cure) '해독'].join(' · ')}';

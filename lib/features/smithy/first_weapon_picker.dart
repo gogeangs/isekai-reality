@@ -9,7 +9,7 @@ import '../../theme/ornaments.dart';
 import '../status/status_screen.dart' show heroBaseAsset;
 import 'equipment_view.dart';
 
-/// 첫 무기 고르기 (묶음 19 #5): 5종 카드 + 고른 무기로 휘두르는 모습 미리보기.
+/// 첫 무기 고르기: 5종 카드 + 고른 무기로 휘두르는 모습 미리보기.
 /// 화면에는 수치 대신 성격 한 줄만.
 class FirstWeaponPicker extends StatefulWidget {
   const FirstWeaponPicker({
@@ -53,7 +53,7 @@ class _FirstWeaponPickerState extends State<FirstWeaponPicker>
     super.dispose();
   }
 
-  /// 「만들기 (무료)」 자리 (고르면 바로 보이게 굴린다, 묶음 26 #173)
+  /// 「만들기 (무료)」 자리 (고르면 바로 보이게 굴린다)
   final _craftKey = GlobalKey(debugLabel: 'firstWeaponCraft');
 
   void _choose(EquipBase b) {
@@ -105,7 +105,7 @@ class _FirstWeaponPickerState extends State<FirstWeaponPicker>
             SizedBox(
               height: 170,
               child: Row(children: [
-                // 묶음 73 #261: 맨손 주인공 옆에 고른 무기 (살짝 떠오름)
+                // 맨손 주인공 옆에 고른 무기 (살짝 떠오름)
                 Expanded(
                   child: Row(
                     key: const Key('firstWeaponPreview'),

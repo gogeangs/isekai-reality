@@ -113,7 +113,7 @@ class _GarrisonScreenState extends State<GarrisonScreen> {
     );
   }
 
-  /// 묶음 65: 성벽 보수 (공성전 동안 길드 걸음 게이지, 영지마다 한 번 · 길드장 · 부길드장이 고름)
+  /// 성벽 보수 (공성전 동안 길드 걸음 게이지, 영지마다 한 번 · 길드장 · 부길드장이 고름)
   Widget _repair(ErbardView v) {
     final g = v.gauge!;
     final done = g.repairs.contains(_e.id);
@@ -153,7 +153,7 @@ class _GarrisonScreenState extends State<GarrisonScreen> {
     );
   }
 
-  /// 묶음 61: 길드 금고로 수비대 강화 (그 영지 · 다음 공성전 끝까지, 세기는 숨김)
+  /// 길드 금고로 수비대 강화 (그 영지 · 다음 공성전 끝까지, 세기는 숨김)
   Widget _boost(ErbardView v) {
     final cur = v.boosts[_e.id] ?? 0;
     return OrnatePanel(

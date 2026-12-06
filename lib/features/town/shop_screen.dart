@@ -15,7 +15,7 @@ import '../../theme/top_notice.dart';
 import '../../data/sound/bgm.dart';
 import '../jobs/job_skill_bar.dart';
 
-/// 사기 탭 묶음 (묶음 41 #227)
+/// 사기 탭 묶음
 enum ShopGroup { potion, travel, material }
 
 extension ShopGroupInfo on ShopGroup {
@@ -54,20 +54,20 @@ extension ShopGroupInfo on ShopGroup {
 
 /// 잡화상 (앱 안 시설): 몬스터가 떨어뜨린 마석을 금화로 팔고, 금화로 물건을 산다.
 ///
-/// 묶음 41 (#227): 위쪽(뒤로 가기 · 미나 · 마석·금화 · 사기/팔기 탭)은 화면 위에 붙어 있고
+/// 위쪽(뒤로 가기 · 미나 · 마석·금화 · 사기/팔기 탭)은 화면 위에 붙어 있고
 /// 아래 내용만 굴러간다.
 class ShopScreen extends StatefulWidget {
   const ShopScreen({super.key, required this.controller, this.sellGroup});
 
   final AppController controller;
 
-  /// 묶음 80 #365: 주면 「팔기」 탭의 이 묶음이 열린 채로
+  /// 주면 「팔기」 탭의 이 묶음이 열린 채로
   final SellGroup? sellGroup;
 
   static String reason(PurchaseCheck check, ShopItemInfo info, int gold, {int? price}) =>
       switch (check) {
         PurchaseCheck.ok => '',
-        // 11-11 #67: 다시 살 수 있는 때
+        // 다시 살 수 있는 때
         PurchaseCheck.limitReached =>
           info.limit == ShopLimit.perDay ? '내일 다시' : '월요일에 다시',
         PurchaseCheck.notEnoughCrystals => '금화 ${(price ?? info.price) - gold} 부족',
@@ -142,7 +142,7 @@ class _ShopScreenState extends State<ShopScreen> {
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.town); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.town);
   }
 
   AppController get c => widget.controller;
@@ -159,7 +159,7 @@ class _ShopScreenState extends State<ShopScreen> {
       backgroundColor: AppColors.deepNight,
       body: NightBackground(
         header: true,
-        interior: 'shop', // 묶음 67 #272
+        interior: 'shop',
         child: ListenableBuilder(
           listenable: c,
           builder: (context, _) {
@@ -179,7 +179,7 @@ class _ShopScreenState extends State<ShopScreen> {
                         onBack: () => Navigator.of(context).maybePop(),
                       ),
                       const SizedBox(height: 6),
-                      // 묶음 38 #213: 정령 띠 대신 마을 사람이 안내
+                      // 정령 띠 대신 마을 사람이 안내
                       NpcHeader(
                           controller: c,
                           npc: Npc.mina,
@@ -322,7 +322,7 @@ class _ShopScreenState extends State<ShopScreen> {
 
   @override
   void dispose() {
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 }
@@ -350,8 +350,8 @@ Future<void> shopTapItem(BuildContext context, AppController c, ShopItemInfo inf
           : ShopScreen.reason(last, info, c.player.gold, price: c.shopPrice(info.item)));
 }
 
-/// 몇 개 살지 고르기 (#227 시안 ②). 최대가 1이면 − + 없이 바로 확인
-/// 묶음 88 #441: [price] · [max] 를 주면 그 가게 값으로 (3막 지역 마을 가게)
+/// 몇 개 살지 고르기 (시안 ②). 최대가 1이면 − + 없이 바로 확인
+/// [price] · [max] 를 주면 그 가게 값으로 (3막 지역 마을 가게)
 Future<int?> showBuySheet(
     BuildContext context, AppController c, ShopItemInfo info, {int? price, int? listPrice, int? max}) {
   final max0 = max ?? c.shopMaxBuy(info.item);
@@ -513,7 +513,7 @@ class ShopItemIcon extends StatelessWidget {
   }
 }
 
-/// 잡화상 · 피피의 노점(묶음 94 #470) 같이 쓰는 물건 칸
+/// 잡화상 · 피피의 노점 같이 쓰는 물건 칸
 class ShopItemCard extends StatelessWidget {
   const ShopItemCard({
     super.key,
@@ -629,7 +629,7 @@ class ShopItemCard extends StatelessWidget {
 }
 
 
-/// 묶음 87 #435: 공용 「흥정」으로 깎인 값 옆 작은 표시
+/// 공용 「흥정」으로 깎인 값 옆 작은 표시
 class HaggleTag extends StatelessWidget {
   const HaggleTag({super.key});
 

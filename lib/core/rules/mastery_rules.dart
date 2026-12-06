@@ -9,12 +9,12 @@ import 'harvest_rules.dart';
 import 'monsters.dart';
 import 'title_rules.dart';
 
-/// 숨은 숙련도 (묶음 27 #176).
+/// 숨은 숙련도 .
 ///
 /// 같은 일을 되풀이할수록 그 일에 익숙해진다. 숫자·막대는 보이지 않고
 /// 정령 대사·칭호로만 느낀다. 한 번 오른 숙련도는 줄지 않는다.
 /// 효과는 작고(숨은 규칙) 단계마다 장인 기준 최대값을 나눠 준다.
-/// 묶음 102 #530: 감정(appraise) 지움 — 저장된 값은 읽을 때 무시
+/// 감정(appraise) 지움 — 저장된 값은 읽을 때 무시
 enum Mastery { smith, harvest, alchemy, combat, walk, spirit, trade }
 
 extension MasteryLabel on Mastery {
@@ -36,16 +36,16 @@ class MasteryRules {
   MasteryRules._();
 
   // ───────────── 쌓이는 양 (행동 한 번에)
-  // 묶음 31 #192: 대장일·연금술·감정·정령술은 앞으로 더 빨리 (쌓인 값은 그대로)
+  // 대장일·연금술·감정·정령술은 앞으로 더 빨리 (쌓인 값은 그대로) (#192)
   static const double craft = 2, enhance = 2, repair = 2;
   static const double harvestOnce = 1;
   static const double brew = 2;
   static const double fieldWin = 1, dungeonClear = 3;
-  // 묶음 81 #380: 걷기·탐험은 1,000보마다만 (새 장소 · 다시 찾기 없음)
+  // 걷기·탐험은 1,000보마다만 (새 장소 · 다시 찾기 없음) (#380)
   static const double stepsPerPoint = 1000;
   static const double expeditionWin = 2, expeditionLoss = 1;
 
-  /// 예전 기록에서 시작 값을 셀 때 (묶음 27 값 그대로)
+  /// 예전 기록에서 시작 값을 셀 때 (값 그대로)
   static const double legacyExpeditionWin = 1, legacyExpeditionLoss = 0.5;
   static const double tradeOnce = 1, errandDone = 2;
 
@@ -120,7 +120,7 @@ class MasteryRules {
         EquipBase.baldrinSpear =>
           'spear',
         null => null,
-        // 묶음 99 #512: 단계 장비 무기는 그 종류
+        // 단계 장비 무기는 그 종류
         _ when TierGearRules.weaponKindOf(base) != null => TierGearRules.weaponKindOf(base),
         _ => EquipmentRules.info(base).slot == EquipSlot.weapon
             ? base.name
@@ -177,7 +177,7 @@ class MasteryRules {
   static String harvestKey(String kind) => 'harvest:$kind';
   static String potionKey(PotionId p) => 'potion:${p.name}';
 
-  // ───────────── 묶음 75 #325: 스킬 숙련도 (세부 열쇠 'skill:<이름>')
+  // ───────────── 스킬 숙련도 (세부 열쇠 'skill:<이름>')
   // 직업 스킬 'skill:<JobSkill>' · 숙련 스킬 'skill:m_<Mastery>' · 강타 'skill:bash' · 방어 태세 'skill:stance'
   static const List<double> skillSteps = [0, 10, 40, 120, 300];
   static const double skillRealUse = 1;
@@ -235,7 +235,7 @@ class MasteryRules {
         _ => null,
       };
 
-  /// 걷기·탐험은 기록에서 바로 센다 (줄지 않는다): 1,000보마다 1 (묶음 81 #380)
+  /// 걷기·탐험은 기록에서 바로 센다 (줄지 않는다): 1,000보마다 1
   static double walkFrom(List<DailyRecord> history) {
     var steps = 0;
     for (final d in history) {
@@ -310,7 +310,7 @@ class MasteryRules {
   };
 
   /// 그 단계로 오를 때의 대사 (서툰은 없음). [departed] 는 떠난 정령 이름:
-  /// 첫 펫이 말할 때 정령술 대사만 첫 펫용 문구로 (묶음 29 #182)
+  /// 첫 펫이 말할 때 정령술 대사만 첫 펫용 문구로
   static String? stageLine(Mastery m, MasteryStage s, {String? departed}) {
     if (s == MasteryStage.clumsy) return null;
     if (departed != null && m == Mastery.spirit) {

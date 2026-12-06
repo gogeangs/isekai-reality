@@ -1,6 +1,6 @@
 import '../rules/stat_rules.dart';
 
-/// 레벨업 포인트로 나눈 스탯과 초기화 횟수 (11-11 #50)
+/// 레벨업 포인트로 나눈 스탯과 초기화 횟수
 class StatAlloc {
   const StatAlloc({
     this.allocated = Stats.zero,

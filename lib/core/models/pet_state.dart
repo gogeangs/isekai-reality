@@ -11,13 +11,13 @@ class PetEgg {
       this.adHalved = false,
       this.grade = EggGrade.common});
 
-  /// 묶음 75 #334: 알 등급 (얻는 순간 정함). 깨어날 때는 이 등급 안에서 종류만
+  /// 알 등급 (얻는 순간 정함). 깨어날 때는 이 등급 안에서 종류만
   final EggGrade grade;
 
-  /// 광고로 남은 시간을 절반으로 줄였는지 (알 하나에 한 번, 묶음 32 #187)
+  /// 광고로 남은 시간을 절반으로 줄였는지 (알 하나에 한 번)
   final bool adHalved;
 
-  /// 알을 얻을 때의 주 속성 (11-11 #63): 그 속성 펫이 잘 태어난다
+  /// 알을 얻을 때의 주 속성: 그 속성 펫이 잘 태어난다
   final String? element;
 
   final String id;
@@ -67,7 +67,7 @@ class Pet {
     this.evoElement,
   });
 
-  /// 묶음 92 #459: 진화 갈래 (속성 이름 · 호문쿨루스 현자는 'sage'). 있으면 진화한 펫
+  /// 진화 갈래 (속성 이름 · 호문쿨루스 현자는 'sage'). 있으면 진화한 펫
   final String? evoElement;
 
   /// 진화 갈래 (없으면 null)
@@ -107,10 +107,10 @@ class Pet {
   bool get adult => level >= PetRules.adultLevel;
   PetSpeciesInfo get info => PetRules.info(species);
 
-  /// 영웅 펫인지 (묶음 49 #235). 전설 펫(묶음 57 #244)도 같은 틀(아기 · 성체 · 각성 모습)
+  /// 영웅 펫인지 . 전설 펫도 같은 틀(아기 · 성체 · 각성 모습)
   bool get hero => PetRules.isHero(species) || legend;
 
-  /// 전설 펫인지 (묶음 57 #244)
+  /// 전설 펫인지
   bool get legend => PetRules.isLegend(species);
 
   /// 영웅 펫이 단짝(친밀도 100)이 되면 「각성 모습」
@@ -151,7 +151,7 @@ class Pet {
   }
 }
 
-/// 정령 이별 · 알 · 펫 · 편지 (11-11 #37·#38). 따로 저장한다 ('pets').
+/// 정령 이별 · 알 · 펫 · 편지 . 따로 저장한다 ('pets').
 class PetState {
   const PetState({
     this.eggs = const [],
@@ -184,19 +184,19 @@ class PetState {
     this.heroMet = const [],
   });
 
-  // ───────────── 묶음 49 #235 영웅 펫
+  // ───────────── 영웅 펫
 
   /// Lv.15 뒤 영웅 펫이 안 나온 부화 수 (확률이 조금씩 오름)
   final int heroMiss;
 
-  /// 묶음 57 #244: 전설 펫이 안 나온 알 수 · 첫 만남 한마디를 한 마을 사람
+  /// 전설 펫이 안 나온 알 수 · 첫 만남 한마디를 한 마을 사람
   final int legendMiss;
   final List<String> legendTalk;
 
-  /// 묶음 91 #455: 마레가 물가에서 주워 와 「팔까요?」 창을 기다리는 것 (재료 이름 → 개수)
+  /// 마레가 물가에서 주워 와 「팔까요?」 창을 기다리는 것 (재료 이름 → 개수)
   final Map<String, int> mareFinds;
 
-  /// 묶음 92 #459: 「진화할 수 있어요」 빨간 점을 본 날 (펫 화면을 열면 그날은 사라짐)
+  /// 「진화할 수 있어요」 빨간 점을 본 날 (펫 화면을 열면 그날은 사라짐)
   final String? evoSeenDay;
 
   /// 영웅 펫 동행 효과의 그날 기준 자리 (그날 처음 위치) · 그날 센 이른 아침 걸음
@@ -211,7 +211,7 @@ class PetState {
   /// 영웅 펫을 보고 한마디 한 마을 사람
   final List<String> heroMet;
 
-  /// 묶음 35 지침: 원정에서 진 펫이 풀리는 때 (uid → 시각). 지친 동안 원정은 못 감
+  /// 지침: 원정에서 진 펫이 풀리는 때 (uid → 시각). 지친 동안 원정은 못 감
   final Map<String, DateTime> tired;
 
   /// [now] 에 지쳐 있는 펫인지
@@ -220,7 +220,7 @@ class PetState {
     return t != null && now.isBefore(t);
   }
 
-  /// 빛 조각에서 태어난 첫 펫 uid (묶음 29 #182). 이 펫만 말을 한다.
+  /// 빛 조각에서 태어난 첫 펫 uid . 이 펫만 말을 한다.
   /// null 이면 아직 새 이별 컷신을 보지 않았다 (예전 이별을 본 계정도 한 번 더)
   final String? firstPet;
 

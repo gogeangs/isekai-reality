@@ -1,6 +1,6 @@
 part of '../ally_screens.dart';
 
-/// 묶음 93 #465: 작은 테두리 광고 버튼 (▶ 그림 + 글)
+/// 작은 테두리 광고 버튼 (▶ 그림 + 글)
 class SmallAdButton extends StatelessWidget {
   const SmallAdButton({super.key, required this.label, required this.onTap});
 
@@ -33,7 +33,7 @@ class SmallAdButton extends StatelessWidget {
       );
 }
 
-/// 묶음 93 #463: 「새 동료」 창 — 「좋아요」 · 「바로 내보내기 · 금화 30」(한 번 더 누르기, 3초) ·
+/// 「새 동료」 창 — 「좋아요」 · 「바로 내보내기 · 금화 30」(한 번 더 누르기, 3초)
 /// 내보낸 뒤 「○○을(를) 내보냈어요 · 금화 30」 + [한 장 더 쓰기] [닫기]
 class RecruitResultDialog extends StatefulWidget {
   const RecruitResultDialog({super.key, required this.controller, required this.first});
@@ -201,7 +201,7 @@ class _RecruitResultDialogState extends State<RecruitResultDialog> {
   }
 }
 
-/// 묶음 95 #482: 동료 장비 칸 내구도 (작은 막대 · 숫자, 낮으면 빨강 · 0이면 「능력 절반」)
+/// 동료 장비 칸 내구도 (작은 막대 · 숫자, 낮으면 빨강 · 0이면 「능력 절반」)
 class AllyDurability extends StatelessWidget {
   const AllyDurability({super.key, required this.value});
 
@@ -232,7 +232,7 @@ class AllyDurability extends StatelessWidget {
   }
 }
 
-/// 묶음 95 #483: 동료 장비 고르기 한 줄 — 아이콘(더 좋으면 ▲) · 이름 · 「잘 맞아요」 · 비교 ↑ ↓
+/// 동료 장비 고르기 한 줄 — 아이콘(더 좋으면 ▲) · 이름 · 「잘 맞아요」 · 비교 ↑ ↓
 class AllyGearChoice extends StatelessWidget {
   const AllyGearChoice({
     super.key,

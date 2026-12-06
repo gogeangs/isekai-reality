@@ -7,7 +7,7 @@ abstract class HealthSource {
   /// [start] 부터 [end] 까지의 걸음 수
   Future<int> stepsBetween(DateTime start, DateTime end);
 
-  /// 묶음 61 #250: 건강 앱에 손으로 입력한 걸음을 뺀 걸음 (함께하는 기능에만 씀).
+  /// 건강 앱에 손으로 입력한 걸음을 뺀 걸음 (함께하는 기능에만 씀).
   /// 가려 읽지 못하는 곳은 그대로 [stepsBetween]
   Future<int> autoStepsBetween(DateTime start, DateTime end) => stepsBetween(start, end);
 }

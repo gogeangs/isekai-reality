@@ -15,7 +15,7 @@ import '../map/expedition_sheet.dart';
 import 'spotlight.dart';
 import 'targets.dart';
 
-/// 첫 튜토리얼 (묶음 18 #150·#148·#151): 아래 메뉴까지 덮는 한 겹.
+/// 첫 튜토리얼: 아래 메뉴까지 덮는 한 겹.
 ///
 /// - 단계마다 누를 곳 하나만 동그랗게 밝게 + 손가락. 나머지는 눌리지 않는다.
 /// - 정령 말풍선은 아래쪽에 하나. 「건너뛰기」는 오른쪽 위 작은 글자.
@@ -325,7 +325,7 @@ class _SendCard extends StatelessWidget {
   }
 }
 
-/// 각성 직후 연출 (묶음 16 #140, 묶음 18 #150): 빛이 가운데서 퍼지며 이세계 색으로
+/// 각성 직후 연출: 빛이 가운데서 퍼지며 이세계 색으로
 /// 물들고, 정령이 두 마디 한 뒤 저절로 첫 전투로 넘어간다. 버튼 없음.
 class IsekaiIntro extends StatefulWidget {
   const IsekaiIntro({super.key, required this.onDone});
@@ -379,7 +379,7 @@ class _IsekaiIntroState extends State<IsekaiIntro>
   Widget build(BuildContext context) {
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     if (still) _a.value = 1;
-    // 연출 중에는 아래 지도가 눌리지 않는다 (#150)
+    // 연출 중에는 아래 지도가 눌리지 않는다
     return AbsorbPointer(
       child: AnimatedBuilder(
         animation: _a,

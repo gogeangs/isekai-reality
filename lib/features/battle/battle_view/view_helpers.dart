@@ -70,7 +70,7 @@ extension _BattleViewHelpers on _BattleViewState {
     }
   }
 
-  /// 묶음 76 #338: 강한 공격 예고 중 (아래 「막기!」 버튼 · 다른 버튼은 쉼)
+  /// 강한 공격 예고 중 (아래 「막기!」 버튼 · 다른 버튼은 쉼)
   bool get _guardTime => _warning && !_b.isOver;
 
   BattlePotion? get _antidote {
@@ -95,7 +95,7 @@ extension _BattleViewHelpers on _BattleViewState {
           ? HapticFeedback.heavyImpact()
           : HapticFeedback.vibrate();
     }
-    // 마지막 타격을 잠깐 보여 주고 결과로 넘어간다 (묶음 90 #448: 3막은 0.4초 느린 화면을 더)
+    // 마지막 타격을 잠깐 보여 주고 결과로 넘어간다 (3막은 0.4초 느린 화면을 더)
     final slow = widget.tapFeel && _b.phase == BattlePhase.cleared;
     if (slow) _slowBlow();
     Timer(widget.tickInterval + (slow ? const Duration(milliseconds: 400) : Duration.zero), () {
@@ -117,7 +117,7 @@ extension _BattleViewHelpers on _BattleViewState {
         if (_b.foeBound) _Status.bound,
       ];
 
-  /// 묶음 76 #315: 방어 태세는 방패로만 보이고 주인공을 물들이지 않는다
+  /// 방어 태세는 방패로만 보이고 주인공을 물들이지 않는다
   Color? get _heroTint {
     if (_b.isOver) return null;
     final s = [for (final x in _heroStatus) if (x != _Status.stance) x];

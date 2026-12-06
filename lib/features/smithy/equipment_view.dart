@@ -17,7 +17,7 @@ Color equipGradeColor(EquipGrade g) => switch (g) {
       EquipGrade.orange => const Color(0xFFFFA244),
     };
 
-/// 입은 칸 테두리 색 (11-11 #98): 일반 흰색 · 희귀 파랑 · 영웅 보라 · 보스 장비 주황
+/// 입은 칸 테두리 색: 일반 흰색 · 희귀 파랑 · 영웅 보라 · 보스 장비 주황
 Color wornBorderColor(EquipItem it) {
   if (EquipmentRules.isBossGear(it.base)) return const Color(0xFFFFA244);
   return switch (it.grade) {
@@ -64,7 +64,7 @@ class EquipIcon extends StatelessWidget {
           errorBuilder: (_, __, ___) =>
               Center(
                 child: SlotGlyph(info.slot,
-                    // 보스 장비는 세트 빛깔로 (11-11 #82, 그림이 오기 전)
+                    // 보스 장비는 세트 빛깔로 (그림이 오기 전)
                     color: switch (BossGearRules.setOf(base)) {
                       final set? => Color(BossGearRules.info(set).aura),
                       null => color,
@@ -212,7 +212,7 @@ class _SlotTile extends StatelessWidget {
   }
 }
 
-/// 장비 능력 (11-11 묶음 13 A4): 공격·방어 같은 능력은 글로, 스탯은 [메달] +N 으로.
+/// 장비 능력 (11-11 A4): 공격·방어 같은 능력은 글로, 스탯은 [메달] +N 으로.
 /// [compare] 가 있으면 지금 입은 것과 비교해 오르면 초록 ↑, 내리면 빨강 ↓.
 class ItemStats extends StatelessWidget {
   const ItemStats(this.item, {super.key, this.compare, this.fontSize = 11.5});
@@ -237,7 +237,7 @@ class ItemStats extends StatelessWidget {
       for (final k in StatKind.values)
         if ((mine[k] ?? 0) > 0 || (other?[k] ?? 0) > 0) k,
     ];
-    // 묶음 99 #513: 새 추가 능력 (숫자 보임) · 희귀 능력은 보라 줄
+    // 새 추가 능력 (숫자 보임) · 희귀 능력은 보라 줄
     final news = [
       for (final e in item.extras.entries)
         if (StatKindInfo.parse(e.key) == null && !ExtraRules.isRare(e.key)) e,
@@ -309,10 +309,10 @@ class ItemStats extends StatelessWidget {
   }
 }
 
-/// 묶음 99 #513: 희귀 능력 줄 (보라)
+/// 희귀 능력 줄 (보라)
 const Color rareExtraColor = Color(0xFFC79BFF);
 
-/// 묶음 77 #337: 전투 결과 창에서 몬스터 전용 장비가 나왔을 때 — 그림 크게 + 「○○을 얻었어요!」
+/// 전투 결과 창에서 몬스터 전용 장비가 나왔을 때 — 그림 크게 + 「○○을 얻었어요!」
 /// (알 연출과 같은 자리)
 class MonGearGotBanner extends StatelessWidget {
   const MonGearGotBanner({super.key, required this.item, this.size = 96});

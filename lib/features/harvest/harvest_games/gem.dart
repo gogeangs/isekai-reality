@@ -17,7 +17,7 @@ class _GemGameState extends State<_GemGame> with _Clock {
   @override
   void initState() {
     super.initState();
-    // 원석 둘레를 도는 금 6점 (묶음 48: 광맥 벽 금빛 테 위)
+    // 원석 둘레를 도는 금 6점 (광맥 벽 금빛 테 위)
     final start = _rng.nextDouble() * math.pi * 2;
     _pts = [
       for (var i = 0; i < 6; i++)
@@ -83,7 +83,7 @@ class _GemGameState extends State<_GemGame> with _Clock {
                           ),
                         )),
                   ),
-                  // 가운데 원석: 깎을수록 밝아짐. 묶음 48: 광맥 벽 금빛 테 안 빈 홈에 얹음
+                  // 가운데 원석: 깎을수록 밝아짐. 광맥 벽 금빛 테 안 빈 홈에 얹음
                   Positioned(
                     left: w * (0.5 - 0.135),
                     top: h * (0.507 - 0.135),

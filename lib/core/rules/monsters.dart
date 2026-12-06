@@ -10,7 +10,7 @@ part 'monsters/table2.dart';
 /// 정령은 각성자의 동료 전용이라 정령계 몬스터(물방울 정령·돌정령)는 뺐다.
 /// 예전 기록을 읽으려고 id 는 남겨 두고 [MonsterInfo.retired] 로 숨긴다.
 ///
-/// 11-11 #31·#40: 혼래빗·아기 와일드 보어, 슬라임 속성 6종(각각 다른 몬스터로 기록).
+/// 혼래빗·아기 와일드 보어, 슬라임 속성 6종(각각 다른 몬스터로 기록).
 enum MonsterId {
   ashSlime,
   labyrinthBat,
@@ -27,39 +27,39 @@ enum MonsterId {
   earthSlime,
   lightSlime,
   darkSlime,
-  // 11-11 #63 새 속성 슬라임
+  // 새 속성 슬라임
   iceSlime,
   thunderSlime,
   metalSlime,
   poisonSlime,
-  // 11-11 #75 던전 보스 (요일마다)
+  // 던전 보스 (요일마다)
   fireSlimeKing,
   frostWolfKing,
   ancientTreant,
   shadowBatQueen,
   thunderGriffin,
-  // 묶음 18 #149: 첫 튜토리얼 전용 하늘색 슬라임 (도감·지도에는 나오지 않음)
+  // 첫 튜토리얼 전용 하늘색 슬라임 (도감·지도에는 나오지 않음)
   slime,
-  // 묶음 34 2막: 잿빛 군주의 분신 다섯과 본체 (지도·도감에는 나오지 않음)
+  // 2막: 잿빛 군주의 분신 다섯과 본체 (지도·도감에는 나오지 않음)
   ashRage,
   ashSorrow,
   ashGreed,
   ashFear,
   ashLonely,
   ashKing,
-  // 묶음 43 #228: 훈련장 허수아비 셋과 훈련 골렘 (지도·도감에는 나오지 않음)
+  // 훈련장 허수아비 셋과 훈련 골렘 (지도·도감에는 나오지 않음)
   dummy,
   dummyHard,
   dummyElement,
   trainingGolem,
-  // 묶음 50 #146 하이랜드: 수호자 다섯 · 작은 석상 병사 (지도 밖, 도감 끝 칸)
+  // 하이랜드: 수호자 다섯 · 작은 석상 병사 (지도 밖, 도감 끝 칸)
   guardWind,
   guardThunder,
   guardLight,
   guardIce,
   guardWater,
   stoneSoldier,
-  // 묶음 52 #243 3막 지역 1 「국경의 약탈자들」 + 보스 (저쪽 세계, 지도·도감 밖)
+  // 3막 지역 1 「국경의 약탈자들」 + 보스 (저쪽 세계, 지도·도감 밖)
   goblinRaider,
   skeletonGuard,
   harpy,
@@ -68,12 +68,12 @@ enum MonsterId {
   ashArmor,
   ashWolfAlpha,
 
-  /// 묶음 56 #236: 파티 보스 (주마다 차례로)
+  /// 파티 보스 (주마다 차례로)
   partyGolem,
   partyHydra,
   partyWyvern,
   partyKraken,
-  // 묶음 57 #243 3막 지역 2~5 (저쪽 세계에서만, 지도·도감 밖)
+  // 3막 지역 2~5 (저쪽 세계에서만, 지도·도감 밖)
   orcMerc,
   koboldMiner,
   gargoyle,
@@ -103,12 +103,12 @@ enum MonsterId {
   orben,
   orbenAsh,
   phoenixMother,
-  // 묶음 59 #246 4막 길드 레이드 (도감 밖)
+  // 4막 길드 레이드 (도감 밖)
   raidGiant,
   raidDragon,
   raidLich,
   raidTortoise,
-  // 묶음 60 #247 5막 에르바르드 야생 수비대 (바깥 보통 · 안쪽 강함) · 길드 수비대 (도감 밖)
+  // 5막 에르바르드 야생 수비대 (바깥 보통 · 안쪽 강함) · 길드 수비대 (도감 밖)
   wildGriffin,
   wildKnightCaptain,
   wildTroll,
@@ -121,7 +121,7 @@ enum MonsterId {
   wildDragonCaptain,
   garrisonClone,
   blackGuard,
-  // 묶음 61: 흑등 연맹 지휘관 (5자리 · 왕성) · 길드원 분신 (주 직업 그림 6장)
+  // 흑등 연맹 지휘관 (5자리 · 왕성) · 길드원 분신 (주 직업 그림 6장)
   blackCaptain,
   cloneWarrior,
   cloneKnight,
@@ -129,7 +129,7 @@ enum MonsterId {
   cloneMage,
   clonePriest,
   cloneRogue,
-  // 묶음 69 #281: Lv.50부터 지도 몬스터 (5단계)
+  // Lv.50부터 지도 몬스터 (5단계)
   doppelganger,
   arachne,
   sphinx,
@@ -167,16 +167,16 @@ enum MonsterTrait {
   /// 때린 피해의 30%만큼 체력 회복
   drain,
 
-  /// 맞히면 30% 확률로 중독 3턴 (11-11 #63 독 슬라임)
+  /// 맞히면 30% 확률로 중독 3턴 (독 슬라임)
   poison,
 
-  /// 맞히면 20% 확률로 얼어 다음 차례를 쉼 (11-11 #74 얼음 슬라임)
+  /// 맞히면 20% 확률로 얼어 다음 차례를 쉼 (얼음 슬라임)
   freeze,
 
   /// 맞히면 낮은 확률로 약한 중독 (11-11 A4 큰쥐: 2턴 동안 매 턴 최대 HP 1%)
   weakPoison,
 
-  /// 묶음 69 #281 도플갱어: 첫 턴에 내 공격을 따라 함
+  /// 도플갱어: 첫 턴에 내 공격을 따라 함
   mirror,
 
   /// 바실리스크: 가끔 한 턴 돌로 굳게 함
@@ -212,16 +212,16 @@ class MonsterInfo {
     this.preLine,
   });
 
-  /// 묶음 69 #281: 싸우기 전 한 마디 (스핑크스의 수수께끼)
+  /// 싸우기 전 한 마디 (스핑크스의 수수께끼)
   final String? preLine;
 
   /// 그림이 아직 없을 때 대신 쓰는 그림 이름 (같은 이름 그림이 오면 지움)
   final String? art;
 
-  /// 묶음 50 하이랜드 몬스터: 도감 끝 칸 (도감 완성 칭호 개수에는 넣지 않음)
+  /// 하이랜드 몬스터: 도감 끝 칸 (도감 완성 칭호 개수에는 넣지 않음)
   final bool highland;
 
-  /// 속성 (무속성은 null, 11-11 #63)
+  /// 속성 (무속성은 null)
   final Element? element;
 
   final MonsterId id;
@@ -251,7 +251,7 @@ class MonsterInfo {
   /// 더 나오지 않는 몬스터 (예전 기록에만 남음, 도감에서 숨김)
   final bool retired;
 
-  /// 지도에는 나오지 않지만 도감에는 있는 몬스터 (묶음 23 #168: 튜토리얼 하늘 슬라임)
+  /// 지도에는 나오지 않지만 도감에는 있는 몬스터 (튜토리얼 하늘 슬라임)
   final bool codexOnly;
 
   /// 속성 슬라임 (칭호 '도감의 현자' 조건에서 뺀다)
@@ -278,9 +278,9 @@ class Monsters {
   static List<MonsterInfo> get all =>
       [for (final m in _all) if (!m.retired) m];
 
-  /// 도감 칸 (묶음 23 #168): 하늘 슬라임이 맨 앞, 그 뒤 지금 나오는 몬스터.
+  /// 도감 칸: 하늘 슬라임이 맨 앞, 그 뒤 지금 나오는 몬스터.
   /// 도감 완성 칭호는 [all] 로 세어 하늘 슬라임은 넣지 않는다
-  /// 묶음 50: 하이랜드 6칸은 도감 끝에 (하늘 슬라임처럼 칭호 개수에는 넣지 않음)
+  /// 하이랜드 6칸은 도감 끝에 (하늘 슬라임처럼 칭호 개수에는 넣지 않음)
   static List<MonsterInfo> get codex => [
         for (final m in _all) if (m.codexOnly && !m.highland) m,
         ...all,
@@ -312,7 +312,7 @@ class Monsters {
 
   static MonsterInfo info(MonsterId id) => _all.firstWhere((m) => m.id == id);
 
-  /// 묶음 70 #293: 도감 갈래 (발견한 것만 칸을 그리고, 하나라도 발견해야 갈래 제목이 나옴). null = 도감에 없음
+  /// 도감 갈래 (발견한 것만 칸을 그리고, 하나라도 발견해야 갈래 제목이 나옴). null = 도감에 없음
   static String? codexGroup(MonsterId id) {
     final m = info(id);
     // 레벨 단계 지도 몬스터 (3막 · 5막 몬스터를 지도에서 다시 씀)
@@ -337,7 +337,7 @@ class Monsters {
 
   static const List<String> codexGroups = ['필드', '하이랜드', '2막 분신', '3막 지역', '파티 보스', '길드 레이드', '공성전', '훈련장'];
 
-  /// 묶음 69 #281: 앱에 들어 있는 그림 (main 에서 채움 · 모르면 null = 있다고 봄)
+  /// 앱에 들어 있는 그림 (main 에서 채움 · 모르면 null = 있다고 봄)
   static Set<String>? knownAssets;
   static bool hasArt(MonsterId id) => knownAssets == null || knownAssets!.contains(info(id).asset);
 

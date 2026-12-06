@@ -216,7 +216,7 @@ extension _GuildHallHall on _GuildHallScreenState {
         },
       );
 
-  /// 묶음 61: 길드 금고 (영지 거래소 몫) — 회관 공사 · 나눠 주기 · 금고 상점 (수비대 강화는 수비대 화면)
+  /// 길드 금고 (영지 거래소 몫) — 회관 공사 · 나눠 주기 · 금고 상점 (수비대 강화는 수비대 화면)
   Widget _treasury(GuildView g) {
     final v = c.erbard;
     return OrnatePanel(
@@ -356,7 +356,7 @@ extension _GuildHallHall on _GuildHallScreenState {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text('길드 게시판 · 한마디', style: AppText.title(15)),
           const SizedBox(height: 6),
-          // 묶음 65: 공성전 소식 (최근 5줄)
+          // 공성전 소식 (최근 5줄)
           for (final (i, n) in g.news.take(5).indexed)
             Padding(
               key: Key('guildNews_$i'),
@@ -370,7 +370,7 @@ extension _GuildHallHall on _GuildHallScreenState {
                 TextSpan(text: n.text, style: const TextStyle(color: AppColors.text, fontSize: 12.5)),
               ])),
             ),
-          // 묶음 61: 금고 쓰기 기록 (누가 · 무엇에 · 얼마)
+          // 금고 쓰기 기록 (누가 · 무엇에 · 얼마)
           for (final (i, t) in g.treasuryLog.take(5).indexed)
             Padding(
               key: Key('guildTreasuryLog_$i'),
@@ -577,7 +577,7 @@ extension _GuildHallHall on _GuildHallScreenState {
       GuildShopInfo(icon: final i?) =>
         Image.asset(i, width: 34, errorBuilder: (_, __, ___) => const Icon(Icons.monetization_on_rounded, color: AppColors.gold)),
       _ when s.item == GuildShopItem.matBundle => const MaterialIcon(MaterialId.hardWood, size: 34),
-      // 묶음 86 #428: 모집권 그림
+      // 모집권 그림
       _ => Image.asset(Act3Rules.ticketImage,
           width: 34, height: 34, errorBuilder: (_, __, ___) => const Icon(Icons.badge_rounded, color: AppColors.goldBright, size: 30)),
     };

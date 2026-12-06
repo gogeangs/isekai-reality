@@ -19,7 +19,7 @@ class _Badge extends StatelessWidget {
       );
 }
 
-/// 묶음 99 #514: 나무의 스킬 동그라미 — 그림 · (칸 번호) · 이름 · 「3/5 · MAX · 배우기 · 잠김」. 길게 눌러 끌어서 칸에 놓기
+/// 나무의 스킬 동그라미 — 그림 · (칸 번호) · 이름 · 「3/5 · MAX · 배우기 · 잠김」. 길게 눌러 끌어서 칸에 놓기
 class _SkillCircle extends StatelessWidget {
   const _SkillCircle({
     required this.controller,
@@ -154,7 +154,7 @@ class _DashedCircle extends CustomPainter {
   bool shouldRepaint(covariant _DashedCircle old) => old.color != color;
 }
 
-/// 묶음 86 #433: 액티브(금색) · 패시브(초록) 표시
+/// 액티브(금색) · 패시브(초록) 표시
 class KindTag extends StatelessWidget {
   const KindTag({super.key, required this.active});
   final bool active;
@@ -285,8 +285,8 @@ class _MasteryCard extends StatelessWidget {
   }
 }
 
-/// 묶음 94 #471: 보이는 칸 번호(전투 칸 줄 왼쪽부터 1 · 2 · 3 · 4) ↔ 저장 순서(battleSlots · battleLoadout).
-/// 각성 뒤 왼쪽부터 저장 2 · 3 · 0 · 1 (묶음 85 #420 강타 · 방어 태세 자리) → 칸 1 · 2 · 3 · 4.
+/// 보이는 칸 번호(전투 칸 줄 왼쪽부터 1 · 2 · 3 · 4) ↔ 저장 순서(battleSlots · battleLoadout).
+/// 각성 뒤 왼쪽부터 저장 2 · 3 · 0 · 1 (강타 · 방어 태세 자리) → 칸 1 · 2 · 3 · 4.
 /// 각성 전(칸 2개)은 강타 · 방어 태세 고정 뒤 저장 0 · 1 → 칸 1 · 2. 저장 · 전투 화면 버튼 자리는 그대로.
 const List<int> fourSlotLabels = [3, 4, 1, 2];
 int slotLabel(bool four, int storage) =>
@@ -299,7 +299,7 @@ int? slotOf(AppController c, String entry) {
   return i < 0 ? null : slotLabel(c.fourSlots, i);
 }
 
-/// 묶음 92 #460: 「칸에」 버튼 — 「+ 강화 / 배우기」와 가로로 나란히, 같은 높이(36) · 같은 둥근 모양(남색).
+/// 「칸에」 버튼 — 「+ 강화 / 배우기」와 가로로 나란히, 같은 높이(36) · 같은 둥근 모양(남색).
 /// 이미 칸에 들어 있으면 금색 「칸 ○」 (누르면 지금처럼 위 칸을 골라 옮기기)
 class _PutButton extends StatelessWidget {
   const _PutButton({super.key, required this.onTap, this.slot});
@@ -346,7 +346,7 @@ class _Chip extends StatelessWidget {
       );
 }
 
-/// 묶음 75 #325: 스킬 이름 옆 숙련 단계 말 (서툰은 안 씀)
+/// 스킬 이름 옆 숙련 단계 말 (서툰은 안 씀)
 class SkillStageWord extends StatelessWidget {
   const SkillStageWord({super.key, required this.id, required this.stage});
 
@@ -376,7 +376,7 @@ class SkillStageWord extends StatelessWidget {
   }
 }
 
-/// 묶음 75 #325: 장인 스킬 칸은 금테
+/// 장인 스킬 칸은 금테
 class SkillMasterFrame extends StatelessWidget {
   const SkillMasterFrame({super.key, required this.id, required this.stage, required this.child});
 
@@ -399,7 +399,7 @@ class SkillMasterFrame extends StatelessWidget {
         );
 }
 
-/// 묶음 85 #414: 직업 숙련 — 스킬을 모두 끝까지 올린 뒤 남는 포인트 (1점 = 스킬 +1%)
+/// 직업 숙련 — 스킬을 모두 끝까지 올린 뒤 남는 포인트 (1점 = 스킬 +1%)
 class _DrillRow extends StatelessWidget {
   const _DrillRow({required this.controller, required this.job, required this.onRaise});
 

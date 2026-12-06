@@ -88,7 +88,7 @@ class PouchEntry extends BagEntry {
   BagFilter get kind => BagFilter.other;
 }
 
-/// 묶음 102 #531: 이야기 물건 「흑등의 장부」 (가방 기타 · 읽으면 대사 · 버리거나 팔 수 없음)
+/// 이야기 물건 「흑등의 장부」 (가방 기타 · 읽으면 대사 · 버리거나 팔 수 없음)
 class KeepsakeEntry extends BagEntry {
   const KeepsakeEntry();
   @override
@@ -119,8 +119,8 @@ List<BagEntry> bagEntries(AppController c) {
   return [
     for (final e in c.armory.items)
       if (!c.armory.isWorn(e)) EquipEntry(e),
-    // 묶음 69 #282: 품는 중인 알은 가방이 아니라 펫 쉼터 「알 부화장」에
-    // 묶음 84 #397: 이별 전 숨은 알은 가방에 안 보임
+    // 품는 중인 알은 가방이 아니라 펫 쉼터 「알 부화장」에
+    // 이별 전 숨은 알은 가방에 안 보임
     for (final e in c.bagEggs)
       if (e.incubatedAt == null) EggEntry(e),
     for (final n in split(c.gather.pouches)) PouchEntry(n),
@@ -134,7 +134,7 @@ List<BagEntry> bagEntries(AppController c) {
   ];
 }
 
-/// 하단 메뉴 '가방' 탭 (11-11 #48).
+/// 하단 메뉴 '가방' 탭 .
 /// 칸 20개에서 시작, 금화로 5칸씩 늘린다. 마석·금화는 칸을 차지하지 않는다.
 class BagTab extends StatefulWidget {
   const BagTab(
@@ -145,7 +145,7 @@ class BagTab extends StatefulWidget {
 
   final AppController controller;
 
-  /// 처음 고른 필터 (던전 입구에서는 「소비」, 11-11 #99)
+  /// 처음 고른 필터 (던전 입구에서는 「소비」)
   final BagFilter initialFilter;
 
   /// 따로 연 가방 화면이면 뒤로 가기
@@ -160,13 +160,13 @@ class _BagTabState extends State<BagTab> {
 
   AppController get c => widget.controller;
 
-  /// 묶음 15 #106: 한 칸씩 열기. 첫째·둘째 칸은 금화 또는 광고 중 고르는 창
+  /// 한 칸씩 열기. 첫째·둘째 칸은 금화 또는 광고 중 고르는 창
   Future<void> _expand() async {
     final cost = c.bagExpandCost;
     if (cost == null) return;
     final short = cost - c.player.gold;
     final byAd = c.bagSlotByAd && c.adsReady;
-    // 묶음 16 #136: 세로 버튼. 금화 크게 · 광고 둘째 · 닫기 작게
+    // 세로 버튼. 금화 크게 · 광고 둘째 · 닫기 작게
     final choice = await showDialog<String>(
       context: context,
       builder: (d) => GameAlert(
@@ -211,7 +211,7 @@ class _BagTabState extends State<BagTab> {
     if (done) showTopNotice(context, '가방이 ${c.bagCapacity}칸이 됐어요!');
   }
 
-  /// 묶음 81 #378: 위쪽 띠 펼침 ('tool' · 'treasure' · null)
+  /// 위쪽 띠 펼침 ('tool' · 'treasure' · null)
   String? _open;
 
   /// 「골라서 버리기」 중 · 고른 칸
@@ -305,7 +305,7 @@ class _BagTabState extends State<BagTab> {
       builder: (context, _) {
         final p = c.player;
         final all = bagEntries(c);
-        // 묶음 81 #378: 새로 얻은 것 · 최근 차례
+        // 새로 얻은 것 · 최근 차례
         c.noteBagContents(bagCounts(all));
         final shown = _sorted(_filter == BagFilter.all
             ? all
@@ -334,7 +334,7 @@ class _BagTabState extends State<BagTab> {
                   onBack: widget.onBack,
                 ),
               ),
-              // 묶음 82 #388: 마석 · 금화는 둥근 버튼 줄 바로 아래 오른쪽 한 줄 (가리지 않게)
+              // 마석 · 금화는 둥근 버튼 줄 바로 아래 오른쪽 한 줄 (가리지 않게)
               const SizedBox(height: 4),
               Align(
                 alignment: Alignment.centerRight,
@@ -385,7 +385,7 @@ class _BagTabState extends State<BagTab> {
                     const SizedBox(height: 6),
                     PreciousPanel(controller: c),
                   ],
-                  // 묶음 69 #282: 품는 중인 알은 펫 쉼터에서
+                  // 품는 중인 알은 펫 쉼터에서
                   if (c.bagEggs.any((e) => e.incubatedAt != null))
                     Padding(
                       key: const Key('bagIncubating'),
@@ -419,7 +419,7 @@ class _BagTabState extends State<BagTab> {
                               ]),
                             ),
                           ),
-                          // 전투 자동 마시기 (11-11 #93): 작은 물약 아이콘
+                          // 전투 자동 마시기: 작은 물약 아이콘
                           IconButton(
                             key: const Key('bagAutoUse'),
                             tooltip: '전투에서 자동으로 마시기',
@@ -443,7 +443,7 @@ class _BagTabState extends State<BagTab> {
                         ]),
                         const SizedBox(height: 8),
                         // ⑥ 탭 한 줄 + 개수 · 정렬
-                        // 묶음 82 #388: 처음엔 「전체」부터 · 양끝 여백 · 고른 탭이 밖이면 보이게 밀기
+                        // 처음엔 「전체」부터 · 양끝 여백 · 고른 탭이 밖이면 보이게 밀기
                         SingleChildScrollView(
                           key: const Key('bagTabs'),
                           scrollDirection: Axis.horizontal,
@@ -556,7 +556,7 @@ class _BagTabState extends State<BagTab> {
                                 BagSlot(
                                     key: i == 0 ? const Key('bagExpandSlot') : null,
                                     locked: true,
-                                    // 묶음 16 #118: 자물쇠만. 바로 다음 칸은 조금 밝게
+                                    // 자물쇠만. 바로 다음 칸은 조금 밝게
                                     nextLock: i == 0,
                                     onTap: _expand),
                             ],
@@ -577,7 +577,7 @@ class _BagTabState extends State<BagTab> {
   }
 }
 
-/// 묶음 81 #378: 가방 칸 열쇠 (새로 얻음 · 최근 차례)
+/// 가방 칸 열쇠 (새로 얻음 · 최근 차례)
 String bagKey(BagEntry e) => switch (e) {
       EquipEntry(:final item) => 'e:${item.uid}',
       MaterialEntry(:final id) => 'm:${id.name}',

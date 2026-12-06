@@ -174,7 +174,7 @@ List<Widget> _placeBody(BuildContext sheet, AppController c, PlaceInfo p) {
   return out;
 }
 
-/// 묶음 57: 지역 2~5 장소 (필드 · 숨은 장소 · 던전)
+/// 지역 2~5 장소 (필드 · 숨은 장소 · 던전)
 List<Widget> _regionPlaceBody(
     BuildContext sheet, AppController c, PlaceInfo p, RegionContent r, Widget Function(Key, String, A3Enc) fight) {
   const style = TextStyle(color: AppColors.text, fontSize: 14, height: 1.45);

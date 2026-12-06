@@ -1,4 +1,4 @@
-/// 건물 레벨업 기록 (묶음 54). 따로 저장한다 ('buildings'). 예전 기록엔 없으니 없으면 모두 ★1.
+/// 건물 레벨업 기록 . 따로 저장한다 ('buildings'). 예전 기록엔 없으니 없으면 모두 ★1.
 class BuildingState {
   const BuildingState({
     this.stars = const {},
@@ -17,7 +17,7 @@ class BuildingState {
   /// 다 고쳤지만 마을에서 레벨업 연출을 아직 안 본 건물
   final List<String> reveal;
 
-  /// 여관 ★3 (묶음 81 #373): 가득 찬 뒤 일어나 HP · 기력 최대가 조금 늘어난 때까지
+  /// 여관 ★3: 가득 찬 뒤 일어나 HP · 기력 최대가 조금 늘어난 때까지
   final DateTime? innBoostUntil;
 
   /// 훈련장 ★2: 하루 훈련을 한 번 더 한 날 ('yyyy-mm-dd')

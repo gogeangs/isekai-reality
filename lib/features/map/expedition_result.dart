@@ -17,7 +17,7 @@ import '../../theme/top_notice.dart';
 /// 원정 결과 (성공·실패·놓쳤어요)
 enum ExpeditionOutcome { success, fail, missed }
 
-/// 묶음 82 #381: 「HP -○ · MP -○」
+/// 「HP -○ · MP -○」
 String expeditionLossLine(Expedition ex) => [
       if (ex.hpLost > 0) 'HP -${ex.hpLost}',
       if (ex.mpLost > 0) 'MP -${ex.mpLost}',
@@ -32,7 +32,7 @@ ExpeditionOutcome outcomeOf(Expedition ex) => ex.cleared == true
 /// 원정 결과에 받은 보상 ('exp'·'manaStone'·'gold'·재료 이름 → 수)
 HuntReward rewardOf(Expedition ex) => _huntOf(ex.reward);
 
-/// 묶음 73 #310: 광고로 한 번 더 받는 기본 보상
+/// 광고로 한 번 더 받는 기본 보상
 HuntReward baseRewardOf(Expedition ex) => _huntOf(ex.baseReward);
 
 HuntReward _huntOf(Map<String, int> r) => HuntReward(
@@ -45,7 +45,7 @@ HuntReward _huntOf(Map<String, int> r) => HuntReward(
       },
     );
 
-/// 원정 결과 금테 카드 (11-11 #51)
+/// 원정 결과 금테 카드
 Future<void> showExpeditionResult(BuildContext context, Expedition ex, String spiritName,
         {String? more, AppController? controller}) =>
     showDialog<void>(
@@ -75,7 +75,7 @@ class ExpeditionResultCard extends StatefulWidget {
         ExpeditionOutcome.missed => 'assets/images/ribbon_missed.webp',
       };
 
-  /// 그림 안 가운데 띠의 위·아래 (그림 높이 비율). 그림마다 다르다 (11-11 #94)
+  /// 그림 안 가운데 띠의 위·아래 (그림 높이 비율). 그림마다 다르다
   static (double, double) ribbonBand(ExpeditionOutcome o) => switch (o) {
         ExpeditionOutcome.success => (0.15, 0.51),
         ExpeditionOutcome.fail => (0.18, 0.53),
@@ -98,7 +98,7 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
   String get spiritName => widget.spiritName;
   String? get more => widget.more;
 
-  /// 묶음 73 #310: 광고를 끝까지 봐서 두 배를 받았으면 더해진 몫 (×2 도장 · 숫자가 늘어남)
+  /// 광고를 끝까지 봐서 두 배를 받았으면 더해진 몫 (×2 도장 · 숫자가 늘어남)
   HuntReward? _plus;
   Timer? _close;
 
@@ -126,7 +126,7 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
   Widget build(BuildContext context) {
     final card = _card(context);
     // 그사이 아무 곳이나 누르면 바로 닫힘.
-    // 묶음 76 #310: 늘 같은 모양으로 감싸야 아래 버튼 상태(「두 배 받았어요」)가 사라지지 않는다
+    // 늘 같은 모양으로 감싸야 아래 버튼 상태(「두 배 받았어요」)가 사라지지 않는다
     final doubled = _plus != null;
     return GestureDetector(
         key: const Key('adResultCard'),
@@ -170,7 +170,7 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 리본 그림 위에 글자 (그림이 없으면 색 띠). 11-11 #94: 그림 안 가운데 띠
+          // 리본 그림 위에 글자 (그림이 없으면 색 띠). 그림 안 가운데 띠
           // 자리(비율)에 정확히 맞추고, 띠 높이에 맞게 글자 크기를 정한다
           SizedBox(
             height: 84,
@@ -246,7 +246,7 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
               opacity: o == ExpeditionOutcome.success ? 1 : 0.55,
               child: MonsterPicture(
                   monster: id ?? MonsterId.ashSlime,
-                  // 묶음 95 #479: 넘친 것 덩어리가 있으면 그림을 조금 작게 (SE에서도 한 화면)
+                  // 넘친 것 덩어리가 있으면 그림을 조금 작게 (SE에서도 한 화면)
                   size: controller?.expeditionRest(ex) != null ? 84 : 120),
             ),
           ),
@@ -266,7 +266,7 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
           const SizedBox(height: 10),
           KText(line,
               textAlign: TextAlign.center, style: const TextStyle(color: AppColors.text, fontSize: 14, height: 1.4)),
-          // 묶음 82 #381: 따라간 주인공이 줄어든 HP · MP
+          // 따라간 주인공이 줄어든 HP · MP
           if (ex.hpLost > 0 || ex.mpLost > 0) ...[
             const SizedBox(height: 6),
             Text(expeditionLossLine(ex),
@@ -287,7 +287,7 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
             else
               RewardItems(reward: reward, showExp: true),
           ],
-          // 묶음 95 #479: 가방이 가득해 남은 것 — 팔기 / 버리기 (고르지 않고 넘기면 팔기)
+          // 가방이 가득해 남은 것 — 팔기 / 버리기 (고르지 않고 넘기면 팔기)
           if (controller case final c? when c.expeditionRest(ex) != null)
             Padding(
               padding: const EdgeInsets.only(top: 10),
@@ -304,7 +304,7 @@ class _ExpeditionResultCardState extends State<ExpeditionResultCard> {
               child: Text(more!,
                   textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
             ),
-          // 묶음 15 #103: 광고 보고 기본 보상 두 배 · 한 번 더 보내기
+          // 광고 보고 기본 보상 두 배 · 한 번 더 보내기
           if (controller case final c?) _AdRewards(controller: c, ex: ex, onDoubled: _doubled),
           GoldButton(
             label: more != null && more!.split(' / ').first != more!.split(' / ').last ? '다음' : '좋아요',
@@ -338,7 +338,7 @@ class _AdRewardsState extends State<_AdRewards> {
     final c = widget.controller;
     final ex = widget.ex;
     final canDouble = !_doubled && c.canDoubleExpedition(ex);
-    // 묶음 90 #446: 하루 5번까지 — 다 쓰면 흐리게 + 「오늘 두 배는 다 썼어요」
+    // 하루 5번까지 — 다 쓰면 흐리게 + 「오늘 두 배는 다 썼어요」
     final usedUp = !_doubled &&
         !canDouble &&
         c.adsReady &&

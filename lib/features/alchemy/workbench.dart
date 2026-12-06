@@ -21,12 +21,12 @@ import 'convert_panel.dart';
 part 'workbench/cauldron.dart';
 part 'workbench/shelf.dart';
 
-/// 묶음 70 #297: 작업대에 무엇을 넣을지 (레시피 「채우기」 → 가마솥에 차례로)
+/// 작업대에 무엇을 넣을지 (레시피 「채우기」 → 가마솥에 차례로)
 class WorkbenchBus extends ChangeNotifier {
   /// 가마솥 번호 → 아직 끓이지 않고 넣어 둔 재료 (넣은 순서)
   final Map<int, List<MaterialId>> drafts = {};
 
-  /// 묶음 75 #318: 「채우기」로 차례로 떨어뜨릴 재료 (가마솥마다)
+  /// 「채우기」로 차례로 떨어뜨릴 재료 (가마솥마다)
   final Map<int, List<MaterialId>> queue = {};
 
   /// 보여 줄 판 (한 번 쓰면 비움)
@@ -51,7 +51,7 @@ class WorkbenchBus extends ChangeNotifier {
   void changed() => notifyListeners();
 }
 
-/// 묶음 75 #318: 재료 선반 갈래
+/// 재료 선반 갈래
 enum ShelfGroup {
   all('전체'),
   herb('약초·물'),
@@ -111,7 +111,7 @@ enum ShelfGroup {
   }
 }
 
-/// 묶음 75 #318: 지금 넣은 재료로 만들어질 물약 (아는 레시피로만 맞춤)
+/// 지금 넣은 재료로 만들어질 물약 (아는 레시피로만 맞춤)
 class BrewForecast {
   const BrewForecast(
       {this.id, this.quality, this.minutes, this.more = 0, this.next, this.partial = false, this.uses = const {}});
@@ -183,7 +183,7 @@ class BrewForecast {
   }
 }
 
-/// 가마솥 그림의 물 높이 (그림 높이 비율, 묶음 72 큰 가마솥 그림)
+/// 가마솥 그림의 물 높이 (그림 높이 비율, 큰 가마솥 그림)
 const double _mouthY = 0.17;
 
 /// 재료 그림의 대표 색 (그림이 없으면 이름으로 정한 색)
@@ -286,7 +286,7 @@ class _AlchemyWorkbenchState extends State<AlchemyWorkbench> {
     final count = _count;
     if (_page >= count) _page = count - 1;
     widget.bus.current = _page;
-    // 묶음 99 #508: 모든 판 위에 같은 머리 「‹ 이름 ›」 (가마솥은 「‹ 가마솥 1 / 3 ›」 + 점) — 넘겨도 화살표는 그 자리.
+    // 모든 판 위에 같은 머리 「‹ 이름 ›」 (가마솥은 「‹ 가마솥 1 / 3 ›」 + 점) — 넘겨도 화살표는 그 자리.
     // 그림은 화면 너비의 약 60% (큰 아이폰 약 230 · SE 약 200), 같은 상자 · 같은 아래 줄
     final art = math.min(MediaQuery.sizeOf(context).width * 0.54, 230.0);
     final head = _PageHead(
@@ -443,7 +443,7 @@ class _StationPage extends StatefulWidget {
     this.dim = false,
   });
 
-  /// 그림 상자 (모든 판이 같은 크기 · 같은 아래 줄, #508)
+  /// 그림 상자 (모든 판이 같은 크기 · 같은 아래 줄)
   final double size;
   final String label;
   final String art;
@@ -456,7 +456,7 @@ class _StationPage extends StatefulWidget {
 }
 
 class _StationPageState extends State<_StationPage> {
-  /// 묶음 101 #528: 무대 그림 (일을 시작하면 재료가 이쪽으로 날아감)
+  /// 무대 그림 (일을 시작하면 재료가 이쪽으로 날아감)
   final _artKey = GlobalKey();
 
   @override

@@ -10,7 +10,7 @@ import '../../core/rules/rules.dart';
 class BulssiLines {
   BulssiLines._();
 
-  /// 묶음 25 #166: 원정 중 정령 대사 (단계별). 원정이 없거나 펫이 다 다녀왔으면 null.
+  /// 원정 중 정령 대사 (단계별). 원정이 없거나 펫이 다 다녀왔으면 null.
   /// 펫 원정이면 정령 대신 「○○이 원정 중이야」
   static String? expedition(Expedition? ex,
       {required String playerName, required DateTime now}) {
@@ -53,7 +53,7 @@ class BulssiLines {
 
     final full = hpRatio >= 1 && mpRatio >= 1;
 
-    // 11-10 C4 · 묶음 80 #367: 가득 찼는데 쉬는 중 (휴식 보너스는 없앰)
+    // 11-10 C4 · 가득 찼는데 쉬는 중 (휴식 보너스는 없앰)
     if (resting) {
       return full
           ? '기운은 벌써 가득해. 언제든 일어나도 괜찮아.'
@@ -78,7 +78,7 @@ class BulssiLines {
 
     // 하루 걸음 상한에 닿으면 쉬게 한다
     if (gauge.dailyKeyLimitReached) {
-      // 묶음 65 #252: 1만 보 뒤로도 2만 보까지는 발자국 · 열쇠 조각이 남는다
+      // 1만 보 뒤로도 2만 보까지는 발자국 · 열쇠 조각이 남는다
       if (gauge.shardInto != null) {
         return '1만 보를 넘긴 걸음도 발자국으로 남아. 2,500보마다 열쇠 조각이 생겨!';
       }

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-/// 묶음 56: 아르카 서버(Cloud Functions 「api」) — 파티 · 함께 있어요 · 문의 · 답 우편.
+/// 아르카 서버(Cloud Functions 「api」) — 파티 · 함께 있어요 · 문의 · 답 우편.
 /// 파티는 로그인 토큰이 있어야 하고, 문의 · 답 우편은 없어도 된다(그 휴대폰 설치 번호로).
 abstract class ArcaApi {
   /// [path] 예: '/party/state'. 실패하면 [ArcaApiError]
@@ -20,7 +20,7 @@ class ArcaApiError implements Exception {
   String toString() => 'ArcaApiError($code, $status)';
 }
 
-/// 묶음 61 #250: 진짜 앱 확인 (Firebase App Check) 토큰을 주는 곳. Firebase 를 켜면 채워짐 (시험 · 설정 없음은 null)
+/// 진짜 앱 확인 (Firebase App Check) 토큰을 주는 곳. Firebase 를 켜면 채워짐 (시험 · 설정 없음은 null)
 class AppCheckToken {
   static Future<String?> Function()? provider;
 

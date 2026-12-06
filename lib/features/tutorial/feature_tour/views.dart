@@ -11,7 +11,7 @@ class _TourView extends StatefulWidget {
 }
 
 class _TourViewState extends State<_TourView> {
-  // 묶음 77 #352: 안내가 떠 있는 동안 정령 얼굴 · 말풍선 줄은 숨김
+  // 안내가 떠 있는 동안 정령 얼굴 · 말풍선 줄은 숨김
   @override
   void initState() {
     super.initState();
@@ -34,7 +34,7 @@ class _TourViewState extends State<_TourView> {
     final size = MediaQuery.sizeOf(context);
     final pad = MediaQuery.paddingOf(context);
     final h = step.hole;
-    // 묶음 77 #352: 말풍선은 밝힌 곳 바로 위(밝힌 곳이 위쪽이면 바로 아래)에 16 띄워, 밝힌 곳 쪽으로 정렬
+    // 말풍선은 밝힌 곳 바로 위(밝힌 곳이 위쪽이면 바로 아래)에 16 띄워, 밝힌 곳 쪽으로 정렬
     final above = h != null && h.center.dy > size.height * 0.45;
     final bubble = Column(mainAxisSize: MainAxisSize.min, children: [
       // 말풍선은 아래 버튼을 막지 않는다 (말풍선 버튼만 눌린다)
@@ -138,7 +138,7 @@ class HoleSpotlight extends StatelessWidget {
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
     return Stack(fit: StackFit.expand, children: [
-      // 묶음 26 #173: 어둠막 위 위아래 끌기는 아래 화면 스크롤로 넘긴다 (누르기는 구멍만)
+      // 어둠막 위 위아래 끌기는 아래 화면 스크롤로 넘긴다 (누르기는 구멍만)
       DragThrough(
         child: _HoleBlocker(
           hole: hole,
@@ -147,7 +147,7 @@ class HoleSpotlight extends StatelessWidget {
               showFinger: false),
         ),
       ),
-      // 묶음 26 #179: 둥근 곳(지도 몬스터)은 손가락이 몬스터를 가리지 않게 원 아래 옆에서
+      // 둥근 곳(지도 몬스터)은 손가락이 몬스터를 가리지 않게 원 아래 옆에서
       Positioned(
         left: (round ? hole.center.dx + hole.width * 0.22 : hole.center.dx - 10)
             .clamp(8.0, w - 150),
@@ -225,7 +225,7 @@ ScrollableState? scrollableAt(Offset global) {
   return found;
 }
 
-/// 안내 어둠막 위에서 위아래로 끌면 아래 화면을 굴린다 (묶음 26 #173)
+/// 안내 어둠막 위에서 위아래로 끌면 아래 화면을 굴린다
 class DragThrough extends StatefulWidget {
   const DragThrough({super.key, required this.child});
 
@@ -261,7 +261,7 @@ class _DragThroughState extends State<DragThrough> {
       );
 }
 
-/// 「새로 열렸어요」 (묶음 20 #157)
+/// 「새로 열렸어요」
 class _OpenedCard extends StatefulWidget {
   const _OpenedCard({required this.name, required this.icon});
 
@@ -333,7 +333,7 @@ class _OpenedCardState extends State<_OpenedCard>
                   color: AppColors.text,
                   fontSize: 22,
                   fontWeight: FontWeight.w800)),
-          // 묶음 77 #357: 보조 직업 카드는 세라 한마디
+          // 보조 직업 카드는 세라 한마디
           if (widget.icon.startsWith('sub_job:')) ...[
             const SizedBox(height: 10),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -355,7 +355,7 @@ class _OpenedCardState extends State<_OpenedCard>
   }
 }
 
-/// 묶음 77 #357: 주 직업 문장 + 「+」 + 다른 직업 문장
+/// 주 직업 문장 + 「+」 + 다른 직업 문장
 class _SubJobArt extends StatelessWidget {
   const _SubJobArt({required this.main});
   final String main;

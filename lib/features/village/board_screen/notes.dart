@@ -3,7 +3,7 @@ part of '../board_screen.dart';
 /// 이 화면에서 사라지는 연출을 이미 보여 준 쪽지 (앱을 켜 둔 동안)
 final Set<String> _vanished = {};
 
-/// 한 줄에 쪽지 2개 (묶음 37 #206 · 묶음 39 #218): 두 칸 폭·간격이 같고 게시판 안에만.
+/// 한 줄에 쪽지 2개: 두 칸 폭·간격이 같고 게시판 안에만.
 /// 같은 줄 쪽지는 실제로 그려 본 높이 중 높은 쪽에 맞추고([EqualHeightRow]),
 /// 다음 줄은 그 아래 핀 높이 + 여유만큼 띄워 어떤 쪽지도 다른 쪽지를 덮지 않는다
 class NoteGrid extends StatelessWidget {
@@ -18,7 +18,7 @@ class NoteGrid extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 묶음 78 #309: 한 줄에 넓은 카드 하나
+          // 한 줄에 넓은 카드 하나
           for (final (i, c) in children.indexed)
             Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 4), child: c),
         ],
@@ -26,7 +26,7 @@ class NoteGrid extends StatelessWidget {
 }
 
 /// 쪽지 이름: 단어 중간에서 끊지 않는다. 한 줄에 조금 넘치면 글씨를 줄이고,
-/// 많이 넘치면 단어 단위로 두 줄. 실제 글 폭(종이 안쪽)과 기기 글자 크기로 잰다 (묶음 39 #218)
+/// 많이 넘치면 단어 단위로 두 줄. 실제 글 폭(종이 안쪽)과 기기 글자 크기로 잰다
 class NoteTitle extends StatelessWidget {
   const NoteTitle(this.title, {super.key, this.size = 14});
 
@@ -98,17 +98,17 @@ class SmallNote extends StatelessWidget {
     this.buttonGold = false,
   });
 
-  /// 묶음 78 #309: 넓은 카드의 아이콘 · 보상 칩 · 버튼
+  /// 넓은 카드의 아이콘 · 보상 칩 · 버튼
   final Widget? icon;
   final String? reward;
   final String? button;
   final VoidCallback? onButton;
   final bool buttonGold;
 
-  /// 묶음 69 #286: 쪽지 오른쪽 위 리본 (「새 부탁」)
+  /// 쪽지 오른쪽 위 리본 (「새 부탁」)
   final String? ribbon;
 
-  /// 묶음 45 #231: 마을 사람 쪽지면 그 사람 얼굴을 작게
+  /// 마을 사람 쪽지면 그 사람 얼굴을 작게
   final Npc? npc;
 
   final String title;
@@ -194,7 +194,7 @@ class _VanishingNoteState extends State<VanishingNote>
   }
 }
 
-/// 이름판 바로 아래 작은 한 줄 설명 (묶음 37 #206). 묶음 38 #215: 나무판 위에서도 또렷하게
+/// 이름판 바로 아래 작은 한 줄 설명 . 나무판 위에서도 또렷하게
 /// 작은 어두운 반투명 띠 위에 밝은 글씨. 넘치면 글씨를 줄여서라도 한 줄
 class _BoardNote extends StatelessWidget {
   const _BoardNote(this.text);
@@ -224,7 +224,7 @@ class _BoardNote extends StatelessWidget {
       );
 }
 
-/// 오늘의 의뢰 보너스 금빛 띠 (묶음 39 #216): 설명 띠와 같은 모양·높이, 색만 금빛.
+/// 오늘의 의뢰 보너스 금빛 띠: 설명 띠와 같은 모양·높이, 색만 금빛.
 /// 다 끝내면 조금 더 밝게 빛난다
 class _BonusBand extends StatelessWidget {
   const _BonusBand({super.key, required this.text, required this.done});

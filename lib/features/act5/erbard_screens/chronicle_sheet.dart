@@ -1,6 +1,6 @@
 part of '../erbard_screens.dart';
 
-/// 묶음 102 #531: 에르바르드 연대기 — 지금 장의 할 일 (걷기 · 건네기 · 싸움 · 다음 장)
+/// 에르바르드 연대기 — 지금 장의 할 일 (걷기 · 건네기 · 싸움 · 다음 장)
 Future<void> showChronicleSheet(BuildContext context, AppController c) => showGameSheet<void>(
       context: context,
       builder: (sheet) => ChronicleSheet(controller: c),

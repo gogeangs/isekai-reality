@@ -18,7 +18,7 @@ String backupAgo(DateTime? at, DateTime now) {
   return '${d.inDays}일 전';
 }
 
-/// 설정 「계정」 칸 (묶음 55 #245): 로그인 · 백업 · 로그아웃 · 계정 삭제
+/// 설정 「계정」 칸: 로그인 · 백업 · 로그아웃 · 계정 삭제
 class AccountSection extends StatelessWidget {
   const AccountSection({super.key, required this.controller});
 
@@ -242,7 +242,7 @@ class LoginButton extends StatelessWidget {
 
 /// 로그인 → (둘 다 있으면) 기록 고르기
 Future<void> signInFlow(BuildContext context, AppController c, LoginProvider p) async {
-  // 묶음 57: 기록 백업 동의 (두 칸 모두, 빼면 로그인하지 않음)
+  // 기록 백업 동의 (두 칸 모두, 빼면 로그인하지 않음)
   if (!await askBackupConsent(context, c) || !context.mounted) return;
   final r = await c.signInCloud(p);
   if (!context.mounted) return;
@@ -261,7 +261,7 @@ Future<void> signInFlow(BuildContext context, AppController c, LoginProvider p) 
     case CloudLogin.unavailable:
       showTopNotice(context, '로그인하지 못했어요. 잠시 뒤 다시 해 주세요');
   }
-  // 묶음 59: 로그인 정지 중이면 로그인을 풀고 안내
+  // 로그인 정지 중이면 로그인을 풀고 안내
   if (c.cloud.signedIn) {
     await c.refreshMyStatus();
     if (context.mounted && c.suspendedLine != null) {
@@ -275,7 +275,7 @@ Future<void> signInFlow(BuildContext context, AppController c, LoginProvider p) 
   }
 }
 
-/// 묶음 64: 처음 각성 화면에서 「다른 휴대폰에서 하던 기록 불러오기」 — 로그인 방법을 고르고 서버 기록으로 이어서
+/// 처음 각성 화면에서 「다른 휴대폰에서 하던 기록 불러오기」 — 로그인 방법을 고르고 서버 기록으로 이어서
 Future<void> loadRecordFlow(BuildContext context, AppController c) async {
   final p = await showModalBottomSheet<LoginProvider>(
     context: context,

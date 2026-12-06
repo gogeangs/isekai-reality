@@ -14,7 +14,7 @@ import '../bulssi/bulssi_bubble.dart' show BulssiLine;
 import '../jobs/skill_icon.dart' show SkillArt;
 import '../pets/pet_art.dart';
 
-/// 묶음 82 #394: 잿빛 틈 분신 턴제 화면.
+/// 잿빛 틈 분신 턴제 화면.
 /// 위: 분신 이름 · HP 막대 · 감정 게이지 5칸 · 기억 3칸 → 무대(분신 · 말풍선 · 주인공 · 펫) →
 /// 한 줄 소식 → 내 HP · MP → 명령 6칸(3 × 2). 마주하기는 화면 가운데 「왕의 기억」 글판.
 class AshTurnView extends StatefulWidget {

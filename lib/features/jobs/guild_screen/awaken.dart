@@ -48,7 +48,7 @@ class _Sparkle extends StatelessWidget {
       );
 }
 
-/// Lv.15 직업 각성 (묶음 30 #55): 첫 펫 한마디 → 직업 고르기(묶음 76 #340 한 화면) → MP
+/// Lv.15 직업 각성: 첫 펫 한마디 → 직업 고르기(한 화면) → MP
 class JobAwakenScreen extends StatefulWidget {
   const JobAwakenScreen({super.key, required this.controller});
 
@@ -64,10 +64,10 @@ class _JobAwakenScreenState extends State<JobAwakenScreen> {
   JobId? _main;
   late final bool _repick = c.jobRepick;
 
-  /// 직업을 고른 순간 금빛 터짐 (묶음 35, 고를 때마다 1씩)
+  /// 직업을 고른 순간 금빛 터짐 (고를 때마다 1씩)
   int _burst = 0;
 
-  /// 묶음 76 #340: 보조 직업 단계는 뺌 — 보조는 조합에서만 더한다
+  /// 보조 직업 단계는 뺌 — 보조는 조합에서만 더한다
   Future<void> _finish() async {
     await c.awakenJob(_main!, subs: const []);
     if (mounted) {
@@ -85,7 +85,7 @@ class _JobAwakenScreenState extends State<JobAwakenScreen> {
       0 => Column(mainAxisSize: MainAxisSize.min, children: [
           if (pet != null) PetArt.of(pet, size: 140),
           const SizedBox(height: 14),
-          // 묶음 57: 개편 전 각성 계정은 다시 고르기 (한 번)
+          // 개편 전 각성 계정은 다시 고르기 (한 번)
           if (_repick) ...[
             Text('직업이 새로 정리됐어요',
                 key: const Key('jobRepickTitle'),
@@ -134,7 +134,7 @@ class _JobAwakenScreenState extends State<JobAwakenScreen> {
       child: Scaffold(
         key: const Key('jobAwakenScreen'),
         backgroundColor: AppColors.deepNight,
-        // 묶음 35: 각성 배경 (가운데가 밝아 카드가 잘 읽히게 살짝 어둡게) + 고를 때 금빛 터짐
+        // 각성 배경 (가운데가 밝아 카드가 잘 읽히게 살짝 어둡게) + 고를 때 금빛 터짐
         body: Stack(fit: StackFit.expand, children: [
           Image.asset('assets/images/bg_job_awaken.webp',
               key: const Key('jobAwakenBg'),
@@ -151,7 +151,7 @@ class _JobAwakenScreenState extends State<JobAwakenScreen> {
           ),
           SafeArea(
             child: _step == 1
-                // 묶음 76 #340: 한 화면 (가운데만 내려감, 아래 버튼 고정)
+                // 한 화면 (가운데만 내려감, 아래 버튼 고정)
                 ? Padding(padding: const EdgeInsets.fromLTRB(14, 10, 14, 10), child: body)
                 : Center(
                     child: SingleChildScrollView(

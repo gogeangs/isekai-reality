@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 우편 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 우편 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension MailOps on AppController {
 
   MailState get mail => _mail;
@@ -21,7 +21,7 @@ extension MailOps on AppController {
       ]..sort((a, b) => (a.expiresAt ?? DateTime(9999))
           .compareTo(b.expiresAt ?? DateTime(9999)));
 
-  /// 우편함 한 목록 (11-11 #100): 선물과 편지를 함께, 새것부터
+  /// 우편함 한 목록: 선물과 편지를 함께, 새것부터
   List<MailItem> get allMails => [..._mail.mails]
     ..sort((a, b) => b.sentAt.compareTo(a.sentAt));
 
@@ -44,7 +44,7 @@ extension MailOps on AppController {
   }
 
   /// 우편 선물을 받는다. 받은 것 글을 돌려준다 (못 받으면 null).
-  /// 금화·마석·경험치는 늘 받는다. 묶음 47 #240: 가방에 들어가지 않는 것은
+  /// 금화·마석·경험치는 늘 받는다. 가방에 들어가지 않는 것은
   /// 금화로 바꾸지 않고 우편에 그대로 남겨 둔다 (자리가 나면 다시 받기)
   Future<String?> claimMail(String id) =>
       _serial(() async {
@@ -56,7 +56,7 @@ extension MailOps on AppController {
     final eqLeft = <EquipItem>[];
     var a = _armory;
     for (final e0 in m.equips) {
-      // 묶음 59: 우편 선물 장비는 받은 선물(거래소에 못 올림). 거래소(바르칸)에서 산 것은 아님
+      // 우편 선물 장비는 받은 선물(거래소에 못 올림). 거래소(바르칸)에서 산 것은 아님
       final e = m.from == '바르칸' ? e0 : e0.copyWith(gift: true);
       if (bagFree > 0) {
         a = a.copyWith(items: [...a.items, e]);
@@ -67,7 +67,7 @@ extension MailOps on AppController {
       }
     }
     final done = r.left.isEmpty && eqLeft.isEmpty;
-    // 11-11 #100: 받은 뒤에도 편지는 계속 보관한다 (보상 우편도 편지처럼)
+    // 받은 뒤에도 편지는 계속 보관한다 (보상 우편도 편지처럼)
     await _saveMail(_mail.copyWith(mails: [
       for (final x in _mail.mails)
         if (x.id != id)
@@ -79,7 +79,7 @@ extension MailOps on AppController {
             read: true,
             gifts: r.left,
             equips: eqLeft,
-            // 묶음 75 #333: 이번에 받은 것은 「받은 선물」로 남겨 흐리게 보인다
+            // 이번에 받은 것은 「받은 선물」로 남겨 흐리게 보인다
             taken: {
               ...m.taken,
               for (final e in m.gifts.entries)
@@ -98,7 +98,7 @@ extension MailOps on AppController {
   });
 
   /// 선물을 준다 (우편·마을 사람 부탁 · 훈련장). 받은 것 글 목록을 돌려준다.
-  /// 금화·마석·경험치는 늘 받는다. 묶음 91 #454: 가방에 남는 자리가 없으면 우편함에
+  /// 금화·마석·경험치는 늘 받는다. 가방에 남는 자리가 없으면 우편함에
   Future<List<String>> _applyGifts(Map<String, int> gifts,
       {String? title}) async {
     final r = await _applyGiftsSplit(gifts);
@@ -164,7 +164,7 @@ extension MailOps on AppController {
       got.add('채집 도구 한 벌');
     }
     if (notes > 0) got.add('레시피 쪽지 $notes');
-    // 묶음 56: 발자국 표 · 모집권 (문의 답 · 파티 보상)
+    // 발자국 표 · 모집권 (문의 답 · 파티 보상)
     if (foot > 0) {
       await _savePartyLocal(_partyLocal.copyWith(tickets: _partyLocal.tickets + foot));
       got.add('발자국 표 $foot');
@@ -174,7 +174,7 @@ extension MailOps on AppController {
       await _saveAct3();
       got.add('모집권 $recruit');
     }
-    // 묶음 60: 공성전 보상 (등불 인장)
+    // 공성전 보상 (등불 인장)
     if (seals > 0) {
       await _addSeals(seals);
       got.add('등불 인장 $seals');
@@ -224,7 +224,7 @@ extension MailOps on AppController {
       }
     }
     await _checkNpcLetters();
-    // 묶음 22: 도구가 없는 기존 사용자에게 채집 도구 한 벌 (한 번만)
+    // 도구가 없는 기존 사용자에게 채집 도구 한 벌 (한 번만)
     if (_legacyGates && !_harvest.granted && !gotGift(Gift.firstTools)) {
       await _sendMail(MailItem(
         id: 'toolsGift',

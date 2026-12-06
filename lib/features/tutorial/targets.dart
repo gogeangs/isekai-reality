@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 
-/// 튜토리얼이 밝게 비출 곳 (묶음 18 #148). 화면 여기저기에 있는 것을 한곳에서 찾는다.
+/// 튜토리얼이 밝게 비출 곳 . 화면 여기저기에 있는 것을 한곳에서 찾는다.
 
 /// 지도 아래 원정 띠
 final GlobalKey tutorialStripKey = GlobalKey(debugLabel: 'tutorialStrip');

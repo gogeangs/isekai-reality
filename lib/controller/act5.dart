@@ -42,16 +42,16 @@ class ErbardView {
     this.test = false,
   });
 
-  /// 묶음 69 #279: 공성전이 열려 있나 (운영자 스위치 · 테스트 공성전 길드). 닫혀 있으면 공성권 · 수비대 · 전황판 · 영지 관리는 「곧 열려요」
+  /// 공성전이 열려 있나 (운영자 스위치 · 테스트 공성전 길드). 닫혀 있으면 공성권 · 수비대 · 전황판 · 영지 관리는 「곧 열려요」
   final bool open;
 
   /// 테스트 공성전 (테스트 길드에게만)
   final bool test;
 
-  /// 묶음 65 #255: 영지 번영 단계 (0 마을 · 1 고을 · 2 도시, 지도 아이콘이 커짐)
+  /// 영지 번영 단계 (0 마을 · 1 고을 · 2 도시, 지도 아이콘이 커짐)
   final Map<String, int> stages;
 
-  /// 묶음 65 #251: 집결 깃발 (이번 공성전) · 길드 게이지 · 공성 망치로 흔든 자리 · 우리 영지 전황 · 게시판 소식
+  /// 집결 깃발 (이번 공성전) · 길드 게이지 · 공성 망치로 흔든 자리 · 우리 영지 전황 · 게시판 소식
   final ({String estate, DateTime at, DateTime nextAt})? rally;
   final SiegeGauge? gauge;
   final Map<String, List<int>> weak;
@@ -62,7 +62,7 @@ class ErbardView {
   /// 지난 공성전 선봉장 (길드 id → 이름)
   final Map<String, String> lastVanguards;
 
-  /// 묶음 61: 우리 영지 수비대 강화 단계 (금고) · 나눠 주기 · 서버가 센 공성권
+  /// 우리 영지 수비대 강화 단계 (금고) · 나눠 주기 · 서버가 센 공성권
   final Map<String, int> boosts;
   final bool canShare;
   final int? shareNo;
@@ -212,13 +212,13 @@ class ErbardView {
   }
 }
 
-/// 묶음 65 #251: 공성전 동안 길드 걸음 게이지 (공성 망치 · 성벽 보수)
+/// 공성전 동안 길드 걸음 게이지 (공성 망치 · 성벽 보수)
 class SiegeGauge {
   const SiegeGauge({this.progress = 0, this.full = 0, this.rams = 0, this.ramMax = 2, this.repairs = const [], this.repairTarget, this.power = 0});
   final double progress;
   final int full, rams, ramMax;
 
-  /// 묶음 66: 쓸 수 있는 힘 (길드장 · 부길드장이 공성 망치 · 성벽 보수 중 고름, 공성전이 끝나면 사라짐)
+  /// 쓸 수 있는 힘 (길드장 · 부길드장이 공성 망치 · 성벽 보수 중 고름, 공성전이 끝나면 사라짐)
   final int power;
   final List<String> repairs;
   final String? repairTarget;
@@ -273,12 +273,12 @@ class _ErbardFight {
   final bool solo;
 }
 
-/// 5막 첫 편 「흑등 연맹의 귀환」 (묶음 60 #247): 장 흐름 · 장면 · 공성권 · 에르바르드(서버) · 혼자 개척 · 수비대 · 연맹 · 사냥
+/// 5막 첫 편 「흑등 연맹의 귀환」: 장 흐름 · 장면 · 공성권 · 에르바르드(서버) · 혼자 개척 · 수비대 · 연맹 · 사냥
 extension Act5Ops on AppController {
   Act5State get act5 => _act5;
   ErbardView get erbard => _erbardView ?? _soloErbard;
 
-  /// 묶음 69 #279: 깃발 공성전이 열려 있나 (닫혀 있으면 5막은 지도 · 영지 둘러보기까지)
+  /// 깃발 공성전이 열려 있나 (닫혀 있으면 5막은 지도 · 영지 둘러보기까지)
   bool get siegeOpen => erbard.open;
 
   /// 서버가 알려 준 정기 공성전 일정을 쓰고 남겨 둠 (로그인 안 해도 같은 일정)
@@ -355,7 +355,7 @@ extension Act5Ops on AppController {
   }
 
   /// 3장: 정한 공성전이 끝났고 참여했으면 (결과를 아는 경우)
-  /// 묶음 102 #531: 공성전이 닫혀 있으면 모두 「야생 수비대 3번」 길로 (기간 없이)
+  /// 공성전이 닫혀 있으면 모두 「야생 수비대 3번」 길로 (기간 없이)
   bool get _ch3Ready {
     if (!siegeOpen) return _act5.ch3Solo >= ErbardRules.soloSiegeFights;
     final n = _act5.ch3Siege;
@@ -401,7 +401,7 @@ extension Act5Ops on AppController {
   /// 일지 한 줄 (숫자 없이)
   String get act5Goal {
     if (_act5.done) return ErbardRules.erbardTeaser;
-    // 묶음 102 #531: 공성전이 닫혀 있어도 혼자 길로 이어 감 (3장은 야생 수비대 3번)
+    // 공성전이 닫혀 있어도 혼자 길로 이어 감 (3장은 야생 수비대 3번)
     if (_act5.chapter >= 3 && !siegeOpen) return '빈 영지의 야생 수비대와 세 번 싸워요';
     return switch (_act5.chapter) {
       1 => '리안과 함께 다리 너머 에르바르드로 가요',
@@ -448,7 +448,7 @@ extension Act5Ops on AppController {
           await _saveAct4();
         }
         if (gifts.isNotEmpty) await _applyGifts(gifts);
-        // 묶음 102 #531: 첫 편을 끝내면 바로 연대기 1편
+        // 첫 편을 끝내면 바로 연대기 1편
         if (s.id == 'e3b') _chronRoll();
         _notify();
       });
@@ -488,7 +488,7 @@ extension Act5Ops on AppController {
     try {
       final token = await a.idToken();
       if (token == null) throw const ArcaApiError('login_required');
-      // 묶음 61: 공성권은 서버가 셈 (함께하는 걸음 · 처음 한 번은 앱 장수를 옮김)
+      // 공성권은 서버가 셈 (함께하는 걸음 · 처음 한 번은 앱 장수를 옮김)
       final me = {
         ...await _socialSteps(),
         'device': await deviceId(),
@@ -552,7 +552,7 @@ extension Act5Ops on AppController {
   String? erbardFightKind(EstateInfo e) {
     final v = erbard;
     final o = v.owners[e.id];
-    // 묶음 102 #531: 공성전이 닫혀 있으면 첫 편 3장을 끝내는 혼자 길 — 빈 영지 야생 수비대만
+    // 공성전이 닫혀 있으면 첫 편 3장을 끝내는 혼자 길 — 빈 영지 야생 수비대만
     if (!v.open) {
       final ch3 = _act5.chapter >= 2 && !_act5.done; // 2장(야생 다섯 자리) · 3장(세 번)
       return ch3 && _soloErbard.owners[e.id] == null && !e.royal ? 'wild' : null;
@@ -596,7 +596,7 @@ extension Act5Ops on AppController {
     final level = (j['level'] as num?)?.toInt() ?? lv;
     _erbardFight = _ErbardFight(e.id, slot, '${j['kind']}');
     final guard = j['guard'] as Map?;
-    // 묶음 65: 공성 망치로 흔들린 자리는 약하게
+    // 공성 망치로 흔들린 자리는 약하게
     final bonus = ((j['bonus'] as num?)?.toDouble() ?? 0);
     final ram = j['weakened'] == true ? ErbardRules.ramWeak : 1.0;
     final List<Foe> foes;
@@ -620,7 +620,7 @@ extension Act5Ops on AppController {
       foes = [_wildFoe(e, slot, level, mult: (1 + bonus) * ram)];
     }
     final b = _erbardBattle(foes);
-    // 묶음 65: 집결 깃발 영지면 조금 강하게 · 수비대 상성 (주 직업 +25% · 받는 피해 −30%, 보조면 절반, 숨김)
+    // 집결 깃발 영지면 조금 강하게 · 수비대 상성 (주 직업 +25% · 받는 피해 −30%, 보조면 절반, 숨김)
     if (j['rally'] == true) b.dealMult *= 1 + ErbardRules.rallyBonus;
     final w = siegeWeakness(foes.first.monster);
     if (w > 0) {
@@ -643,14 +643,14 @@ extension Act5Ops on AppController {
     return '이 자리는 ${weak.map((j) => JobRules.info(j).name).join(' · ')}에게 약해 보여요';
   }
 
-  // ───────────── 묶음 65 #251: 집결 깃발 · 성벽 보수 영지 · 엿보기
+  // ───────────── 집결 깃발 · 성벽 보수 영지 · 엿보기
 
   Future<bool> setRally(String estate) async => await _siegeCall('/siege/rally', {'estate': estate}) != null;
-  // 묶음 103 #535: 화면에서 아직 부르지 않음 — 서버 /siege/repair 와 짝이라 남김 (공성전 수리 지정)
+  // 화면에서 아직 부르지 않음 — 서버 /siege/repair 와 짝이라 남김 (공성전 수리 지정)
   Future<bool> setRepairTarget(String estate) async => await _siegeCall('/siege/repair', {'estate': estate}) != null;
 
 
-  /// 묶음 66: 모인 힘 쓰기 — 'ram'(집결 영지 다음 자리) · 'repair'(우리 영지 깨진 자리, [estate] 없으면 가장 많이 깨진 곳)
+  /// 모인 힘 쓰기 — 'ram'(집결 영지 다음 자리) · 'repair'(우리 영지 깨진 자리, [estate] 없으면 가장 많이 깨진 곳)
   Future<bool> usePower(String kind, {String? estate}) async =>
       await _siegeCall('/siege/power', {'kind': kind, if (estate != null) 'estate': estate}) != null;
 
@@ -704,7 +704,7 @@ extension Act5Ops on AppController {
   Foe _guardFoe(MonsterId m, EstateInfo e, int slot, int level, double mult, {String? label}) {
     final b = BattleRules.fieldFoe(level: level, monster: m);
     final k = ErbardRules.guardMult(e, slot) * mult;
-    // 묶음 99 #516: 지방 차례마다 +7% (왕성은 왕성 배율 그대로)
+    // 지방 차례마다 +7% (왕성은 왕성 배율 그대로)
     final power = Act3Rules.regionPower(e.province?.index ?? 0);
     return Foe(
       monster: m,
@@ -833,7 +833,7 @@ extension Act5Ops on AppController {
     final r = await finishAct3Fight(b);
     final e = id == null ? null : ErbardRules.estate(id);
     if (!r.won || e == null || !erbard.myEstates.contains(e.id)) return r;
-    // 묶음 65 #255: 우리 영지 사냥은 번영도 (서버가 하루 상한을 셈)
+    // 우리 영지 사냥은 번영도 (서버가 하루 상한을 셈)
     unawaited(_siegeCall('/siege/estate/hunt', {'estate': e.id}));
     final extra = (Act3Rules.fieldExp * ErbardRules.ownedHuntBonus).round();
     final gifts = <String, int>{Wallet.exp: math.max(1, extra)};

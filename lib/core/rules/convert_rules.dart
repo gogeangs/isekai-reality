@@ -3,7 +3,7 @@ import 'element_rules.dart';
 import 'materials.dart';
 import 'monsters.dart';
 
-/// 공방 변환 종류 (11-11 #74, 제안서 5 확정)
+/// 공방 변환 종류 (제안서 5 확정)
 enum ConvertKind { upgrade, exchange, refine, decompose }
 
 extension ConvertKindLabel on ConvertKind {
@@ -78,7 +78,7 @@ class ConvertRules {
     return m;
   }();
 
-  /// 묶음 100 #525: 채집 자리 · 밭에서 나오는 재료도 교환에 (몬스터 재료와 한데 섞음)
+  /// 채집 자리 · 밭에서 나오는 재료도 교환에 (몬스터 재료와 한데 섞음)
   static const List<MaterialId> gatherCommons = [
     MaterialId.shadeMushroom, MaterialId.poisonMushroom, // 버섯
     MaterialId.springPetal, MaterialId.summerPetal, MaterialId.autumnPetal, MaterialId.winterPetal, // 꽃잎

@@ -11,7 +11,7 @@ import '../battle/element_view.dart';
 import '../../data/sound/bgm.dart';
 import '../bulssi/spirit_art.dart';
 
-/// 묶음 69 #284: 정령 이별 장면에서 「정령이 말하는」 대사창
+/// 정령 이별 장면에서 「정령이 말하는」 대사창
 /// - 왼쪽에 정령 얼굴(줄마다 표정) · 테두리 · 이름표를 정령 색으로 · 이름 옆 속성 아이콘
 /// - 꼬리는 그림 속 정령을 가리킴(장면마다 자리), 정령이 안 보이면 얼굴 쪽
 /// - 한 글자씩(빠르게, 누르면 바로 다) · 정령마다 글자 소리 · 글자가 나오는 동안 얼굴이 살짝 위아래
@@ -87,7 +87,7 @@ class _FarewellTalkSceneState extends State<FarewellTalkScene> with TickerProvid
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.story);
     _type.addListener(_onType);
     if (_light) {
       _glow.forward();
@@ -109,7 +109,7 @@ class _FarewellTalkSceneState extends State<FarewellTalkScene> with TickerProvid
   void dispose() {
     _type.dispose();
     _glow.dispose();
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 
@@ -259,7 +259,7 @@ class _Face extends StatelessWidget {
     // 마지막 인사는 눈물 맺힌 미소 (그림이 없으면 웃음)
     final art = index == 4
         ? Image.asset('assets/images/spirit_${kind.name}_${'farewell'}.webp',
-            // 묶음 72 #284: 여백을 잘라 낸 그림을 기본 정령 그림과 같은 칸에 (표정만 바뀌어 보이게)
+            // 여백을 잘라 낸 그림을 기본 정령 그림과 같은 칸에 (표정만 바뀌어 보이게)
             width: size * 0.86, height: size * 0.86 * 1.1, fit: BoxFit.contain, errorBuilder: (_, __, ___) => fallback)
         : fallback;
     return Container(

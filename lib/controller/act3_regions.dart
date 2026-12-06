@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 3막 지역 2~5 (묶음 57 #243): 발드린과 같은 틀을 [RegionContent] 하나로 돌린다.
+/// 3막 지역 2~5: 발드린과 같은 틀을 [RegionContent] 하나로 돌린다.
 /// 기록은 [Act3State] 안에 지역 이름을 붙여 둔다 (새 저장 칸 없음 · 예전 기록 그대로):
 /// flags '<지역>:first' ① · ':talk' ② · ':event' ③ 싸움 · ':choice:<옵션>' · ':lamp' · ':dungeon' ·
 /// ':hidden' 숨은 장소 열림 · ':hiddenBoss' · ':weapon' · 'reach:<지역>' 도착 · 'act3End' 3막 끝.
@@ -28,7 +28,7 @@ extension Act3RegionsOps on AppController {
   bool get act3EndPending =>
       !act3Done && regionLit(Region.aurel) && regionChoice(RegionRules.aurel) != null;
 
-  /// 다음 지역으로 들어갈 수 있는지 (지금 지역 등불 · 길의 단서 셋 또는 2만 보 · 레벨) — 묶음 99 #518
+  /// 다음 지역으로 들어갈 수 있는지 (지금 지역 등불 · 길의 단서 셋 또는 2만 보 · 레벨) —
   bool get canEnterNext {
     final r = road;
     return r.next != null &&
@@ -180,7 +180,7 @@ extension Act3RegionsOps on AppController {
       questProg(q) >= (q.kind == RQKind.floor || q.kind == RQKind.boss ? 1 : q.target) &&
       (!q.embers || embersFound >= RegionRules.embersNeed);
 
-  /// 묶음 58: 테스 퀘스트 불씨 — 받은 뒤 지역에 들어갈 때(처음이든 다시든) 그 지역 하나씩
+  /// 테스 퀘스트 불씨 — 받은 뒤 지역에 들어갈 때(처음이든 다시든) 그 지역 하나씩
   int get embersFound => [for (final r in Region.values) if (_act3.has('ember:${r.name}')) r].length;
 
   void _ember(Region r) {
@@ -277,7 +277,7 @@ extension Act3RegionsOps on AppController {
     return regionShopDark(r) ? (p * RegionRules.darkPrice).round() : p;
   }
 
-  /// 마을 가게에서 실제로 내는 값 — 묶음 88 #441: 공용 「흥정」이면 깎임 (1 금화 아래 버림 · 최소 1)
+  /// 마을 가게에서 실제로 내는 값 — 공용 「흥정」이면 깎임 (1 금화 아래 버림 · 최소 1)
   int regionPrice(RegionContent r, ShopItem item) {
     final p = regionListPrice(r, item);
     final hg = haggleLevel;
@@ -474,7 +474,7 @@ extension Act3RegionsOps on AppController {
         }
         await _count('act3Floor');
         await _count('a3floor:${r.prefix}');
-        // 묶음 58: 심층 주간 순위 (그 주 지역이면 서버에)
+        // 심층 주간 순위 (그 주 지역이면 서버에)
         if (n > r.floors.length) unawaited(_submitDeep(r, n));
         await _saveAct3();
         _notify();
@@ -538,7 +538,7 @@ extension Act3RegionsOps on AppController {
           if (_rh(r, 'lamp')) r,
       ];
 
-  // ───────────── 묶음 58: 등불 켠 지역 재료가 현실 지도에 (그날 가끔, 지역마다 하나)
+  // ───────────── 등불 켠 지역 재료가 현실 지도에 (그날 가끔, 지역마다 하나)
 
   /// 오늘 현실 지도에 나온 지역 재료 자리
   List<HarvestSpot> _regionMatSpots() {
@@ -597,7 +597,7 @@ extension Act3RegionsOps on AppController {
             counters: DailyRecord.addCounts(
                 t.counters, {TitleRules.skyCounter(RegionRules.fiveLampsTitle): 1})));
         await _saveAct3();
-        // 묶음 59: 4막이 열림
+        // 4막이 열림
         if (!_act4.opened) {
           _act4 = _act4.copyWith(opened: true, chapter: 1, chapterSteps: _totalSteps);
           await _saveAct4();

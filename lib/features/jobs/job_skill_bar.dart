@@ -10,7 +10,7 @@ import '../../theme/top_notice.dart';
 /// 직업 스킬 MP 색 (기력과 헷갈리지 않게 보라)
 const Color kJobMpColor = Color(0xFFB27BFF);
 
-/// 그 화면에서 쓰는 직업 스킬 「스킬 쓰기」 줄 (묶음 30 #55).
+/// 그 화면에서 쓰는 직업 스킬 「스킬 쓰기」 줄 .
 /// 직업 각성 전이거나 이 화면에서 쓸 스킬이 없으면 아무것도 그리지 않는다.
 class JobSkillBar extends StatelessWidget {
   const JobSkillBar({
@@ -81,7 +81,7 @@ class JobSkillChip extends StatelessWidget {
                   width: on ? 1.6 : 1),
             ),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              // 묶음 35: 직업 문장 + 종류 테두리
+              // 직업 문장 + 종류 테두리
               SkillArt.jobIcon(skill, size: 30),
               const SizedBox(width: 5),
               Column(

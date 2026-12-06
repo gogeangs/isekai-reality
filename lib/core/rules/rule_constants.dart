@@ -27,7 +27,7 @@ class RuleConstants {
   static const int dungeonFailExp = 10;
 
   static const int fieldMonsterExp = 15;
-  /// 하루 사냥 보상이 그대로인 마리 수 (11-11 #69: 그 뒤에도 사냥은 되고 보상만 줄어든다)
+  /// 하루 사냥 보상이 그대로인 마리 수 (그 뒤에도 사냥은 되고 보상만 줄어든다) (#69)
   static const int maxFieldMonstersPerDay = 5;
 
   /// 6~15마리째는 경험치·마석 절반, 16마리째부터 10% (숨은 규칙)
@@ -51,7 +51,7 @@ class RuleConstants {
     return u;
   }
 
-  // 묶음 81 #380: 새 장소 · 다시 찾기 경험치 · 미궁 입구 1.5배 없음 (「새 장소」 기능은 진행하지 않음)
+  // 새 장소 · 다시 찾기 경험치 · 미궁 입구 1.5배 없음 (「새 장소」 기능은 진행하지 않음)
 
   static const int questExp = 20;
   static const int questsPerDay = 3;
@@ -88,9 +88,9 @@ class RuleConstants {
 
   /// 필드 몬스터: 지역을 이 크기(미터) 블록으로 나눠 블록마다 하루 한 마리,
   /// 블록에 몬스터가 나올 확률, 만나는 거리(미터)
-  static const double fieldSpawnBlockM = 500; // 11-11 #80: 1km → 500m (가까이 3~4배 촘촘히)
+  static const double fieldSpawnBlockM = 500; // 1km → 500m (가까이 3~4배 촘촘히) (#80)
 
-  /// 패배의 벌 (11-11 #75): 입은 장비 내구도 더 깎임, 지친 상태 1시간 (경험치·마석 -20%, 숨김)
+  /// 패배의 벌: 입은 장비 내구도 더 깎임, 지친 상태 1시간 (경험치·마석 -20%, 숨김) (#75)
   static const int defeatExtraWear = 2;
   static const Duration tiredFor = Duration(hours: 1);
   static const double tiredRewardMultiplier = 0.8;
@@ -139,9 +139,9 @@ class RuleConstants {
 
   // ───────────────────────── 여관 (2026-11-10 개편)
 
-  // 여관 회복은 InnRules (묶음 81 #373: 있는 동안 시간당 20%, 상한 없음)
+  // 여관 회복은 InnRules (있는 동안 시간당 20%, 상한 없음)
 
-  // 묶음 80 #367: 휴식 보너스 경험치 · 연속 휴식 보상(경험치 · 마석)은 없앰
+  // 휴식 보너스 경험치 · 연속 휴식 보상(경험치 · 마석)은 없앰
 
   // ───────────────────────── HP · MP (2026-11-10)
 

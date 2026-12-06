@@ -15,7 +15,7 @@ import 'job_skill_bar.dart';
 
 part 'skill_screen/widgets.dart';
 
-/// 스킬 페이지 (묶음 31 #198 → 묶음 78 #363 #364): 전투 칸 · 고유 스킬(Lv.15 각성 뒤) · 숙련 스킬
+/// 스킬 페이지 (→): 전투 칸 · 고유 스킬(Lv.15 각성 뒤) · 숙련 스킬
 class SkillScreen extends StatefulWidget {
   const SkillScreen({super.key, required this.controller, this.tab = 0});
 
@@ -28,7 +28,7 @@ class SkillScreen extends StatefulWidget {
   State<SkillScreen> createState() => _SkillScreenState();
 }
 
-/// 묶음 99 #514: 스킬 화면 — 위 「스킬 · 포인트 · 다시 나누기」, 전투 칸 줄(끌어다 놓기), 탭(주 직업 · 보조 · 공용 · 숙련),
+/// 스킬 화면 — 위 「스킬 · 포인트 · 다시 나누기」, 전투 칸 줄(끌어다 놓기), 탭(주 직업 · 보조 · 공용 · 숙련)
 /// 직업 탭은 단계별 나무(동그라미 72, SE 64) · 누르면 자세히 창(칸 1~4 · 강화)
 class _SkillScreenState extends State<SkillScreen> with TickerProviderStateMixin {
   AppController get c => widget.controller;
@@ -225,7 +225,7 @@ class _SkillScreenState extends State<SkillScreen> with TickerProviderStateMixin
                 ),
                 child: e == null ? _btnArt('btn_skill_empty', 40) : ClipOval(child: _entryIcon(e, size: 52)),
               ),
-              // 묶음 75 #325: 강타 · 방어 태세가 장인이면 금테
+              // 강타 · 방어 태세가 장인이면 금테
               if (e != null && e.startsWith('base:') && c.skillStageOf(e.substring(5)) == MasteryStage.master)
                 Positioned.fill(
                   child: IgnorePointer(

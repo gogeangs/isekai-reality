@@ -1,6 +1,6 @@
 import 'armory.dart';
 
-/// 우편 종류 (11-11 #65)
+/// 우편 종류
 enum MailKind {
   /// 보상 우편 (못 받은 의뢰 보상, 운영 보상): 30일 뒤 사라진다
   reward,
@@ -30,7 +30,7 @@ class MailItem {
     this.takenEquips = const [],
   });
 
-  /// 묶음 75 #333: 가방이 가득해 일부만 받았을 때 이미 받은 선물 (그림을 흐리게)
+  /// 가방이 가득해 일부만 받았을 때 이미 받은 선물 (그림을 흐리게)
   final Map<String, int> taken;
   final List<EquipItem> takenEquips;
 
@@ -46,7 +46,7 @@ class MailItem {
   /// 선물: 'gold' · 'manaStone' · 'exp' · 'egg' · 'note' · 'item:<잡화상 물건>' · 재료 이름
   final Map<String, int> gifts;
 
-  /// 묶음 47 #240: 가방이 가득해 우편으로 맡긴 장비 (받으면 그대로 가방에)
+  /// 가방이 가득해 우편으로 맡긴 장비 (받으면 그대로 가방에)
   final List<EquipItem> equips;
   final DateTime sentAt;
 
@@ -134,7 +134,7 @@ class MailItem {
   }
 }
 
-/// 우편함 (11-11 #65). 따로 저장한다 ('mail').
+/// 우편함 . 따로 저장한다 ('mail').
 class MailState {
   const MailState({this.mails = const [], this.sent = const []});
 

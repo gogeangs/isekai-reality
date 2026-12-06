@@ -25,7 +25,7 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
   AppController get c => widget.controller;
   Battle? _battle;
 
-  /// 묶음 87 #439: 등불 보스는 턴제
+  /// 등불 보스는 턴제
   LampTurn? _lamp;
   Act3FightResult? _result;
   late final A3Enc? _enc = widget.encounter;
@@ -50,7 +50,7 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
     super.initState();
     c.holdNoticesWhile(true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // 묶음 99 #518: 마차 임무에 나간 동료는 빈 자리
+      // 마차 임무에 나간 동료는 빈 자리
       final away = [for (final a in c.partyAllies) if (c.cartAllies.contains(a.id)) a.name];
       if (away.isNotEmpty && mounted) {
         showTopNotice(context, '${away.join(' · ')} 마차 임무 중이에요 · 빈 자리로 싸워요',
@@ -99,11 +99,11 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
     final r = l != null ? await c.finishLampTurn(l) : await c.finishAct3Fight(_battle!);
     if (!mounted) return;
     setState(() => _result = r);
-    // 묶음 95 #482: 동료 장비가 망가졌으면 위 알림
+    // 동료 장비가 망가졌으면 위 알림
     for (final line in c.takeAllyBroken()) {
       showTopNoticeQueued(context, line, icon: Icons.build_rounded);
     }
-    // 묶음 99 #518: 길의 단서 셋이 다 모이면 큰 알림
+    // 길의 단서 셋이 다 모이면 큰 알림
     if (c.takeRoadFound() case final n?) await showRoadFound(context, n);
   }
 
@@ -169,7 +169,7 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
                                   null => null,
                                 },
                                 onFinished: _finish,
-                                // 묶음 53: 위 띠 (요새 층 · 보스)
+                                // 위 띠 (요새 층 · 보스)
                                 floorLabelOf: (b) => switch (_enc?.kind) {
                                   A3Kind.mid || A3Kind.lamp || A3Kind.den => 'BOSS',
                                   A3Kind.floor => '$_floorNo층',
@@ -178,7 +178,7 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
                                 tickInterval: widget.tickInterval,
                                 playerName: c.profile.name,
                                 look: c.profile.look,
-                                heroJob: c.heroJobArt, // 묶음 76 #307
+                                heroJob: c.heroJobArt,
                                 vibrate: c.vibrate,
                                 sound: c.sound,
                                 hour: c.now.hour,
@@ -189,7 +189,7 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
                                 onAutoChanged: (hp, cure) => c.setAutoUse(hpPercent: hp, cure: cure),
                                 poisonTip: !c.poisonTipSeen,
                                 onPoisonTipShown: c.markPoisonTipSeen,
-                                // 묶음 90 #448: 3막 실시간 싸움 타격감
+                                // 3막 실시간 싸움 타격감
                                 tapFeel: true,
                                 shake: c.screenShake,
                               ),
@@ -250,9 +250,9 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
                 const Text('일지 · 「잿빛 들판에서 첫 싸움」을 끝냈어요',
                     textAlign: TextAlign.center, style: TextStyle(color: AppColors.text, fontSize: 13)),
               ],
-              // 묶음 95 #479: 가방이 가득해 남은 것 (보통 싸움만)
+              // 가방이 가득해 남은 것 (보통 싸움만)
               BattleRestBlock(controller: c),
-              // 묶음 98 #505: 이 싸움으로 채운 길
+              // 이 싸움으로 채운 길
               if (r.road > 0) ...[
                 const SizedBox(height: 6),
                 Text('길 +${comma(r.road)}보',
@@ -267,7 +267,7 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
   }
 }
 
-/// 묶음 95 #477: 여정 기력 안내 한 줄 (점 · 글 · 오른쪽 작은 표)
+/// 여정 기력 안내 한 줄 (점 · 글 · 오른쪽 작은 표)
 class EnergyInfoLine extends StatelessWidget {
   const EnergyInfoLine({super.key, required this.text, this.tag, this.tagOn = false});
 

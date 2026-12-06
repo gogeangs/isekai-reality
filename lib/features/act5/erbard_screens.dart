@@ -50,7 +50,7 @@ String siegeLine(ErbardView v, DateTime now) {
   return v.start == null ? '' : '다음 깃발 공성전 ${_when(v.start!)} 0시부터 이틀';
 }
 
-/// 5막 대륙 지도 「에르바르드」 (묶음 60 #247): 영지 30 + 왕성 · 깃발 · 공성권 · 공성전 · 수비대 · 연맹
+/// 5막 대륙 지도 「에르바르드」: 영지 30 + 왕성 · 깃발 · 공성권 · 공성전 · 수비대 · 연맹
 class ErbardScreen extends StatefulWidget {
   const ErbardScreen({super.key, required this.controller});
 
@@ -81,7 +81,7 @@ class _ErbardScreenState extends State<ErbardScreen> {
     await c.refreshErbard();
     if (!mounted) return;
     if (c.siegeResultPending) {
-      // 묶음 65: 결과 장면 (깃발이 바뀜) → 결과 화면
+      // 결과 장면 (깃발이 바뀜) → 결과 화면
       await Navigator.of(context).push(PageRouteBuilder<void>(
           opaque: true,
           transitionDuration: const Duration(milliseconds: 500),
@@ -95,7 +95,7 @@ class _ErbardScreenState extends State<ErbardScreen> {
     await showAct4Pending(context, c);
   }
 
-  /// 묶음 65: 「○○ 영지에 집결해요」 · 「마지막 6시간」(공성전마다 한 번, 북소리)
+  /// 「○○ 영지에 집결해요」 · 「마지막 6시간」(공성전마다 한 번, 북소리)
   void _siegeNotices() {
     final v = c.erbard;
     final r = v.rally;
@@ -123,7 +123,7 @@ class _ErbardScreenState extends State<ErbardScreen> {
           final v = c.erbard;
           return Stack(children: [
             Positioned.fill(child: LayoutBuilder(builder: (context, box) => _map(v, box))),
-            // 묶음 65: 마지막 6시간 — 붉은 하늘
+            // 마지막 6시간 — 붉은 하늘
             if (c.siegeFinal)
               Positioned.fill(
                 key: const Key('siegeFinalSky'),
@@ -162,7 +162,7 @@ class _ErbardScreenState extends State<ErbardScreen> {
                   OrnateTopBar(
                     title: '에르바르드',
                     onBack: () => Navigator.of(context).pop(),
-                    // 묶음 102 #531: 닫혀 있어도 혼자 길(야생 수비대)에 공성권을 씀
+                    // 닫혀 있어도 혼자 길(야생 수비대)에 공성권을 씀
                     trailing: _tickets(),
                   ),
                   _story(v),
@@ -221,7 +221,7 @@ class _ErbardScreenState extends State<ErbardScreen> {
       ]);
 
   Widget _story(ErbardView v) {
-    // 묶음 102 #531: 첫 편을 끝내면 에르바르드 연대기
+    // 첫 편을 끝내면 에르바르드 연대기
     if (c.act5Done && c.chronAvailable) return _chronStory(v);
     final pending = c.pendingAct5Scene;
     return Container(
@@ -268,7 +268,7 @@ class _ErbardScreenState extends State<ErbardScreen> {
     );
   }
 
-  /// 묶음 102 #531: 연대기 지금 장 · 할 일 한 줄 · 걸음 막대 · 이야기 / 할 일 보기
+  /// 연대기 지금 장 · 할 일 한 줄 · 걸음 막대 · 이야기 / 할 일 보기
   Widget _chronStory(ErbardView v) {
     final ch = c.chronChapter;
     final part = c.chronPart <= 0 ? null : ChronicleRules.part(c.chronPart);
@@ -347,7 +347,7 @@ class _ErbardScreenState extends State<ErbardScreen> {
             child:
                 Image.asset(ErbardRules.mapImage, fit: BoxFit.fill, errorBuilder: (_, __, ___) => const ColoredBox(color: AppColors.night)),
           ),
-          // 묶음 65 #255: 번영 단계가 오르면 영지 아이콘이 커짐
+          // 번영 단계가 오르면 영지 아이콘이 커짐
           for (final e in ErbardRules.estates)
             _marker(v, e, s, (e.royal ? icon * 1.45 : icon) * EstateDevRules.iconScale(v.stages[e.id] ?? 0)),
         ]),
@@ -494,4 +494,4 @@ class _ErbardScreenState extends State<ErbardScreen> {
   }
 }
 
-// ───────────── 묶음 65 #251: 게이지 · 전황판 · 결과 장면
+// ───────────── 게이지 · 전황판 · 결과 장면

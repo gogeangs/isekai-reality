@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// 앱 안 알림 (11-11 #85): 화면 위쪽에서 내려왔다 올라가는 작은 금테 띠.
+/// 앱 안 알림: 화면 위쪽에서 내려왔다 올라가는 작은 금테 띠.
 /// 아래 메뉴·버튼을 가리지 않는다(띠 밖은 그대로 눌림). 누르면 [onTap] 후 닫히고,
 /// 위로 밀어도 닫힌다.
 ///
-/// 묶음 41 확인 답: 새 알림이 오면 앞 알림을 바로 바꿔 띄운다(쌓이지 않게).
+/// 확인 답: 새 알림이 오면 앞 알림을 바로 바꿔 띄운다(쌓이지 않게).
 /// 다만 앱을 열 때·레벨업 뒤 소식(칭호·숙련 스킬 등)은 [showTopNoticeQueued] 로
 /// 띄워 차례를 지킨다(바뀐 소식은 그 뒤에 다시 나온다).
 ///
@@ -49,7 +49,7 @@ class _Notice {
   /// 소식 알림: 앞 알림을 바꾸지 않고 차례를 기다린다
   final bool queued;
 
-  /// 묶음 35: 아이콘 대신 작은 그림 (예: 직업 문장)
+  /// 아이콘 대신 작은 그림 (예: 직업 문장)
   final String? image;
   final String text;
   final VoidCallback? onTap;
@@ -100,7 +100,7 @@ class _TopNoticeHostState extends State<TopNoticeHost> {
       if (_now == null) _next();
       return;
     }
-    // 묶음 41: 새 알림은 앞 알림을 바로 바꿔 띄운다. 앞의 것이 소식이면 뒤로 다시 미룸
+    // 새 알림은 앞 알림을 바로 바꿔 띄운다. 앞의 것이 소식이면 뒤로 다시 미룸
     final cur = _now;
     if (cur != null && cur.queued) _queue.insert(0, cur);
     _queue.removeWhere((q) => !q.queued);

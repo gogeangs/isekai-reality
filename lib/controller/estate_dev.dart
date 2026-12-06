@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 묶음 65 #255: 우리 영지 하나 (서버가 준 그대로. 번영도는 다음 단계까지 몇 할인지만)
+/// 우리 영지 하나 (서버가 준 그대로. 번영도는 다음 단계까지 몇 할인지만)
 class EstateDev {
   const EstateDev({
     required this.estate,
@@ -98,7 +98,7 @@ class EstateDevView {
   final List<int> buildMats;
   final bool siege;
 
-  /// 묶음 66: 주민 의뢰를 돕는 영지 (걸음이 이 영지 의뢰에만 들어감)
+  /// 주민 의뢰를 돕는 영지 (걸음이 이 영지 의뢰에만 들어감)
   final String? help;
 
   EstateDev? of(String id) => estates.where((e) => e.estate == id).firstOrNull;
@@ -144,7 +144,7 @@ extension EstateDevOps on AppController {
     return true;
   }
 
-  /// 묶음 66: 주민 의뢰를 돕는 영지 고르기 (길드장 · 부길드장)
+  /// 주민 의뢰를 돕는 영지 고르기 (길드장 · 부길드장)
   Future<bool> setHelpEstate(String estate) => _estateCall('/siege/estate/help', {'estate': estate});
 
   /// 영주의 정책 (공성전이 끝난 뒤 영지별 하나)

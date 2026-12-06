@@ -8,13 +8,13 @@ import 'materials.dart';
 import 'place_grid.dart';
 import 'road_mask.dart';
 
-/// 채집 자리 종류 (11-11 #56). 이름은 저장 기록의 키라 바꾸지 않는다.
+/// 채집 자리 종류 . 이름은 저장 기록의 키라 바꾸지 않는다.
 enum HarvestKind { herb, ore, wood, water, mushroom, flower, gem, relic }
 
-/// 채집 도구. 버섯·꽃은 약초 낫, 보석은 곡괭이, 유물은 붓 (11-11 #83)
+/// 채집 도구. 버섯·꽃은 약초 낫, 보석은 곡괭이, 유물은 붓
 enum HarvestTool { sickle, pickaxe, axe, rod, brush }
 
-/// 도구 등급 (11-11 #83): 돌 → 철 → 은 → 미스릴. 높을수록 내구도↑·미니게임 쉬움·귀한 재료↑ (숨김)
+/// 도구 등급: 돌 → 철 → 은 → 미스릴. 높을수록 내구도↑·미니게임 쉬움·귀한 재료↑ (숨김)
 enum ToolTier { stone, iron, silver, mithril }
 
 extension ToolTierLabel on ToolTier {
@@ -48,7 +48,7 @@ class HarvestKindInfo {
   final String game;
   final String gameHint;
 
-  /// 지도 그림 (있는 그림만 쓸 수 있다). 11-11 #83 새 자리 4종은 임시 아이콘 그림.
+  /// 지도 그림 (있는 그림만 쓸 수 있다). 새 자리 4종은 임시 아이콘 그림.
   String get mapAsset => switch (kind) {
         HarvestKind.mushroom ||
         HarvestKind.flower ||
@@ -78,7 +78,7 @@ class SpotCharge {
   final int charges;
   final DateTime at;
 
-  /// 지금 남은 횟수. [recharge] 하나가 다시 차는 시간 (묶음 49 모스: 조금 빨리)
+  /// 지금 남은 횟수. [recharge] 하나가 다시 차는 시간 (모스: 조금 빨리)
   int current(DateTime now, {Duration? recharge}) {
     final r = recharge ?? HarvestRules.recharge;
     if (charges >= HarvestRules.maxCharges) return HarvestRules.maxCharges;
@@ -119,10 +119,10 @@ class SpotCharge {
 class HarvestRules {
   HarvestRules._();
 
-  /// 250m 칸마다 한 자리 (11-11 #83: 500m → 250m. 전국 같은 규칙, 날마다 바뀌지 않는다)
+  /// 250m 칸마다 한 자리 (500m → 250m. 전국 같은 규칙, 날마다 바뀌지 않는다) (#83)
   static const double blockM = 250;
 
-  /// 이만큼 가까이 가야 채집 (11-11 #83: 40m → 80m)
+  /// 이만큼 가까이 가야 채집 (40m → 80m) (#83)
   static const double reachM = 80;
 
   /// 둘레에서 찾는 거리 (지도에는 1km 안만 그린다)
@@ -145,7 +145,7 @@ class HarvestRules {
       };
 
   /// 다음 등급으로 만드는 재료와 금화 (대장간: 곡괭이·도끼, 공방: 낫·낚싯대·붓)
-  /// 묶음 97 #489: 곡괭이는 은 · 미스릴 주괴로 (다른 도구는 그대로)
+  /// 곡괭이는 은 · 미스릴 주괴로 (다른 도구는 그대로)
   static ({Map<MaterialId, int> mats, int gold})? upgradeCostFor(HarvestTool t, ToolTier now) =>
       t != HarvestTool.pickaxe
           ? upgradeCost(now)
@@ -177,7 +177,7 @@ class HarvestRules {
         ToolTier.mithril => null,
       };
 
-  // ───────────── 묶음 97 #489: 막마다 광석 (숨은 값)
+  // ───────────── 막마다 광석 (숨은 값)
 
   /// 그 막 광석 바위의 주 광석 (1막 철 조각 · 2막 은 · 3막 흑철 · 4막~ 미스릴)
   static MaterialId mainOre(int act) => switch (act) {
@@ -229,10 +229,10 @@ class HarvestRules {
   /// 도구 속성과 같은 속성의 귀한 재료는 더 잘 나온다 (숨김)
   static const double elementBoost = 1.5;
 
-  /// 고대 유물 이야기 (묶음 13 C8: 보류. 실제 유산 연동·가상 이야기 모두 정해지면 채운다)
+  /// 고대 유물 이야기 (C8: 보류. 실제 유산 연동·가상 이야기 모두 정해지면 채운다)
   static const List<String> relicLore = [];
 
-  /// 묶음 28 #181: 새로 시작한 사람에게 채집 자리가 열리는 레벨
+  /// 새로 시작한 사람에게 채집 자리가 열리는 레벨
   static int openLevel(HarvestKind k) => switch (k) {
         HarvestKind.flower || HarvestKind.mushroom => 5,
         HarvestKind.herb => 7,
@@ -266,7 +266,7 @@ class HarvestRules {
   static const double lakeNearM = 500;
 
   static const List<HarvestKindInfo> all = [
-    // 11-11 #83 채집 2: 새 자리 4종
+    // 채집 2: 새 자리 4종
     HarvestKindInfo(HarvestKind.mushroom, '버섯 군락', MaterialId.shadeMushroom,
         MaterialId.moonMushroom, HarvestTool.sickle, '약초 낫', '독버섯 피해 고르기',
         '먹을 수 있는 버섯만 세 개 골라요. 점박이 독버섯은 피해요!'),
@@ -295,7 +295,7 @@ class HarvestRules {
 
   static HarvestKindInfo info(HarvestKind k) => all.firstWhere((i) => i.kind == k);
 
-  // ───────────── 묶음 46 #233: 미니게임 손맛 (숨은 값)
+  // ───────────── 미니게임 손맛 (숨은 값)
 
   /// 버섯 고르기에 금빛 버섯이 나올 확률 (고르면 귀한 재료 꼭)
   static const double goldMushroom = 0.12;
@@ -352,7 +352,7 @@ class HarvestRules {
       int oreAct = 1}) {
     final i = info(kind);
     var base = 1 + rng.nextInt(2);
-    // 묶음 97 #489: 곡괭이가 모자라면 조금 덜
+    // 곡괭이가 모자라면 조금 덜
     if (kind == HarvestKind.ore && oreShort(oreAct, tier) > 0) base = math.max(1, base - oreShort(oreAct, tier));
     base += switch (grade) {
       HarvestGrade.good => 1,
@@ -370,9 +370,9 @@ class HarvestRules {
       HarvestKind.mushroom =>
         rng.nextBool() ? MaterialId.shadeMushroom : MaterialId.poisonMushroom,
       HarvestKind.flower => seasonPetal(month),
-      // 묶음 67 #273: 약초 덤불은 장소 · 시간에 따라 이세계 약초
+      // 약초 덤불은 장소 · 시간에 따라 이세계 약초
       HarvestKind.herb => herbAt(land, night, rng),
-      // 묶음 97 #489: 그 막 광석이 주로, 앞 막 광석도 가끔
+      // 그 막 광석이 주로, 앞 막 광석도 가끔
       HarvestKind.ore => oreAct > 1 && rng.nextDouble() < olderOreShare
           ? mainOre(1 + rng.nextInt(oreAct - 1))
           : mainOre(oreAct),
@@ -394,14 +394,14 @@ class HarvestRules {
       rareChance *= elementBoost;
     }
     final out = <MaterialId, int>{baseMat: math.max(1, (base * factor).floor())};
-    // 묶음 46 #233: 미니게임이 정한 귀한 재료 (금빛 버섯 · 큰 물고기 그림자) — true 꼭 · false 없음
+    // 미니게임이 정한 귀한 재료 (금빛 버섯 · 큰 물고기 그림자) — true 꼭 · false 없음
     final hit = rng.nextDouble() < rareChance * factor;
     if (forceRare ?? hit) out[rare] = 1;
-    // 묶음 67: 만드라고라 뿌리는 어느 약초 덤불이든 가끔 (이슬 맺힌 약초와 따로)
+    // 만드라고라 뿌리는 어느 약초 덤불이든 가끔 (이슬 맺힌 약초와 따로)
     if (kind == HarvestKind.herb && rng.nextDouble() < mandragoraChance * factor) {
       out[MaterialId.mandragora] = (out[MaterialId.mandragora] ?? 0) + 1;
     }
-    // 묶음 97 #489: 드문 광석
+    // 드문 광석
     if (kind == HarvestKind.ore) {
       if (rng.nextDouble() < goldOreChance(oreAct) * factor) out[MaterialId.goldOre] = 1;
       if (rng.nextDouble() < starIronChance(oreAct) * factor) out[MaterialId.starIron] = 1;
@@ -409,7 +409,7 @@ class HarvestRules {
     return out;
   }
 
-  // ───────────── 묶음 67 #273: 이세계 약초
+  // ───────────── 이세계 약초
 
   static const double mandragoraChance = 0.05;
 
@@ -476,7 +476,7 @@ class HarvestRules {
         if (p == null) continue;
         final roll = rng.nextDouble();
         final nearLake = lakes.any((l) => l.distanceTo(p!) <= lakeNearM);
-        // 묶음 13 C7: 실제 장소 종류(OSM 격자)에 맞춰. 격자가 없으면 예전처럼 고르게
+        // C7: 실제 장소 종류(OSM 격자)에 맞춰. 격자가 없으면 예전처럼 고르게
         final here = land?.call(p);
         final kind = nearLake
             ? HarvestKind.water
@@ -484,7 +484,7 @@ class HarvestRules {
                 ? kindOf(roll, night: night)
                 : kindAt(here, roll, rng.nextDouble(), night: night);
         out.add(HarvestSpot(id: 'h${r}_$c', kind: kind, point: p));
-        // 유인 물약 (11-11 #74): 칸마다 [density]-1 확률로 한 자리 더
+        // 유인 물약: 칸마다 [density]-1 확률로 한 자리 더
         if (density > 1) {
           final lr = math.Random(_hash('lure|$r|$c'));
           if (lr.nextDouble() < density - 1) {
@@ -507,7 +507,7 @@ class HarvestRules {
     return out;
   }
 
-  /// 자리 종류 (11-11 #83). 실제 장소 판정(#81 배경 자료)이 들어오면 장소에 맞는
+  /// 자리 종류 . 실제 장소 판정(배경 자료)이 들어오면 장소에 맞는
   /// 종류가 주로 나오게 바꾼다. 지금은 어디서나 섞여 나온다.
   /// 밤에는 약초 덤불 일부가 버섯 군락이 된다.
   static HarvestKind kindOf(double roll, {bool night = false}) {
@@ -533,7 +533,7 @@ class HarvestRules {
     return HarvestKind.relic; // 나머지 3%: 문화재 자료가 들어오면 그 근처로
   }
 
-  /// 장소 종류에 맞는 채집 자리 (묶음 13 C7). 어느 장소든 가끔(약 15%)은 다른 종류,
+  /// 장소 종류에 맞는 채집 자리 (C7). 어느 장소든 가끔(약 15%)은 다른 종류
   /// 고대 유물은 어디서나 드물게 (예전과 같은 3%).
   static const double otherChance = 0.15;
 

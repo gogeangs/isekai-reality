@@ -34,7 +34,7 @@ class DungeonGaugeState {
   /// 보너스 열쇠까지 남은 걸음 (목표가 없거나 이미 채웠으면 null)
   final int? stepsToGoal;
 
-  /// 묶음 65 #252: 지금 가진 열쇠 조각 (열쇠가 차 있으면 조각으로 보관)
+  /// 지금 가진 열쇠 조각 (열쇠가 차 있으면 조각으로 보관)
   final int shards;
 
   /// 오늘 1만 보를 넘겨 얻은 조각 (하루 4개)
@@ -62,7 +62,7 @@ class DungeonGaugeRules {
   }
 
   /// 하루에 얻는 열쇠 전부: 걸음 열쇠 + 자기 목표를 채운 날 보너스 1개
-  /// [bonusSteps] 는 걸음 물약(11-11 #74)으로 더 찬 게이지 (목표 보너스에는 세지 않는다)
+  /// [bonusSteps] 는 걸음 물약으로 더 찬 게이지 (목표 보너스에는 세지 않는다)
   static int keysEarnedForDay(int steps, {int? stepGoal, int bonusSteps = 0}) {
     final bonus = stepGoal != null && stepGoal > 0 && steps >= stepGoal
         ? RuleConstants.goalBonusKeys
@@ -82,7 +82,7 @@ class DungeonGaugeRules {
     int shardsToday = 0,
     int? shardInto,
   }) {
-    // 묶음 70 #296: 넘어가는 열쇠 상한 없음
+    // 넘어가는 열쇠 상한 없음
     final carried = carriedKeys;
     final gaugeSteps = steps + bonusSteps;
     final fromSteps = keysEarnedFromSteps(gaugeSteps);
@@ -91,7 +91,7 @@ class DungeonGaugeRules {
             extraKeys;
     final limitReached = fromSteps >= RuleConstants.maxKeysEarnedPerDay;
     var available = carried + earned - keysUsedToday;
-    // 묶음 65 · 70: 조각 두 개 → 늘 바로 열쇠
+    // 70: 조각 두 개 → 늘 바로 열쇠
     var pool = shardsCarried + shardsToday;
     var made = 0;
     while (pool >= WalkRewardRules.shardsPerKey) {
@@ -119,8 +119,8 @@ class DungeonGaugeRules {
   }
 
 
-  /// 묶음 65: 마지막 날(오늘)로 넘어온 열쇠 · 열쇠 조각. [shards] 는 [days] 와 같은 순서로 그날 얻은 조각.
-  /// 조각은 날이 비어도 남고, 두 개가 모이면 늘 바로 열쇠가 된다 (묶음 70 #296).
+  /// 마지막 날(오늘)로 넘어온 열쇠 · 열쇠 조각. [shards] 는 [days] 와 같은 순서로 그날 얻은 조각.
+  /// 조각은 날이 비어도 남고, 두 개가 모이면 늘 바로 열쇠가 된다 .
   static ({int keys, int shards}) carriedWithShards(
       List<({DateTime date, int steps, int? goal, int extra, int runs, int bonus})> days,
       List<int> shards) {

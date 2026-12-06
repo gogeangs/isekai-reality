@@ -1,6 +1,6 @@
-/// 결말 뒤 다른 각성자와의 만남 · 주점 · 리안 (묶음 51 #242) + 거래소 · 바르칸 (#229, 서버 전).
+/// 결말 뒤 다른 각성자와의 만남 · 주점 · 리안 + 거래소 · 바르칸 (서버 전).
 /// 숫자는 개발이 정한 숨은 값, 화면에는 문장만.
-/// 묶음 54: 버섯 수프는 주점 ★2 부터
+/// 버섯 수프는 주점 ★2 부터
 enum Meal { stew, honeyBread, skewer, mushroomSoup }
 
 class MealInfo {
@@ -21,7 +21,7 @@ class MealInfo {
 class TavernRules {
   TavernRules._();
 
-  // ───────────── 만남 장면 (기획 #242 6줄 그대로)
+  // ───────────── 만남 장면 (기획 6줄 그대로)
 
   static const String sceneLights = 'assets/images/scene_meet_lights.webp';
   static const String sceneLian = 'assets/images/scene_meet_lian.webp';

@@ -1,6 +1,6 @@
 part of '../ornaments.dart';
 
-/// 묶음 69 #287 #288: 큰 안내 말풍선을 그림(ui_bubble) 대신 코드로.
+/// 큰 안내 말풍선을 그림(ui_bubble) 대신 코드로.
 /// 크림색 바탕(아래로 살짝 진하게) · 굵은 금갈색 테 한 줄 · 둥근 모서리 · 아래 그림자.
 /// 꼬리는 길이가 늘 같고(약 18) 말하는 캐릭터 쪽 변([side])의 [at] 자리에서 캐릭터를 향한다.
 /// [mirrored] 는 예전 이름 그대로 (꼬리가 오른쪽 아래)
@@ -27,7 +27,7 @@ class SpeechBubbleArt extends StatelessWidget {
 /// 꼬리가 나오는 변
 enum BubbleSide { left, right, up, down }
 
-/// 코드로 그린 말풍선 (#287 #288)
+/// 코드로 그린 말풍선
 class CodeBubble extends StatelessWidget {
   const CodeBubble({
     super.key,
@@ -47,7 +47,7 @@ class CodeBubble extends StatelessWidget {
   final EdgeInsets padding;
   final double minWidth;
 
-  /// 묶음 75 #320: 테 두께 (정령 · 마을 사람 작은 말풍선은 2.25, 튜토리얼 · 안내 큰 말풍선은 4.5)
+  /// 테 두께 (정령 · 마을 사람 작은 말풍선은 2.25, 튜토리얼 · 안내 큰 말풍선은 4.5)
   final double stroke;
 
   static const double tail = 18;

@@ -10,7 +10,7 @@ import '../pets/pet_art.dart';
 import '../battle/element_view.dart';
 import '../smithy/equipment_view.dart' show EquipIcon;
 
-/// 도감 (11-11 #41): 탭 없이 몬스터 한 목록. 속성 슬라임도 각각 한 칸.
+/// 도감: 탭 없이 몬스터 한 목록. 속성 슬라임도 각각 한 칸.
 /// 목록 아래에 「희귀·전설 사냥 기록」. 칭호는 프로필로 옮겼다.
 class CodexScreen extends StatefulWidget {
   const CodexScreen({
@@ -30,13 +30,13 @@ class CodexScreen extends StatefulWidget {
     this.onBack,
   });
 
-  /// 묶음 85 #419: 프로필에서 연 도감 — 뒤로 가기
+  /// 프로필에서 연 도감 — 뒤로 가기
   final VoidCallback? onBack;
 
-  /// 묶음 77 #337: 얻은 적 있는 몬스터 전용 장비 (얻기 전엔 「???」)
+  /// 얻은 적 있는 몬스터 전용 장비 (얻기 전엔 「???」)
   final Set<EquipBase> monGearFound;
 
-  /// 묶음 70 #293: 처음 발견하고 아직 도감에서 보지 않은 칸 ('m:<몬스터>' · 'p:<펫>') — 반짝임 + 점
+  /// 처음 발견하고 아직 도감에서 보지 않은 칸 ('m:<몬스터>' · 'p:<펫>') — 반짝임 + 점
   final Set<String> fresh;
 
   /// 도감을 보면 (한 번 보면 반짝임 · 점이 사라짐)
@@ -45,7 +45,7 @@ class CodexScreen extends StatefulWidget {
   /// 도감 탭이 보이는 중인지 (보일 때 새 칸을 반짝이고 본 것으로 남김)
   final bool active;
 
-  /// 펫 탭이 열렸는지 (11-11 #96: 첫 알을 받은 뒤부터. 그 전에는 탭을 아예 숨긴다)
+  /// 펫 탭이 열렸는지 (첫 알을 받은 뒤부터. 그 전에는 탭을 아예 숨긴다)
   final bool petsOpen;
 
   /// 펫 탭에 새 표시
@@ -54,7 +54,7 @@ class CodexScreen extends StatefulWidget {
   /// 펫 탭을 처음 열었을 때
   final VoidCallback? onPetsTab;
 
-  /// 한 번이라도 함께한 펫 종류 (11-11 #38 펫 탭)
+  /// 한 번이라도 함께한 펫 종류 (펫 탭)
   final Set<PetSpecies> petsSeen;
 
   /// 「내 펫」 화면 열기 (정령이 떠나기 전에는 null)
@@ -63,7 +63,7 @@ class CodexScreen extends StatefulWidget {
   /// 한 번이라도 사냥한 몬스터
   final Set<MonsterId> purifiedMonsters;
 
-  /// 묶음 50 확인 답: 하이랜드 6칸은 Lv.17(하이랜드가 열린 뒤)부터. 만난 칸은 언제나 보인다
+  /// 확인 답: 하이랜드 6칸은 Lv.17(하이랜드가 열린 뒤)부터. 만난 칸은 언제나 보인다
   final bool highlandOpen;
 
   /// 종류별 사냥한 마릿수
@@ -136,10 +136,10 @@ class _CodexScreenState extends State<CodexScreen> {
                 const SizedBox(height: 10),
                 _Fact(label: '전투 특징', value: m.traitText),
                 _Fact(label: '성향', value: m.tendencyName),
-                // 묶음 99 #513: 잡아 본 몬스터만 — 그 몬스터 장비에 잘 붙는 능력
+                // 잡아 본 몬스터만 — 그 몬스터 장비에 잘 붙는 능력
                 if ((huntCounts[m.id] ?? 0) > 0 || purifiedMonsters.contains(m.id))
                   _Fact(key: const Key('codexFavored'), label: '잘 나오는 능력', value: ExtraRules.favoredLine(m.id)),
-                // 묶음 77 #337: 인간형 몬스터 전용 장비
+                // 인간형 몬스터 전용 장비
                 if (MonGearRules.gearOf(m.id) case final g?)
                   Padding(
                     key: const Key('codexDrops'),
@@ -169,7 +169,7 @@ class _CodexScreenState extends State<CodexScreen> {
                             style: TextStyle(color: AppColors.textMuted, fontSize: 14, fontWeight: FontWeight.w700)),
                     ]),
                   ),
-                // 묶음 85 #413: 단계 몬스터는 물약 재료도 가끔
+                // 단계 몬스터는 물약 재료도 가끔
                 if (LootRules.codexPotionMats(m.id) case final pm when pm.isNotEmpty)
                   Padding(
                     key: const Key('codexPotionMats'),
@@ -199,7 +199,7 @@ class _CodexScreenState extends State<CodexScreen> {
                       const Text('(가끔)', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
                     ]),
                   ),
-                // 묶음 86 #424: 1단계에만 기대던 레시피 재료도 가끔 (장소 · 수식어 따라)
+                // 1단계에만 기대던 레시피 재료도 가끔 (장소 · 수식어 따라)
                 if (LootRules.codexTierRecipeMats(m.id) case final rm when rm.isNotEmpty)
                   Padding(
                     key: const Key('codexTierRecipeMats'),
@@ -240,7 +240,7 @@ class _CodexScreenState extends State<CodexScreen> {
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
     final tab = widget.petsOpen ? _tab : 0;
-    // 묶음 70 #293: 발견한 것만 · 갈래마다 · 「발견 ○종」
+    // 발견한 것만 · 갈래마다 · 「발견 ○종」
     final found = <String, List<MonsterInfo>>{};
     for (final m in Monsters.codex.followedBy([for (final id in MonsterId.values) Monsters.info(id)])) {
       if (!purifiedMonsters.contains(m.id)) continue;
@@ -258,7 +258,7 @@ class _CodexScreenState extends State<CodexScreen> {
         children: [
           OrnateTopBar(title: '도감', onBack: widget.onBack),
           const SizedBox(height: 8),
-          // 11-11 #96·#97: 종족은 돋보기 「감정 앨범」으로 옮겼고, 펫 탭은 첫 알 뒤에만
+          // 종족은 돋보기 「감정 앨범」으로 옮겼고, 펫 탭은 첫 알 뒤에만
           if (widget.petsOpen)
           Row(children: [
             for (final (i, label) in const [(0, '몬스터'), (1, '펫')]) ...[
@@ -389,7 +389,7 @@ class _MonsterTile extends StatelessWidget {
   const _MonsterTile(
       {super.key, required this.info, required this.hunted, this.count = 0, this.onTap, this.fresh = false});
 
-  /// 묶음 70 #293: 처음 발견하고 처음 보는 칸 — 반짝임 + 점
+  /// 처음 발견하고 처음 보는 칸 — 반짝임 + 점
   final bool fresh;
 
   final MonsterInfo info;
@@ -480,7 +480,7 @@ IconData titleIcon(TitleId id) => switch (id) {
       TitleId.gateKeeper => Icons.door_back_door_rounded,
       TitleId.lakeFriend => Icons.water_drop_rounded,
       TitleId.townLight => Icons.light_mode_rounded,
-      // 속성 칭호 (11-11 #63)
+      // 속성 칭호
       _ => Icons.auto_awesome_motion_rounded,
     };
 
@@ -515,9 +515,9 @@ class _PetCodex extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: AppText.title(22, color: AppColors.goldBright)),
                 const SizedBox(height: 10),
-                // 묶음 32 #184: 숫자 없이 문장으로, 성체는 한 줄로
+                // 숫자 없이 문장으로, 성체는 한 줄로
                 _Fact(label: '원정 특기', value: info.special),
-                // 묶음 49 #235: 영웅 펫 함께 걸을 때
+                // 영웅 펫 함께 걸을 때
                 if (info.walk != null) _Fact(label: '함께 걸을 때', value: info.walk!),
                 _Fact(
                     label: '던전 스킬',
@@ -547,7 +547,7 @@ class _PetCodex extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // 묶음 70 #293: 한 번이라도 가졌던 펫만 · 등급 갈래마다 · 「발견 ○종」
+              // 한 번이라도 가졌던 펫만 · 등급 갈래마다 · 「발견 ○종」
               Text('펫 도감 · 발견 ${seen.length}종', key: const Key('petCodexFound'), style: AppText.title(19)),
               for (final g in PetGrade.values)
                 if ([for (final s in PetSpecies.values) if (seen.contains(s) && PetRules.info(s).grade == g) s] case final list when list.isNotEmpty) ...[
@@ -614,7 +614,7 @@ class _PetCodex extends StatelessWidget {
 }
 
 
-/// 묶음 70 #293: 처음 발견한 칸의 반짝임 (한 번 보면 사라짐)
+/// 처음 발견한 칸의 반짝임 (한 번 보면 사라짐)
 class _Sparkle extends StatefulWidget {
   const _Sparkle({super.key});
 

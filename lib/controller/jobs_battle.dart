@@ -16,7 +16,7 @@ extension JobBattleOps on AppController {
     if (_jobs.loadout.isEmpty) return ok.take(2).toList();
     final set = ok.toSet();
     if (fourSlots) {
-      // 묶음 85 #420: 칸 자리를 지킴 (빈 칸 '') · 강타 · 방어 태세도 넣을 수 있음
+      // 칸 자리를 지킴 (빈 칸 '') · 강타 · 방어 태세도 넣을 수 있음
       set.addAll(const [baseBash, baseStance]);
       return [for (var i = 0; i < 2; i++) i < _jobs.loadout.length && set.contains(_jobs.loadout[i]) ? _jobs.loadout[i] : ''];
     }
@@ -26,7 +26,7 @@ extension JobBattleOps on AppController {
     ].take(2).toList();
   }
 
-  // ───────────── 묶음 85 #420: 각성 뒤 칸 4개 (칸 1 · 2 + 강타 · 방어 태세 자리였던 칸 3 · 4) + 펫
+  // ───────────── 각성 뒤 칸 4개 (칸 1 · 2 + 강타 · 방어 태세 자리였던 칸 3 · 4) + 펫
 
   static const String baseBash = 'base:bash';
   static const String baseStance = 'base:stance';
@@ -71,10 +71,10 @@ extension JobBattleOps on AppController {
               (s, skillCost(s), skillPower(s) * jobStatRatio(s)),
       ];
 
-  /// 묶음 76 #341: 이 스킬 직업의 주 스탯 바탕 / 힘 바탕 (장비 · 버프 스탯 더한 값).
+  /// 이 스킬 직업의 주 스탯 바탕 / 힘 바탕 (장비 · 버프 스탯 더한 값).
   /// 보조 직업 스킬은 보조 직업의 주 스탯 — 스킬이 속한 직업으로 정해진다
   double jobStatRatio(JobSkill s) => JobRules.statRatio(
-      // 묶음 77 #341: 숨은 이명 전용 스킬은 주 직업의 주 스탯
+      // 숨은 이명 전용 스킬은 주 직업의 주 스탯
       JobRules.mainStat(
           (activePair?.skill == s || JobRules.isCommon(s)) && mainJob != null ? mainJob! : JobRules.jobOf(s)),
       level: player.level.level,
@@ -96,7 +96,7 @@ extension JobBattleOps on AppController {
   /// 스킬 페이지에서 칸 [i] 에 [entry] 를 끼운다 (null 이면 비움)
   Future<void> setLoadout(int i, String? entry) async {
     if (fourSlots) {
-      // 묶음 85 #420: 칸 4개 — 같은 스킬은 두 칸에 못 넣음 (이미 있으면 서로 바꿈)
+      // 칸 4개 — 같은 스킬은 두 칸에 못 넣음 (이미 있으면 서로 바꿈)
       final all = [...battleSlots];
       if (entry != null) {
         final other = all.indexOf(entry);
@@ -135,7 +135,7 @@ extension JobBattleOps on AppController {
     await _saveJobs(_jobs.copyWith(loadout: cur));
   }
 
-  // ───────────── 스킬 페이지 열기 (#198) · 숙련 스킬 (#197)
+  // ───────────── 스킬 페이지 열기 · 숙련 스킬
 
   /// 스킬 페이지가 열렸는지 (첫 「숙련된」 또는 Lv.15 각성 중 먼저)
   bool get skillPageOpen => _jobs.pageOpen;
@@ -204,7 +204,7 @@ extension JobBattleOps on AppController {
     }
   }
 
-  /// 묶음 31 처음 열 때: 이미 각성한 계정은 쓰던 스킬을 Lv.1로 그대로(포인트 없이) +
+  /// 처음 열 때: 이미 각성한 계정은 쓰던 스킬을 Lv.1로 그대로(포인트 없이) +
   /// 각 직업 ①. 빠지는 스킬을 써 둔 게 있으면 MP를 돌려준다
   Future<void> _migrateSkills31() async {
     if (_jobs.v31) return;
@@ -241,7 +241,7 @@ extension JobBattleOps on AppController {
     await _checkSkillPage(quiet: true);
   }
 
-  /// 묶음 30 에서 직업마다 쓰던 스킬 이름
+  /// 에서 직업마다 쓰던 스킬 이름
   String? _oldFirstSkill(JobId j) => const {
         JobId.blacksmith: 'focusForge',
         JobId.herbalist: 'bountyTouch',
@@ -270,7 +270,7 @@ extension JobBattleOps on AppController {
 
   /// 먼 눈: 이 몬스터를 지도에 눈에 띄게 (희귀·전설 수식어)
   bool spotsSpecial(FieldSpawn s) =>
-      // 묶음 57 마력 감지: 속성을 띤 몬스터
+      // 마력 감지: 속성을 띤 몬스터
       skillTimedOn(JobSkill.manaSense) && Monsters.info(s.monster).element != null;
 
   /// 전투 피해 배율 (무기 장인·마수 기사·밤의 산책자)
@@ -279,7 +279,7 @@ extension JobBattleOps on AppController {
     var p = 1.0;
     final weapon = _armory.wornIn(EquipSlot.weapon);
     if (weapon != null) {
-      // 묶음 31: 무기 장인 → 강화한 무기일수록 더 셈
+      // 무기 장인 → 강화한 무기일수록 더 셈
       p *= 1 +
           JobRules.weaponsmithPerLevel *
               weapon.enhance *
@@ -296,19 +296,19 @@ extension JobBattleOps on AppController {
 
   /// 전투에 직업 효과를 붙인다 (전사·잿빛 사냥꾼·치유사)
   Battle _withJob(Battle b) {
-    // 묶음 45 #232: 세라의 방패 문장 → 보스 큰 공격 막기가 조금 쉬워짐
+    // 세라의 방패 문장 → 보스 큰 공격 막기가 조금 쉬워짐
     if (hasRelic(Npc.sera)) b.guardEase = NpcSmallRules.crestGuard;
-    // 묶음 86 #425: 공용 스킬 단계 · 튼튼한 몸 (최대 HP)
+    // 공용 스킬 단계 · 튼튼한 몸 (최대 HP)
     for (final c in commonSkills) {
       b.commonLevels[c] = skillLevel(c);
     }
-    // 묶음 97 #488: 마음 다잡기 — 싸움을 시작할 때 MP 조금
+    // 마음 다잡기 — 싸움을 시작할 때 MP 조금
     final calm = commonLevel(JobSkill.bookCalmMind);
     if (calm > 0 && mp < mpMax) {
       _vitals = _vitals.copyWith(mp: math.min(mpMax, mp + math.max(1, (mpMax * JobRules.calmMindMp(calm)).round())));
       unawaited(_saveVitals());
     }
-    // 묶음 31 #198: 전투 칸에 낀 숙련 스킬 (스킬 페이지가 열린 뒤)
+    // 전투 칸에 낀 숙련 스킬 (스킬 페이지가 열린 뒤)
     if (_jobs.pageOpen) {
       for (final e in fourSlots ? battleSlots : battleLoadout) {
         if (e.startsWith('mastery:')) {
@@ -317,9 +317,9 @@ extension JobBattleOps on AppController {
         }
       }
     }
-    // 묶음 57 #244: 이그니스(드래곤)와 함께면 시작할 때 불 한 번
+    // 이그니스(드래곤)와 함께면 시작할 때 불 한 번
     if (_heroWith(PetSpecies.dragon)) b.openingFire = PetRules.dragonOpening;
-    // 묶음 58: 3막 이름 있는 장비 (숨김) — 모모의 화관 · 아르벨의 단검 · 루시의 빛꽃 · 왕의 망토
+    // 3막 이름 있는 장비 (숨김) — 모모의 화관 · 아르벨의 단검 · 루시의 빛꽃 · 왕의 망토
     bool worn(EquipBase x) => _armory.items.any((i) => i.base == x && _armory.isWorn(i));
     if (worn(EquipBase.uniqMomoWreath)) {
       b.regenChance = RegionRules.momoWreathRegen;
@@ -328,11 +328,11 @@ extension JobBattleOps on AppController {
     if (worn(EquipBase.uniqArbelDagger)) b.boundBoost = RegionRules.arbelBound;
     if (worn(EquipBase.uniqLucyFlower)) b.allyRegenChance = RegionRules.lucyFlowerAllyRegen;
     if (worn(EquipBase.uniqKingCloak)) b.potionShare = RegionRules.kingCloakPotion;
-    // 묶음 59 「등불 수호단」 6개: 가끔 등불 빛 (숨김)
+    // 「등불 수호단」 6개: 가끔 등불 빛 (숨김)
     b.lanternBurst = gear.sets.lanternBurst;
     b.lanternBurstMult = GuildRules.set6BurstMult;
     if (!_jobs.awakened) return b;
-    // 묶음 82 #392: 자동 마시기 MP 기준 (직업 MP는 앱이 가짐)
+    // 자동 마시기 MP 기준 (직업 MP는 앱이 가짐)
     b
       ..autoMp = _alc.autoMp
       ..jobMpMax = jobMpMax
@@ -349,7 +349,7 @@ extension JobBattleOps on AppController {
     return b;
   }
 
-  /// 묶음 57 #249: 새 전투 직업 고유 기술 · 보조 각인 · 특별 짝 · 잘 맞는 무기 (숨은 규칙)
+  /// 새 전투 직업 고유 기술 · 보조 각인 · 특별 짝 · 잘 맞는 무기 (숨은 규칙)
   void _withJob57(Battle b) {
     final w = jobTrait(JobId.warrior);
     if (w > 0) {
@@ -426,7 +426,7 @@ extension JobBattleOps on AppController {
   Future<int> _jobBuyRefund(int price, {bool potion = false}) async {
     if (!_jobs.awakened || price <= 0) return 0;
     var cut = 0.0;
-    // 묶음 87 #435: 공용 「흥정」은 값 자체를 깎아 보여 줌 (shopPrice) — 여기서는 안 셈
+    // 공용 「흥정」은 값 자체를 깎아 보여 줌 (shopPrice) — 여기서는 안 셈
     if (potion) {
       cut += JobRules.potionWholesale * pairTrait('potionMerchant');
     }

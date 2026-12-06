@@ -14,15 +14,15 @@ int sellPrice(BagEntry e) => switch (e) {
       MaterialEntry(:final id) => BagRules.materialPrice(id),
       ItemEntry(:final item) => BagRules.itemPrice(item),
       EquipEntry(:final item) => BagRules.equipPrice(item),
-      // 묶음 80 #365: 알은 등급 값 (일반 80 · 희귀 250 · 영웅 700 · 전설 2,000)
+      // 알은 등급 값 (일반 80 · 희귀 250 · 영웅 700 · 전설 2,000)
       EggEntry(:final egg) => egg.grade.price,
-      // 묶음 97 #494: 공방 물약 (넣은 재료 값보다 조금 더)
+      // 공방 물약 (넣은 재료 값보다 조금 더)
       PotionEntry(:final key) => PotionPriceRules.sellKey(key),
       PouchEntry() || KeepsakeEntry() => 0,
     };
 
 /// 팔기 탭 묶음
-/// 묶음 80 #365: 「알」 묶음은 팔 수 있는 알이 있을 때만
+/// 「알」 묶음은 팔 수 있는 알이 있을 때만
 enum SellGroup { material, item, equip, egg }
 
 extension SellGroupLabel on SellGroup {
@@ -44,7 +44,7 @@ class _Row {
   final bool worn;
 }
 
-/// 잡화상 「팔기」 탭 (11-11 #48 · 묶음 41 #227): 맨 위 마석 팔기, 그 아래
+/// 잡화상 「팔기」 탭: 맨 위 마석 팔기, 그 아래
 /// 재료·물건·장비 목록에서 여러 개를 골라 한꺼번에 판다. 입은 장비는 팔 수 없다.
 class ShopSellTab extends StatefulWidget {
   const ShopSellTab({super.key, required this.controller, this.group});
@@ -77,12 +77,12 @@ class _ShopSellTabState extends State<ShopSellTab> {
             for (final i in TownRules.bagItems)
               if (c.bagCount(i) > 0)
                 _Row('i:${i.name}', ItemEntry(i, c.bagCount(i)), c.bagCount(i)),
-            // 묶음 97 #494: 공방에서 만든 물약도 팔 수 있음 (수상한 물약은 빼고)
+            // 공방에서 만든 물약도 팔 수 있음 (수상한 물약은 빼고)
             for (final e in c.alchemy.potions.entries)
               if (e.value > 0 && PotionPriceRules.sellKey(e.key) > 0)
                 _Row('p:${e.key}', PotionEntry(e.key, e.value), e.value),
           ],
-        // 묶음 75 #327 · 80 #365: 알은 따로 (품는 중인 알은 안 나옴, 정령이 떠난 뒤)
+        // 80 알은 따로 (품는 중인 알은 안 나옴, 정령이 떠난 뒤)
         SellGroup.egg => [
             if (c.farewellDone)
               for (final e in c.pets.eggs)
@@ -198,7 +198,7 @@ class _ShopSellTabState extends State<ShopSellTab> {
     if (picks.isEmpty) return;
     final kinds = picks.length;
     final total = picks.fold<int>(0, (s, p) => s + p.$2 * sellPrice(p.$1.entry));
-    // 묶음 75 #327: 알은 한 번 더 — 판 알은 되찾을 수 없음
+    // 알은 한 번 더 — 판 알은 되찾을 수 없음
     final eggs = picks.where((p) => p.$1.entry is EggEntry).length;
     if (eggs > 0) {
       final ok = await showDialog<bool>(
@@ -370,12 +370,12 @@ class _ShopSellTabState extends State<ShopSellTab> {
                           textAlign: TextAlign.center,
                           style: TextStyle(color: AppColors.textMuted)),
                     ),
-                  // 묶음 94 #472: 팔 수 있는 것 먼저, 입는 중(못 파는 것)은 맨 뒤 줄 제목 아래
+                  // 팔 수 있는 것 먼저, 입는 중(못 파는 것)은 맨 뒤 줄 제목 아래
                   ...() {
                     final can = [for (final r in rows) if (!r.worn) r];
                     final worn = [for (final r in rows) if (r.worn) r];
                     Widget grid(Key key, List<_Row> list) => GridView.count(
-                          // 묶음 75 #319: 4칸 격자 (SE도 4칸)
+                          // 4칸 격자 (SE도 4칸)
                           key: key,
                           crossAxisCount: 4,
                           shrinkWrap: true,
@@ -459,7 +459,7 @@ class _ShopSellTabState extends State<ShopSellTab> {
   }
 }
 
-/// 팔기 칸 하나 (묶음 75 #319): BagSlot 그림(개수는 그림 위 숫자) + 이름 한 줄 + 「금화 5」.
+/// 팔기 칸 하나: BagSlot 그림(개수는 그림 위 숫자) + 이름 한 줄 + 「금화 5」.
 /// 고르면 금테 · 옅은 금빛 · 오른쪽 위 ✓, 일부만 고르면 「2/4」. 입는 중 장비는 흐리게 + 자물쇠
 class _SellLine extends StatelessWidget {
   const _SellLine({

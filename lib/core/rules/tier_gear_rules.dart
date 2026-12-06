@@ -1,11 +1,11 @@
 import 'equipment_rules.dart';
 import 'materials.dart';
 
-/// 묶음 99 #512: 누구나 만드는 일반 장비 단계 (광석과 맞춰 4단계)
+/// 누구나 만드는 일반 장비 단계 (광석과 맞춰 4단계)
 enum GearTier { iron, silver, darkIron, mithril }
 
 extension GearTierInfo on GearTier {
-  /// 열리는 막 (그 막 이야기가 열린 뒤, #495)
+  /// 열리는 막 (그 막 이야기가 열린 뒤)
   int get act => index + 1;
 
   String get label => switch (this) {

@@ -1,6 +1,6 @@
 part of '../monsters.dart';
 
-/// 몬스터 표 뒤쪽 (묶음 79: monsters.dart 에서 옮김, 순서 그대로)
+/// 몬스터 표 뒤쪽 (monsters.dart 에서 옮김, 순서 그대로)
 const List<MonsterInfo> _monsterTable2 = [
   MonsterInfo(
     id: MonsterId.vampireBat,
@@ -167,7 +167,7 @@ const List<MonsterInfo> _monsterTable2 = [
     isBoss: true, hp: 1.2,
     retired: true,
   ),
-  // 묶음 59 #246: 길드 레이드 보스 4 (그림이 오기 전엔 비슷한 그림)
+  // 길드 레이드 보스 4 (그림이 오기 전엔 비슷한 그림)
   MonsterInfo(
     id: MonsterId.raidGiant,
     element: Element.light,
@@ -472,7 +472,7 @@ const List<MonsterInfo> _monsterTable2 = [
     isBoss: true,
     retired: true,
   ),
-  // 묶음 43 #228: 훈련장 (지도·도감 밖)
+  // 훈련장 (지도·도감 밖)
   MonsterInfo(
     id: MonsterId.dummy,
     name: '허수아비',
@@ -533,7 +533,7 @@ const List<MonsterInfo> _monsterTable2 = [
     huntLine: '',
     retired: true,
   ),
-  // 묶음 69 #281: Lv.50부터 지도 몬스터 (도감 「더 강한 필드 몬스터」 칸)
+  // Lv.50부터 지도 몬스터 (도감 「더 강한 필드 몬스터」 칸)
   MonsterInfo(
     id: MonsterId.doppelganger,
     element: Element.dark,

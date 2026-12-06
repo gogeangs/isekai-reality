@@ -25,7 +25,7 @@ class SkyIsland {
   IsleInfo get info => HighlandRules.info(isle);
 }
 
-/// 묶음 83: 구름 한 칸을 걷었을 때
+/// 구름 한 칸을 걷었을 때
 class SkyStep {
   const SkyStep({required this.cell, required this.kind, this.mats = const {}, this.hint = 0});
 
@@ -37,7 +37,7 @@ class SkyStep {
   final int hint;
 }
 
-/// 묶음 83: 이번 오르기 결과 (「○층까지 올랐어요 · 하늘 결정 ○ · 하늘 돌 ○ · 유물 조각 ○」)
+/// 이번 오르기 결과 (「○층까지 올랐어요 · 하늘 결정 ○ · 하늘 돌 ○ · 유물 조각 ○」)
 class SkyClimbSummary {
   const SkyClimbSummary({required this.floor, this.crystals = 0, this.stones = 0, this.shards = 0});
 
@@ -62,7 +62,7 @@ class SkyResult {
     this.climb,
   });
 
-  /// 묶음 83: 수호자 전 오르기에서 얻은 것 (결과 창 합계)
+  /// 수호자 전 오르기에서 얻은 것 (결과 창 합계)
   final SkyClimbSummary? climb;
 
   final bool won;
@@ -76,7 +76,7 @@ class SkyResult {
   final List<TitleId> titles;
 }
 
-/// 하이랜드 (묶음 50 #146): 하루 두 번 하늘에 떠오르는 섬 · 하늘 깃털 · 구름 걷기(묶음 83) · 수호자 다섯 · 비문
+/// 하이랜드: 하루 두 번 하늘에 떠오르는 섬 · 하늘 깃털 · 구름 걷기 · 수호자 다섯 · 비문
 extension HighlandOps on AppController {
   HighlandState get highland => _highland;
 
@@ -165,7 +165,7 @@ extension HighlandOps on AppController {
   bool get atSkyIsland =>
       (skyDistance ?? double.infinity) <= HighlandRules.enterM;
 
-  /// 묶음 81 #375: 걸어서 닿았거나 펫이 섬 아래에서 기다림
+  /// 걸어서 닿았거나 펫이 섬 아래에서 기다림
   bool get skyReachable => atSkyIsland || tripWaiting('sky');
 
   /// 남은 시간 (분, 올림)
@@ -177,7 +177,7 @@ extension HighlandOps on AppController {
 
   int get skyFeathers => player.materialCount(MaterialId.skyFeather);
 
-  // ───────────── 첫 만남 (처음 하늘에 섬이 뜰 때 한 번, #124: 예전 Lv.17 이상도 같다)
+  // ───────────── 첫 만남 (처음 하늘에 섬이 뜰 때 한 번,: 예전 Lv.17 이상도 같다)
 
   bool get highlandScenePending =>
       highlandOpen &&
@@ -233,7 +233,7 @@ extension HighlandOps on AppController {
     mats[MaterialId.skyFeather] = (mats[MaterialId.skyFeather] ?? 0) + 1;
   }
 
-  // ───────────── 오르기 (묶음 83 #389: 쿼터뷰 구름 걷기)
+  // ───────────── 오르기 (쿼터뷰 구름 걷기)
 
   /// 섬에 오를 수 있는지 (걸어서 닿았거나 펫이 기다림 · 깃털 하나 · 이미 오르는 중이면 이어서)
   bool get canClimb {
@@ -309,7 +309,7 @@ extension HighlandOps on AppController {
     return HighlandRules.firstClimbLine;
   }
 
-  /// 처음 오를 때 안내: 첫 카드를 보여 줄 때 본 것으로 저장 (#383)
+  /// 처음 오를 때 안내: 첫 카드를 보여 줄 때 본 것으로 저장
   bool get skyGuideSeen => _highland.guideSeen;
   Future<void> markSkyGuide() async {
     if (_highland.guideSeen) return;
@@ -394,7 +394,7 @@ extension HighlandOps on AppController {
     return !canWakeGuardian;
   }
 
-  // ───────────── 묶음 91 #458: 바람이 다했을 때 이어하기 (깃털 · 광고)
+  // ───────────── 바람이 다했을 때 이어하기 (깃털 · 광고)
 
   /// 섬이 한 번 뜰 때(아침 · 저녁 각각) 광고로 이어할 수 있는 횟수
   static const int skyContinueAds = 3;
@@ -478,7 +478,7 @@ extension HighlandOps on AppController {
     final s = skyIsland;
     final c = skyClimb;
     if (s == null || c?.soldier == null || hp <= 0) return null;
-    // 묶음 97 #492: 하이랜드 섬 (속성)
+    // 하이랜드 섬 (속성)
     return _withEdge(AlchemyRules.edgeHighland, _ashBattle([HighlandRules.soldierFoe(s.isle, player.level.level)]));
   }
 
@@ -507,14 +507,14 @@ extension HighlandOps on AppController {
           counters: DailyRecord.addCounts(today.counters, {'skySoldier': 1}),
         ));
         final mats = {MaterialId.skyStone: n};
-        // 묶음 97 #488: 하이랜드 돌 병사 → 바람 타기 조각 가끔
+        // 하이랜드 돌 병사 → 바람 타기 조각 가끔
         _addDrop(mats, MaterialId.shardWindRide, BookDropRules.soldierWind);
         if (c != null) {
           _highland = _highland.copyWith(
               climb: () => c.copyWith(soldier: () => null, stones: c.stones + n));
           await _saveHighland();
         }
-        // 묶음 95 #479: 보통 칸 돌 병사 → 넘친 것은 결과 창 팔기 / 버리기
+        // 보통 칸 돌 병사 → 넘친 것은 결과 창 팔기 / 버리기
         await _battleLoot(() => _grant(0, 0, mats));
         _notify();
         return SkyResult(won: true, isle: skyIsland?.isle, mats: mats);
@@ -603,13 +603,13 @@ extension HighlandOps on AppController {
         final mats = {
           MaterialId.skyStone: stones,
           if (crystals > 0) i.crystal: crystals,
-          // 묶음 92 #459: 수호자는 진화의 돌 1개
+          // 수호자는 진화의 돌 1개
           MaterialId.evoStone: 1,
         };
-        // 묶음 94 #474: 그 섬 속성 보석 2개
+        // 그 섬 속성 보석 2개
         final g = Materials.elementGem(PetEvoRules.guardianGemElement(isle));
         mats[g] = (mats[g] ?? 0) + PetEvoRules.guardianGems;
-        // 묶음 97 #488: 수호자 (보스) → 바람 타기 · 유성 베기 조각
+        // 수호자 (보스) → 바람 타기 · 유성 베기 조각
         _addDrop(mats, MaterialId.shardWindRide, BookDropRules.guardianWind);
         _bossBookDrops(mats);
         final beaten = first ? [..._highland.beaten, isle.index] : _highland.beaten;

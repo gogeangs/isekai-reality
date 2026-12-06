@@ -6,7 +6,7 @@ import 'monsters.dart';
 import 'rule_constants.dart';
 import 'town_rules.dart';
 
-/// 묶음 77 #351: 칭호 등급 (연출 세기) — 보통 · 희귀 · 전설
+/// 칭호 등급 (연출 세기) — 보통 · 희귀 · 전설
 enum TitleGrade { common, rare, legend }
 
 enum TitleId {
@@ -22,7 +22,7 @@ enum TitleId {
   gateKeeper,
   lakeFriend,
   townLight,
-  // 속성 칭호 (11-11 #63): 그 속성 점수가 높으면. 얻기 전에는 보이지 않는다
+  // 속성 칭호: 그 속성 점수가 높으면. 얻기 전에는 보이지 않는다
   elFire,
   elWater,
   elWind,
@@ -33,16 +33,16 @@ enum TitleId {
   elThunder,
   elMetal,
   elPoison,
-  // 보스 칭호 (11-11 #75): 처음 잡으면. 얻기 전에는 보이지 않는다
+  // 보스 칭호: 처음 잡으면. 얻기 전에는 보이지 않는다
   bossWarden,
   bossFireKing,
   bossFrostWolf,
   bossTreant,
   bossBatQueen,
   bossGriffin,
-  // 11-11 #83: 고대 유물을 다섯 번 캐면 (얻기 전엔 숨김)
+  // 고대 유물을 다섯 번 캐면 (얻기 전엔 숨김)
   relicHunter,
-  // 숨은 숙련도 (묶음 27 #176): 큰 숙련도 숙련된 · 장인
+  // 숨은 숙련도: 큰 숙련도 숙련된 · 장인
   smithAdept,
   smithMaster,
   harvestAdept,
@@ -57,14 +57,14 @@ enum TitleId {
   spiritMaster,
   tradeAdept,
   tradeMaster,
-  // 묶음 34 2막: 분신 다섯 · 본체를 처음 쓰러뜨리면 (얻기 전엔 숨김)
+  // 2막: 분신 다섯 · 본체를 처음 쓰러뜨리면 (얻기 전엔 숨김)
   ashRage,
   ashSorrow,
   ashGreed,
   ashFear,
   ashLonely,
   bridgeMaker,
-  // 묶음 42 #226: 마을 사람 4번째 부탁을 끝내면 (얻기 전엔 숨김)
+  // 마을 사람 4번째 부탁을 끝내면 (얻기 전엔 숨김)
   npcMarta,
   npcMina,
   npcDorgun,
@@ -72,22 +72,22 @@ enum TitleId {
   npcHart,
   npcSera,
   npcLumi,
-  // 묶음 43 #228: 가렌 마지막 부탁 · 시련 15판 (얻기 전엔 숨김)
+  // 가렌 마지막 부탁 · 시련 15판 (얻기 전엔 숨김)
   npcGaren,
   trialEndurer,
-  // 묶음 48 #230: 포포 마지막 부탁 (그림 title_forestKeeper)
+  // 포포 마지막 부탁 (그림 title_forestKeeper)
   forestKeeper,
-  // 묶음 50 #146 하이랜드: 처음 섬에 오름 · 수호자 다섯 · 비문 다섯 (얻기 전엔 숨김)
+  // 하이랜드: 처음 섬에 오름 · 수호자 다섯 · 비문 다섯 (얻기 전엔 숨김)
   skyWalker,
   guardianTrust,
   kingdomWitness,
-  // 묶음 51: 리안 · 바르칸 마지막 부탁 (얻기 전엔 숨김)
+  // 리안 · 바르칸 마지막 부탁 (얻기 전엔 숨김)
   walkTogether,
   merchantFriend,
-  // 묶음 53 #243: 3막 지역 1 등불 · 숨은 보스 (얻기 전엔 숨김)
+  // 3막 지역 1 등불 · 숨은 보스 (얻기 전엔 숨김)
   baldrinLamp,
   windMemory,
-  // 묶음 57 #243: 3막 지역 2~5 등불 · 숨은 장소 · 3막 끝 (얻기 전엔 숨김)
+  // 3막 지역 2~5 등불 · 숨은 장소 · 3막 끝 (얻기 전엔 숨김)
   seleniaLamp,
   stardustFinder,
   elowinLamp,
@@ -97,35 +97,34 @@ enum TitleId {
   aurelLamp,
   phoenixHonor,
   fiveLamps,
-  // 묶음 59 #246: 4막 길드 (얻기 전엔 숨김)
+  // 4막 길드 (얻기 전엔 숨김)
   raidGiant,
   raidDragon,
   raidLich,
   raidTortoise,
   lanternOath,
   guildLegend,
-  // 묶음 60 #247: 5막 에르바르드
+  // 5막 에르바르드
   erbardCrown,
   pioneer,
-  // 묶음 102 #531: 에르바르드 연대기 1~3편
+  // 에르바르드 연대기 1~3편
   chronBell,
   chronLedger,
   chronForge,
-  // 묶음 69 #281: 바실리스크 첫 사냥
+  // 바실리스크 첫 사냥
   basiliskSlayer,
-  // 묶음 70 #291·#292: 친구 초대 3명 · 「세계」 첫 인사
+  // 친구 초대 3명 · 「세계」 첫 인사
   wayfarers,
   firstHello,
-  // 묶음 57 #249: 숨은 특별 짝 10 (그림 title_pair_<짝>)
+  // 숨은 특별 짝 10 (그림 title_pair_<짝>)
   pairWeaponsmith,
   pairRunesmith,
   pairPotionMerchant,
   pairBeastKnight,
   pairPaladin,
   pairNightThief,
-  // 묶음 77 #346
   pairSpellblade,
-  // 묶음 65 #251: 공성전 선봉장 (그 공성전부터 다음 공성전 끝까지)
+  // 공성전 선봉장 (그 공성전부터 다음 공성전 끝까지)
   vanguard,
 }
 
@@ -153,7 +152,7 @@ const _el9 = '독초를 닮은 자';
 class TitleRules {
   TitleRules._();
 
-  /// 얻은 이유 한 줄 (칭호 축하 연출, 11-11 #85)
+  /// 얻은 이유 한 줄 (칭호 축하 연출)
   static String earnedLine(TitleId t) {
     final i = elementTitles.indexOf(t);
     if (i >= 0) {
@@ -265,7 +264,7 @@ class TitleRules {
     ...pairTitles,
   };
 
-  /// 묶음 57: 특별 짝 칭호 (counters 'stitle:<이름>' 으로 얻음, 얻기 전엔 숨김)
+  /// 특별 짝 칭호 (counters 'stitle:<이름>' 으로 얻음, 얻기 전엔 숨김)
   static const List<TitleId> pairTitles = [
     TitleId.pairWeaponsmith,
     TitleId.pairRunesmith,
@@ -276,7 +275,7 @@ class TitleRules {
     TitleId.pairSpellblade,
   ];
 
-  /// 묶음 77 #351: 칭호 등급 (한 곳에서)
+  /// 칭호 등급 (한 곳에서)
   /// 전설: 막 끝 · 숨은 칭호 · 전설의 길드 / 희귀: 숙련 장인 · 보스 · 마을 사람 마지막 부탁 · 숨은 이명 / 나머지 보통
   static const Set<TitleId> legendTitles = {
     TitleId.bridgeMaker, TitleId.fiveLamps, TitleId.guildLegend, TitleId.pioneer, TitleId.erbardCrown,
@@ -315,7 +314,7 @@ class TitleRules {
     return 'title_${t.name}';
   }
 
-  /// 하이랜드 칭호 (묶음 50 #146). 기록 counters 'stitle:<이름>' 으로 얻는다
+  /// 하이랜드 칭호 . 기록 counters 'stitle:<이름>' 으로 얻는다
   static const List<TitleId> skyTitles = [
     TitleId.skyWalker,
     TitleId.guardianTrust,
@@ -352,7 +351,7 @@ class TitleRules {
   /// 선봉장 기록 ('vanguard@<공성전 번호>')
   static const String vanguardPrefix = 'vanguard@';
 
-  /// 마을 사람 칭호 (묶음 42 #226). 기록 counters 'ntitle:<이름>' 으로 얻는다
+  /// 마을 사람 칭호 . 기록 counters 'ntitle:<이름>' 으로 얻는다
   static const List<TitleId> npcTitles = [
     TitleId.npcMarta,
     TitleId.npcMina,
@@ -369,10 +368,10 @@ class TitleRules {
 
   static String npcCounter(TitleId t) => 'ntitle:${t.name}';
 
-  /// 묶음 43: 시련 15판 칭호 기록 칸
+  /// 시련 15판 칭호 기록 칸
   static const String trialCounter = 'trial15';
 
-  /// 2막 칭호 (묶음 34)와 그 몬스터: 처음 쓰러뜨리면
+  /// 2막 칭호 와 그 몬스터: 처음 쓰러뜨리면
   static const Map<TitleId, MonsterId> ashTitleMonsters = {
     TitleId.ashRage: MonsterId.ashRage,
     TitleId.ashSorrow: MonsterId.ashSorrow,
@@ -390,7 +389,7 @@ class TitleRules {
     TitleId.bridgeMaker,
   ];
 
-  /// 숨은 숙련도 칭호 (묶음 27 #176). 기록 counters 'mtitle:<이름>' 으로 얻는다
+  /// 숨은 숙련도 칭호 . 기록 counters 'mtitle:<이름>' 으로 얻는다
   static const List<TitleId> masteryTitles = [
     TitleId.smithAdept,
     TitleId.smithMaster,
@@ -607,7 +606,7 @@ class TitleRules {
     // 11-11: 속성 슬라임은 빼고 7종 (무속성 슬라임 포함)
     final active = {
       for (final m in Monsters.all)
-        // 11-11 #75 요일 보스는 빼고 (미궁 문지기는 그대로)
+        // 요일 보스는 빼고 (미궁 문지기는 그대로)
         if (!m.slimeKind && (!m.isBoss || m.id == MonsterId.labyrinthWarden))
           m.id.name,
     };
@@ -641,23 +640,23 @@ class TitleRules {
     if (lakeDays >= RuleConstants.lakeFriendVisits) {
       result.add(TitleId.lakeFriend);
     }
-    // 속성 칭호 (11-11 #63)
+    // 속성 칭호
     ElementRules.scoresFrom(history).forEach((e, v) {
       if (v >= ElementRules.titleScore) {
         result.add(elementTitles[Element.values.indexOf(e)]);
       }
     });
-    // 보스 칭호 (11-11 #75): 그 보스를 처음 잡으면
+    // 보스 칭호: 그 보스를 처음 잡으면
     bossTitleMonsters.forEach((t, m) {
       if (species.contains(m.name)) result.add(t);
     });
-    // 묶음 34 2막: 분신·본체를 처음 쓰러뜨리면
+    // 2막: 분신·본체를 처음 쓰러뜨리면
     ashTitleMonsters.forEach((t, m) {
       if (species.contains(m.name)) result.add(t);
     });
     final relics = history.fold<int>(0, (s, d) => s + (d.counters['relicDug'] ?? 0));
     if (relics >= 5) result.add(TitleId.relicHunter);
-    // 숨은 숙련도 칭호 (묶음 27 #176)
+    // 숨은 숙련도 칭호
     for (final t in masteryTitles) {
       final k = masteryCounter(t);
       if (history.any((d) => (d.counters[k] ?? 0) > 0)) result.add(t);
@@ -666,12 +665,12 @@ class TitleRules {
       final k = npcCounter(t);
       if (history.any((d) => (d.counters[k] ?? 0) > 0)) result.add(t);
     }
-    // 묶음 50 #146: 하이랜드
+    // 하이랜드
     for (final t in [...skyTitles, ...pairTitles]) {
       final k = skyCounter(t);
       if (history.any((d) => (d.counters[k] ?? 0) > 0)) result.add(t);
     }
-    // 묶음 65 #251: 선봉장 — 그 공성전부터 다음 공성전 끝까지만
+    // 선봉장 — 그 공성전부터 다음 공성전 끝까지만
     final last = history.isEmpty ? null : history.last.date;
     if (last != null) {
       for (final d in history) {
@@ -682,7 +681,7 @@ class TitleRules {
         }
       }
     }
-    // 묶음 43 #228: 시련에서 처음 15판을 넘기면
+    // 시련에서 처음 15판을 넘기면
     if (history.any((d) => (d.counters[trialCounter] ?? 0) > 0)) {
       result.add(TitleId.trialEndurer);
     }
@@ -708,6 +707,6 @@ class TitleRules {
   }
 }
 
-/// 묶음 75 #332: 「숨은 짝 「○○」을/를 찾았어요」 — 이름 끝 받침에 맞춰
+/// 「숨은 짝 「○○」을/를 찾았어요」 — 이름 끝 받침에 맞춰
 String _pairFound(String name) =>
     '숨은 이명 「$name」${josa(name, '을/를').substring(name.length)} 찾았어요';

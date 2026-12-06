@@ -22,14 +22,14 @@ class LevelUpDialog extends StatelessWidget {
   final int from;
   final int to;
 
-  /// 레벨 업으로 채우기 전 HP·MP (묶음 14 #102). 있으면 막대가 가득 차오른다.
+  /// 레벨 업으로 채우기 전 HP·MP . 있으면 막대가 가득 차오른다.
   final ({int hp, int maxHp, int mp, int mpMax})? healedFrom;
 
   /// 대표 칭호 (월계관 배지 리본에 쓴다)
   final String? title;
 
   /// 불씨 대사 36~39
-  /// 묶음 16 #140: Lv.11까지 레벨마다 이야기 단서 한 줄
+  /// Lv.11까지 레벨마다 이야기 단서 한 줄
   static const clues = {
     2: '방금 그 슬라임, 원래 이 동네엔 없던 아이야. 어딘가 문이 열린 것 같아.',
     3: '네가 걸을 때마다 잿빛 안개가 조금씩 걷혀. 우연은 아닐 거야.',
@@ -46,7 +46,7 @@ class LevelUpDialog extends StatelessWidget {
   String get _line {
     if (clues[to] case final c?) return c;
     if (from < 10 && to >= 10) return 'Lv.10이야! 이제 진짜 각성자다운걸?';
-    // #102: HP·기력이 가득 찼다는 대사
+    // HP·기력이 가득 찼다는 대사
     if (healedFrom != null) {
       const healed = [
         '레벨 업! 힘이 가득 차올랐어.',
@@ -65,7 +65,7 @@ class LevelUpDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 묶음 16 #127: 한 화면에 다 보이게. 장식은 작게, 확인 버튼은 아래 고정,
+    // 한 화면에 다 보이게. 장식은 작게, 확인 버튼은 아래 고정
     // 길어지면 가운데만 스크롤
     final maxH = MediaQuery.sizeOf(context).height * 0.88;
     return Dialog(
@@ -123,7 +123,7 @@ class LevelUpDialog extends StatelessWidget {
                                         fontSize: 14,
                                         fontWeight: FontWeight.w700)),
                               ]),
-                          // 묶음 31: Lv.15부터 스킬 포인트
+                          // Lv.15부터 스킬 포인트
                           if (JobRules.pointsFor(to) - JobRules.pointsFor(from)
                               case final sp when sp > 0) ...[
                             const SizedBox(height: 6),
@@ -134,7 +134,7 @@ class LevelUpDialog extends StatelessWidget {
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700)),
                           ],
-                          // 묶음 66 #270: 레벨마다 최대 기력 +2
+                          // 레벨마다 최대 기력 +2
                           const SizedBox(height: 6),
                           Text('최대 기력 +${VitalRules.levelMp(to) - VitalRules.levelMp(from)}',
                               key: const Key('levelUpMp'),
@@ -228,7 +228,7 @@ class LaurelRow extends StatelessWidget {
   }
 }
 
-/// HP·MP 막대가 가득 차오르는 짧은 연출 (#102)
+/// HP·MP 막대가 가득 차오르는 짧은 연출
 class _RefillBars extends StatelessWidget {
   const _RefillBars({required this.from});
 

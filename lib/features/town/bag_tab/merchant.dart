@@ -1,6 +1,6 @@
 part of '../bag_tab.dart';
 
-/// 전투 자동 마시기 설정 (11-11 #57, #93): 전투·설정·가방이 같은 창을 쓴다
+/// 전투 자동 마시기 설정: 전투·설정·가방이 같은 창을 쓴다
 Future<void> showAutoUseSheet(BuildContext context, AppController c) =>
     showAutoUseWindow(context,
         hp: c.alchemy.autoHp,
@@ -16,7 +16,7 @@ String gatherLine(({Map<MaterialId, int> mats, int gold, bool note}) r) => [
       if (r.note) '레시피 쪽지 +1',
     ].join(' · ');
 
-/// 떠돌이 상인 (11-11 #59, #84): 금테 공용 팝업. 상품마다 그림·이름·한 줄 설명·가격.
+/// 떠돌이 상인: 금테 공용 팝업. 상품마다 그림·이름·한 줄 설명·가격.
 /// 금화가 모자라면 「금화 N 부족」, 산 것은 「팔렸어요」. 상인이 떠나면 안내와 함께 닫힌다.
 Future<void> showMerchantSheet(BuildContext context, AppController c) =>
     showDialog<void>(

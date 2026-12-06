@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// 금색 게임 아이콘 (묶음 16 #120). 글자 기호(▶ ⚠ ✦ ✓ ● ○ ✚) 대신 쓴다.
+/// 금색 게임 아이콘 . 글자 기호(▶ ⚠ ✦ ✓ ● ○ ✚) 대신 쓴다.
 enum Glyph { play, fast, warn, sparkle, check, plus, dot, ring, ad, lock }
 
 class GameGlyph extends StatelessWidget {

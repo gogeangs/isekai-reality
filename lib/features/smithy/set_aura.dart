@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/rules/rules.dart' show BossGearRules, BossSet;
 
-/// 보스 장비 6부위를 다 입었을 때 각성자 둘레 세트 무늬·반짝임 (묶음 19 6-3, #82).
+/// 보스 장비 6부위를 다 입었을 때 각성자 둘레 세트 무늬·반짝임 (6-3).
 /// 전신 그림 대신, 세트마다 다른 무늬가 천천히 돈다.
 ///
 /// - 문지기: 돌 룬 네모가 둘레를 돈다
@@ -172,7 +172,7 @@ class _SetPainter extends CustomPainter {
                 ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 2.5));
         }
       case BossSet.sky:
-        // 돌아온 왕의 기사 (묶음 50): 등 뒤로 빛나는 날개 망토가 천천히 퍼덕인다
+        // 돌아온 왕의 기사: 등 뒤로 빛나는 날개 망토가 천천히 퍼덕인다
         final flap = math.sin(t * math.pi * 2 * 3) * 0.08;
         for (final side in const [-1.0, 1.0]) {
           for (var k = 0; k < 5; k++) {
@@ -210,7 +210,7 @@ class _SetPainter extends CustomPainter {
           _star(canvas, p, 2.5, color.withValues(alpha: 0.9 * math.sin(ph * math.pi)));
         }
       case BossSet.party:
-        // 동행 (묶음 56): 네 빛(보스 재료 색)이 둘레를 나란히 돈다
+        // 동행: 네 빛(보스 재료 색)이 둘레를 나란히 돈다
         const cols = [Color(0xFFD9B98A), Color(0xFF6FD3E8), Color(0xFFB58CFF), Color(0xFF7FA8FF)];
         for (var i = 0; i < 4; i++) {
           final a = (i / 4 + t * 0.6) * math.pi * 2;
@@ -220,7 +220,7 @@ class _SetPainter extends CustomPainter {
             ..maskFilter = const MaskFilter.blur(BlurStyle.solid, 3));
         }
       case BossSet.ash:
-        // 잿가루: 발밑에서 천천히 떠올라 흩어진다 (묶음 34 잿빛 왕의 유품)
+        // 잿가루: 발밑에서 천천히 떠올라 흩어진다 (잿빛 왕의 유품)
         for (var i = 0; i < _n + 2; i++) {
           final x0 = rnd.nextDouble();
           final phase = (t * 0.8 + rnd.nextDouble()) % 1;

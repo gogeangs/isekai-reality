@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 승객(차량 이동) 확인 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 승객(차량 이동) 확인 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension DriveOps on AppController {
 
   /// 차량 속도 감지 상태

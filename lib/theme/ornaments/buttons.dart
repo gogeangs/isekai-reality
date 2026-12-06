@@ -45,7 +45,7 @@ class GoldButton extends StatelessWidget {
       height: height,
       onPressed: onPressed,
       glow: enabled,
-      // 버튼 글자는 말줄임·줄바꿈 없이 다 보이게 (11-11 #87): 좁으면 글자만 줄인다
+      // 버튼 글자는 말줄임·줄바꿈 없이 다 보이게: 좁으면 글자만 줄인다
       child: FittedBox(
         fit: BoxFit.scaleDown,
         child: leading == null
@@ -60,7 +60,7 @@ class GoldButton extends StatelessWidget {
   }
 }
 
-/// 광고 보상 버튼 (묶음 16 #119): 금색 버튼과 같은 모양, 한 단계 작게
+/// 광고 보상 버튼: 금색 버튼과 같은 모양, 한 단계 작게
 class AdButton extends StatelessWidget {
   const AdButton(
       {super.key, required this.label, required this.onPressed, this.height = 46});

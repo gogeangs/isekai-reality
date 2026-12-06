@@ -7,7 +7,7 @@ import '../../core/models/drive_state.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 
-/// 차량 속도로 움직일 때 화면 전체를 가린다 (11-11 #61).
+/// 차량 속도로 움직일 때 화면 전체를 가린다 .
 /// 묻는 중: 「운전 중이 아닌 승객인가요?」, 운전 중·무응답: 「안전 운전하세요」.
 class DriveOverlay extends StatefulWidget {
   const DriveOverlay({super.key, required this.controller});

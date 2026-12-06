@@ -6,7 +6,7 @@ import 'stat_rules.dart';
 import 'element_rules.dart';
 import 'town_rules.dart';
 
-/// 물약 종류 (11-11 #57). 이름은 저장 키라 바꾸지 않는다.
+/// 물약 종류 . 이름은 저장 키라 바꾸지 않는다.
 enum PotionId {
   // 잡화상에도 있는 물약 (공방에서 만들면 같은 물건이 가방에)
   healSmall,
@@ -33,12 +33,12 @@ enum PotionId {
   callMonsters,
   callModified,
   plenty,
-  // 11-11 #63 새 속성 저항
+  // 새 속성 저항
   resistIce,
   resistThunder,
   resistMetal,
   resistPoison,
-  // 11-11 #74 공격 속성 물약 10종 · 걸음 물약 · 녹이는 물약
+  // 공격 속성 물약 10종 · 걸음 물약 · 녹이는 물약
   weaponFire,
   weaponWater,
   weaponWind,
@@ -58,16 +58,16 @@ enum PotionId {
   mana3,
   mana4,
   mana5,
-  // 묶음 30 #183: 새 MP 마나 물약 (직업 각성 뒤에만)
+  // 새 MP 마나 물약 (직업 각성 뒤에만)
   jobManaSmall,
   jobMana,
-  // 묶음 42 #226: 엘리엘 4번째 부탁의 레시피 (쪽지로는 안 나옴)
+  // 엘리엘 4번째 부탁의 레시피 (쪽지로는 안 나옴)
   dawnLight,
 }
 
 enum PotionKind { heal, mana, care, buff, resist, special, weapon }
 
-/// 동시에 걸리는 물약 종류 (11-11 #74): 종류마다 하나씩
+/// 동시에 걸리는 물약 종류: 종류마다 하나씩
 enum PotionSlot { battle, element, explore }
 
 extension PotionSlotLabel on PotionSlot {
@@ -78,7 +78,7 @@ extension PotionSlotLabel on PotionSlot {
       };
 }
 
-/// 물약 품질 (11-11 #74). 판정 점수는 숨기고 등급만 보여 준다.
+/// 물약 품질 . 판정 점수는 숨기고 등급만 보여 준다.
 enum PotionQuality { normal, good, best }
 
 extension PotionQualityInfo on PotionQuality {
@@ -127,7 +127,7 @@ class PotionInfo {
   /// 그림 이름을 따로 정한 물약 (등급 물약: potion_heal_3 등)
   final String? icon;
 
-  /// 지속: 전투 N번 (전투·속성 물약, 11-11 #74)
+  /// 지속: 전투 N번 (전투·속성 물약)
   final int battles;
 
   /// 지속: N보 (걸음 물약)
@@ -198,7 +198,7 @@ class AlchemyRules {
   /// 가마솥에 넣는 재료 최대 수
   static const int maxIngredients = 5;
 
-  // ───────────── 11-11 #74 품질·지속 (숨은 규칙)
+  // ───────────── 품질·지속 (숨은 규칙)
 
   /// 전투·속성 물약 지속 (보통)
   static const int battleCount = 5;
@@ -213,13 +213,13 @@ class AlchemyRules {
   /// 유인 물약: 채집 자리 1.5배
   static const double lureHarvest = 1.5;
 
-  /// 독·불·얼음 공격 물약: 내 공격이 25%로 상태 이상 (묶음 97 #492: 15 → 25)
+  /// 독·불·얼음 공격 물약: 내 공격이 25%로 상태 이상 (15 → 25) (#492)
   static const double weaponInflict = 0.25;
 
-  /// 묶음 97 #492: 공격 속성 물약 — 그 속성 공격 피해 +
+  /// 공격 속성 물약 — 그 속성 공격 피해 + (#492)
   static const double weaponPotionDamage = 0.15;
 
-  /// 묶음 97 #492: 속성 공격이 더 아픈 곳 (숨김)
+  /// 속성 공격이 더 아픈 곳 (숨김) (#492)
   static const double edgeDungeon = 0.2;
   static const double edgeRegion = 0.2;
   static const double edgeBoss = 0.35;
@@ -242,7 +242,7 @@ class AlchemyRules {
             : PotionQuality.normal;
   }
 
-  /// 묶음 67 #273: 「약초」 칸에 잘 맞는 약초 (넣으면 품질 점수 +1, 숨김)
+  /// 「약초」 칸에 잘 맞는 약초 (넣으면 품질 점수 +1, 숨김)
   static MaterialId? bestHerb(PotionId id) => switch (id) {
         PotionId.healSmall || PotionId.heal => MaterialId.herb,
         PotionId.antidote || PotionId.burnSalve => MaterialId.gortRoot,
@@ -258,7 +258,7 @@ class AlchemyRules {
   /// 레시피를 맞출 때 약초 7종은 모두 「약초」로 본다
   static List<MaterialId> asRecipe(List<MaterialId> put) => [for (final m in put) Materials.isHerb(m) ? MaterialId.herb : m];
 
-  /// 묶음 66: 그 물약에 맞는 영지 특산물 (넣으면 품질 「최상」 확정)
+  /// 그 물약에 맞는 영지 특산물 (넣으면 품질 「최상」 확정)
   static MaterialId? specialtyFor(PotionId id) => switch (id) {
         PotionId.healSmall || PotionId.heal || PotionId.healBig || PotionId.antidote => MaterialId.lightRelic,
         PotionId.manaSmall || PotionId.mana || PotionId.jobManaSmall || PotionId.jobMana => MaterialId.darkCrystal,
@@ -268,7 +268,7 @@ class AlchemyRules {
         _ => null,
       };
 
-  /// 묶음 66: 특산물은 레시피 재료가 아니라 「더 넣는 것」 — 빼고 레시피를 맞춤
+  /// 특산물은 레시피 재료가 아니라 「더 넣는 것」 — 빼고 레시피를 맞춤
   static bool isAdditive(MaterialId m) =>
       m == MaterialId.lightRelic || m == MaterialId.metalOre || m == MaterialId.earthWood || m == MaterialId.darkCrystal || m == MaterialId.fireStone;
 
@@ -277,7 +277,7 @@ class AlchemyRules {
       {required bool perfect, required List<MaterialId> put, int mastery = 0}) {
     final sp = specialtyFor(id);
     if (sp != null && put.contains(sp)) return PotionQuality.best;
-    // 묶음 67: 잘 맞는 약초를 넣으면 품질 점수 +1 (엘라린 잎만 쓰는 예전 레시피도 회복 물약이면 +1)
+    // 잘 맞는 약초를 넣으면 품질 점수 +1 (엘라린 잎만 쓰는 예전 레시피도 회복 물약이면 +1)
     final h = bestHerb(id);
     final fit = h != null && put.contains(h) ? 1 : 0;
     return quality(perfect: perfect, put: put, mastery: mastery + fit);
@@ -305,7 +305,7 @@ class AlchemyRules {
   static String keyOf(PotionId id, PotionQuality q) => '${id.name}${q.suffix}';
 
   /// 공격 속성 물약의 속성
-  /// 묶음 99 #509: 연금술사(주 · 보조)만 만드는 물약 — 능력 · 저항 · 공격 속성 · 특수.
+  /// 연금술사(주 · 보조)만 만드는 물약 — 능력 · 저항 · 공격 속성 · 특수.
   /// 누구나: 회복 · 기력 · 직업 마나 · 상태 풀기 · 정령 물약
   static bool alchemistOnly(PotionId id) {
     if (id == PotionId.spiritPotion) return false;
@@ -324,11 +324,11 @@ class AlchemyRules {
 
   static const int buffStat = 5;
 
-  /// 묶음 97 #492: 능력 물약은 그 능력치의 12% (적어도 [buffStat]) — 레벨이 오를수록 커짐
+  /// 능력 물약은 그 능력치의 12% (적어도 [buffStat]) — 레벨이 오를수록 커짐 (#492)
   static const double buffRatio = 0.12;
   static int buffAmount(int stat) => math.max(buffStat, (stat * buffRatio).round());
 
-  /// 묶음 97 #492: 저항 물약 30 → 45%
+  /// 저항 물약 30 → 45% (#492)
   static const double resistCut = 0.45;
 
   static int? cauldronGold(int owned) => switch (owned) {
@@ -345,7 +345,7 @@ class AlchemyRules {
   static const double callModRareChance = 0.30;
 
   /// 레시피 쪽지 확률
-  // 묶음 75 #326: 낮춤 (모두 「우연」 쪽지 — 하루 1장까지)
+  // 낮춤 (모두 「우연」 쪽지 — 하루 1장까지) (#326)
   static const double noteFromErrand = 0.03;
   static const double noteFromDungeon = 0.05;
   static const double noteFromRare = 0.08;
@@ -353,7 +353,7 @@ class AlchemyRules {
   static const double noteFromRoadside = 0.03;
   static const double noteFromPouch = 0.01;
 
-  /// 묶음 85 #418: 연금술사가 아니면 「우연」 쪽지 확률 × 이만큼 · 일주일에 1장까지
+  /// 연금술사가 아니면 「우연」 쪽지 확률 × 이만큼 · 일주일에 1장까지 (#418)
   static const double noteOtherShare = 1 / 3;
 
   static PotionInfo info(PotionId id) => _byId[id]!;
@@ -813,7 +813,7 @@ class AlchemyRules {
       minutes: 60,
       duration: exploreDuration,
     ),
-    // ───────────── 11-11 #74
+    // ─────────────
     for (final e in Element.values)
       PotionInfo(
         id: _weaponIds[e.index],
@@ -977,7 +977,7 @@ class AlchemyRules {
       shopItem: ShopItem.jobMana,
       icon: 'potion_jobmana_2',
     ),
-    // 묶음 42 #226: 엘리엘 4번째 부탁 보상 레시피 (쪽지·우연으로는 안 나옴)
+    // 엘리엘 4번째 부탁 보상 레시피 (쪽지·우연으로는 안 나옴)
     const PotionInfo(
       id: PotionId.dawnLight,
       name: '여명의 빛 물약',
@@ -994,7 +994,7 @@ class AlchemyRules {
   /// 부탁 보상으로만 배우는 물약 (쪽지 뽑기에서 빼고, 레시피를 배우기 전엔 끓여도 수상한 물약)
   static bool rewardOnly(PotionId id) => id == PotionId.dawnLight;
 
-  /// 직업 각성 뒤에만 보이는 물약 (묶음 30)
+  /// 직업 각성 뒤에만 보이는 물약
   static bool needsJobs(PotionId id) =>
       id == PotionId.jobManaSmall || id == PotionId.jobMana;
 

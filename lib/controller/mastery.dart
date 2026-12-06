@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 숨은 숙련도 (묶음 27 #176): 쌓기 · 효과 · 대사 · 칭호.
+/// 숨은 숙련도: 쌓기 · 효과 · 대사 · 칭호.
 /// 숫자·막대는 화면에 보이지 않는다. 대사와 칭호로만 느낀다.
 extension MasteryOps on AppController {
   MasteryState get masteryState => _mastery;
@@ -23,8 +23,8 @@ extension MasteryOps on AppController {
       MasteryRules.fraction(masteryDetail(key), detail: true);
 
 
-  /// 첫 펫이 말할 때 떠난 정령 이름 (정령술 대사만 첫 펫용 문구로, 묶음 29 #182)
-  String? get _departed => _pets.firstPet != null ? firstSpiritName : null; // 묶음 85 #409: 첫 펫을 보내도 정령은 떠난 그대로
+  /// 첫 펫이 말할 때 떠난 정령 이름 (정령술 대사만 첫 펫용 문구로)
+  String? get _departed => _pets.firstPet != null ? firstSpiritName : null; // 첫 펫을 보내도 정령은 떠난 그대로
 
   // ───────────── 효과 (숨은 규칙, 단계마다 조금씩)
 
@@ -55,7 +55,7 @@ extension MasteryOps on AppController {
           _mastery.smithFloor ?? 0,
           MasteryRules.smithBluePoints *
               _detailFrac(MasteryRules.smithKey(MasteryRules.smithKind(base)))) +
-      // 묶음 54: 대장간 ★2 → 좋은 등급이 조금 더 (숨김)
+      // 대장간 ★2 → 좋은 등급이 조금 더 (숨김)
       (_star(Building.smithy, 2) ? BuildingRules.smithGrade : 0);
 
   /// 예전 규칙(만든 장비 10개마다 +1%p, 최대 10)으로 센 바닥값
@@ -65,12 +65,12 @@ extension MasteryOps on AppController {
   /// 그 장비 수리비 (조금 덜)
   int masteryRepairCost(EquipItem item) {
     var base = EquipmentRules.repairCost(item);
-    // 묶음 54: 대장간 ★3 → 수리비 덜 (숨김)
+    // 대장간 ★3 → 수리비 덜 (숨김)
     if (_star(Building.smithy, 3) && base > 1) {
       base = math.max(1, (base * BuildingRules.smithRepair).round());
     }
     final f = _detailFrac(MasteryRules.smithKey(MasteryRules.smithKind(item.base)));
-    // 묶음 42 #226: 도르군과 단짝이면 수리비 덜 (숨김)
+    // 도르군과 단짝이면 수리비 덜 (숨김)
     if (f <= 0 || base <= 0) return dorgunRepair(base);
     return dorgunRepair(
         math.max(1, (base * (1 - MasteryRules.smithRepairCut * f)).round()));
@@ -94,17 +94,17 @@ extension MasteryOps on AppController {
 
   /// 의뢰 보상 금화 (장사·의뢰)
   int errandGold(int gold) {
-    // 묶음 54: 게시판 ★3 → 의뢰 보상 조금 더 (숨김)
+    // 게시판 ★3 → 의뢰 보상 조금 더 (숨김)
     if (_star(Building.board, 3)) gold = (gold * BuildingRules.boardGold).round();
     final f = _bigFrac(Mastery.trade);
-    // 묶음 30: 모험가 → 길드·긴급 의뢰 보상 (숨김)
+    // 모험가 → 길드·긴급 의뢰 보상 (숨김)
     final a = JobRules.adventurerReward * jobTrait(JobId.adventurer);
-    // 묶음 42 #226: 하르트와 단짝이면 의뢰 금화 조금 더 (숨김)
+    // 하르트와 단짝이면 의뢰 금화 조금 더 (숨김)
     if ((f <= 0 && a <= 0) || gold <= 0) return hartGold(gold);
     return hartGold((gold * (1 + MasteryRules.errandGold * f) * (1 + a)).round());
   }
 
-  /// #183: Lv.15 전 지능의 숨은 몫 (감정 드문 결과·연금술 결과). Lv.15 부터는 새 MP 로
+  /// Lv.15 전 지능의 숨은 몫 (감정 드문 결과·연금술 결과). Lv.15 부터는 새 MP 로
   double get intellectCraft => player.level.level < 15
       ? StatRules.intellectCraftBonus(combatStats)
       : 0;
@@ -122,7 +122,7 @@ extension MasteryOps on AppController {
             {'masteryGauge': target - given, 'gaugeBonus': target - given})));
   }
 
-  // ───────────── 묶음 75 #325: 스킬 숙련도 (숨은 값)
+  // ───────────── 스킬 숙련도 (숨은 값)
 
   /// 스킬 숙련도 값 · 단계 · 효과 비율 ([id]: JobSkill 이름 · 'm_<Mastery>' · 'bash' · 'stance')
   double skillMastery(String id) => _mastery.detailOf(MasteryRules.skillKey(id));
@@ -194,11 +194,11 @@ extension MasteryOps on AppController {
   Future<void> gainMastery(Mastery m, double amount,
       {List<String> details = const [], double detailAmount = 1}) async {
     if (amount <= 0 && details.isEmpty) return;
-    // 묶음 30: 주 직업 ×1.5 · 보조 직업 ×1.2 (그 직업 숙련도)
-    // 묶음 42 #226: 세라와 단짝이면 숙련도 조금 빨리 (숨김)
+    // 주 직업 ×1.5 · 보조 직업 ×1.2 (그 직업 숙련도)
+    // 세라와 단짝이면 숙련도 조금 빨리 (숨김)
     final g = jobGrowth(m) *
         seraMastery *
-        // 묶음 54: 조합 ★3 → 숙련도 조금 더 빨리 (숨김)
+        // 조합 ★3 → 숙련도 조금 더 빨리 (숨김)
         (_star(Building.guild, 3) ? BuildingRules.guildMastery : 1);
     amount *= g;
     detailAmount *= g;
@@ -240,7 +240,7 @@ extension MasteryOps on AppController {
     }
     final masters = [...s.masters];
     s.detail.forEach((k, v) {
-      // 묶음 75 #325: 스킬 숙련도는 단계마다 한마디 (장인 목록 · 칭호와 따로)
+      // 스킬 숙련도는 단계마다 한마디 (장인 목록 · 칭호와 따로)
       if (MasteryRules.isSkillKey(k)) {
         final st = MasteryRules.skillStage(v);
         if (st.index > (announced[k] ?? 0)) {
@@ -319,7 +319,7 @@ extension MasteryOps on AppController {
     if (!_masteryReady) return;
     await _walkGaugeBonus();
     await _jobQuests();
-    // 묶음 30: 걷기·탐험이 직업 숙련도면 늘어난 만큼 더 (기록에서 센 값은 그대로 두고 따로 쌓음)
+    // 걷기·탐험이 직업 숙련도면 늘어난 만큼 더 (기록에서 센 값은 그대로 두고 따로 쌓음)
     final base = MasteryRules.walkFrom(_history);
     final seen = _mastery.bigOf('walkSeen');
     if (base > seen) {
@@ -358,7 +358,7 @@ extension MasteryOps on AppController {
       unawaited(_saveMastery());
       return line;
     }
-    // 묶음 75 #335: 프로필 사진 (처음 한 번)
+    // 프로필 사진 (처음 한 번)
     if (_avatarHintDue) {
       const line = AvatarOps.avatarHintLine;
       _shownMastery = (line, now);

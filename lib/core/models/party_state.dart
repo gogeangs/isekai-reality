@@ -1,4 +1,4 @@
-/// 파티 화면에 보이는 것 (묶음 56 #236). 서버가 준 값을 그대로 담는다 (저장하지 않음).
+/// 파티 화면에 보이는 것 . 서버가 준 값을 그대로 담는다 (저장하지 않음).
 class PartyView {
   const PartyView({
     this.id,
@@ -95,7 +95,7 @@ class PartyMember {
     this.face = '',
   });
 
-  /// 묶음 75 #335: 프로필 사진 그림 이름 (없으면 기본 얼굴)
+  /// 프로필 사진 그림 이름 (없으면 기본 얼굴)
   final String face;
 
   final String uid;

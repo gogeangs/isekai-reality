@@ -5,7 +5,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../village/board_parchment.dart' show EqualHeightRow;
 
-/// 묶음 97 #490: 재료 한 가지 (작은 아이콘 + 「가진 / 필요」, 모자라면 빨강)
+/// 재료 한 가지 (작은 아이콘 + 「가진 / 필요」, 모자라면 빨강)
 class CraftNeed {
   const CraftNeed(this.icon, this.have, this.need);
 
@@ -16,7 +16,7 @@ class CraftNeed {
   bool get short => have < need;
 }
 
-/// 묶음 97 #490 · #491: 가공 · 변환 격자 칸 — 큰 아이콘 · 이름(두 줄까지) · 「가진 ○」 ·
+/// 가공 · 변환 격자 칸 — 큰 아이콘 · 이름(두 줄까지) · 「가진 ○」
 /// 재료 「가진 / 필요」 · 금화 · (시간) · 아래 작은 버튼. 지금 할 수 있으면 금테, 아니면 흐리게
 class CraftCell extends StatelessWidget {
   const CraftCell({
@@ -49,14 +49,14 @@ class CraftCell extends StatelessWidget {
   /// 지금 할 수 있는지 (금테 · 버튼 켜짐)
   final bool ready;
 
-  /// 강화 탭에서 왔을 때 그 칸 (#395)
+  /// 강화 탭에서 왔을 때 그 칸
   final bool focused;
   final VoidCallback? onTap;
 
   /// 흐린 버튼을 눌렀을 때 (이유 알림)
   final VoidCallback? onDisabledTap;
 
-  /// 묶음 101 #528: 누른 칸을 함께 받는 쪽 (칸에서 재료가 날아가고 · 이유는 칸 근처에)
+  /// 누른 칸을 함께 받는 쪽 (칸에서 재료가 날아가고 · 이유는 칸 근처에)
   final void Function(BuildContext cell)? onTapAt;
   final void Function(BuildContext cell)? onDisabledTapAt;
 
@@ -178,7 +178,7 @@ class CraftCell extends StatelessWidget {
   }
 }
 
-/// 묶음 98 #506: 「고르는」 칸 — 버튼 없이 칸 전체를 누르면 고름. 누르면 잠깐 금테로 빛나고 [onTap]
+/// 「고르는」 칸 — 버튼 없이 칸 전체를 누르면 고름. 누르면 잠깐 금테로 빛나고 [onTap]
 class PickCell extends StatefulWidget {
   const PickCell({
     super.key,
@@ -206,7 +206,7 @@ class PickCell extends StatefulWidget {
   final VoidCallback onTap;
   final VoidCallback? onDisabledTap;
 
-  /// 묶음 101 #528: 이유를 칸 근처에
+  /// 이유를 칸 근처에
   final void Function(BuildContext cell)? onDisabledTapAt;
 
   @override

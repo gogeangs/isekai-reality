@@ -8,7 +8,7 @@ import '../../theme/ornaments.dart';
 import '../status/status_screen.dart' show heroBaseAsset;
 import 'skill_icon.dart';
 
-/// 묶음 76 #340: 스킬을 쓰는 곳 (칩 글)
+/// 스킬을 쓰는 곳 (칩 글)
 String skillPlaceLabel(SkillPlace p) => switch (p) {
       SkillPlace.battle => '전투',
       SkillPlace.map || SkillPlace.nightMap => '지도',
@@ -22,7 +22,7 @@ String skillPlaceLabel(SkillPlace p) => switch (p) {
       SkillPlace.passive => '늘 켜짐',
     };
 
-/// 묶음 76 #340: Lv.15 「직업 고르기」 한 화면 — 미리보기 카드 · 추천 이유 · 전투/생산 탭 · 3칸 격자 · 스킬 판 · 아래 고정 버튼
+/// Lv.15 「직업 고르기」 한 화면 — 미리보기 카드 · 추천 이유 · 전투/생산 탭 · 3칸 격자 · 스킬 판 · 아래 고정 버튼
 class JobPicker extends StatefulWidget {
   const JobPicker({super.key, required this.controller, required this.onPick});
 

@@ -16,7 +16,7 @@ class _SiegeResultScreenState extends State<SiegeResultScreen> {
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.boss); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.boss);
     c.markSiegeResultSeen();
   }
 
@@ -97,7 +97,7 @@ class _SiegeResultScreenState extends State<SiegeResultScreen> {
 
   @override
   void dispose() {
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 }
@@ -138,7 +138,7 @@ class SiegeGaugeRow extends StatelessWidget {
   }
 }
 
-/// 묶음 66: 쓸 수 있는 힘 · 공성 망치 / 성벽 보수 고르기 (길드장 · 부길드장)
+/// 쓸 수 있는 힘 · 공성 망치 / 성벽 보수 고르기 (길드장 · 부길드장)
 class SiegePowerPanel extends StatelessWidget {
   const SiegePowerPanel({super.key, required this.controller});
   final AppController controller;
@@ -231,7 +231,7 @@ Future<void> showWarBoard(BuildContext context, AppController c) => showGameShee
               child: ListView(key: const Key('warBoard'), padding: const EdgeInsets.fromLTRB(18, 16, 18, 16), children: [
                 Text('전황판 · 제${v.siegeNo + 1}회 깃발 공성전', style: AppText.title(18)),
                 Text(siegeLine(v, c.now), style: const TextStyle(color: Color(0xFFFF8A65), fontSize: 12.5, fontWeight: FontWeight.w700)),
-                // 묶음 68 #275: 길드 대화 바로가기
+                // 길드 대화 바로가기
                 if (c.chatOpen && c.guild?.id != null && !(c.guild?.lian ?? true)) ...[
                   const SizedBox(height: 8),
                   FrameButton(

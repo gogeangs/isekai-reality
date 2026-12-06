@@ -9,7 +9,7 @@ import '../battle/battle_view.dart';
 import '../../data/sound/bgm.dart';
 import '../battle/hero_rig.dart' show weaponKindOf;
 
-/// 파티 보스 한 판 (묶음 56 #236): 정해진 턴 동안 싸우고, 준 피해를 파티에 보탠다
+/// 파티 보스 한 판: 정해진 턴 동안 싸우고, 준 피해를 파티에 보탠다
 class PartyBossScreen extends StatefulWidget {
   const PartyBossScreen({
     super.key,
@@ -34,14 +34,14 @@ class _PartyBossScreenState extends State<PartyBossScreen> {
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.boss); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.boss);
     c.holdNoticesWhile(true);
   }
 
   @override
   void dispose() {
     c.holdNoticesWhile(false);
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 
@@ -99,7 +99,7 @@ class _PartyBossScreenState extends State<PartyBossScreen> {
                         tickInterval: widget.tickInterval,
                         playerName: c.profile.name,
                         look: c.profile.look,
-                        heroJob: c.heroJobArt, // 묶음 76 #307
+                        heroJob: c.heroJobArt,
                         vibrate: c.vibrate,
                         sound: c.sound,
                         hour: c.now.hour,

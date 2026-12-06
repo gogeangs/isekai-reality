@@ -12,7 +12,7 @@ abstract class Notifier {
 
   Future<void> cancel(int id);
 
-  /// 알림을 눌러 앱을 열었으면 그 알림 id (한 번만). 묶음 19 6-2
+  /// 알림을 눌러 앱을 열었으면 그 알림 id (한 번만). 6-2
   Future<int?> takeLaunchId() async => null;
 
   /// 앱이 켜져 있을 때 알림을 누르면 그 id
@@ -31,13 +31,13 @@ class NotifyId {
   static const int quest = 7;
   static const int petTraining = 8;
 
-  /// 묶음 50 #146: 하늘에 섬이 떠오름
+  /// 하늘에 섬이 떠오름 (#146)
   static const int highland = 9;
 
-  /// 묶음 54: 건물을 다 고침
+  /// 건물을 다 고침
   static const int building = 10;
 
-  /// 묶음 81 #375: 잿빛 틈 · 섬에 펫이 닿음
+  /// 잿빛 틈 · 섬에 펫이 닿음 (#375)
   static const int trip = 11;
 
   /// 알림을 누르면 갈 곳

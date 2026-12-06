@@ -1,13 +1,13 @@
 part of '../app_controller.dart';
 
-/// 대장간·장비·보스 장비 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 대장간·장비·보스 장비 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension SmithyOps on AppController {
 
   /// 가진 장비와 입은 장비
   Armory get armory => _armory;
 
   /// 입은 장비의 힘
-  /// 묶음 86 #425: 공용 스킬 「튼튼한 몸」 → 최대 HP 조금 더
+  /// 공용 스킬 「튼튼한 몸」 → 최대 HP 조금 더
   GearBonus get gear {
     final g = EquipmentRules.bonusOf(_armory.worn);
     final lv = commonLevel(JobSkill.bookSturdy);
@@ -22,10 +22,10 @@ extension SmithyOps on AppController {
     _notify();
   }
 
-  /// 묶음 59: 예전 계정 — 공짜 첫 무기를 받았는데 「받은 선물」 표시가 없으면, 재료를 안 쓰고 만든
+  /// 예전 계정 — 공짜 첫 무기를 받았는데 「받은 선물」 표시가 없으면, 재료를 안 쓰고 만든
   /// 가장 오래된 무기 하나에 표시 (한 번)
   Future<void> _markFirstWeaponGift() async {
-    // 묶음 82 #396: 마을 기록을 읽은 뒤에 돈다. 한 번 표시했으면(무기가 없었어도) 다시 보지 않음
+    // 마을 기록을 읽은 뒤에 돈다. 한 번 표시했으면(무기가 없었어도) 다시 보지 않음
     if (_village.contains('giftMarked')) return;
     if (!gotGift(Gift.firstWeapon) || _armory.items.any((i) => i.gift)) return;
     int no(EquipItem i) => int.tryParse(i.uid.replaceFirst('eq', '')) ?? 1 << 30;
@@ -42,7 +42,7 @@ extension SmithyOps on AppController {
     await _markVillage(['giftMarked']);
   }
 
-  /// 첫 무기는 공짜 (묶음 16 #141): 새로 시작한 사람이 무기를 아직 안 가졌을 때 한 번
+  /// 첫 무기는 공짜: 새로 시작한 사람이 무기를 아직 안 가졌을 때 한 번
   bool get firstWeaponFree =>
       !_legacyGates &&
       featureOpen(Feature.smithy) &&
@@ -61,10 +61,10 @@ extension SmithyOps on AppController {
   CraftCheck canCraft(EquipBase base, {MaterialId? rare}) {
     final info = EquipmentRules.info(base);
     final p = player;
-    // 묶음 48: 첫 무기 무료(Lv.3 안내)는 가방이 가득해도 만들 수 있게 — 안내가 막히지 않게,
+    // 첫 무기 무료(Lv.3 안내)는 가방이 가득해도 만들 수 있게 — 안내가 막히지 않게
     // 만들자마자 입으면 칸을 차지하지 않는다
     if (_isFreeCraft(base, rare)) return CraftCheck.ok;
-    // 묶음 99 #512: 단계 장비는 그 막 이야기가 열린 뒤
+    // 단계 장비는 그 막 이야기가 열린 뒤
     if (TierGearRules.tierOf(base) case final t? when !tierOpen(t)) return CraftCheck.materials;
     for (final e in info.recipe.entries) {
       if (p.materialCount(e.key) < e.value) return CraftCheck.materials;
@@ -79,7 +79,7 @@ extension SmithyOps on AppController {
     return CraftCheck.ok;
   }
 
-  /// 묶음 99 #512: 그 단계 장비가 열렸는지 (철은 늘, 은 2막 · 흑철 3막 · 미스릴 4막 이야기)
+  /// 그 단계 장비가 열렸는지 (철은 늘, 은 2막 · 흑철 3막 · 미스릴 4막 이야기)
   bool tierOpen(GearTier t) => oreAct >= t.act;
 
   /// 대장간에서 장비를 만든다. 만든 장비를 돌려준다 (못 만들면 null).
@@ -107,12 +107,12 @@ extension SmithyOps on AppController {
       ));
     }
     final a = _armory;
-    // 묶음 31: 명장의 손길 → 좋은 등급이 나오기 쉬움 · 명검 벼리기(무기) → 추가 능력치 하나 더 (숨김)
+    // 명장의 손길 → 좋은 등급이 나오기 쉬움 · 명검 벼리기(무기) → 추가 능력치 하나 더 (숨김)
     final isWeapon = info.slot == EquipSlot.weapon;
     final touch = await _consumeSkill(JobSkill.masterTouch);
     final blade = isWeapon && await _consumeSkill(JobSkill.masterBlade);
     final grade =
-        // 묶음 27 #176: 그 장비 종류의 대장일 숙련도만큼 좋은 등급이 조금 더 (숨김)
+        // 그 장비 종류의 대장일 숙련도만큼 좋은 등급이 조금 더 (숨김)
         EquipmentRules.rollGrade(_random,
             rare: rare != null,
             bonus: smithGradeBonus(base) +
@@ -120,7 +120,7 @@ extension SmithyOps on AppController {
                     ? JobRules.masterTouchGrade *
                         skillPower(JobSkill.masterTouch)
                     : 0));
-    // 묶음 99 #513: 대장간 제작 · 단계 장비도 새 표 (그 단계의 막)
+    // 대장간 제작 · 단계 장비도 새 표 (그 단계의 막)
     final extras = EquipmentRules.rollExtras(grade, _random, act: TierGearRules.tierOf(base)?.act ?? 1);
     if (blade) {
       final keys = [
@@ -132,7 +132,7 @@ extension SmithyOps on AppController {
             1 + _random.nextInt(2 + skillLevel(JobSkill.masterBlade));
       }
     }
-    // 묶음 30: 룬 대장장이 → 가끔 속성이 붙음 (숨김)
+    // 룬 대장장이 → 가끔 속성이 붙음 (숨김)
     final rune = _pairRoll('runesmith', JobRules.runesmithElement)
         ? Element.values[_random.nextInt(Element.values.length)]
         : null;
@@ -143,7 +143,7 @@ extension SmithyOps on AppController {
       extras: extras,
       materialsUsed: used,
       element: rune,
-      // 묶음 59: 공짜 첫 무기는 받은 선물 (거래소에 못 올림)
+      // 공짜 첫 무기는 받은 선물 (거래소에 못 올림)
       gift: free,
     );
     await _saveArmory(a.copyWith(
@@ -157,9 +157,9 @@ extension SmithyOps on AppController {
     return item;
   });
 
-  // ───────────── 보스 장비 만들기 (11-11 #82)
+  // ───────────── 보스 장비 만들기
 
-  /// 묶음 75 #322: 보스 장비를 만들 수 있는지 — 대장장이가 주 직업이거나 보조 직업일 때만 (한 곳에서 판단)
+  /// 보스 장비를 만들 수 있는지 — 대장장이가 주 직업이거나 보조 직업일 때만 (한 곳에서 판단)
   bool get bossSmith => mainJob == JobId.blacksmith || subJobs.contains(JobId.blacksmith);
 
   /// 방금 강화 실패가 무사했는지 (대장장이·집중 단조)
@@ -167,9 +167,9 @@ extension SmithyOps on AppController {
 
   /// 이 세트의 보스를 잡아 봤는지 (못 잡은 보스의 세트는 그림자로 숨김)
   bool bossSetOpen(BossSet s) => switch (s) {
-        // 묶음 50: 하이랜드 수호자를 하나라도 쓰러뜨리면
+        // 하이랜드 수호자를 하나라도 쓰러뜨리면
         BossSet.sky => _highland.beaten.isNotEmpty,
-        // 묶음 56: 파티 보스 재료가 하나라도 생기면
+        // 파티 보스 재료가 하나라도 생기면
         BossSet.party => PartyRules.bosses
             .any((b) => player.materialCount(PartyRules.bossMat(b)) > 0 || _armory.items.any((i) => BossGearRules.setOf(i.base) == BossSet.party)),
         _ => purifiedEver.contains(BossGearRules.info(s).boss),
@@ -258,7 +258,7 @@ extension SmithyOps on AppController {
           _smithEnhance +
           (skillPending(JobSkill.focusForge) ? focusForgeBoost : 0));
 
-  /// 묶음 54: 대장간 ★3 → 강화가 조금 쉬워짐 (화면 %에도)
+  /// 대장간 ★3 → 강화가 조금 쉬워짐 (화면 %에도)
   double get _smithEnhance =>
       _star(Building.smithy, 3) ? BuildingRules.smithEnhance : 0;
 
@@ -276,7 +276,7 @@ extension SmithyOps on AppController {
   }
 
   /// 강화한다. 성공하면 true. 실패해도 장비는 그대로 (비용만 쓴다).
-  /// [whetstone]: 도르군의 숫돌로 꼭 성공 (묶음 42 #226)
+  /// [whetstone]: 도르군의 숫돌로 꼭 성공
   Future<bool?> enhance(String uid, {bool whetstone = false}) =>
       _serial(() async {
     final item = _armory.byUid(uid);
@@ -284,7 +284,7 @@ extension SmithyOps on AppController {
     final sure = whetstone && whetstones > 0;
     if (sure) await _useWhetstone();
     final to = item.enhance + 1;
-    // 묶음 82 #395: 부위 · 등급마다 재료
+    // 부위 · 등급마다 재료
     final need = EquipmentRules.enhanceNeeds(item, to, act: oreAct);
     final cost = (manaStones: need.manaStones, gold: need.gold);
     final spend = {for (final e in need.materials.entries) e.key.name: e.value};
@@ -293,7 +293,7 @@ extension SmithyOps on AppController {
       spends: DailyRecord.addCounts(today.spends,
           {Wallet.manaStone: cost.manaStones, Wallet.gold: cost.gold, ...spend}),
     ));
-    // 묶음 31 #193: 집중 단조 → 성공률이 오르고(화면 %에도), 실패해도 무사 (쓴 마석·금화를 돌려받음)
+    // 집중 단조 → 성공률이 오르고(화면 %에도), 실패해도 무사 (쓴 마석·금화를 돌려받음)
     final focus = await _consumeSkill(JobSkill.focusForge);
     final ok = sure ||
         _random.nextDouble() <
@@ -320,7 +320,7 @@ extension SmithyOps on AppController {
         details: [MasteryRules.smithKey(MasteryRules.smithKind(item.base))]);
     await _npcUse(Npc.dorgun);
     await _npcTally(NpcTally.enhance);
-    // 묶음 45 #231: 도르군 — 강화에 성공했을 때
+    // 도르군 — 강화에 성공했을 때
     if (ok) await _smallTrigger(Npc.dorgun);
     return ok;
   });
@@ -344,9 +344,9 @@ extension SmithyOps on AppController {
     return true;
   });
 
-  /// 대장간 장비 속성 작업 (11-11 #74, NPC 도르군).
+  /// 대장간 장비 속성 작업 (NPC 도르군).
   /// 실패하면 금화만 잃고 빛나는 속성 코어는 돌려받는다. 장비와 원래 속성은 그대로.
-  /// 묶음 66: 속성 강화에 더 넣을 특산물 (가진 것 중 가장 많은 것, 없으면 null)
+  /// 속성 강화에 더 넣을 특산물 (가진 것 중 가장 많은 것, 없으면 null)
   MaterialId? get extraSpecialty {
     MaterialId? best;
     for (final m in EstateDevRules.specialties) {
@@ -355,7 +355,7 @@ extension SmithyOps on AppController {
     return best;
   }
 
-  /// [special]: 속성 강화에 특산물 1개를 더 넣으면 실패 확률이 절반 (묶음 66, 숨김)
+  /// [special]: 속성 강화에 특산물 1개를 더 넣으면 실패 확률이 절반 (숨김)
   Future<SmithResult> smith(String uid, SmithAction act, {Element? to, bool special = false}) =>
       _serial(() async {
     final item = _armory.byUid(uid);
@@ -402,7 +402,7 @@ extension SmithyOps on AppController {
         await _saveArmory(_armory.replace(
             item.copyWith(elementLevel: item.elementLevel + 1)));
     }
-    // 묶음 32 #189: 대장간에서 속성을 부여하면(입히기·바꾸기) 그 속성 점수 (룬 새기기는 아님)
+    // 대장간에서 속성을 부여하면(입히기·바꾸기) 그 속성 점수 (룬 새기기는 아님)
     if ((act == SmithAction.apply || act == SmithAction.change) && to != null) {
       await _gainElement(to, ElementRules.imbueScore);
     }
@@ -438,7 +438,7 @@ extension SmithyOps on AppController {
         _armory.copyWith(equipped: {..._armory.equipped, item.slot: uid}));
   });
 
-  /// 묶음 82 #393: 「바로 입기」 — 못 입으면 이유 (입으면 null)
+  /// 「바로 입기」 — 못 입으면 이유 (입으면 null)
   Future<String?> tryEquip(String uid) async {
     final item = _armory.byUid(uid);
     if (item == null) return '가방에서 찾을 수 없어요';
@@ -447,7 +447,7 @@ extension SmithyOps on AppController {
     return _armory.isWorn(item) ? null : '지금은 입을 수 없어요';
   }
 
-  /// 벗는다. 묶음 72 #305: 벗은 장비는 가방 한 칸을 쓰므로, 가방이 가득하면 벗지 않는다 (false)
+  /// 벗는다. 벗은 장비는 가방 한 칸을 쓰므로, 가방이 가득하면 벗지 않는다 (false)
   Future<bool> unequip(EquipSlot slot) =>
       _serial(() async {
     if (_armory.equipped[slot] == null) return false;
@@ -464,7 +464,7 @@ extension SmithyOps on AppController {
     final worn = _armory.worn;
     if (worn.isEmpty) return;
     if (_jobRoll(JobId.blacksmith, JobRules.blacksmithWear)) return;
-    // 묶음 97 #488: 꼼꼼한 손질 — 닳는 몫이 가끔 하나씩 빠짐
+    // 꼼꼼한 손질 — 닳는 몫이 가끔 하나씩 빠짐
     final careful = commonLevel(JobSkill.bookCareful);
     if (careful > 0) {
       var keep = 0;
@@ -474,7 +474,7 @@ extension SmithyOps on AppController {
       n = keep;
       if (n <= 0) return;
     }
-    // 묶음 99 #513: 장비 「덜 닳음」 — 닳는 몫마다 그 확률로 빠짐
+    // 장비 「덜 닳음」 — 닳는 몫마다 그 확률로 빠짐
     final less = gear.exOf(ExtraRules.wear);
     if (less > 0) {
       var keep = 0;
@@ -493,7 +493,7 @@ extension SmithyOps on AppController {
     }
     _armory = a;
     await _saveJson(AppController._armoryKey, a.toJson());
-    // 묶음 45 #231: 도르군 — 장비 내구도가 0이 됐을 때
+    // 도르군 — 장비 내구도가 0이 됐을 때
     if (broke) await _smallTrigger(Npc.dorgun);
   }
 }

@@ -4,7 +4,7 @@ import 'materials.dart';
 import 'monsters.dart';
 import 'town_rules.dart';
 
-/// 3막 지역 1 「발드린 관문」 내용 (묶음 53 #243): 야영지 · 주민 · 퀘스트 · 지하 요새 · 큰 고르기 ·
+/// 3막 지역 1 「발드린 관문」 내용: 야영지 · 주민 · 퀘스트 · 지하 요새 · 큰 고르기
 /// 바람의 굴 · 등불 · 이름 있는 장비. 숫자는 개발이 정한 숨은 값(처음 값, 테스트로 조정).
 
 enum Resident { volk, hanna, pipi, orum }
@@ -190,7 +190,7 @@ class BaldrinRules {
   static const int lunchEnergy = 40;
   static const String lunchImage = 'assets/images/item_martaLunch.webp';
 
-  /// 묶음 95 #476: 마르타를 고른 사람은 아르카 여관 마르타에게 하루 한 번 1개 (가진 수 [lunchMax]까지)
+  /// 마르타를 고른 사람은 아르카 여관 마르타에게 하루 한 번 1개 (가진 수 [lunchMax]까지) (#476)
   static const int lunchRefill = 1;
   static const int lunchMax = 3;
   static const String lunchFullLine = '아직 남았잖니? 다 먹으면 와.';
@@ -217,7 +217,7 @@ class BaldrinRules {
   static const double chestGear = 0.5;
 
   /// 갈림길 「이야기」: 경험치 조금
-  static const int storyExp = 12; // 묶음 98 #502: 20 → 12 (약 40% 낮춤)
+  static const int storyExp = 12; // 20 → 12 (약 40% 낮춤) (#502)
 
   /// 층 이야기 (갈림길 「이야기」를 고르면)
   static const List<String> floorStories = [
@@ -345,7 +345,7 @@ class BaldrinRules {
   /// 하루 한 번 여정 기력 조금
   static const int innEnergy = 30;
 
-  /// 묶음 102 #534: 3막 노점에서는 기력 물약을 팔지 않음 (작은 회복 · 약초 → 회복 물약 · 성장의 향, 2×2)
+  /// 3막 노점에서는 기력 물약을 팔지 않음 (작은 회복 · 약초 → 회복 물약 · 성장의 향, 2×2)
   static const List<ShopItem> stall = [ShopItem.healSmall, ShopItem.herb];
   static const List<ShopItem> stallMore = [ShopItem.heal, ShopItem.purifyIncense];
 

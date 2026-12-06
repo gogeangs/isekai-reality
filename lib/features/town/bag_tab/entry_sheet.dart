@@ -126,7 +126,7 @@ class _EntrySheet extends StatelessWidget {
           },
         );
       case MaterialEntry(:final id) when JobRules.skillOfRareItem(id) != null:
-        // 묶음 98 #501: 희귀 스킬북 — 읽기 (배움 · 단계 +1) · 잡화상 팔기 · 거래소 올리기
+        // 희귀 스킬북 — 읽기 (배움 · 단계 +1) · 잡화상 팔기 · 거래소 올리기
         final skill = JobRules.skillOfRareItem(id)!;
         final lv = c.hasBook(skill) ? c.skillLevel(skill) : 0;
         final top = lv >= JobRules.maxSkillLevel;
@@ -259,10 +259,10 @@ class _EntrySheet extends StatelessWidget {
             ]),
             const SizedBox(height: 12),
             if (e is EquipEntry) ...[
-              // 묶음 13 A4: 스탯은 메달 + 숫자, 지금 입은 것과 비교
+              // A4: 스탯은 메달 + 숫자, 지금 입은 것과 비교
               ItemStats(e.item,
                   compare: c.armory.wornIn(e.item.slot), fontSize: 14),
-              // 묶음 81 #377: 지금 입은 것과 비교 줄 (대장간과 같은 계산)
+              // 지금 입은 것과 비교 줄 (대장간과 같은 계산)
               const SizedBox(height: 6),
               EquipCompareBox(item: e.item, worn: c.armory.wornIn(e.item.slot)),
             ]
@@ -275,8 +275,8 @@ class _EntrySheet extends StatelessWidget {
                     const TextStyle(color: AppColors.textMuted, fontSize: 12)),
             const SizedBox(height: 14),
             if (action != null) ...[action, const SizedBox(height: 8)],
-            // 묶음 33 #205: 버튼인 줄 알게 금테 테두리 버튼 + 휴지통, 「모두 버리기」만 붉은 테두리
-            // 묶음 102 #531: 이야기 물건(흑등의 장부)은 버리지 않음
+            // 버튼인 줄 알게 금테 테두리 버튼 + 휴지통, 「모두 버리기」만 붉은 테두리
+            // 이야기 물건(흑등의 장부)은 버리지 않음
             if (!(e is MaterialEntry && !BagRules.discardable(e.id)) && e is! KeepsakeEntry)
             Row(children: [
               if (count > 1) ...[
@@ -334,7 +334,7 @@ class EggSheet extends StatelessWidget {
               '따뜻한 기운이 느껴지는 알이에요. 정령이 무언가 알고 있는 것 같아요.',
               style: TextStyle(color: AppColors.text, fontSize: 14)));
         } else if (e.incubatedAt == null) {
-          // 묶음 75 #327: 알은 가방에서 품지 않고 펫 쉼터 알 부화장에서
+          // 알은 가방에서 품지 않고 펫 쉼터 알 부화장에서
           children.addAll([
             KText(
                 '펫 쉼터 알 부화장에서 품을 수 있어요. '
@@ -399,7 +399,7 @@ class EggSheet extends StatelessWidget {
                 ),
               ),
             ]),
-            // 묶음 32 #187: 광고 보고 남은 시간 절반 (알 하나에 한 번)
+            // 광고 보고 남은 시간 절반 (알 하나에 한 번)
             if (c.canAdHalveEgg(e)) ...[
               const SizedBox(height: 8),
               AdButton(
@@ -415,7 +415,7 @@ class EggSheet extends StatelessWidget {
             ],
           ]);
         }
-        // 묶음 81 #372: 펫이 가득이면 깨울 수 없음 (그대로 두거나 팔 수 있음)
+        // 펫이 가득이면 깨울 수 없음 (그대로 두거나 팔 수 있음)
         if (e != null && c.farewellDone && c.petsFull) {
           children.addAll([
             const SizedBox(height: 10),
@@ -424,7 +424,7 @@ class EggSheet extends StatelessWidget {
                 style: TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w700)),
           ]);
         }
-        // 묶음 80 #365: 잡화상에서 팔기 (정령이 떠난 뒤 · 품지 않은 알만)
+        // 잡화상에서 팔기 (정령이 떠난 뒤 · 품지 않은 알만)
         if (e != null) {
           const muted = TextStyle(color: AppColors.textMuted, fontSize: 12);
           children.add(const SizedBox(height: 14));

@@ -39,14 +39,14 @@ class ProfileCard extends StatelessWidget {
     this.onEditFace,
   });
 
-  /// 묶음 75 #335: 프로필 사진 그림 이름 (빈 값이면 주인공 얼굴) · 누르면 고르기 (내 카드만)
+  /// 프로필 사진 그림 이름 (빈 값이면 주인공 얼굴) · 누르면 고르기 (내 카드만)
   final String face;
   final VoidCallback? onEditFace;
 
-  /// 나의 기운 (묶음 32 #189, 주 속성. 없으면 줄 없음)
+  /// 나의 기운 (주 속성. 없으면 줄 없음)
   final String? aura;
 
-  /// 묶음 35: 주 직업 (직업 문장)
+  /// 주 직업 (직업 문장)
   final JobId? jobId;
 
   /// 정령이 떠난 뒤 데리고 다니는 펫 (그때 [spiritName] 은 처음 함께한 정령)
@@ -146,7 +146,7 @@ class ProfileCard extends StatelessWidget {
                       color: AppColors.goldBright,
                       fontSize: 14,
                       fontWeight: FontWeight.w700)),
-              // 묶음 26 #178: 직업이 없으면(직업 각성 전) 줄을 보이지 않는다
+              // 직업이 없으면(직업 각성 전) 줄을 보이지 않는다
               if (job != kNoJobLabel)
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   if (jobId != null) ...[
@@ -164,7 +164,7 @@ class ProfileCard extends StatelessWidget {
                     key: const Key('profileAura'),
                     style: const TextStyle(
                         color: AppColors.textMuted, fontSize: 12)),
-              // 묶음 76 #339: 함께하는 펫 · 처음 함께한 정령 줄은 뺌 (펫은 아래 「내 펫」, 정령은 기록에)
+              // 함께하는 펫 · 처음 함께한 정령 줄은 뺌 (펫은 아래 「내 펫」, 정령은 기록에)
             ],
           ),
         ),
@@ -177,7 +177,7 @@ String portraitAsset(HeroLook look) => look == HeroLook.female
     ? 'assets/images/portrait_female.webp'
     : 'assets/images/portrait_male.webp';
 
-/// 묶음 75 #335: 프로필 사진 (게임 속 그림). 빈 값 · 모르는 모양 · 그림 없음이면 주인공 얼굴
+/// 프로필 사진 (게임 속 그림). 빈 값 · 모르는 모양 · 그림 없음이면 주인공 얼굴
 class AvatarFace extends StatelessWidget {
   const AvatarFace(
       {super.key, required this.face, required this.look, this.fallback});
@@ -208,7 +208,7 @@ class AvatarFace extends StatelessWidget {
   }
 }
 
-/// 묶음 75 #335: 파티 · 길드 줄의 작은 얼굴 동그라미
+/// 파티 · 길드 줄의 작은 얼굴 동그라미
 class SocialFace extends StatelessWidget {
   const SocialFace({super.key, required this.face, this.size = 30});
 
@@ -234,7 +234,7 @@ class SocialFace extends StatelessWidget {
       );
 }
 
-/// 묶음 73 #261: 동그라미 안에 얼굴이 가운데 오게 (머리가 위쪽 절반, 손은 잘려도 됨).
+/// 동그라미 안에 얼굴이 가운데 오게 (머리가 위쪽 절반, 손은 잘려도 됨).
 /// 그림은 768×768, 얼굴 가운데: 남 (400, 255) · 여 (445, 315)
 class PortraitFace extends StatelessWidget {
   const PortraitFace({super.key, required this.look, this.fallback});
@@ -291,13 +291,13 @@ class ProfileButton extends StatelessWidget {
       this.dot = false,
       this.face = ''});
 
-  /// 묶음 85 #419: 도감에 새 칸 (빨간 점)
+  /// 도감에 새 칸 (빨간 점)
   final bool dot;
 
   final HeroLook look;
   final int level;
 
-  /// 묶음 75 #335: 프로필 사진 그림 이름
+  /// 프로필 사진 그림 이름
   final String face;
   final VoidCallback? onTap;
 
@@ -375,7 +375,7 @@ class SettingsButton extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        // 묶음 72 #303: 우편 버튼과 같은 모양
+        // 우편 버튼과 같은 모양
         color: const Color(0xCC14163A),
         border: Border.all(color: AppColors.gold, width: 1.5),
       ),
@@ -385,7 +385,7 @@ class SettingsButton extends StatelessWidget {
           onPressed: onTap,
           tooltip: '설정',
           padding: EdgeInsets.zero,
-          // 묶음 72 #303: 금 톱니 그림 (없으면 글꼴 아이콘)
+          // 금 톱니 그림 (없으면 글꼴 아이콘)
           icon: Image.asset('assets/images/icon_settings.webp',
               width: 26,
               height: 26,
@@ -397,7 +397,7 @@ class SettingsButton extends StatelessWidget {
   }
 }
 
-/// 프로필 화면 (11-10 #24): 정보(카드·대표 칭호·장비·이름) | 기록
+/// 프로필 화면: 정보(카드·대표 칭호·장비·이름) | 기록
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.controller});
 
@@ -442,8 +442,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     pet: c.voicePet,
                     aura: c.mainElement?.label,
                     jobId: c.mainJob,
-                    // 묶음 30 #55: 주 직업(보조는 작게)
-                    // 묶음 57: 짝 이름 (보조 앞말 + 주 직업, 숨은 짝은 그 이름)
+                    // 주 직업(보조는 작게)
+                    // 짝 이름 (보조 앞말 + 주 직업, 숨은 짝은 그 이름)
                     job: c.pairName ?? c.mainJobLabel ?? kNoJobLabel,
                     title: equipped == null
                         ? null
@@ -452,7 +452,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     face: c.avatarFace,
                     onEditFace: () => showAvatarPicker(context, c),
                   ),
-                  // 오늘 사냥 수 (11-11 #76: 지도 위 박스에서 옮김, 한도는 보여 주지 않음)
+                  // 오늘 사냥 수 (지도 위 박스에서 옮김, 한도는 보여 주지 않음)
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(
@@ -462,7 +462,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: const TextStyle(
                             color: AppColors.textMuted, fontSize: 12)),
                   ),
-                  // 지친 상태 (11-11 #75): 정령(펫)의 한마디
+                  // 지친 상태: 정령(펫)의 한마디
                   if (c.tired)
                     const Padding(
                       padding: EdgeInsets.only(top: 6),
@@ -556,9 +556,9 @@ class _InfoTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
-        // 묶음 75 #330: 「내 펫 ○마리」 버튼은 뺌 (상태 화면 「내 펫」 격자로)
-        // 묶음 26 #177: 얻은 칭호만, 새로 얻은 것이 맨 위. 전체 개수·얻는 방법은 숨김
-        // 묶음 85 #419: 도감은 여기서 (몬스터 ○ · 펫 ○)
+        // 「내 펫 ○마리」 버튼은 뺌 (상태 화면 「내 펫」 격자로)
+        // 얻은 칭호만, 새로 얻은 것이 맨 위. 전체 개수·얻는 방법은 숨김
+        // 도감은 여기서 (몬스터 ○ · 펫 ○)
         _CodexButton(controller: c),
         const SizedBox(height: 10),
         _Section(title: '칭호', children: [
@@ -575,7 +575,7 @@ class _InfoTab extends StatelessWidget {
   }
 }
 
-/// 얻은 칭호 목록. 처음 보는 칭호는 한 번 살짝 빛난다 (묶음 26 #177)
+/// 얻은 칭호 목록. 처음 보는 칭호는 한 번 살짝 빛난다
 class _TitleList extends StatefulWidget {
   const _TitleList({required this.controller, this.equipped});
 
@@ -739,7 +739,7 @@ Future<void> _rename(BuildContext context, AppController c) async {
       ok ? '${josa(name.trim(), '으로/로')} 바꿨어요.' : '금화가 모자라요. (금화 $cost)');
 }
 
-/// 이름 바꾸기 창 (11-11 #72): 금테 팝업, 가격 뱃지, 칸 안 글자 수,
+/// 이름 바꾸기 창: 금테 팝업, 가격 뱃지, 칸 안 글자 수
 /// 중복 알림, 바꾸지 않았거나 중복이면 [저장] 흐리게. 키보드 바로 위에 붙는다.
 class RenameDialog extends StatefulWidget {
   const RenameDialog({
@@ -935,7 +935,7 @@ class _Tabs extends StatelessWidget {
       );
 }
 
-/// 떠난 정령이 보낸 편지 모아 보기 (11-11 #37)
+/// 떠난 정령이 보낸 편지 모아 보기
 Future<void> _showLetters(BuildContext context, AppController c) =>
     showGameSheet<void>(
       context: context,
@@ -978,7 +978,7 @@ Future<void> _showLetters(BuildContext context, AppController c) =>
     );
 
 
-/// 묶음 85 #419: 프로필 「도감」 버튼 — 몬스터 ○ · 펫 ○, 새 칸이 있으면 빨간 점
+/// 프로필 「도감」 버튼 — 몬스터 ○ · 펫 ○, 새 칸이 있으면 빨간 점
 class _CodexButton extends StatelessWidget {
   const _CodexButton({required this.controller});
 

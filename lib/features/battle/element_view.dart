@@ -31,9 +31,9 @@ IconData elementIconData(Element? e) => switch (e) {
       null => Icons.radio_button_unchecked_rounded,
     };
 
-/// 속성 아이콘 (11-11 #63). 숫자 없이 아이콘만 보여 준다.
+/// 속성 아이콘 . 숫자 없이 아이콘만 보여 준다.
 /// 그림(assets/images/icon_el_<속성>.png, 무속성은 icon_el_none.png)이 없으면 색 동그라미.
-/// [level] 은 장비 속성 강화 단계 (11-11 #74): 숫자 대신 빛이 진해진다.
+/// [level] 은 장비 속성 강화 단계: 숫자 대신 빛이 진해진다.
 class ElementIcon extends StatelessWidget {
   const ElementIcon(this.element, {super.key, this.size = 20, this.level = 0});
 

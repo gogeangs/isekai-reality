@@ -33,7 +33,7 @@ class AppText {
         ],
       );
 
-  /// 레벨 숫자 ('Lv.3'): 다른 UI와 같은 기본 글꼴, 굵게 (11-10 #29.
+  /// 레벨 숫자 ('Lv.3'): 다른 UI와 같은 기본 글꼴, 굵게 (.
   /// 제목 글꼴은 영문이 세리프라 'Lv.' 만 튀었다)
   static TextStyle level(double size, {Color color = AppColors.goldBright}) =>
       TextStyle(

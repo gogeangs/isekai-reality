@@ -34,7 +34,6 @@ class JobSummary extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       KText(info.trait,
           style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
-      // 묶음 76 #341
       Padding(
         padding: const EdgeInsets.only(top: 3),
         child: Text('잘 맞는 스탯 · ${info.mainStat.label}',
@@ -57,13 +56,13 @@ class JobSummary extends StatelessWidget {
   }
 }
 
-/// 마을 「길드」 (묶음 30 #55, Lv.15 직업 각성 뒤): 얻은 직업, 주·보조 바꾸기(무료)
+/// 마을 「길드」 (Lv.15 직업 각성 뒤): 얻은 직업, 주·보조 바꾸기(무료)
 class GuildScreen extends StatefulWidget {
   const GuildScreen({super.key, required this.controller, this.glowSub = false});
 
   final AppController controller;
 
-  /// 묶음 77 #357: Lv.20 보조 직업 카드에서 왔으면 빈 보조 칸이 세 번 빛남
+  /// Lv.20 보조 직업 카드에서 왔으면 빈 보조 칸이 세 번 빛남
   final bool glowSub;
 
   @override
@@ -85,7 +84,7 @@ class _GuildScreenState extends State<GuildScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => c.markJobsSeen());
   }
 
-  /// 묶음 86 #432: 바꾸기 확인 창 — 「○○로 바꿀까요? 금화 ○○ · 보조 직업 △△가 비워지고 스킬 포인트 ○점이 돌아와요」
+  /// 바꾸기 확인 창 — 「○○로 바꿀까요? 금화 ○○ · 보조 직업 △△가 비워지고 스킬 포인트 ○점이 돌아와요」
   Future<void> _change(JobId main, JobId? sub) async {
     final plan = c.planChange(main, sub);
     final newSub = plan.mainChange ? null : sub;
@@ -150,14 +149,14 @@ class _GuildScreenState extends State<GuildScreen> {
     }
   }
 
-  /// 묶음 77 #356: 고른 칸 (아래 판) · 탭
+  /// 고른 칸 (아래 판) · 탭
   JobId? _sel;
   JobGroup? _tab;
 
-  /// 묶음 86 #425: 「스킬북」 탭
+  /// 「스킬북」 탭
   bool _books = false;
 
-  /// 묶음 90 #450: 칸 아래 짧은 역할
+  /// 칸 아래 짧은 역할
   static String roleOf(JobId j) => switch (j) {
         JobId.warrior => '검 · 도끼',
         JobId.archer => '활',
@@ -173,7 +172,7 @@ class _GuildScreenState extends State<GuildScreen> {
         _ => '숨은 이명',
       };
 
-  /// 묶음 90 #450: 세라 말풍선 (고른 직업 · 탭에 따라)
+  /// 세라 말풍선 (고른 직업 · 탭에 따라)
   String _seraLine(JobId? sel, JobId? main, JobId? sub, bool open20, bool locked) {
     if (_books) return '스킬북은 한 번 사면 평생 너의 것이다. 포인트로 단계를 키워 보거라.';
     if (main == null) return '직업은 언제든 바꿀 수 있다. 한 길을 깊게 걸어 보거라.';
@@ -328,7 +327,7 @@ class _GuildScreenState extends State<GuildScreen> {
               ),
             ),
             // 아래 판 (화면 아래 고정)
-            // 묶음 90 #450: 칸을 고르면 아래 판 (처음엔 목록이 다 보이게 접어 둠)
+            // 칸을 고르면 아래 판 (처음엔 목록이 다 보이게 접어 둠)
             if (!_books && _sel != null && sel != null && main != null)
               _bottom(sel, main, sub, open20, pad.bottom, locked: selLocked)
             else
@@ -339,7 +338,7 @@ class _GuildScreenState extends State<GuildScreen> {
     );
   }
 
-  /// 묶음 90 #450: 내 직업 두 칸 (주 · 보조 나란히) + 지금 이명 한 줄
+  /// 내 직업 두 칸 (주 · 보조 나란히) + 지금 이명 한 줄
   Widget _myJob(JobId? main, JobId? sub, bool open20) {
     if (main == null) return const SizedBox.shrink();
     final sp = c.activePair;
@@ -388,7 +387,7 @@ class _GuildScreenState extends State<GuildScreen> {
         ),
       );
       if (!glow) return box;
-      // 묶음 77 #357: 빈 보조 칸이 세 번 빛남
+      // 빈 보조 칸이 세 번 빛남
       return TweenAnimationBuilder<double>(
         key: const Key('guildSubGlow'),
         tween: Tween(begin: 0, end: 1),
@@ -459,8 +458,8 @@ class _GuildScreenState extends State<GuildScreen> {
     ]);
   }
 
-  /// 묶음 90 #450 아래 판: 문장 · 이름 · 역할 / 고유 기술(패시브) / 스킬(액티브 · 패시브) /
-  /// 「보조로 달면 → 이명」 / 버튼 「주 직업으로」 「보조로」 (#432 값 · 확인 창)
+  /// 아래 판: 문장 · 이름 · 역할 / 고유 기술(패시브) / 스킬(액티브 · 패시브) /
+  /// 「보조로 달면 → 이명」 / 버튼 「주 직업으로」 「보조로」 (값 · 확인 창)
   Widget _bottom(JobId j, JobId main, JobId? sub, bool open20, double bottomPad, {bool locked = false}) {
     final info = JobRules.info(j);
     final pv = open20 && j != main && !locked ? c.jobPreview(main, j) : null;
@@ -595,7 +594,7 @@ class _GuildScreenState extends State<GuildScreen> {
   }
 }
 
-/// 묶음 77 #356 · 묶음 90 #450: 조합 직업 칸 (문장 · 이름 · 짧은 역할 · 주/보조 리본 · ★).
+/// 조합 직업 칸 (문장 · 이름 · 짧은 역할 · 주/보조 리본 · ★).
 /// 아직 없는 직업은 점선 + 「곧 열려요」 숙련도 막대
 class _GuildCell extends StatelessWidget {
   const _GuildCell(

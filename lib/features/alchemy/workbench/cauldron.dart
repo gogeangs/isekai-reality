@@ -8,7 +8,7 @@ class _Drop {
   double t = 0;
 }
 
-/// 가마솥 한 칸 (묶음 75 #318 B안: 가마솥 크게)
+/// 가마솥 한 칸 (B안: 가마솥 크게)
 class _CauldronPage extends StatefulWidget {
   const _CauldronPage(
       {super.key, required this.controller, required this.slot, required this.bus, required this.art});
@@ -17,7 +17,7 @@ class _CauldronPage extends StatefulWidget {
   final int slot;
   final WorkbenchBus bus;
 
-  /// 솥 그림 상자 (다른 판과 같은 크기, #508)
+  /// 솥 그림 상자 (다른 판과 같은 크기)
   final double art;
 
   @override
@@ -31,7 +31,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
   /// 거품 · 불 · 반짝임 · 떠 있는 재료 흔들림
   late final AnimationController _loop = AnimationController(vsync: this, duration: const Duration(seconds: 3));
 
-  /// 묶음 101 #528: 끓이기 시작하면 솥이 반짝 (재료는 이미 솥 안)
+  /// 끓이기 시작하면 솥이 반짝 (재료는 이미 솥 안)
   final _pot = GlobalKey<BenchPulseState>();
 
   /// 시험(pumpAndSettle)에서는 늘 도는 움직임을 멈춘다
@@ -398,7 +398,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
                       shape: BoxShape.circle,
                       boxShadow: [BoxShadow(color: Color(0xAAFFE38A), blurRadius: 18, spreadRadius: 2)],
                     ),
-                    // 묶음 86 #430: 다 끓으면 그 물약 그림 (그림이 없는 물약만 아이콘)
+                    // 다 끓으면 그 물약 그림 (그림이 없는 물약만 아이콘)
                     child: switch (BrewForecast.of(c, brewPut)) {
                       final f when f.exact && f.id != null => PotionIcon(potion: f.id, size: pot * 0.3),
                       _ => Icon(Icons.science_rounded, size: pot * 0.26, color: Color.lerp(liquid, Colors.white, 0.25)),
@@ -436,7 +436,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
         key: Key('cauldronScroll_${widget.slot}'),
         padding: EdgeInsets.zero,
         children: [
-          // 묶음 99 #508: 솥 그림이 맨 위 (머리 「‹ 가마솥 1 / 3 ›」는 판 밖에 붙어 있음)
+          // 솥 그림이 맨 위 (머리 「‹ 가마솥 1 / 3 ›」는 판 밖에 붙어 있음)
           Center(child: BenchPulse(key: _pot, radius: 200, child: potArea)),
           const SizedBox(height: 8),
           // 「만들어질 물약」 띠
@@ -447,7 +447,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
             boiling: !idle,
           ),
           const SizedBox(height: 6),
-          // ①~⑤ + ✦ (누르면 빠짐) · 묶음 94 #469: 좌우 여백 16
+          // ①~⑤ + ✦ (누르면 빠짐) · 좌우 여백 16
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: _Slots(
@@ -455,7 +455,7 @@ class _CauldronPageState extends State<_CauldronPage> with TickerProviderStateMi
                 glow: idle && (forecast?.exact ?? false),
                 onRemove: idle ? _removeAt : null),
           ),
-          // 묶음 94 #469: 큰 버튼은 넣을 때 · 끓는 중 · 다 끓음 모두 칸 아래 같은 자리 (칸과 12)
+          // 큰 버튼은 넣을 때 · 끓는 중 · 다 끓음 모두 칸 아래 같은 자리 (칸과 12)
           if (ready)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),

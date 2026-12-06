@@ -17,7 +17,7 @@ class GardenPlotView {
   /// 심은 씨앗 (빈 칸이면 null)
   final MaterialId? seed;
 
-  /// 묶음 66 #266: 심은 뒤 흐른 시간(분) · 다 자라는 데 드는 시간(분)
+  /// 심은 뒤 흐른 시간(분) · 다 자라는 데 드는 시간(분)
   final int walked;
   final int need;
 
@@ -34,7 +34,7 @@ class GardenPlotView {
   int get stage => GardenRules.stageOf(walked, need);
 }
 
-/// 마을 새 건물 「약초밭」 (묶음 48 #230). 묶음 66 #266부터 심은 시각에서 흐른 시간으로 자란다
+/// 마을 새 건물 「약초밭」 . #266부터 심은 시각에서 흐른 시간으로 자란다
 /// (앱을 꺼 둬도, 서버 시각 기준 시계). 다 자란 것은 거둘 때까지 그대로.
 extension GardenOps on AppController {
   GardenState get garden => _garden;
@@ -43,7 +43,7 @@ extension GardenOps on AppController {
   bool get gardenOpen => player.level.level >= GardenRules.openLevel;
 
   /// 밭 칸 수 (포포 부탁을 끝낼수록 3 → 6)
-  /// 묶음 54: 약초밭 ★2 → 한 칸 더
+  /// 약초밭 ★2 → 한 칸 더
   int get gardenPlotCount =>
       GardenRules.plotsFor(_npc.doneOf(Npc.popo.name)) +
       (_star(Building.garden, 2) ? 1 : 0);
@@ -51,7 +51,7 @@ extension GardenOps on AppController {
   /// 포포의 이슬병
   bool get _dew => hasRelic(Npc.popo);
 
-  /// 묶음 66: 빨리 자라게 하는 효과를 곱한 배율 (이슬병 · ★3 · 고목의 심장 · 새싹 돌보기)
+  /// 빨리 자라게 하는 효과를 곱한 배율 (이슬병 · ★3 · 고목의 심장 · 새싹 돌보기)
   double get _growFactor {
     var f = 1.0;
     if (_dew) f *= GardenRules.dewFactor;
@@ -66,7 +66,7 @@ extension GardenOps on AppController {
     final seed = p == null ? null : Materials.byName(p.seed);
     if (p == null || seed == null) return GardenPlotView(slot: slot);
     final need = GardenRules.growMinutes(seed, factor: _growFactor);
-    // 묶음 69: 심은 시각이 없는 칸(예전 기록)은 다 자란 것으로
+    // 심은 시각이 없는 칸(예전 기록)은 다 자란 것으로
     final at = p.at ?? 0;
     return GardenPlotView(
       slot: slot,
@@ -115,12 +115,12 @@ extension GardenOps on AppController {
         final seed = v.seed;
         if (!gardenOpen || seed == null || !v.ready) return null;
         var m = GardenRules.yieldOf(seed, _clock().month);
-        // 묶음 67 #273: 약초 씨앗은 거둘 때 이세계 약초 다섯 가지 중 하나 (만드라고라 · 녹티 풀은 빼고)
+        // 약초 씨앗은 거둘 때 이세계 약초 다섯 가지 중 하나 (만드라고라 · 녹티 풀은 빼고)
         if (m == MaterialId.herb) m = Materials.herbGroup[_random.nextInt(5)];
         var n = GardenRules.harvestCount;
         if (_masteryRoll(GardenRules.masteryExtra * _bigFrac(Mastery.harvest))) n++;
         if (_bestWith(Npc.popo) && _random.nextDouble() < GardenRules.popoExtra) n++;
-        // 묶음 54: 약초밭 ★3 → 가끔 두 배 (숨김)
+        // 약초밭 ★3 → 가끔 두 배 (숨김)
         if (_star(Building.garden, 3) &&
             _random.nextDouble() < BuildingRules.gardenDouble) {
           n *= 2;
@@ -129,7 +129,7 @@ extension GardenOps on AppController {
           plots: {..._garden.plots}..remove(slot),
           harvested: _garden.harvested + 1,
         ));
-        // 묶음 97 #488: 약초밭 → 대지의 숨결 조각 가끔
+        // 약초밭 → 대지의 숨결 조각 가끔
         final got = <MaterialId, int>{m: n};
         _addDrop(got, MaterialId.shardEarthBreath, BookDropRules.gardenEarth);
         await _grant(0, 0, got);
@@ -138,7 +138,7 @@ extension GardenOps on AppController {
         await _npcTally(NpcTally.gardenHarvest);
         if (seed == MaterialId.glowSeed) await _npcTally(NpcTally.gardenGlow);
         await _npcUse(Npc.popo);
-        // 묶음 45 #231: 포포 작은 부탁 — 밭을 거둘 때
+        // 포포 작은 부탁 — 밭을 거둘 때
         await _smallTrigger(Npc.popo);
         return GardenHarvest(m, n);
       });

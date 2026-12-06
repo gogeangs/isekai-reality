@@ -11,7 +11,7 @@ import '../bulssi/bulssi_mood.dart';
 import '../../data/sound/bgm.dart';
 import '../../theme/top_notice.dart';
 
-/// 여관 (앱 안 시설): 체크인해 있는 동안 HP · MP · 기력이 조금씩 찬다 (묶음 80 #367 · 81 #373).
+/// 여관 (앱 안 시설): 체크인해 있는 동안 HP · MP · 기력이 조금씩 찬다 (81).
 /// 시간당 최대치의 20%(숨은 값), 상한 없음 · 「일어나기」 까지. 원정 나간 펫이 있으면 멈춤.
 class InnScreen extends StatefulWidget {
   const InnScreen({super.key, required this.controller});
@@ -40,18 +40,18 @@ class _InnScreenState extends State<InnScreen> {
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.night); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.night);
   }
 
   AppController get controller => widget.controller;
 
-  /// 묶음 95 #476: 마르타가 할 말 (도시락이 가득할 때)
+  /// 마르타가 할 말 (도시락이 가득할 때)
   final ValueNotifier<String?> _say = ValueNotifier(null);
 
   @override
   void dispose() {
     _say.dispose();
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 
@@ -73,7 +73,7 @@ class _InnScreenState extends State<InnScreen> {
       backgroundColor: AppColors.deepNight,
       body: NightBackground(
         header: true,
-        interior: 'inn', // 묶음 67 #272
+        interior: 'inn',
         child: ListenableBuilder(
           listenable: controller,
           builder: (context, _) {
@@ -92,7 +92,7 @@ class _InnScreenState extends State<InnScreen> {
                   onBack: () => Navigator.of(context).maybePop(),
                 ),
                 const SizedBox(height: 6),
-                // 묶음 38 #213: 정령 띠 대신 마을 사람이 안내
+                // 정령 띠 대신 마을 사람이 안내
                 NpcHeader(
                   controller: c,
                   npc: Npc.marta,
@@ -100,7 +100,7 @@ class _InnScreenState extends State<InnScreen> {
                   say: _say,
                   situation: InnScreen.innSituation(resting: resting, restedToday: today?.rested ?? false, full: full),
                 ),
-                // 묶음 95 #476: 마르타를 고른 사람은 하루 한 번 도시락 1개
+                // 마르타를 고른 사람은 하루 한 번 도시락 1개
                 if (c.lunchRefillReady)
                   Padding(
                     padding: const EdgeInsets.only(left: 68, top: 4),
@@ -110,7 +110,7 @@ class _InnScreenState extends State<InnScreen> {
                     ),
                   ),
                 const SizedBox(height: 4),
-                // 묶음 26 #175: 그림을 줄이고 체크인·쉬는 중 버튼을 바로 아래에
+                // 그림을 줄이고 체크인·쉬는 중 버튼을 바로 아래에
                 // (작은 iPhone에서도 들어오자마자 보이게)
                 Center(
                   child: Image.asset('assets/images/map_inn.webp',
@@ -120,11 +120,11 @@ class _InnScreenState extends State<InnScreen> {
                 if (resting) ...[
                   const GoldButton(
                     key: Key('innResting'),
-                    // 묶음 82 #391: 띠는 「쉬는 중」만 (차오름은 아래 막대로)
+                    // 띠는 「쉬는 중」만 (차오름은 아래 막대로)
                     label: '쉬는 중',
                     onPressed: null,
                   ),
-                  // 묶음 81 #373 · 묶음 91 #457: 광고 보고 1시간 쉬기 (한 번 체크인에 두 번까지, 다 쓰면 흐리게)
+                  // 광고 보고 1시간 쉬기 (한 번 체크인에 두 번까지, 다 쓰면 흐리게)
                   if (c.showInnAd) ...[
                     const SizedBox(height: 8),
                     Opacity(
@@ -152,7 +152,7 @@ class _InnScreenState extends State<InnScreen> {
                         style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
                   ],
                   const SizedBox(height: 8),
-                  // 묶음 15 #107: 일어나도 그때까지 찬 HP·기력은 그대로
+                  // 일어나도 그때까지 찬 HP·기력은 그대로
                   TextButton(
                     key: const Key('innWake'),
                     onPressed: () => c.stopResting(),
@@ -170,7 +170,7 @@ class _InnScreenState extends State<InnScreen> {
                     },
                   ),
                 const SizedBox(height: 12),
-                // 묶음 80 #367: 쉬는 동안 차는 것 (HP · MP(각성 뒤) · 기력)
+                // 쉬는 동안 차는 것 (HP · MP(각성 뒤) · 기력)
                 OrnatePanel(
                   key: const Key('innFillPanel'),
                   child: Padding(
@@ -295,7 +295,7 @@ class _Fill extends StatelessWidget {
   }
 }
 
-/// 묶음 95 #476: 마르타 말풍선 아래 작은 「도시락 받기」
+/// 마르타 말풍선 아래 작은 「도시락 받기」
 class LunchTakeChip extends StatelessWidget {
   const LunchTakeChip({super.key, required this.onTap});
 

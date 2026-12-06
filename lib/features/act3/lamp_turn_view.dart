@@ -12,7 +12,7 @@ import '../jobs/skill_icon.dart' show SkillArt;
 import '../pets/pet_art.dart';
 import 'act3_screen.dart' show AllyFace;
 
-/// 묶음 87 #439: 3막 등불 보스 턴제 화면 (하이랜드 수호자 턴제 화면을 바탕으로).
+/// 3막 등불 보스 턴제 화면 (하이랜드 수호자 턴제 화면을 바탕으로).
 /// 위: 보스 이름 · HP 막대 · 상태 → 무대(보스 · 말풍선 · 바퀴 · 사제 · 나 · 펫 · 동료 둘) →
 /// 한 줄 소식 → 내 HP · MP · 동료 둘 → 명령 6칸 + 동료 스킬 2칸(차면 금색).
 class LampTurnView extends StatefulWidget {

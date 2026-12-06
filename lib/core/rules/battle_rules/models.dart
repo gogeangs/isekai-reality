@@ -17,19 +17,19 @@ class Foe {
     this.label,
   });
 
-  /// 묶음 60: 화면에 보이는 이름을 바꿈 (공성전 수비대 = 길드원 이름)
+  /// 화면에 보이는 이름을 바꿈 (공성전 수비대 = 길드원 이름)
   final String? label;
 
-  /// 묶음 50 #146: 그림에 살짝 입히는 색 (석상 병사는 섬 속성 색, ARGB)
+  /// 그림에 살짝 입히는 색 (석상 병사는 섬 속성 색, ARGB)
   final int? tint;
 
-  /// 묶음 34: 몬스터 속성 대신 쓰는 속성 (잿빛 군주는 감정 단계마다 바뀐다)
+  /// 몬스터 속성 대신 쓰는 속성 (잿빛 군주는 감정 단계마다 바뀐다)
   final Element? forceElement;
 
-  /// 묶음 34: 분신·본체 단계의 특별한 공격
+  /// 분신·본체 단계의 특별한 공격
   final AshMove? move;
 
-  /// 묶음 34: 잿빛 군주 얼굴이 드러난 정도 (0 안개 ~ 1 얼굴)
+  /// 잿빛 군주 얼굴이 드러난 정도 (0 안개 ~ 1 얼굴)
   final double? reveal;
 
   /// 이 몬스터의 속성
@@ -39,7 +39,7 @@ class Foe {
   final int maxHp;
   final int attack;
 
-  /// 수식어 (11-10 #21, 필드 몬스터만)
+  /// 수식어 (필드 몬스터만)
   final List<ModifierId> mods;
 
   /// 방어 배수: 각성자가 주는 피해를 이만큼 나눈다
@@ -65,7 +65,7 @@ class Foe {
   bool has(ModifierId m) => mods.contains(m);
 }
 
-/// 묶음 52 #243: 3막 동료 한 명 (각성자 옆에서 자동으로 싸우고, 끼운 스킬 버튼 하나)
+/// 3막 동료 한 명 (각성자 옆에서 자동으로 싸우고, 끼운 스킬 버튼 하나)
 class BattleAlly {
   BattleAlly({
     required this.id,
@@ -119,14 +119,14 @@ class BattleAlly {
 class BattleRules {
   BattleRules._();
 
-  /// 이 레벨에서 '포인트를 고르게 나눈 각성자'의 스탯 (11-11 #50).
+  /// 이 레벨에서 '포인트를 고르게 나눈 각성자'의 스탯 .
   /// 레벨마다 포인트 5를 다섯 스탯에 하나씩 나눈 것으로 본다.
-  /// 묶음 85 #408: 몬스터 세기는 아래 [baselineStats] (주 스탯 몰아주기 + 보통 장비) 기준. 이 값은
+  /// 몬스터 세기는 아래 [baselineStats] (주 스탯 몰아주기 + 보통 장비) 기준. 이 값은
   /// 「처음 사람 보호」와 속도 비교에만 쓴다.
   static Stats expectedStats(int level) =>
       Stats.all(StatRules.start + math.max(0, level - 1));
 
-  // ───────────── 묶음 85 #408: 새 기준 각성자 · 레벨 배수 (숨은 값)
+  // ───────────── 새 기준 각성자 · 레벨 배수 (숨은 값)
 
   /// 레벨마다 포인트 5 중 주 스탯(힘)에 이만큼, 나머지는 네 스탯에 고르게
   static const int baselineMain = 3;
@@ -190,7 +190,7 @@ class BattleRules {
   static int evenMaxHp(int level) => StatRules.battleMaxHp(level: level, stats: expectedStats(level));
 
   /// 몬스터 세기 기준값 (필드 몬스터 HP = 이 값 × [RuleConstants.fieldHitsToClear] × 몬스터 배수).
-  /// 묶음 85 #408: 새 기준 각성자 · 레벨 배수 · 처음 사람 보호. 튜토리얼(Lv.1~2)은 예전 그대로
+  /// 새 기준 각성자 · 레벨 배수 · 처음 사람 보호. 튜토리얼(Lv.1~2)은 예전 그대로
   static int expectedAttack(int level) {
     if (level <= 2) return evenAttack(level);
     final want = baselineAttack(level) * levelMult(level) * baselineHits / RuleConstants.fieldHitsToClear;
@@ -207,8 +207,8 @@ class BattleRules {
     return math.max(1, math.min(want, cap).round());
   }
 
-  /// 묶음 86 #422: 던전만 Lv.11~15 처음 사람 보호를 더 넓게 (고르게 · 장비 없는 사람도 절반 넘게 깸).
-  /// Lv.16부터는 #408 그대로
+  /// 던전만 Lv.11~15 처음 사람 보호를 더 넓게 (고르게 · 장비 없는 사람도 절반 넘게 깸). (#422)
+  /// Lv.16부터는 그대로 (#408)
   static const int dungeonProtectTo = 15;
   static double dungeonProtectHits(int level) => 7.5 + dungeonHitStep * (level - 10);
   static double dungeonProtectTaken(int level) => 1.0 + dungeonTakenStep * (level - 10);
@@ -239,7 +239,7 @@ class BattleRules {
   }) {
     final atk = dungeonAttack(level);
     final hp = dungeonMaxHp(level);
-    // 묶음 85 #408: 던전은 층이 길어 레벨 배수가 HP · 공격 둘 다에 붙으면 두 번 세진다 → 공격 쪽은 한 번만
+    // 던전은 층이 길어 레벨 배수가 HP · 공격 둘 다에 붙으면 두 번 세진다 → 공격 쪽은 한 번만
     final floorAttack = math.max(
         1, (hp / RuleConstants.dungeonHpBudgetTicks / levelMult(level)).round());
     // 11-10: 던전의 일반 층은 미궁 박쥐 (돌정령은 정령계라 뺐다)
@@ -262,7 +262,7 @@ class BattleRules {
     ];
   }
 
-  /// 요일 보스 (11-11 #75). 강도는 모두 미궁 문지기와 같고 속성만 다르다.
+  /// 요일 보스 . 강도는 모두 미궁 문지기와 같고 속성만 다르다.
   /// 월 문지기 · 화 불꽃 슬라임 왕 · 수 서리 늑대왕 · 목 숲의 고목 정령 ·
   /// 금 그림자 박쥐 여왕 · 토 천둥 그리폰 · 일 6종 중 무작위. 미궁 입구에서는 늘 문지기.
   static const List<MonsterId> weekBosses = [
@@ -301,7 +301,7 @@ class BattleRules {
     );
   }
 
-  /// 수식어가 붙은 필드 몬스터 무리 (11-10 #21).
+  /// 수식어가 붙은 필드 몬스터 무리 .
   /// 무리 지은은 같은 몬스터 2~3마리, 분열하는은 작은 슬라임 하나 더,
   /// 찍찍거리는은 보통 큰쥐 하나 더. 차례로 싸운다.
   static List<Foe> fieldFoes({
@@ -355,7 +355,7 @@ enum BattlePhase {
   escaped,
 }
 
-/// 막기 결과 (11-11 #75)
+/// 막기 결과
 enum GuardResult { block, perfect }
 
 /// 물약이 푸는 상태
@@ -372,7 +372,7 @@ class BattlePotion {
     this.jobMpRatio = 0,
   });
 
-  /// 묶음 82 #392: 직업 MP 마나 물약 (최대의 이만큼)
+  /// 직업 MP 마나 물약 (최대의 이만큼)
   final double jobMpRatio;
 
   /// 'shop:healSmall' · 'alc:healBig*' 처럼 가방에서 뺄 때 쓰는 키

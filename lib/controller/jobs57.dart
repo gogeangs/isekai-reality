@@ -3,7 +3,7 @@ part of '../app_controller.dart';
 /// 직업 바꾸기 결과
 enum JobChange { ok, noGold, same, cannot }
 
-/// 묶음 86 #432: 바꾸기 미리 셈
+/// 바꾸기 미리 셈
 class JobChangePlan {
   const JobChangePlan({required this.gold, required this.points, this.clearedSub, this.mainChange = false});
 
@@ -33,7 +33,7 @@ class JobPreview {
   final bool free;
 }
 
-/// 묶음 57 #249: 직업 개편 — 주 1 + 보조 1, 짝 이름 · 보조 각인 · 숨은 특별 짝 (묶음 87 #434: 전직의 증표는 없앰)
+/// 직업 개편 — 주 1 + 보조 1, 짝 이름 · 보조 각인 · 숨은 특별 짝 (전직의 증표는 없앰)
 extension Job57Ops on AppController {
   /// 지금 짝이 숨은 특별 짝이면
   SpecialPair? get activePair =>
@@ -88,7 +88,7 @@ extension Job57Ops on AppController {
     );
   }
 
-  // ───────────── 묶음 86 #432: 직업 바꾸기 — 금화 · 주를 바꾸면 보조가 비워짐 · 쓴 포인트는 주머니로
+  // ───────────── 직업 바꾸기 — 금화 · 주를 바꾸면 보조가 비워짐 · 쓴 포인트는 주머니로
 
   /// 주 직업 바꾸기 금화 (레벨 × 500) · 보조 바꾸기 · 빼기 (레벨 × 250)
   int get mainChangeGold => player.level.level * JobPairRules.mainChangePerLevel;
@@ -199,7 +199,7 @@ extension Job57Ops on AppController {
 
   /// 세라의 특별 짝 힌트 (조합 ★2, 하루 한 줄). 다 찾았으면 null
   String? get seraPairHint {
-    // 묶음 77 #357 · #347: Lv.20(보조 직업)부터 · 장소 관련 이명은 빼고
+    // Lv.20(보조 직업)부터 · 장소 관련 이명은 빼고
     if (!guildDetailHint || !_jobs.awakened || !subJobsOpen) return null;
     final left = [for (final p in JobPairRules.visibleSpecials) if (!_jobs.pairs.contains(p.id)) p];
     if (left.isEmpty) return null;
@@ -207,7 +207,7 @@ extension Job57Ops on AppController {
     return JobPairRules.hintOf(left[day % left.length]);
   }
 
-  /// 묶음 57 처음 열 때: 이미 각성한 계정은 직업을 비우고 주·보조를 대가 없이 다시 고름.
+  /// 처음 열 때: 이미 각성한 계정은 직업을 비우고 주·보조를 대가 없이 다시 고름.
   /// 쓴 스킬 포인트는 모두 돌려줌. 히든은 옛 숨은 · 탐험형 직업으로 열었던 것만 열린 채로
   Future<void> _migrateJobs57() async {
     if (_jobs.v57) return;
@@ -254,7 +254,7 @@ extension Job57Ops on AppController {
   }
 }
 
-/// 묶음 102 #530: 지운 기능 정리 (출시 전 시험 계정만 해당)
+/// 지운 기능 정리 (출시 전 시험 계정만 해당)
 extension Removed102 on AppController {
   /// 지운 직업이 주 직업이면 각성 전으로 (쓴 스킬 포인트는 배운 스킬을 비워 돌려줌),
   /// 보조 · 짝 · 직업 숙련 · 전투 칸에서 지운 것은 빼고, 종족 렌즈는 산 값 금화로, 감정 숙련 · 돋보기 기록은 비움.

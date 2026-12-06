@@ -113,7 +113,7 @@ class TourScreenMark extends StatelessWidget {
   }
 }
 
-/// 공방 첫 물약 판에서 회복 물약을 골랐는지 (묶음 28 #181)
+/// 공방 첫 물약 판에서 회복 물약을 골랐는지
 final ValueNotifier<bool> firstPotionPicked = ValueNotifier<bool>(false);
 
 /// 첫 물약을 만들었을 때 안내에 알린다 (공방 화면이 부른다)
@@ -146,7 +146,7 @@ Rect? rectOfKey(Key key) {
   final e = elementOfKey(key);
   final box = e?.findRenderObject();
   if (box is! RenderBox || !box.hasSize || !box.attached) return null;
-  // 묶음 26 #180: 살짝 기운 쪽지 안 버튼도 정확히 (돌린 모양을 감싸는 사각형)
+  // 살짝 기운 쪽지 안 버튼도 정확히 (돌린 모양을 감싸는 사각형)
   return MatrixUtils.transformRect(
       box.getTransformTo(null), Offset.zero & box.size);
 }

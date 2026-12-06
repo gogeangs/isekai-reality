@@ -1,4 +1,4 @@
-/// 훈련장 기록 (묶음 43 #228). 따로 저장한다 ('training').
+/// 훈련장 기록 . 따로 저장한다 ('training').
 class TrainingState {
   const TrainingState({
     this.dailyDay,
@@ -13,7 +13,7 @@ class TrainingState {
     this.practiceBest = const {},
   });
 
-  /// 묶음 75 #324: 허수아비(종류 · 속성)마다 가장 높은 1초당 피해 (10초 넘게 친 판만)
+  /// 허수아비(종류 · 속성)마다 가장 높은 1초당 피해 (10초 넘게 친 판만)
   final Map<String, int> practiceBest;
 
   /// 하루 훈련을 한 날 ('yyyy-mm-dd')

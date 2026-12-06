@@ -17,7 +17,7 @@ class ErbardBattleScreen extends StatefulWidget {
   final EstateInfo estate;
   final bool hunt;
 
-  /// 묶음 102 #531: 에르바르드 연대기 싸움 (공성권 없이 · 자리 이름)
+  /// 에르바르드 연대기 싸움 (공성권 없이 · 자리 이름)
   final bool chron;
   final Duration tickInterval;
 
@@ -34,7 +34,7 @@ class _ErbardBattleScreenState extends State<ErbardBattleScreen> {
   @override
   void initState() {
     super.initState();
-    // 묶음 102 #532: 공성전(공성권) 싸움은 보스 곡, 사냥 · 연대기는 전투 곡 (보스 몬스터면 전투 화면이 보스 곡)
+    // 공성전(공성권) 싸움은 보스 곡, 사냥 · 연대기는 전투 곡 (보스 몬스터면 전투 화면이 보스 곡)
     Bgm.instance.push(this, widget.hunt || widget.chron ? BgmTrack.battle : BgmTrack.boss);
     c.holdNoticesWhile(true);
   }
@@ -42,7 +42,7 @@ class _ErbardBattleScreenState extends State<ErbardBattleScreen> {
   @override
   void dispose() {
     c.holdNoticesWhile(false);
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 
@@ -53,7 +53,7 @@ class _ErbardBattleScreenState extends State<ErbardBattleScreen> {
       final h = await c.finishErbardHunt(widget.battle);
       if (!mounted) return;
       setState(() => _h = h);
-      // 묶음 95 #482: 동료 장비가 망가졌으면 위 알림
+      // 동료 장비가 망가졌으면 위 알림
       for (final line in c.takeAllyBroken()) {
         showTopNoticeQueued(context, line, icon: Icons.build_rounded);
       }
@@ -109,7 +109,7 @@ class _ErbardBattleScreenState extends State<ErbardBattleScreen> {
                         tickInterval: widget.tickInterval,
                         playerName: c.profile.name,
                         look: c.profile.look,
-                        heroJob: c.heroJobArt, // 묶음 76 #307
+                        heroJob: c.heroJobArt,
                         vibrate: c.vibrate,
                         sound: c.sound,
                         hour: c.now.hour,
@@ -162,7 +162,7 @@ class _ErbardBattleScreenState extends State<ErbardBattleScreen> {
             const SizedBox(height: 6),
             Text('남은 공성권 ${c.siegeTickets}장', style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
           ],
-          // 묶음 95 #479: 사냥에서 가방이 가득해 남은 것
+          // 사냥에서 가방이 가득해 남은 것
           if (widget.hunt) BattleRestBlock(controller: c),
         ],
       ]),

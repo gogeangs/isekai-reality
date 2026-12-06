@@ -14,7 +14,7 @@ import '../town/material_view.dart';
 /// 구름 걷기가 끝난 까닭
 enum SkyEnd { left, noWind, hpZero, islandGone }
 
-/// 묶음 83 #389: 하이랜드 쿼터뷰 구름 걷기.
+/// 하이랜드 쿼터뷰 구름 걷기.
 /// 위: 섬 이름 · 층 이름 · 층 점 ①②③ · 바람 · HP · 유물 조각 · 얻은 것 →
 /// 가운데: 2:1 쿼터뷰 판 (카메라가 주인공을 따라가고, 끌어서 둘러봄 · 오른쪽 위 작은 지도) →
 /// 아래: 한 줄 소식 · 「내려가기」 · 「위층으로」(꼭대기는 「제단에서 수호자 깨우기」).
@@ -581,7 +581,7 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
         ),
       ));
     }
-    // 계단 · 제단 빛기둥 — 묶음 85 #417: 구름을 걷은 뒤에만 (그전엔 아무 표시 없음)
+    // 계단 · 제단 빛기둥 — 구름을 걷은 뒤에만 (그전엔 아무 표시 없음)
     final g = _center(b, b.goal);
     if (opened.contains(b.goal)) kids.add(Positioned(
       left: g.dx - w * 0.14,
@@ -679,7 +679,7 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
             ),
             key: Key('skySoldier_$i')));
       case SkyCell.stair:
-        // 묶음 84 #399: 하늘 계단 그림 (그림이 없으면 코드 돌계단)
+        // 하늘 계단 그림 (그림이 없으면 코드 돌계단)
         out.add(obj(
             Image.asset(SkyWalkRules.stairArt,
                 fit: BoxFit.contain, errorBuilder: (_, __, ___) => CustomPaint(painter: _StairPainter())),
@@ -930,7 +930,7 @@ class _MiniPainter extends CustomPainter {
       if (!b.inside(i)) continue;
       dia(at(i), opened.contains(i) ? const Color(0xFF6BD97A) : const Color(0x55B9B0D4), 0.9);
     }
-    // 묶음 85 #417: 계단 · 제단은 찾은 뒤에만 빛 점
+    // 계단 · 제단은 찾은 뒤에만 빛 점
     final g = at(b.goal);
     if (opened.contains(b.goal)) canvas.drawCircle(g, 3 + _breath.value * 1.5,
         Paint()

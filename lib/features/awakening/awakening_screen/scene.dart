@@ -101,7 +101,7 @@ class IllustratedScene extends StatelessWidget {
     this.zoom = true,
   });
 
-  /// 묶음 81 #376: 말하는 이 (얼굴 동그라미 · 이름 칩). null 이고 [speaker] 도 없으면 나레이션
+  /// 말하는 이 (얼굴 동그라미 · 이름 칩). null 이고 [speaker] 도 없으면 나레이션
   final SceneWho? who;
 
   /// 그림을 천천히 당겨 보이기 (각성 장면처럼 그림 위에 사람을 올릴 때는 끈다)
@@ -195,7 +195,7 @@ class IllustratedScene extends StatelessWidget {
   }
 }
 
-/// 묶음 81 #376: 이야기 장면에서 말하는 이 — 얼굴 그림(주인공 · 펫 · 마을 사람 · 동료) 또는 이름만
+/// 이야기 장면에서 말하는 이 — 얼굴 그림(주인공 · 펫 · 마을 사람 · 동료) 또는 이름만
 class SceneWho {
   /// 주인공 (얼굴은 오른쪽)
   const SceneWho.hero(HeroLook this.look)
@@ -326,7 +326,7 @@ class _DialogBox extends StatelessWidget {
       ),
     );
     if (w == null) return box;
-    // 묶음 81 #376: 대사창 위에 말하는 이 얼굴 + 이름 칩 (주인공은 오른쪽, 다른 이는 왼쪽) · 꼬리 없음
+    // 대사창 위에 말하는 이 얼굴 + 이름 칩 (주인공은 오른쪽, 다른 이는 왼쪽) · 꼬리 없음
     final chip = Container(
       padding: const EdgeInsets.fromLTRB(10, 3, 10, 3),
       decoration: BoxDecoration(
@@ -401,7 +401,7 @@ class _FloatingSpirit extends StatelessWidget {
 }
 
 
-/// 만 14세 미만 (11-11 #86): 이용할 수 없다는 안내만 보여 준다.
+/// 만 14세 미만: 이용할 수 없다는 안내만 보여 준다.
 class AgeBlockedView extends StatelessWidget {
   const AgeBlockedView({super.key});
 
@@ -429,7 +429,7 @@ class AgeBlockedView extends StatelessWidget {
       );
 }
 
-/// 묶음 25 #163: 각성 장면 자리 계산. 무대 그림은 화면을 꽉 채우게(cover)
+/// 각성 장면 자리 계산. 무대 그림은 화면을 꽉 채우게(cover)
 /// 놓이므로, 그림 속 마법진 가운데가 화면 어디에 오는지 구해 그 위에 세운다.
 /// 크기도 그림 배율을 따라가서 어느 화면에서나 같은 자리·같은 비율.
 class FinaleLayout {
@@ -468,7 +468,7 @@ class FinaleLayout {
   }
 }
 
-/// 각성 장면의 각성자 (묶음 18 #147): 남·여를 바꾸면 짧게 빛나며 바뀐다
+/// 각성 장면의 각성자: 남·여를 바꾸면 짧게 빛나며 바뀐다
 class _AwakenHero extends StatelessWidget {
   const _AwakenHero({required this.look});
 

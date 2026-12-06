@@ -18,14 +18,14 @@ import '../town/material_view.dart';
 import 'party_boss_screen.dart';
 import 'party_flag.dart';
 
-/// 주점 「파티」 탭 (묶음 56 #236): 로그인 안내 · 만들기/들어가기 · 파티(깃발 · 파티원 · 함께 걷기 ·
+/// 주점 「파티」 탭: 로그인 안내 · 만들기/들어가기 · 파티(깃발 · 파티원 · 함께 걷기
 /// 파티 보스 · 함께 있어요 · 상점). 파티원 위치는 어디에도 보이지 않는다.
 class PartyTab extends StatefulWidget {
   const PartyTab({super.key, required this.controller, this.inviteCode});
 
   final AppController controller;
 
-  /// 묶음 57: 초대 링크로 왔으면 코드 칸에 미리
+  /// 초대 링크로 왔으면 코드 칸에 미리
   final String? inviteCode;
 
   @override
@@ -46,7 +46,7 @@ class _PartyTabState extends State<PartyTab> {
     });
   }
 
-  /// 묶음 57: 처음 파티 화면을 열면 위치 안내 한 번
+  /// 처음 파티 화면을 열면 위치 안내 한 번
   Future<void> _locationNotice() async {
     if (c.partyNoticeSeen || !mounted) return;
     await showDialog<void>(
@@ -221,7 +221,7 @@ class _PartyTabState extends State<PartyTab> {
 
   // ───────────── 파티
 
-  /// 묶음 90 #449: 파티 한 카드 (이름 · 파티원 얼굴 · 이번 주 함께 걷기 · 보스 도전 · 파티 상점) +
+  /// 파티 한 카드 (이름 · 파티원 얼굴 · 이번 주 함께 걷기 · 보스 도전 · 파티 상점) +
   /// 초대 코드 · 꾸미기 · 나가기는 카드 오른쪽 위 「…」 안으로
   Widget _party(PartyView v) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _card(v),
@@ -348,7 +348,7 @@ class _PartyTabState extends State<PartyTab> {
     );
   }
 
-  /// 파티원 (응원 · 내보내기) — 묶음 90 #449: 이름 · 초대 코드는 위 카드로
+  /// 파티원 (응원 · 내보내기) — 이름 · 초대 코드는 위 카드로
   Widget _header(PartyView v) => OrnatePanel(
         key: const Key('partyHeader'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -377,12 +377,12 @@ class _PartyTabState extends State<PartyTab> {
               : null,
         ),
         const SizedBox(width: 4),
-        // 묶음 75 #335: 프로필 사진
+        // 프로필 사진
         SocialFace(key: Key('partyFace_${m.uid}'), face: m.me ? c.avatarFace : m.face),
         const SizedBox(width: 6),
         SizedBox(
           width: 80,
-          // 묶음 68 #275: 파티원 이름을 눌러 「친구 신청」
+          // 파티원 이름을 눌러 「친구 신청」
           child: GestureDetector(
             onTap: m.me || !widget.controller.friendsOpen ? null : () => askFriend(context, widget.controller, m.uid, m.name),
             child: Text('${m.name}${m.me ? ' (나)' : ''}',
@@ -925,7 +925,7 @@ Future<void> showPartyShop(BuildContext context, AppController c) => showGameShe
                       width: 36,
                       child: switch (it.id) {
                         'bundle' => const MaterialIcon(MaterialId.hardWood, size: 30),
-                        // 묶음 86 #428: 모집권 그림
+                        // 모집권 그림
                         'recruit' => Image.asset(Act3Rules.ticketImage,
                             width: 30, height: 30, errorBuilder: (_, __, ___) => const Icon(Icons.badge_rounded, color: AppColors.goldBright)),
                         'mana' => Image.asset('assets/images/icon_mana_stone.webp',

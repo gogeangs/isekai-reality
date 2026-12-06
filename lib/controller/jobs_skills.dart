@@ -6,7 +6,7 @@ extension JobSkillOps on AppController {
     final lv = _jobs.levelOf(s.name);
     if (lv > 0) return lv;
     if (JobRules.isCommon(s)) return _jobs.books.contains(s.name) ? 1 : 0;
-    if (activePair?.skill == s) return 1; // 묶음 57: 특별 짝 스킬 (포인트 밖)
+    if (activePair?.skill == s) return 1; // 특별 짝 스킬 (포인트 밖)
     final j = JobRules.jobOf(s);
     return _jobs.awakened &&
             _jobs.ownedJobs.contains(j) &&
@@ -16,7 +16,7 @@ extension JobSkillOps on AppController {
         : 0;
   }
 
-  /// 묶음 86 #431: 한 주머니 — Lv.15부터 레벨마다 2점(묶음 93 #464). 주 · 보조 · 직업 숙련 · 공용 스킬에 나눠 씀
+  /// 한 주머니 — Lv.15부터 레벨마다 2점. 주 · 보조 · 직업 숙련 · 공용 스킬에 나눠 씀
   int get skillPointsTotal =>
       _jobs.awakened ? JobRules.pointsFor(player.level.level) : 0;
 
@@ -26,7 +26,7 @@ extension JobSkillOps on AppController {
     if (s == null || lv <= 0) return 0;
     final freeFirst = _jobs.free.contains(k) ||
         (JobRules.isCommon(s) ? _jobs.books.contains(k) : JobRules.firstOf(JobRules.jobOf(s)) == s);
-    // 묶음 98 #501: 희귀 스킬북으로 올린 단계는 포인트 밖
+    // 희귀 스킬북으로 올린 단계는 포인트 밖
     final free = _jobs.marks[JobRules.bookFreeKey(k)] ?? 0;
     return math.max(0, JobRules.paidFor(lv, freeFirst: freeFirst) - free);
   }
@@ -73,7 +73,7 @@ extension JobSkillOps on AppController {
         skillPointsLeft >= JobRules.stepCost(lv + 1);
   }
 
-  /// 묶음 93 #464: 다음 단계가 포인트 2인데 1만 남았는지 (버튼 「포인트 2 필요」)
+  /// 다음 단계가 포인트 2인데 1만 남았는지 (버튼 「포인트 2 필요」)
   bool skillNeedsMorePoints(JobSkill s) {
     final lv = skillLevel(s);
     return lv < JobRules.maxSkillLevel &&
@@ -82,18 +82,18 @@ extension JobSkillOps on AppController {
         skillPointsLeft < JobRules.stepCost(lv + 1);
   }
 
-  /// 묶음 85 #414: 다음 단계가 레벨로 잠겨 있으면 열리는 레벨 (아니면 null)
+  /// 다음 단계가 레벨로 잠겨 있으면 열리는 레벨 (아니면 null)
   int? skillLockedAt(JobSkill s) {
     final lv = skillLevel(s);
     if (lv >= JobRules.maxSkillLevel) return null;
     return JobRules.levelOpen(lv + 1, player.level.level) ? null : JobRules.levelOpensAt(lv + 1);
   }
 
-  /// 묶음 85 #414: 직업 숙련 (넣은 포인트 · 스킬 세기 배율)
+  /// 직업 숙련 (넣은 포인트 · 스킬 세기 배율)
   int jobDrill(JobId j) => _jobs.drillOf(j);
   double jobDrillPower(JobId j) => 1 + JobRules.drillPer * jobDrill(j);
 
-  /// 묶음 86 #423: 그 직업 스킬을 내 레벨에서 열린 가장 높은 단계까지 모두 올렸는지 (직업 숙련이 열림)
+  /// 그 직업 스킬을 내 레벨에서 열린 가장 높은 단계까지 모두 올렸는지 (직업 숙련이 열림)
   bool jobSkillsMaxed(JobId j) {
     final skills = JobRules.info(j).skills;
     final top = JobRules.openMaxLevel(player.level.level);
@@ -103,7 +103,7 @@ extension JobSkillOps on AppController {
   bool canRaiseDrill(JobId j) =>
       _jobs.awakened &&
       _jobs.ownedJobs.contains(j) &&
-      j == mainJob && // 묶음 86 #433: 직업 숙련은 주 직업 칸에만
+      j == mainJob && // 직업 숙련은 주 직업 칸에만
       jobSkillsMaxed(j) &&
       jobDrill(j) < JobRules.drillMax &&
       skillPointsLeft > 0;
@@ -114,7 +114,7 @@ extension JobSkillOps on AppController {
     return true;
   }
 
-  /// 묶음 86 #423: 새 단계가 열렸는데 직업 숙련에 점수가 있으면 한 줄 (Lv.25 · 35). 알림 뒤 null
+  /// 새 단계가 열렸는데 직업 숙련에 점수가 있으면 한 줄 (Lv.25 · 35). 알림 뒤 null
   String? takeDrillNotice() {
     final lv = player.level.level;
     final top = JobRules.openMaxLevel(lv);
@@ -126,11 +126,11 @@ extension JobSkillOps on AppController {
     return '$top단계가 열렸어요 · 다시 나누기로 옮길 수 있어요';
   }
 
-  /// 묶음 85 #414: 빨간 점 — 스킬을 아직 올릴 수 있을 때만 (직업 숙련 줄은 점을 띄우지 않음)
+  /// 빨간 점 — 스킬을 아직 올릴 수 있을 때만 (직업 숙련 줄은 점을 띄우지 않음)
   bool skillRaisableOn(JobId j) =>
       _jobs.awakened && JobRules.info(j).skills.any(canRaiseSkill);
 
-  /// 묶음 86 #431: 주머니에 남은 포인트가 있고 올릴 곳(직업 · 공용 스킬)이 있을 때
+  /// 주머니에 남은 포인트가 있고 올릴 곳(직업 · 공용 스킬)이 있을 때
   bool get skillRaisable =>
       [if (mainJob != null) mainJob!, ...subJobs].any(skillRaisableOn) || commonSkills.any(canRaiseSkill);
 
@@ -160,7 +160,7 @@ extension JobSkillOps on AppController {
       for (final p in _jobs.pending)
         if (keep.containsKey(p) || JobRules.parseSkill(p) == null) p,
     ];
-    // 묶음 98 #501: 책으로 올린 단계는 남김 — 아래 단계부터 책 몫으로 다시 셈
+    // 책으로 올린 단계는 남김 — 아래 단계부터 책 몫으로 다시 셈
     final marks = {..._jobs.marks};
     for (final b in _jobs.books) {
       final extra = marks[JobRules.bookLvKey(b)] ?? 0;
@@ -169,17 +169,17 @@ extension JobSkillOps on AppController {
     await _saveJobs(_jobs.copyWith(learned: keep, pending: pending, drill: const {}, marks: marks));
   }
 
-  /// 묶음 86 #431: 예전 계정(직업마다 따로 받던 포인트)이 주머니보다 많이 썼으면 모두 돌려받은 상태로
+  /// 예전 계정(직업마다 따로 받던 포인트)이 주머니보다 많이 썼으면 모두 돌려받은 상태로
   Future<void> _fitSkillPool() async {
-    // 묶음 87 #434: 전직의 증표는 없앰 — 남은 기록도 지움 (돌려주는 것 없음)
+    // 전직의 증표는 없앰 — 남은 기록도 지움 (돌려주는 것 없음)
     const tokenKeys = ['tokenFrom', 'tokensBought', 'tokensUsed', 'tokenShopWeek'];
     if (tokenKeys.any(_jobs.marks.containsKey)) {
       await _saveJobs(_jobs.copyWith(marks: {..._jobs.marks}..removeWhere((k, _) => tokenKeys.contains(k))));
     }
-    // 묶음 93 #464: 쓴 포인트가 가진 것보다 많아도 그대로 둠 (남은 포인트 0 · 올리기만 막힘, 「포인트 다시 나누기」로 정리)
+    // 쓴 포인트가 가진 것보다 많아도 그대로 둠 (남은 포인트 0 · 올리기만 막힘, 「포인트 다시 나누기」로 정리)
   }
 
-  // ───────────── 묶음 86 #425: 조합 스킬북 (공용 스킬)
+  // ───────────── 조합 스킬북 (공용 스킬)
 
   /// 산 스킬북의 공용 스킬
   List<JobSkill> get commonSkills => [
@@ -189,7 +189,7 @@ extension JobSkillOps on AppController {
           if (_jobs.books.contains(s.name)) s,
       ];
 
-  /// 묶음 97 #488: 조합에 나오는 보통 책 (그 막이 열린 것만)
+  /// 조합에 나오는 보통 책 (그 막이 열린 것만)
   List<(JobSkill, int)> get shownBooks => [
         for (final b in JobRules.books)
           if (JobRules.bookAct(b.$1) <= oreAct) b,
@@ -209,7 +209,7 @@ extension JobSkillOps on AppController {
         return true;
       });
 
-  /// 묶음 97 #488: 낡은 책장 20장으로 보통 책 한 권
+  /// 낡은 책장 20장으로 보통 책 한 권
   Future<bool> pagesForBook(JobSkill s) => _serial(() async {
         if (!_jobs.awakened || !JobRules.books.any((b) => b.$1 == s) || hasBook(s)) return false;
         if (JobRules.bookAct(s) > oreAct) return false;
@@ -221,7 +221,7 @@ extension JobSkillOps on AppController {
         return true;
       });
 
-  /// 묶음 97 #488 · 98 #501: 희귀 책 — 조각 10장으로 「책으로 만들기」 → 가방에 희귀 스킬북 (배우지 않음)
+  /// 98 희귀 책 — 조각 10장으로 「책으로 만들기」 → 가방에 희귀 스킬북 (배우지 않음)
   Future<bool> makeRareBook(JobSkill s) => _serial(() async {
         final shard = JobRules.shardOf(s);
         final item = JobRules.rareItemOf(s);
@@ -314,7 +314,7 @@ extension JobSkillOps on AppController {
   }
 
   /// 이 스킬을 지금 쓰면 드는 MP (보조 1.5배, 생활 스킬은 단계마다 덜, 장인의 직감이면 절반)
-  /// 묶음 75 #325: 스킬 숙련도 — 장인이면 MP −10% (스킬 포인트 단계와 곱해서)
+  /// 스킬 숙련도 — 장인이면 MP −10% (스킬 포인트 단계와 곱해서)
   int skillCost(JobSkill s, {bool? sub}) {
     final base = JobRules.skillCost(s,
         sub: sub ?? _isSub(s),
@@ -326,8 +326,8 @@ extension JobSkillOps on AppController {
     return math.max(1, (base * (1 - MasteryRules.skillMpMax * f)).round());
   }
 
-  /// 공격·전투 스킬 세기 (단계마다 더 세짐). 묶음 75 #325: 장인이면 +10%
-  /// 묶음 85 #414: 직업 숙련 1점마다 +1%
+  /// 공격·전투 스킬 세기 (단계마다 더 세짐). 장인이면 +10%
+  /// 직업 숙련 1점마다 +1%
   double skillPower(JobSkill s) =>
       JobRules.levelPower(math.max(1, skillLevel(s))) *
       (1 + MasteryRules.skillPowerMax * skillFrac(s.name)) *
@@ -359,7 +359,7 @@ extension JobSkillOps on AppController {
             ]
           : null,
     ));
-    await _npcTally(NpcTally.jobSkill); // 묶음 42: 세라 부탁
+    await _npcTally(NpcTally.jobSkill); // 세라 부탁
     return true;
   }
 
@@ -426,7 +426,7 @@ extension JobSkillOps on AppController {
           case SkillMode.passive:
             break;
         }
-        await _skillUsedOnce(s); // 묶음 75 #325
+        await _skillUsedOnce(s);
         _notify();
         return SkillUse.ok;
       });
@@ -479,7 +479,7 @@ extension JobSkillOps on AppController {
     }
   }
 
-  /// 묶음 57 새싹 돌보기: 오늘 약초밭이 덜 걸어도 자람
+  /// 새싹 돌보기: 오늘 약초밭이 덜 걸어도 자람
   int get sproutDayNum {
     final t = _clock();
     return t.year * 10000 + t.month * 100 + t.day;
@@ -532,7 +532,7 @@ extension JobSkillOps on AppController {
         if (jobMp < skillCost(s, sub: sub)) return SkillUse.notEnoughMp;
         if (!await act()) return SkillUse.cannot;
         await _paySkill(s, sub);
-        await _skillUsedOnce(s); // 묶음 75 #325
+        await _skillUsedOnce(s);
         _notify();
         return SkillUse.ok;
       });
@@ -601,5 +601,5 @@ extension JobSkillOps on AppController {
         return true;
       });
 
-  // ───────────── 전투 칸 2개 (#198)
+  // ───────────── 전투 칸 2개
 }

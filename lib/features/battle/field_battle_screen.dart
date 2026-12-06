@@ -43,10 +43,10 @@ class _FieldBattleScreenState extends State<FieldBattleScreen> {
   @override
   void initState() {
     super.initState();
-    widget.controller.holdNoticesWhile(true); // 칭호 축하는 결과를 닫은 뒤 (#85)
+    widget.controller.holdNoticesWhile(true); // 칭호 축하는 결과를 닫은 뒤
     final first = !widget.controller.purifiedEver.contains(widget.spawn.monster);
     _battle = widget.controller.startFieldBattle(widget.spawn);
-    // 묶음 69 #280 #281: 처음 만난 단계 몬스터 · 스핑크스의 수수께끼
+    // 처음 만난 단계 몬스터 · 스핑크스의 수수께끼
     final info = Monsters.info(widget.spawn.monster);
     final line = info.preLine != null
         ? '${info.name}: ${info.preLine}'
@@ -73,7 +73,7 @@ class _FieldBattleScreenState extends State<FieldBattleScreen> {
     setState(() {
       _exp = exp;
       _done = true;
-      // 묶음 75 #327: 이 싸움에서 얻은 알 (결과 창 보상 맨 앞, 위쪽 띠는 안 띄움)
+      // 이 싸움에서 얻은 알 (결과 창 보상 맨 앞, 위쪽 띠는 안 띄움)
       _egg = widget.controller.takeBattleEgg();
       _gear = widget.controller.takeBattleMonGear();
     });
@@ -91,7 +91,7 @@ class _FieldBattleScreenState extends State<FieldBattleScreen> {
     final spawn = widget.spawn;
     final nameColor = modGradeColor(spawn.grade);
     final top = MediaQuery.paddingOf(context).top;
-    // 묶음 33 #202: 싸우는 동안은 스크롤 없이 한 화면 (전투 장면이 남은 높이에 맞춰 줄어듦)
+    // 싸우는 동안은 스크롤 없이 한 화면 (전투 장면이 남은 높이에 맞춰 줄어듦)
     final fighting = battle != null && !_done;
     Widget page(List<Widget> children) => fighting
         ? Padding(
@@ -148,7 +148,7 @@ class _FieldBattleScreenState extends State<FieldBattleScreen> {
               ),
               const SizedBox(height: 4),
             ],
-            // 수식어 몬스터: 색 이름과 행동 설명 (11-10 #21)
+            // 수식어 몬스터: 색 이름과 행동 설명
             if (battle != null && !_done && spawn.modifiers.isNotEmpty) ...[
               Text(spawn.name,
                   textAlign: TextAlign.center,
@@ -163,7 +163,7 @@ class _FieldBattleScreenState extends State<FieldBattleScreen> {
                 battle: battle,
                 fit: true,
                 onFinished: _finish,
-                // 묶음 31 #198: 전투 칸 2개
+                // 전투 칸 2개
                 jobSkills: widget.controller.battleBarJobSlots,
                 bar: widget.controller.battleBar,
                 emptySlots: widget.controller.skillPageOpen,
@@ -173,7 +173,7 @@ class _FieldBattleScreenState extends State<FieldBattleScreen> {
                 tickInterval: widget.tickInterval,
                 playerName: widget.controller.profile.name,
                 look: widget.controller.profile.look,
-                heroJob: widget.controller.heroJobArt, // 묶음 76 #307
+                heroJob: widget.controller.heroJobArt,
                 vibrate: widget.controller.vibrate,
                 sound: widget.controller.sound,
                 hour: widget.controller.now.hour,
@@ -203,7 +203,7 @@ class _FieldBattleScreenState extends State<FieldBattleScreen> {
                           : '이번엔 물러났어요',
                   textAlign: TextAlign.center, style: AppText.title(30)),
               const SizedBox(height: 12),
-              // 묶음 18 #149: 잡은 몬스터는 흐리지 않고 또렷하게, 정화 빛과 함께
+              // 잡은 몬스터는 흐리지 않고 또렷하게, 정화 빛과 함께
               if (cleared)
                 Center(child: PurifiedMonster(monster: info.id, size: 130))
               else
@@ -248,7 +248,7 @@ class _FieldBattleScreenState extends State<FieldBattleScreen> {
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                             color: AppColors.text, fontSize: 14)),
-                    // 묶음 77 #337: 몬스터 전용 장비 (알과 같은 자리)
+                    // 몬스터 전용 장비 (알과 같은 자리)
                     if (_gear case final g?) ...[
                       const SizedBox(height: 6),
                       MonGearGotBanner(item: g),
@@ -261,7 +261,7 @@ class _FieldBattleScreenState extends State<FieldBattleScreen> {
                       const SizedBox(height: 8),
                       RewardItems(reward: widget.controller.lastReward),
                     ],
-                    // 묶음 95 #479: 가방이 가득해 남은 것 — 팔기 / 버리기
+                    // 가방이 가득해 남은 것 — 팔기 / 버리기
                     BattleRestBlock(controller: widget.controller),
                   ]),
                 ),
@@ -279,7 +279,7 @@ class _FieldBattleScreenState extends State<FieldBattleScreen> {
   }
 }
 
-/// 필드 전투 배경 (묶음 13 C7): 몬스터 자리의 장소 종류에 맞춰. 모르면 마을.
+/// 필드 전투 배경 (C7): 몬스터 자리의 장소 종류에 맞춰. 모르면 마을.
 String fieldBackground(LandKind? land) => switch (land) {
       LandKind.park || LandKind.forest => 'assets/images/bg_field_forest.webp',
       LandKind.water => 'assets/images/bg_field_water.webp',

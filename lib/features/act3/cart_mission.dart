@@ -11,7 +11,7 @@ import '../smithy/equipment_view.dart';
 import '../town/material_view.dart';
 import 'act3_screen.dart' show Act3BattleScreen, AllyFace;
 
-/// 묶음 99 #518: 지역 화면 아래 마차 칸 — 쉬는 중이면 「마차 임무 ○ / 2」, 나가 있으면 남은 시간 · 「⚡ 바로」,
+/// 지역 화면 아래 마차 칸 — 쉬는 중이면 「마차 임무 ○ / 2」, 나가 있으면 남은 시간 · 「⚡ 바로」
 /// 돌아왔으면 금테 「돌아왔어요」. 누르면 보내기 · 상태 · 결과 창
 class CartChip extends StatelessWidget {
   const CartChip({super.key, required this.controller, this.onChanged});

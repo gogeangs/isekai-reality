@@ -33,7 +33,7 @@ class BulssiBubble extends StatelessWidget {
     // 정령 몸 전체가 배경 위에 떠 있고, 둘레에 은은한 빛이 번진다.
     // 말풍선 첫 줄에 플레이어가 지어 준 이름을 작게 쓴다.
     return Row(
-      // 묶음 69 #288: 캐릭터를 먼저 놓고 말풍선 꼬리는 캐릭터 얼굴 높이
+      // 캐릭터를 먼저 놓고 말풍선 꼬리는 캐릭터 얼굴 높이
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
@@ -203,7 +203,7 @@ class ArtSpirit extends StatelessWidget {
     final kind = scope?.kind ?? SpiritKind.fire;
     final glow = scope?.glow ?? spiritColor(kind);
     final name = scope?.spiritName ?? kind.defaultName;
-    // 11-10 #28: 말풍선은 정령 바로 옆(왼쪽)에 붙이고 꼬리(오른쪽 아래)가 정령을 향한다.
+    // 말풍선은 정령 바로 옆(왼쪽)에 붙이고 꼬리(오른쪽 아래)가 정령을 향한다.
     // 각성자 얼굴·손을 가리지 않게 화면 오른쪽 위에 작게. 긴 대사는 글자를 줄인다.
     final long = line.length > 30;
     return Row(
@@ -248,11 +248,11 @@ class ArtSpirit extends StatelessWidget {
   }
 }
 
-/// 정령 배지 + 말풍선 (묶음 20 #158·#159): 프로필 바로 아래 같은 크기의 금테 원형
+/// 정령 배지 + 말풍선: 프로필 바로 아래 같은 크기의 금테 원형
 /// 배지(진한 남색 바탕) 안에 정령(이별 뒤엔 함께하는 펫). 말풍선은 배지 오른쪽,
 /// 배지와 같은 높이에서 시작하고 꼬리는 배지 쪽(왼쪽). 말이 바뀌면 배지가 살짝
 /// 톡톡 튀며 말풍선이 열리고, 잠시 뒤 접힌다. 배지를 누르면 다시 말한다.
-/// 묶음 77 #352: 안내(튜토리얼)가 떠 있는 동안 화면의 정령 얼굴 · 말풍선을 숨긴다 (펫이 하나만 보이게)
+/// 안내(튜토리얼)가 떠 있는 동안 화면의 정령 얼굴 · 말풍선을 숨긴다 (펫이 하나만 보이게)
 final ValueNotifier<int> tourShowing = ValueNotifier<int>(0);
 
 class SpiritTalkBadge extends StatefulWidget {
@@ -275,18 +275,18 @@ class SpiritTalkBadge extends StatefulWidget {
   /// 보이는지 (말풍선을 맨 위 겹에 그리는 SpiritBadgeRow 가 자기 자리로 알려 줌). null 이면 TickerMode
   final bool? visible;
 
-  /// 묶음 75 #320: 꼭 알릴 말(지금 상황 · 새 소식)이면 들어올 때 이 대사부터
+  /// 꼭 알릴 말(지금 상황 · 새 소식)이면 들어올 때 이 대사부터
   final bool urgent;
 
-  /// 묶음 69 #289: 열 때마다 차례로 보여 줄 다른 대사
+  /// 열 때마다 차례로 보여 줄 다른 대사
   final List<String> more;
 
-  /// 묶음 25 #166: 배지를 눌렀을 때 대사 끝에 붙는 한마디 (예: 「서두를까?」).
+  /// 배지를 눌렀을 때 대사 끝에 붙는 한마디 (예: 「서두를까?」).
   /// 누르면 [onAction]
   final String? actionLabel;
   final VoidCallback? onAction;
 
-  /// 바뀔 때마다 다시 말한다 (아래 메뉴 칸에 들어올 때, 묶음 22)
+  /// 바뀔 때마다 다시 말한다 (아래 메뉴 칸에 들어올 때)
   final Listenable? retalk;
 
   final String line;
@@ -308,7 +308,7 @@ class _SpiritTalkBadgeState extends State<SpiritTalkBadge>
   bool _withAction = false;
   String _now = '';
 
-  /// 묶음 75 #320: 말풍선을 눌러 닫았으면 이 화면에 있는 동안 저절로 다시 안 뜸
+  /// 말풍선을 눌러 닫았으면 이 화면에 있는 동안 저절로 다시 안 뜸
   bool _dismissed = false;
   bool _shown = false;
   Timer? _close;
@@ -512,7 +512,7 @@ class _SpiritTalkBadgeState extends State<SpiritTalkBadge>
   }
 }
 
-/// 묶음 75 #320: 정령 · 마을 사람마다 다음 대사 차례 (앱이 저장 · 불러옴)
+/// 정령 · 마을 사람마다 다음 대사 차례 (앱이 저장 · 불러옴)
 class TalkTurns {
   TalkTurns._();
 
@@ -538,7 +538,7 @@ class TalkTurns {
   }
 }
 
-/// 묶음 69 #289: 얼굴을 누를 때마다 차례로 나오는 평소 대사 (그 화면 대사 다음)
+/// 얼굴을 누를 때마다 차례로 나오는 평소 대사 (그 화면 대사 다음)
 const List<String> idleTalk = [
   '오늘도 같이 걸어서 좋아!',
   '조금 쉬었다 가도 괜찮아. 천천히 가자.',
@@ -547,7 +547,7 @@ const List<String> idleTalk = [
   '네 발소리가 들리면 힘이 나.',
 ];
 
-/// 말풍선 꼬리가 나오는 쪽 (묶음 25 #164)
+/// 말풍선 꼬리가 나오는 쪽
 enum TailSide { left, right, down }
 
 /// 꼬리가 말하는 쪽(왼쪽·오른쪽·아래)을 가리키는 말풍선 바탕.
@@ -615,7 +615,7 @@ class TailBubblePainter extends CustomPainter {
 /// 아래 메뉴 칸에 들어올 때마다 늘어나는 수 (마을·가방·도감 정령이 다시 말한다)
 final ValueNotifier<int> spiritTabVisits = ValueNotifier<int>(0);
 
-/// 마을·가방·도감 위쪽 정령 (묶음 22, #159 확장): 지도·상태 화면과 같은 금테 배지 +
+/// 마을·가방·도감 위쪽 정령 (확장): 지도·상태 화면과 같은 금테 배지 +
 /// 오른쪽 말풍선. 칸에 들어올 때 한 번 말하고 접힌다. 말풍선은 아래 내용 위로 겹쳐
 /// 열리고(내용이 밀리지 않게), 접히면 배지 한 줄만 남는다.
 class SpiritBadgeRow extends StatefulWidget {
@@ -645,7 +645,7 @@ class _SpiritBadgeRowState extends State<SpiritBadgeRow> {
   Widget build(BuildContext context) => LayoutBuilder(
         builder: (context, box) {
           final maxW = (box.maxWidth - 46 - 8).clamp(140.0, 420.0);
-          // 묶음 75 #320: 이 줄이 보이는 칸에 있을 때만 말함 (말풍선은 맨 위 겹이라 자리로 알려 줌)
+          // 이 줄이 보이는 칸에 있을 때만 말함 (말풍선은 맨 위 겹이라 자리로 알려 줌)
           final visible = TickerMode.valuesOf(context).enabled;
           return CompositedTransformTarget(
             link: _link,

@@ -1,10 +1,10 @@
 part of '../app_controller.dart';
 
-/// 튜토리얼(Lv.1~2)·기능 안내(Lv.3~6)·레벨 잠금 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 튜토리얼(Lv.1~2)·기능 안내(Lv.3~6)·레벨 잠금 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension TutorialOps on AppController {
 
   /// 게시판 안내 중 「지도에서 깨기」: 바로 옆에 몬스터 하나.
-  /// 묶음 26 #179: 자리는 안내가 시작될 때 한 번 정해 그날 고정 (걸어도 따라오지 않게),
+  /// 자리는 안내가 시작될 때 한 번 정해 그날 고정 (걸어도 따라오지 않게)
   /// 내 위치에서 25~40m, 원정 목표·다른 몬스터·채집 자리·큰길과 겹치지 않는 쪽
   FieldSpawn? get guideSpawn {
     if (!_guideHunt || inTutorial) return null;
@@ -49,7 +49,7 @@ extension TutorialOps on AppController {
   }
 
   /// [here] 에서 25~40m, 다른 것과 겹치지 않는 빈자리 (북쪽부터 둘러본다).
-  /// [near] 면 50~150m (새로 열린 채집 자리, 묶음 28 #181)
+  /// [near] 면 50~150m (새로 열린 채집 자리)
   GeoPoint _clearSpotNear(GeoPoint here, {bool near = false}) {
     final others = <GeoPoint>[
       for (final e in _vitals.expeditions) GeoPoint(e.lat, e.lng),
@@ -130,13 +130,13 @@ extension TutorialOps on AppController {
       final h = guideHarvestSpot;
       if (h != null) return (id: h.id, point: h.point);
     }
-    // 묶음 28 #181: 첫 물약 안내 중 지도의 약초 덤불
+    // 첫 물약 안내 중 지도의 약초 덤불
     final spotId = _guideSpotId;
     if (spotId != null) {
       for (final s in harvestSpots) {
         if (s.id == spotId) return (id: s.id, point: s.point);
       }
-      // 묶음 29: 젤리 안내 중 가까운 슬라임
+      // 젤리 안내 중 가까운 슬라임
       for (final s in todaySpawns) {
         if (s.id == spotId) return (id: s.id, point: s.point);
       }
@@ -144,7 +144,7 @@ extension TutorialOps on AppController {
     return null;
   }
 
-  /// 묶음 29 #181: 젤리 안내에서 비출 가까운 슬라임 id. 근처에 없으면 안내 슬라임을 하나 둔다
+  /// 젤리 안내에서 비출 가까운 슬라임 id. 근처에 없으면 안내 슬라임을 하나 둔다
   String? nearestSlimeId() {
     final here = _lastFix?.point ?? fallbackCenter;
     if (here == null) return null;
@@ -178,7 +178,7 @@ extension TutorialOps on AppController {
 
   String? get guideSpotId => _guideSpotId;
 
-  // ───────────── 묶음 28 #181: 연금술 첫 물약 (작은 회복 물약)
+  // ───────────── 연금술 첫 물약 (작은 회복 물약)
 
   /// 첫 물약 안내에서 만드는 물약
   static const PotionId firstPotion = PotionId.healSmall;
@@ -247,11 +247,11 @@ extension TutorialOps on AppController {
   /// 채집 도구를 받았는지 (첫 채집 도구는 대장간에서 무료)
   bool get harvestToolsReady => _harvest.granted;
 
-  /// 도구가 없어 채집할 수 없는지 (묶음 20: 새로 시작한 사람만. 기존 사용자는 그대로)
-  /// 묶음 22: 모두 같은 규칙 (기존 사용자는 우편으로 한 벌을 받는다)
+  /// 도구가 없어 채집할 수 없는지 (새로 시작한 사람만. 기존 사용자는 그대로)
+  /// 모두 같은 규칙 (기존 사용자는 우편으로 한 벌을 받는다)
   bool get harvestNeedsTool => !_harvest.granted;
 
-  /// 「새로 열렸어요」 카드를 이미 보여 줬는지 (한 번만, 묶음 22)
+  /// 「새로 열렸어요」 카드를 이미 보여 줬는지 (한 번만)
   bool featureAnnounced(Feature f) => _introsSeen.contains('opened:${f.name}');
 
   Future<void> markFeatureAnnounced(Feature f) async {
@@ -275,7 +275,7 @@ extension TutorialOps on AppController {
     return true;
   }
 
-  /// 한 번만 주는 선물을 이미 받았는지 (묶음 23)
+  /// 한 번만 주는 선물을 이미 받았는지
   bool gotGift(String id) => _gifts.contains(id);
 
   Future<void> _markGift(String id) async {
@@ -310,15 +310,15 @@ extension TutorialOps on AppController {
   }
 
   /// 튜토리얼 몬스터: 첫째는 바로 옆(걸어갈 필요 없음), 둘째는 조금 떨어진 곳(정령 원정)
-  /// 묶음 18 #148: 첫째는 내 위치 바로 위쪽(약 30m), 둘째는 걸어가기엔 조금 먼
-  /// 위쪽(약 250m). 둘 다 화면 위쪽 절반에 오도록 북쪽에 둔다. #149 하늘 슬라임
+  /// 첫째는 내 위치 바로 위쪽(약 30m), 둘째는 걸어가기엔 조금 먼
+  /// 위쪽(약 250m). 둘 다 화면 위쪽 절반에 오도록 북쪽에 둔다. 하늘 슬라임
   List<FieldSpawn> _tutorialSpawns(GeoPoint center) => switch (tutorialStep) {
         TutorialStep.hunt || TutorialStep.intro || TutorialStep.bag => [
             if (tutorialStep != TutorialStep.bag)
               FieldSpawn(
                   id: AppController.tutorialHuntId,
                   monster: MonsterId.slime,
-                  // 묶음 26 #179: 처음 정한 자리에 고정 (걸어도 따라오지 않게)
+                  // 처음 정한 자리에 고정 (걸어도 따라오지 않게)
                   point: _pinned(AppController.tutorialHuntId,
                           (h) => GeoPoint(h.lat + 0.00027, h.lng)) ??
                       GeoPoint(center.lat + 0.00027, center.lng)),
@@ -334,7 +334,7 @@ extension TutorialOps on AppController {
         _ => const [],
       };
 
-  /// 연출을 보고 「어? 바로 옆에 뭔가 있어!」를 눌렀을 때 (#140)
+  /// 연출을 보고 「어? 바로 옆에 뭔가 있어!」를 눌렀을 때
   Future<void> finishIntro() async {
     if (tutorialStep != TutorialStep.intro) return;
     await _setTutorial(TutorialStep.hunt);
@@ -350,7 +350,7 @@ extension TutorialOps on AppController {
       player.level.level >= AppController.featureLevel[f]! ||
       (f == Feature.alchemy && _alchemyKept);
 
-  /// 초반 재료만 떨어뜨리는지 (새로 시작한 사람 Lv.5까지, #129)
+  /// 초반 재료만 떨어뜨리는지 (새로 시작한 사람 Lv.5까지)
   bool get earlyLoot => !_legacyGates && player.level.level <= 5;
 
   /// 게시판 전체(주간·긴급)는 Lv.5부터 (새로 시작한 사람만)
@@ -359,19 +359,19 @@ extension TutorialOps on AppController {
   /// 막 열린 기능의 안내 (레벨업 창 등을 닫은 뒤 한 번)
   Feature? get pendingFeatureIntro {
     if (_legacyGates || inTutorial || pendingLevelUp != null) return null;
-    // 묶음 82 #383: 보여 주기 시작한 안내는 「봤음」으로 저장해도 끝날 때까지 이어 감
+    // 보여 주기 시작한 안내는 「봤음」으로 저장해도 끝날 때까지 이어 감
     for (final f in Feature.values) {
       if (_tourHold.contains('f:${f.name}')) return f;
     }
     for (final f in Feature.values) {
-      // 묶음 25 #165: 능력치 안내는 Lv.2 에서만 시작한다 (이미 Lv.3 이상이면 넘김)
+      // 능력치 안내는 Lv.2 에서만 시작한다 (이미 Lv.3 이상이면 넘김)
       if (f == Feature.stats && player.level.level >= 3) continue;
       if (featureOpen(f) && !_introsSeen.contains(f.name)) return f;
     }
     return null;
   }
 
-  // ───────────── 묶음 82 #383: 안내 첫 카드를 보여 준 순간 「봤음」
+  // ───────────── 안내 첫 카드를 보여 준 순간 「봤음」
 
   /// 지금 보여 주는 안내인지 (봤음으로 저장했어도 이번 실행에서는 끝까지)
   bool tourHeld(String kind) => _tourHold.contains(kind);
@@ -410,7 +410,7 @@ extension TutorialOps on AppController {
     if (_tourHold.remove(kind)) _notify();
   }
 
-  /// 묶음 82 #383: 앱이 열릴 때 — 이미 써 본 기능의 안내는 「봤음」으로
+  /// 앱이 열릴 때 — 이미 써 본 기능의 안내는 「봤음」으로
   Future<void> _seenUsedFeatures82() async {
     if (_legacyGates) return;
     final used = <Feature>{
@@ -449,7 +449,7 @@ extension TutorialOps on AppController {
         if (_alchemyKept) 'alchemyKept': true,
       });
 
-  /// 묶음 28 #181: 업데이트 때 이미 그 레벨을 넘은 사람은 열린 채집 자리·연금술을
+  /// 업데이트 때 이미 그 레벨을 넘은 사람은 열린 채집 자리·연금술을
   /// 그대로 두고(잠그지 않음) 안내도 띄우지 않는다
   Future<void> _migrateGates28() async {
     final lv = player.level.level;
@@ -472,7 +472,7 @@ extension TutorialOps on AppController {
     await _saveGates();
   }
 
-  /// 처음으로 HP가 절반 아래가 됐을 때 한 번 회복 팁 (#141)
+  /// 처음으로 HP가 절반 아래가 됐을 때 한 번 회복 팁
   bool takeHpTip() {
     if (_hpTipShown || _legacyGates || maxHp <= 0 || hp * 2 >= maxHp) {
       return false;
@@ -493,7 +493,7 @@ extension TutorialOps on AppController {
   /// 튜토리얼 몬스터를 잡았을 때: 첫째 → 가방 보기, 둘째 → Lv.2 (두 마리째에 딱 오르게)
   Future<void> _tutorialPurified(String spawnId) async {
     if (spawnId == AppController.tutorialHuntId && tutorialStep == TutorialStep.hunt) {
-      // 묶음 18 #151: 원정에서 바로 돌아오기에 쓸 마석 1개는 꼭 받는다
+      // 원정에서 바로 돌아오기에 쓸 마석 1개는 꼭 받는다
       if (player.manaStones < 1) await _grant(0, 1, const {});
       await _setTutorial(TutorialStep.bag);
     } else if (spawnId == AppController.tutorialExpeditionId) {
@@ -520,7 +520,7 @@ extension TutorialOps on AppController {
 
   Battle? startFieldBattle(FieldSpawn spawn) {
     final b = _startFieldBattle(spawn);
-    // 묶음 69 #281: 웨어울프는 보름달 밤에 더 셈 (숨김)
+    // 웨어울프는 보름달 밤에 더 셈 (숨김)
     if (b != null) b.fullMoon = FieldMonsterRules.isNight(_clock()) && FieldMonsterRules.isFullMoon(_clock());
     return b;
   }
@@ -541,7 +541,7 @@ extension TutorialOps on AppController {
       startHp: hp,
       skillChargeTicks: _skillTicks(p),
       gear: gear,
-      // 묶음 27 #176: 그 무기·그 몬스터 전투 숙련도 (숨김)
+      // 그 무기·그 몬스터 전투 숙련도 (숨김)
       power: combatPower(monster: spawn.monster) * jobPower,
       petSkill: companionPet?.skill,
       petAdult: companionPet?.adult ?? false,
@@ -561,7 +561,7 @@ extension TutorialOps on AppController {
   /// 필드 전투가 끝났을 때. 잡으면 보상, 황금빛이 도망치면 오늘은 다시 나오지 않는다.
   Future<int> finishFieldBattle(FieldSpawn spawn, Battle battle) =>
       _serial(() async {
-    _lootBattle = battle; // 묶음 57: 훔치기 · 황금 각인
+    _lootBattle = battle; // 훔치기 · 황금 각인
     _fifthLine = false;
     await keepBattleHp(battle);
     if (battle.ticks > 0) {
@@ -585,10 +585,10 @@ extension TutorialOps on AppController {
       return 0;
     }
     if (battle.phase != BattlePhase.cleared) return 0;
-    // 묶음 95 #479: 가방이 가득하면 넘친 것은 결과 창에서 팔기 / 버리기
+    // 가방이 가득하면 넘친 것은 결과 창에서 팔기 / 버리기
     final exp = await _battleLoot(() => _recordFieldPurify(spawn.id, spawn.monster, spawn.point,
         mods: spawn.modifiers, count: battle.floors.length));
-    // 묶음 27 #176: 직접 사냥해서 이기면 전투 숙련도 (그때 든 무기 · 그 몬스터)
+    // 직접 사냥해서 이기면 전투 숙련도 (그때 든 무기 · 그 몬스터)
     final w = _weaponKind;
     await gainMastery(
         Mastery.combat,
@@ -600,10 +600,10 @@ extension TutorialOps on AppController {
       if (w != null) MasteryRules.weaponKey(w),
       MasteryRules.monsterKey(spawn.monster),
     ]);
-    // 묶음 42 #226: 세라·도르군 부탁 (필드 몬스터 · 잿빛 슬라임)
+    // 세라·도르군 부탁 (필드 몬스터 · 잿빛 슬라임)
     await _npcTally(NpcTally.fieldKill);
-    // 묶음 47 #241: 속성 슬라임까지 슬라임 무리를 모두 셈
-    // 묶음 69 #280: 높은 단계면 그 단계의 「슬라임 대신」 몬스터도 셈
+    // 속성 슬라임까지 슬라임 무리를 모두 셈
+    // 높은 단계면 그 단계의 「슬라임 대신」 몬스터도 셈
     if (NpcTally.slimeKill(spawn.monster) ||
         spawn.monster == FieldMonsterRules.askFor(MonsterId.ashSlime, player.level.level)) {
       await _npcTally(NpcTally.ashKill);
@@ -629,7 +629,7 @@ extension TutorialOps on AppController {
     if (AppController.isTutorialSpawn(spawnId)) {
       final got = await _recordFieldPurifyInner(spawnId, monster, point,
           mods: mods, count: count, today: today);
-      // 튜토리얼 원정은 도착할 때 기록하고, 다음 단계(Lv.2)는 돌아왔을 때 (#172)
+      // 튜토리얼 원정은 도착할 때 기록하고, 다음 단계(Lv.2)는 돌아왔을 때
       if (spawnId != AppController.tutorialExpeditionId) {
         await _tutorialPurified(spawnId);
       }
@@ -647,10 +647,10 @@ extension TutorialOps on AppController {
     required int count,
     required DailyRecord today,
   }) async {
-    // 11-11 #69: 하루 5마리 뒤에도 사냥은 되고 경험치·마석만 줄어든다 (숨은 규칙)
+    // 하루 5마리 뒤에도 사냥은 되고 경험치·마석만 줄어든다 (숨은 규칙)
     const paid = true;
     final n = today.fieldMonstersPurified;
-    // 묶음 25 #171: 튜토리얼 몬스터는 하루 5마리 경험치 셈에 넣지 않는다
+    // 튜토리얼 몬스터는 하루 5마리 경험치 셈에 넣지 않는다
     // (튜토리얼 뒤 몬스터 5마리로 Lv.3)
     final tutorialToday =
         today.purifiedSpawnIds.where(AppController.isTutorialSpawn).length;
@@ -671,29 +671,29 @@ extension TutorialOps on AppController {
             (ModifierRules.expMultiplier(mods) + Monsters.info(monster).expBonus) *
             count)
         .round();
-    // 묶음 66 #265: 잡는 순간의 레벨만큼 사냥 경험치 (숨김)
+    // 잡는 순간의 레벨만큼 사냥 경험치 (숨김)
     exp = (exp * WalkRewardRules.huntMult(player.level.level)).round();
-    // 승객 모드 (11-11 #61): 사냥 보상 절반 (원정은 보낼 때 승객이었으면)
+    // 승객 모드: 사냥 보상 절반 (원정은 보낼 때 승객이었으면)
     final half = passengerMode || _drive.passengerSpawns.contains(spawnId);
     if (half) exp = exp ~/ 2;
-    // 지친 상태 (11-11 #75, 숨김): 경험치 -20%
+    // 지친 상태 (숨김): 경험치 -20%
     final tiredNow = tired;
     final tiredExp = tiredNow ? exp - _tiredCut(exp) : 0;
     exp -= tiredExp;
-    // 묶음 25 #171: Lv.5까지(잡는 순간 레벨) 필드 몬스터 경험치 두 배 (숨은 규칙)
+    // Lv.5까지(잡는 순간 레벨) 필드 몬스터 경험치 두 배 (숨은 규칙)
     if (player.level.level <= 5) exp *= 2;
-    // 묶음 31: 단련 → 잠시 동안 사냥 경험치 더 (숨김)
+    // 단련 → 잠시 동안 사냥 경험치 더 (숨김)
     if (skillTimedOn(JobSkill.drill)) {
       exp = (exp * (1 + JobRules.drillExp * skillPower(JobSkill.drill))).round();
     }
-    // 묶음 51 #242: 주점 매운 꼬치 → 그날 사냥 경험치 조금 더 (숨김)
+    // 주점 매운 꼬치 → 그날 사냥 경험치 조금 더 (숨김)
     if (_skewerExp != 1) exp = (exp * _skewerExp).round();
-    // 묶음 59: 길드 회관 ★3 훈련소 → 사냥 경험치 조금 더 (숨김)
+    // 길드 회관 ★3 훈련소 → 사냥 경험치 조금 더 (숨김)
     if (guildExpBonus > 0) exp = (exp * (1 + guildExpBonus)).round();
-    // 묶음 99 #513: 장비 「경험치」
+    // 장비 「경험치」
     final gearExp = gear.exOf(ExtraRules.exp);
     if (gearExp > 0) exp = (exp * (1 + gearExp)).round();
-    // 묶음 56 #236: 파티원이 가까이 있으면(함께 있어요) 경험치 · 재료 조금 더 + 「함께 잡은 몬스터」
+    // 파티원이 가까이 있으면(함께 있어요) 경험치 · 재료 조금 더 + 「함께 잡은 몬스터」
     final together = partyNear;
     if (together) {
       exp = (exp * (PartyRules.togetherExp + gear.sets.togetherExp)).round();
@@ -710,7 +710,7 @@ extension TutorialOps on AppController {
                 rareMod: ModifierRules.gradeOf(mods).index >= ModGrade.rare.index,
                 rareBonus: StatRules.rareDropBonus(combatStats) +
                     (plentyActive ? LootRules.dropsOf(monster).chance * 0.5 : 0) +
-                    // 묶음 97 #488: 행운의 손
+                    // 행운의 손
                     luckyHandBonus)
             .forEach((k, v) => mats[k] = (mats[k] ?? 0) + v);
         // 풍요의 물약: 재료 +1
@@ -720,7 +720,7 @@ extension TutorialOps on AppController {
           mats[extra] = (mats[extra] ?? 0) + 1;
         }
       }
-      // 묶음 57: 훔치기 · 그림자 각인 → 전리품 하나 더 · 황금 각인 · 저울추 → 금화 조금 (숨김)
+      // 훔치기 · 그림자 각인 → 전리품 하나 더 · 황금 각인 · 저울추 → 금화 조금 (숨김)
       final lb = _lootBattle;
       _lootBattle = null;
       if (lb != null && lb.extraLoot) {
@@ -729,7 +729,7 @@ extension TutorialOps on AppController {
         mats[extra] = (mats[extra] ?? 0) + 1;
       }
       if (lb != null && lb.goldBonus) gold += 5 + _random.nextInt(6);
-      // 묶음 27 #176: 그 몬스터 전투 숙련도 → 재료 가끔 하나 더 (숨김)
+      // 그 몬스터 전투 숙련도 → 재료 가끔 하나 더 (숨김)
       if (_masteryRoll(MasteryRules.monsterExtraLoot *
           _detailFrac(MasteryRules.monsterKey(monster)))) {
         final d = LootRules.dropsOf(monster);
@@ -748,11 +748,11 @@ extension TutorialOps on AppController {
               factor)
           .floor();
       gold = b.gold;
-      // 묶음 50 #146: 날개 달린 몬스터가 가끔 하늘 깃털
+      // 날개 달린 몬스터가 가끔 하늘 깃털
       _wingFeather(monster, mats);
-      // 묶음 97 #488: 낡은 책장 · 밤 사냥이면 그림자 걸음 조각
+      // 낡은 책장 · 밤 사냥이면 그림자 걸음 조각
       _fieldBookDrops(mats);
-      // 묶음 69 #281: 바실리스크를 처음 잡으면 귀한 재료 꼭
+      // 바실리스크를 처음 잡으면 귀한 재료 꼭
       if (monster == MonsterId.basilisk && !_huntedBasilisk) {
         final rare = LootRules.dropsOf(monster).rare;
         if (!mats.containsKey(rare)) mats[rare] = 1;
@@ -765,7 +765,7 @@ extension TutorialOps on AppController {
         extraMana ~/= 2;
         gold ~/= 2;
       }
-      // 묶음 91 #454: 가방이 가득하면 남는 재료는 우편함으로
+      // 가방이 가득하면 남는 재료는 우편함으로
       final kept = await _fitBag(mats);
       mats
         ..clear()
@@ -778,7 +778,7 @@ extension TutorialOps on AppController {
             .floor() +
         extraMana;
     final tiredMana = tiredNow ? fieldMana - _tiredCut(fieldMana) : 0;
-    // 묶음 57: 그날 5번째 필드 몬스터에서 한 번만 (던전으로 이끄는 한마디)
+    // 그날 5번째 필드 몬스터에서 한 번만 (던전으로 이끄는 한마디)
     final fifth = (n - tutorialToday) + 1 == RuleConstants.maxFieldMonstersPerDay &&
         !_history.any((d) => (d.counters[fifthLineKey] ?? 0) > 0);
     await _save(today.copyWith(
@@ -802,21 +802,21 @@ extension TutorialOps on AppController {
         if (tiredExp > 0) TownRules.tiredExpKey: tiredExp,
         if (tiredMana > 0) TownRules.tiredManaKey: tiredMana,
         if (fifth) fifthLineKey: 1,
-        // 묶음 69 #281: 바실리스크 첫 사냥 → 칭호 「뱀의 왕을 쓰러뜨린 자」
+        // 바실리스크 첫 사냥 → 칭호 「뱀의 왕을 쓰러뜨린 자」
         if (monster == MonsterId.basilisk) TitleRules.skyCounter(TitleId.basiliskSlayer): 1,
       }),
     ));
     _fifthLine = fifth;
     _lastReward = HuntReward(
-      // 묶음 66: 결과 화면엔 Lv.21부터의 배율(#254)까지 곱한 값
+      // 결과 화면엔 Lv.21부터의 배율까지 곱한 값
       exp: (exp * WalkRewardRules.levelMult(player.level.level)).round(),
       manaStones: fieldMana - tiredMana,
       gold: gold,
       materials: mats,
     );
-    _battleEgg = null; // 묶음 75 #327: 이번 전투에서 얻은 알만
+    _battleEgg = null; // 이번 전투에서 얻은 알만
     await _rollFieldEgg(ModifierRules.gradeOf(mods));
-    // 묶음 77 #337: 인간형 몬스터 전용 장비 (드물게, 같은 몬스터 6마리째부터 절반)
+    // 인간형 몬스터 전용 장비 (드물게, 같은 몬스터 6마리째부터 절반)
     _battleMonGear = null;
     await _rollMonGear(monster, ModifierRules.gradeOf(mods), sameToday: today.huntCounts[monster.name] ?? 0);
     switch (ModifierRules.gradeOf(mods)) {
@@ -830,14 +830,14 @@ extension TutorialOps on AppController {
     if (!_resolving && companionPet != null) {
       await _givePetExp(companionPet!.uid, PetRules.expPerHunt * count);
     }
-    // 묶음 66: 결과 화면은 Lv.21부터의 배율(#254)까지 곱한 값
+    // 결과 화면은 Lv.21부터의 배율까지 곱한 값
     return _lastReward.exp;
   }
 
   Future<void> _rollMonGear(MonsterId monster, ModGrade grade, {required int sameToday}) async {
     final base = MonGearRules.gearOf(monster);
     if (base == null) return;
-    // 묶음 99 #513: 장비 「물건 나옴」
+    // 장비 「물건 나옴」
     final chance = MonGearRules.chanceFor(grade, sameToday: sameToday) * (1 + gear.exOf(ExtraRules.drop));
     if (_random.nextDouble() >= chance) return;
     final g = MonGearRules.rollGrade(_random);
@@ -855,7 +855,7 @@ extension TutorialOps on AppController {
     _battleMonGear = item;
   }
 
-  /// 묶음 77 #337: 방금 필드 전투에서 얻은 몬스터 장비 (결과 창이 한 번 쓰고 비움)
+  /// 방금 필드 전투에서 얻은 몬스터 장비 (결과 창이 한 번 쓰고 비움)
   EquipItem? takeBattleMonGear() {
     final g = _battleMonGear;
     _battleMonGear = null;

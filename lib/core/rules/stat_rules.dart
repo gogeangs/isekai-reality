@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import '../models/daily_record.dart';
 import 'rule_constants.dart';
 
-/// 다섯 가지 스탯 (11-11 #50). 쌓이기만 하고 줄지 않는다.
+/// 다섯 가지 스탯 . 쌓이기만 하고 줄지 않는다.
 ///
 /// 레벨업 포인트를 직접 나누는 것이 거의 전부이고, 생활 활동이 아주 작은 보너스로
 /// 더해진다. 어떤 활동이 어떤 스탯을 올리는지는 게임 안에서 알려 주지 않는다.
@@ -257,7 +257,7 @@ class StatRules {
   static double modifierBonus(Stats s) =>
       (math.max(0, s.luck - start) * 0.001).clamp(0.0, 0.05).toDouble();
 
-  /// 기력 최대치(#183): 기본 60. 지능은 기력에 들어가지 않는다 (펫 보너스는 따로)
+  /// 기력 최대치: 기본 60. 지능은 기력에 들어가지 않는다 (펫 보너스는 따로)
   static int maxMp([Stats? s]) => RuleConstants.mpMax;
 
   /// Lv.15 전 지능의 숨은 몫: 감정 드문 결과·연금술 결과에 조금 (지능 10을 넘는 1마다

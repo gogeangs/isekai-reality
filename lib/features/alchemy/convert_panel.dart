@@ -12,8 +12,8 @@ import 'alchemy_screen.dart' show PotionIcon;
 import '../../theme/top_notice.dart';
 import '../../theme/bench_feedback.dart';
 
-/// 공방 변환 (11-11 #74): 변환대 1칸 · 상위 변환 · 같은 등급 교환 · 마석 정제 · 분해.
-/// 묶음 97 #491: 변환대는 얇은 한 줄 · 아래 탭 4개 · 탭 안 3열 격자 (되는 것 먼저)
+/// 공방 변환: 변환대 1칸 · 상위 변환 · 같은 등급 교환 · 마석 정제 · 분해.
+/// 변환대는 얇은 한 줄 · 아래 탭 4개 · 탭 안 3열 격자 (되는 것 먼저)
 class ConvertPanel extends StatefulWidget {
   const ConvertPanel({super.key, required this.controller});
 
@@ -32,21 +32,21 @@ class _ConvertPanelState extends State<ConvertPanel> {
   AppController get c => widget.controller;
   int _tab = ConvertPanel.lastTab;
 
-  /// 묶음 101 #528: 변환대 카드 (시작하면 반짝)
+  /// 변환대 카드 (시작하면 반짝)
   final _card = GlobalKey<BenchPulseState>();
 
-  /// 묶음 101 #528: 이유 · 바로 끝난 결과는 누른 칸 근처에
+  /// 이유 · 바로 끝난 결과는 누른 칸 근처에
   void _snack(BuildContext cell, String text) => showNearNotice(cell, text);
 
   /// 돌아가는 중일 때 흐린 버튼의 이유
   String? _busyLine() {
     final job = c.convertJob;
     if (job == null || c.convertReady) return null;
-    // 묶음 100 #526: 남은 시간은 위 진행 카드에 — 흐린 버튼을 누르면 이 한 줄만
+    // 남은 시간은 위 진행 카드에 — 흐린 버튼을 누르면 이 한 줄만
     return '변환대가 돌아가는 중이에요';
   }
 
-  /// [cell] 은 누른 칸 — 묶음 101 #528: 시작 알림은 위가 아니라 칸에서 변환대로 재료가 날아가고 카드가 반짝
+  /// [cell] 은 누른 칸 — 시작 알림은 위가 아니라 칸에서 변환대로 재료가 날아가고 카드가 반짝
   Future<void> _start(BuildContext cell, ConvertPlan p) async {
     final ok = await c.startConvert(p);
     if (!cell.mounted) return;
@@ -182,7 +182,7 @@ class _ConvertPanelState extends State<ConvertPanel> {
           ''
         ),
       _ => (
-          // 묶음 97 #491: 만든 물약만 분해 (재료 분해는 뺌)
+          // 만든 물약만 분해 (재료 분해는 뺌)
           '쓰지 않는 물약 → 약초 (좋음 · 최상은 마석도) · 금화 없이 바로',
           [
             for (final e in c.alchemy.potions.entries)
@@ -281,11 +281,11 @@ class _ConvertPanelState extends State<ConvertPanel> {
             children: [
               Text('${Materials.info(from).name} ${ConvertRules.exchangeCount}개를 무엇으로?', style: AppText.title(19)),
               const SizedBox(height: 10),
-              // 묶음 97 #491: 「무엇으로?」도 3열 격자
+              // 「무엇으로?」도 3열 격자
               CraftGrid(cells: [
                 for (final to in targets)
                   if (ConvertRules.exchange(from, to) case final p?)
-                    // 묶음 98 #506: 버튼 없이 칸을 누르면 고름 (금화가 모자라면 흐리게 · 알림)
+                    // 버튼 없이 칸을 누르면 고름 (금화가 모자라면 흐리게 · 알림)
                     PickCell(
                       key: Key('convPick_${to.name}'),
                       icon: MaterialIcon(to, size: 44),
@@ -310,7 +310,7 @@ class _ConvertPanelState extends State<ConvertPanel> {
   }
 }
 
-/// 묶음 97 #491: 변환대 상태 — 얇은 한 줄 (아이콘 · 무엇 · 막대 · 남은 시간 / 다 되면 「꺼내기」 / 비면 안내)
+/// 변환대 상태 — 얇은 한 줄 (아이콘 · 무엇 · 막대 · 남은 시간 / 다 되면 「꺼내기」 / 비면 안내)
 class _JobCard extends StatelessWidget {
   const _JobCard({required this.controller});
 
@@ -400,7 +400,7 @@ class _Hint extends StatelessWidget {
       );
 }
 
-/// 직업 각성 뒤에 열리는 것 (11-11 #74): 자물쇠와 함께 흐리게
+/// 직업 각성 뒤에 열리는 것: 자물쇠와 함께 흐리게
 class _Locked extends StatelessWidget {
   const _Locked({required this.title, required this.lines});
 
@@ -418,7 +418,7 @@ class LockedJobPanel extends StatelessWidget {
   final String title;
   final List<String> lines;
 
-  /// 직업 각성(#55)이 생기기 전에는 직업 이야기를 보이지 않는다 (묶음 26 #178:
+  /// 직업 각성이 생기기 전에는 직업 이야기를 보이지 않는다 (
   /// 정령 이별 전에는 펫·직업이 드러나지 않음)
   static bool jobsVisible = false;
 
@@ -445,7 +445,7 @@ class LockedJobPanel extends StatelessWidget {
         );
 }
 
-/// 연금술사 직업 (11-11 #74): 레벨로 열리는 능력과 숙련도 단계. 직업 각성 전에는 잠김.
+/// 연금술사 직업: 레벨로 열리는 능력과 숙련도 단계. 직업 각성 전에는 잠김.
 class AlchemistPanel extends StatelessWidget {
   const AlchemistPanel({super.key, required this.controller});
 

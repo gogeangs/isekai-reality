@@ -6,7 +6,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import 'codex_screen.dart';
 
-/// 묶음 85 #419: 도감은 아래 탭에서 빠지고, 프로필 「도감」 버튼 · 발견 알림에서 여는 화면 (뒤로 가기)
+/// 도감은 아래 탭에서 빠지고, 프로필 「도감」 버튼 · 발견 알림에서 여는 화면 (뒤로 가기)
 class CodexPage extends StatelessWidget {
   const CodexPage({super.key, required this.controller});
 
@@ -26,8 +26,8 @@ class CodexPage extends StatelessWidget {
           listenable: controller,
           builder: (context, _) => CodexScreen(
             onBack: () => Navigator.of(context).maybePop(),
-            // 더 나오지 않는 정령계 몬스터는 도감에서 숨긴다 (하늘 슬라임은 보임, #168)
-            // 묶음 70 #293: 발견한 것만 (갈래가 있는 몬스터)
+            // 더 나오지 않는 정령계 몬스터는 도감에서 숨긴다 (하늘 슬라임은 보임)
+            // 발견한 것만 (갈래가 있는 몬스터)
             purifiedMonsters: {
               for (final m in controller.purifiedEver)
                 if (Monsters.codexGroup(m) != null) m,

@@ -3,7 +3,7 @@ part of '../app_controller.dart';
 /// 스킬을 쓴 결과
 enum SkillUse { ok, notEnoughMp, cannot, already }
 
-/// 직업 각성·새 MP·직업 스킬 (묶음 30 #55·#183).
+/// 직업 각성·새 MP·직업 스킬 .
 /// 수치는 모두 숨은 규칙. 화면에는 MP 막대·숫자와 스킬 비용만.
 extension JobOps on AppController {
   JobState get jobState => _jobs;
@@ -26,7 +26,7 @@ extension JobOps on AppController {
 
   // ───────────── 열린 직업
 
-  /// 숨은 직업 조건 (묶음 31 #193: 밤 걸음 누적 · 정령+첫 펫 날 수와 첫 펫 친밀도)
+  /// 숨은 직업 조건 (밤 걸음 누적 · 정령+첫 펫 날 수와 첫 펫 친밀도)
   Set<JobId> get _hiddenJobs {
     final out = <JobId>{};
     var night = 0;
@@ -51,7 +51,7 @@ extension JobOps on AppController {
         spiritDays + petDays >= JobRules.gateHeirDays) {
       out.add(JobId.gateHeir);
     }
-    // 묶음 77 #345: 잿빛 사냥꾼 = 2막 잿빛 분신 모두 + 잿빛 몬스터 500마리
+    // 잿빛 사냥꾼 = 2막 잿빛 분신 모두 + 잿빛 몬스터 500마리
     var ashKills = 0;
     for (final d in _history) {
       d.huntCounts.forEach((k, v) {
@@ -67,8 +67,8 @@ extension JobOps on AppController {
         .where((m) => masteryStage(m) == MasteryStage.master)
         .length;
     if (masters >= JobPairRules.allCrafterMasters) out.add(JobId.allCrafter);
-    // 묶음 57 #249: 탐험형 히든 (게임엔 조건을 보여 주지 않음)
-    // 묶음 102 #530: 탐험가 · 순례자 · 고고학자 지움
+    // 탐험형 히든 (게임엔 조건을 보여 주지 않음)
+    // 탐험가 · 순례자 · 고고학자 지움
     var dungeons = 0, errands = 0;
     for (final d in _history) {
       dungeons += d.dungeonRuns.where((r) => r.cleared).length;
@@ -80,10 +80,10 @@ extension JobOps on AppController {
     return out;
   }
 
-  /// 길드 「곧 열릴 것 같은 직업」 (#192): 아직 없는 기본·복합 직업 중 가까운 2~3개
+  /// 길드 「곧 열릴 것 같은 직업」: 아직 없는 기본·복합 직업 중 가까운 2~3개
   List<JobId> get nearJobs => JobRules.nearJobs(masteryOf, _jobs.ownedJobs);
 
-  /// 묶음 90 #450: 아직 없는 직업이 열리기까지 (0~1)
+  /// 아직 없는 직업이 열리기까지 (0~1)
   double jobProgress(JobId j) => JobRules.progressOf(masteryOf, j);
 
   /// 지금 조건을 채운 직업
@@ -97,14 +97,14 @@ extension JobOps on AppController {
           if (JobPairRules.hidden.contains(j)) j,
       };
 
-  /// 추천 직업 (묶음 57): 가장 높은 큰 숙련도 → 직업. 전투면 무기로, 걷기·탐험이면 다음 숙련도
+  /// 추천 직업: 가장 높은 큰 숙련도 → 직업. 전투면 무기로, 걷기·탐험이면 다음 숙련도
   JobId get recommendedJob {
     final byValue = [...Mastery.values]..sort((a, b) => masteryOf(b).compareTo(masteryOf(a)));
     return JobPairRules.recommend(
         byValue, MasteryRules.weaponKind(_armory.wornIn(EquipSlot.weapon)?.base));
   }
 
-  /// 묶음 76 #340: 추천 이유 한 문장 (recommendedJob 과 같은 기준)
+  /// 추천 이유 한 문장 (recommendedJob 과 같은 기준)
   String get recommendReason {
     final byValue = [...Mastery.values]..sort((a, b) => masteryOf(b).compareTo(masteryOf(a)));
     final weapon = MasteryRules.weaponKind(_armory.wornIn(EquipSlot.weapon)?.base);
@@ -140,11 +140,11 @@ extension JobOps on AppController {
 
   JobId? get mainJob => _jobs.mainJob;
 
-  /// 묶음 76 #307: 주인공 그림 직업 이름 ('warrior' …, 직업 각성 전이면 null)
+  /// 주인공 그림 직업 이름 ('warrior' …, 직업 각성 전이면 null)
   String? get heroJobArt => JobRules.heroArtJob(mainJob)?.name;
   List<JobId> get subJobs => _jobs.subJobs;
-  /// 묶음 57: 보조는 한 칸
-  /// 묶음 77 #357: Lv.20부터 (그 전엔 보조 · 이명 · 각인이라는 말도 보이지 않음)
+  /// 보조는 한 칸
+  /// Lv.20부터 (그 전엔 보조 · 이명 · 각인이라는 말도 보이지 않음)
   int get subJobSlots => player.level.level >= JobPairRules.subJobLevel ? 1 : 0;
   bool get subJobsOpen => subJobSlots > 0;
 
@@ -229,7 +229,7 @@ extension JobOps on AppController {
     ));
   }
 
-  /// 방금 꺼낸 직업 소식의 문장 그림 (묶음 35, 숙련 스킬 띠면 null)
+  /// 방금 꺼낸 직업 소식의 문장 그림 (숙련 스킬 띠면 null)
   String? get jobNoticeArt => _jobNoticeArt;
 
   /// 위쪽 띠로 알릴 새 직업 소식 (한 번 꺼내면 지운다)
@@ -306,7 +306,7 @@ extension JobOps on AppController {
   }
 
   /// [chance] 에 직업 세기를 곱해 한 번 굴린다 (0이면 굴리지 않음)
-  /// 묶음 57: 옛 직업 고유 기술을 이어받은 숨은 짝이면 주 직업처럼 (묶음 103: 직업 대신 짝 id로)
+  /// 옛 직업 고유 기술을 이어받은 숨은 짝이면 주 직업처럼 (직업 대신 짝 id로)
   double pairTrait(String id) {
     if (!_jobs.awakened) return 0;
     final sp = activePair;
@@ -374,6 +374,6 @@ extension JobOps on AppController {
     ));
   }
 
-  // ───────────── 직업 스킬 (묶음 31 #195·#196: 트리·포인트·단계)
+  // ───────────── 직업 스킬 (트리·포인트·단계)
 
 }

@@ -105,11 +105,11 @@ class MarketPrice {
   final int count, min, max, avg, last;
 }
 
-/// 거래소 (묶음 58 #229): 바르칸 거래소의 「장부를 정리하는 중일세…」를 실제 거래로.
+/// 거래소: 바르칸 거래소의 「장부를 정리하는 중일세…」를 실제 거래로.
 /// 로그인한 사람만. 거래 바로 전에 기록을 백업하고(서버가 그 백업으로 다시 셈), 되면 휴대폰에서도 빼고 더함.
 /// 산 물건 · 판 금화 · 돌려받는 물건은 바르칸 이름으로 우편.
 extension MarketOps on AppController {
-  /// 묶음 67 #271: 거래소 ★ (★2 칸 7 · ★3 칸 9 + 값을 정해 올린 물건 72시간)
+  /// 거래소 ★ (★2 칸 7 · ★3 칸 9 + 값을 정해 올린 물건 72시간)
   int get marketStar => buildingsOpen ? buildingStar(Building.market) : 1;
   int get marketSlots => BuildingRules.marketSlots(marketStar);
   int get marketFixedHours => BuildingRules.marketFixedHours(marketStar);
@@ -145,7 +145,7 @@ extension MarketOps on AppController {
             for (final e in bagEggs)
               if (e.incubatedAt == null) MarketOwn(k, e.id, e.grade.label, 1),
           ],
-        // 묶음 59: 공방 물약
+        // 공방 물약
         MarketKind.alc => [
             for (final p in PotionId.values)
               if (MarketRules.alcTradable(p) && _alc.count(p.name) > 0)
@@ -245,14 +245,14 @@ extension MarketOps on AppController {
         },
         trade: true);
     if (j == null) return false;
-    // 묶음 61: 올리는 금화는 거래 지갑에서 (휴대폰 금화는 그대로)
+    // 올리는 금화는 거래 지갑에서 (휴대폰 금화는 그대로)
     await _serial(() async {
       final today = await _todayRecord();
       switch (own.kind) {
         case MarketKind.mat:
           await _save(today.copyWith(spends: DailyRecord.addCounts(today.spends, {own.key: qty})));
         case MarketKind.item:
-          // 묶음 102 #530: 지운 물건 이름이어도 멈추지 않게 (이름으로 바로 적음)
+          // 지운 물건 이름이어도 멈추지 않게 (이름으로 바로 적음)
           await _save(today.copyWith(
             counters: DailyRecord.addCounts(today.counters, {'drop:${own.key}': qty}),
           ));
@@ -281,7 +281,7 @@ extension MarketOps on AppController {
         await _npcUse(Npc.barkan);
       });
 
-  // ───────────── 묶음 61 #250: 거래 지갑 (바르칸이 맡아 둔 금화, 거래소에서만)
+  // ───────────── 거래 지갑 (바르칸이 맡아 둔 금화, 거래소에서만)
 
   /// 지갑 금화 (아직 모르면 null)
   int? get marketWallet => _walletGold;
@@ -392,7 +392,7 @@ extension MarketOps on AppController {
         _ => '잠시 뒤 다시 해 주세요',
       };
 
-  // ───────────── 묶음 58: 심층 주간 순위
+  // ───────────── 심층 주간 순위
 
   /// 이번 주 심층 순위 (로그인했을 때)
   Future<DeepBoard?> deepBoard() async {

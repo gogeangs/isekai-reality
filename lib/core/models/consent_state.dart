@@ -1,6 +1,6 @@
 import '../rules/legal_rules.dart';
 
-/// 묶음 57: 동의 기록 (어떤 문서의 몇 판에 언제 동의했는지). 로그인하면 게임 기록과 함께 백업된다.
+/// 동의 기록 (어떤 문서의 몇 판에 언제 동의했는지). 로그인하면 게임 기록과 함께 백업된다.
 class ConsentState {
   const ConsentState({
     this.docs = const {},

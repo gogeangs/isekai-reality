@@ -6,7 +6,7 @@ import 'rule_constants.dart';
 class VitalRules {
   VitalRules._();
 
-  /// 원정 바로 돌아오기 마석 (묶음 18 #151, 숫자 계산은 화면에 보이지 않음):
+  /// 원정 바로 돌아오기 마석 (숫자 계산은 화면에 보이지 않음)
   /// 남은 시간 10분마다 1개 (시작한 10분도 1개), 최소 1 · 최대 6
   static int rushCost(int secondsLeft) =>
       ((math.max(0, secondsLeft) + 599) ~/ 600).clamp(1, 6);
@@ -31,7 +31,7 @@ class VitalRules {
     );
   }
 
-  /// 묶음 66 #270: 레벨마다 최대 기력 +2 (펫 보너스는 따로 더함)
+  /// 레벨마다 최대 기력 +2 (펫 보너스는 따로 더함)
   static int levelMp(int level) => RuleConstants.mpMax + 2 * (level < 1 ? 0 : level - 1);
 
   /// 레벨 기력이 빈 데서 가득 차는 데 약 6시간 그대로 (1시간에 최대치의 1/6)

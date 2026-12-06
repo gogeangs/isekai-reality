@@ -13,14 +13,14 @@ extension Act3AllyOps on AppController {
           if (_act3.ally(id) case final a?) a,
       ];
 
-  /// 묶음 99 #518: 싸움에 데려가는 동료 (마차 임무에 나간 동료는 빠짐)
+  /// 싸움에 데려가는 동료 (마차 임무에 나간 동료는 빠짐)
   List<AllyData> get fightAllies => [
         for (final a in partyAllies)
           if (!cartAllies.contains(a.id)) a,
       ];
 
   /// 이름 없는 동료 보유 한도: 처음 4 · 리안과 친해질 때마다 +1 (최대 +3)
-  /// 묶음 54: 주점 ★2 · ★3 마다 +2
+  /// 주점 ★2 · ★3 마다 +2
   int get rosterLimit =>
       Act3Rules.rosterBase +
       math.min<int>(3, favorStage(Npc.lian).index) +
@@ -62,7 +62,7 @@ extension Act3AllyOps on AppController {
           tickets: _act3.tickets - 1,
           allies: [..._act3.allies, a],
           nextId: _act3.nextId + 1,
-          // 묶음 91 #453: 새로 온 동료 (동료 탭을 열면 사라짐)
+          // 새로 온 동료 (동료 탭을 열면 사라짐)
           flags: {..._act3.flags, 'new:${a.id}'},
         );
         await _saveAct3();
@@ -98,7 +98,7 @@ extension Act3AllyOps on AppController {
             for (final p in _act3.party)
               if (p != id) p
           ],
-          // 묶음 93 #463: 내보낸 동료의 NEW 표시도 지움
+          // 내보낸 동료의 NEW 표시도 지움
           flags: {
             for (final f in _act3.flags)
               if (f != 'new:$id') f
@@ -152,9 +152,9 @@ extension Act3AllyOps on AppController {
         return true;
       });
 
-  // ───────────── 묶음 95 #482: 동료 장비도 닳고 대장간에서 고침
+  // ───────────── 동료 장비도 닳고 대장간에서 고침
 
-  /// 묶음 95 #483: 동료 장비 고르기 — 그 동료가 지금 입은 것과 비교 (내 장비와 같은 계산 + 무기 「잘 맞아요」)
+  /// 동료 장비 고르기 — 그 동료가 지금 입은 것과 비교 (내 장비와 같은 계산 + 무기 「잘 맞아요」)
   /// 입은 게 없으면 모두 ↑. 같은 장비면 빈 목록
   List<(bool, String)> allyGearLines(AllyData a, EquipItem it) {
     final worn = [
@@ -187,7 +187,7 @@ extension Act3AllyOps on AppController {
       if (a.gear.isEmpty) continue;
       final gear = <EquipItem>[];
       for (final g in a.gear) {
-        // 묶음 96 #484: 내 장비의 절반 (반으로 떨어지는 몫은 쌓아 두었다가 1이 되면 1)
+        // 내 장비의 절반 (반으로 떨어지는 몫은 쌓아 두었다가 1이 되면 1)
         final (d, carry) = Act3Rules.allyWearStep(g.durability, g.wearCarry, n);
         if (d == 0 && g.durability > 0) {
           _allyBroken.add(Act3Rules.allyBrokenLine(a.name, EquipmentRules.info(g.base).name));
@@ -340,7 +340,7 @@ extension Act3AllyOps on AppController {
       final s = Act3Rules.story(StoryAlly.values.byName(a.story!));
       return (art: s.image, face: s.face, color: 0xFFE8C77A);
     }
-    // 묶음 53: 직업 그림 6장 (종족 특징은 아직 없음)
+    // 직업 그림 6장 (종족 특징은 아직 없음)
     final img = 'assets/images/ally_job_${a.job}.webp';
     return (
       art: img,
@@ -357,7 +357,7 @@ extension Act3AllyOps on AppController {
           if (g.slot == EquipSlot.weapon) g
       ].firstOrNull?.base);
 
-  /// 묶음 95 #483: 이 무기가 그 동료에게 잘 맞는지
+  /// 이 무기가 그 동료에게 잘 맞는지
   bool allyWeaponFitsBase(AllyData a, EquipBase? base) {
     final kind = MasteryRules.weaponKind(base);
     if (kind == null) return false;

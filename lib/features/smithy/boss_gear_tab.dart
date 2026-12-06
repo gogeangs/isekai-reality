@@ -10,9 +10,9 @@ import '../town/material_view.dart';
 import 'equipment_view.dart';
 import 'equip_now_button.dart';
 
-/// 대장간 「보스 장비」 탭 (11-11 #82): 세트마다 만든 부위 / 못 만든 부위.
+/// 대장간 「보스 장비」 탭: 세트마다 만든 부위 / 못 만든 부위.
 /// 아직 못 잡은 보스의 세트는 그림자로 숨긴다.
-/// 묶음 97 #493: 위에 작은 탭 「지역 무기 · 유품 · 보스 세트」 — 보스 세트는 대장장이만, 유품은 하나라도 얻었을 때만.
+/// 위에 작은 탭 「지역 무기 · 유품 · 보스 세트」 — 보스 세트는 대장장이만, 유품은 하나라도 얻었을 때만.
 /// 대장장이가 아니면 보스 세트 카드 · 잠금 칸을 빼고 맨 위 한 줄만
 class BossGearTab extends StatefulWidget {
   const BossGearTab({super.key, required this.controller});
@@ -70,11 +70,11 @@ class _BossGearTabState extends State<BossGearTab> {
             c.bossSetOpen(s.id) ? _SetCard(controller: c, set: s) : _HiddenSet(set: s),
             const SizedBox(height: 10),
           ],
-          // 묶음 50 #146: 하이랜드 수호 기사 (수호자를 하나라도 쓰러뜨리면 보인다)
+          // 하이랜드 수호 기사 (수호자를 하나라도 쓰러뜨리면 보인다)
           c.bossSetOpen(BossSet.sky)
               ? _SetCard(controller: c, set: BossGearRules.skySet)
               : const _HiddenSet(set: BossGearRules.skySet),
-          // 묶음 56 #236: 파티 보스 세트 「동행」
+          // 파티 보스 세트 「동행」
           if (c.partyOpen) ...[
             const SizedBox(height: 10),
             c.bossSetOpen(BossSet.party)
@@ -198,7 +198,7 @@ class _SetCard extends StatelessWidget {
           const SizedBox(height: 4),
           _Effects(set: set),
           const SizedBox(height: 8),
-          // 묶음 97 #493: 부위 6칸 3열 격자
+          // 부위 6칸 3열 격자
           CraftGrid(cells: [
             for (final part in set.parts) _PartRow(controller: c, set: set, base: part.$1),
           ]),
@@ -209,7 +209,7 @@ class _SetCard extends StatelessWidget {
 }
 
 
-/// 「잿빛 왕의 유품」 (묶음 34): 만들기 버튼 없이 얻은 부위만 밝게
+/// 「잿빛 왕의 유품」: 만들기 버튼 없이 얻은 부위만 밝게
 class _RelicCard extends StatelessWidget {
   const _RelicCard({required this.controller});
 
@@ -239,7 +239,7 @@ class _RelicCard extends StatelessWidget {
           const KText('4개 · 잿빛 몬스터에게 주는 피해가 늘어요', style: style),
           KText('6개 · ${set.abilityName}: ${set.abilityText} · 「${set.look}」 모습', style: style),
           const SizedBox(height: 8),
-          // 묶음 97 #493: 부위 6칸 3열 격자 (얻는 곳)
+          // 부위 6칸 3열 격자 (얻는 곳)
           CraftGrid(cells: [
             for (final part in set.parts)
               _PartCell(
@@ -336,7 +336,7 @@ class _PartRow extends StatelessWidget {
   }
 }
 
-/// 묶음 97 #493: 부위 한 칸 — 아이콘 · 이름 · 부위 · (얻는 곳 또는 재료 · 금화 · 만들기)
+/// 부위 한 칸 — 아이콘 · 이름 · 부위 · (얻는 곳 또는 재료 · 금화 · 만들기)
 class _PartCell extends StatelessWidget {
   const _PartCell({
     super.key,
@@ -422,7 +422,7 @@ class _RegionWeapon extends StatelessWidget {
     final info = EquipmentRules.info(base);
     final elName = (r?.weaponElement ?? Element.light).label;
     final ok = r == null ? c.spearCraftable : c.regionWeaponCraftable(r);
-    // 묶음 97 #493: 2열 격자 칸 (아이콘 · 이름 · 지역 · 속성 · 재료 가진 / 필요 · 마석 · 금화 · 만들기)
+    // 2열 격자 칸 (아이콘 · 이름 · 지역 · 속성 · 재료 가진 / 필요 · 마석 · 금화 · 만들기)
     return CraftCell(
       key: Key(r == null ? 'regionWeapon' : 'regionWeapon_${r.prefix}'),
       icon: EquipIcon(base: base, size: 44),
@@ -460,7 +460,7 @@ class _RegionWeapon extends StatelessWidget {
   }
 }
 
-/// 왕의 장비 · 보스 장비 만든 결과 창 (묶음 82: 캡처에서도 씀)
+/// 왕의 장비 · 보스 장비 만든 결과 창 (캡처에서도 씀)
 Future<void> showBossMade(BuildContext context, AppController controller, EquipBase base, BossCraftResult r) async {
   await showDialog<void>(
     context: context,

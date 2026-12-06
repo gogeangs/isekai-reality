@@ -6,7 +6,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import 'profile_screen.dart' show AvatarFace;
 
-/// 묶음 75 #335: 「프로필 사진」 창 — 탭 주인공 · 펫 · 마을 사람 · 동료 · 배지,
+/// 「프로필 사진」 창 — 탭 주인공 · 펫 · 마을 사람 · 동료 · 배지
 /// 동그라미 4칸 격자, 지금 것은 금테 + ✓, 누르면 바로 바뀜
 Future<void> showAvatarPicker(BuildContext context, AppController c,
     {AvatarTab tab = AvatarTab.hero}) {

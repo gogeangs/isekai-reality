@@ -3,10 +3,10 @@ import 'dart:math' as math;
 import 'element_rules.dart';
 import 'pet_rules.dart';
 
-/// 원정 중 지도 위 작은 말풍선 (11-11 #89)
+/// 원정 중 지도 위 작은 말풍선
 ///
-/// 남은 거리·시간, 목표 몬스터, 시간대, 펫 성격(#38)에 맞춰 한 줄을 고른다.
-/// (날씨 기능은 묶음 13에서 뺐다)
+/// 남은 거리·시간, 목표 몬스터, 시간대, 펫 성격에 맞춰 한 줄을 고른다.
+/// (날씨 기능은 에서 뺐다)
 /// 1~2분에 한 번, 여러 마리면 한 번에 하나만.
 class ExpeditionTalkRules {
   ExpeditionTalkRules._();
@@ -88,7 +88,7 @@ class ExpeditionTalkRules {
     return pool[rng.nextInt(pool.length)];
   }
 
-  /// 펫 성격(#38)에 맞는 대사
+  /// 펫 성격에 맞는 대사
   static List<String> _personal(PetSpecies? s, bool going) => switch (s) {
         null => const [],
         PetSpecies.crow => going
@@ -127,7 +127,7 @@ class ExpeditionTalkRules {
         PetSpecies.golem => going
             ? const ['…천천히, 하지만 확실히', '쿵, 쿵, 출발']
             : const ['…돌아왔어. 쿵.'],
-        // 묶음 49 #235 영웅 펫
+        // 영웅 펫
         PetSpecies.wolf => going
             ? const ['바람을 타고 다녀올게!', '아우우— 출발!']
             : const ['바람처럼 돌아왔어!'],
@@ -146,7 +146,7 @@ class ExpeditionTalkRules {
         PetSpecies.stag => going
             ? const ['새벽빛을 따라갈게', '뿔이 반짝반짝, 출발!']
             : const ['햇살을 한 아름 가져왔어'],
-        // 묶음 57 #244 전설 펫
+        // 전설 펫
         PetSpecies.pegasus => going
             ? const ['별 사이로 다녀올게!', '날개만 펴면 금방이야']
             : const ['구름 위 바람이 시원했어'],

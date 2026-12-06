@@ -1,6 +1,6 @@
 part of '../bag_tab.dart';
 
-/// 가방을 따로 연다 (던전 입구 등, 11-11 #99): 탭의 20칸 가방과 같은 화면
+/// 가방을 따로 연다 (던전 입구 등): 탭의 20칸 가방과 같은 화면
 Future<void> openBag(BuildContext context, AppController c,
         {BagFilter filter = BagFilter.all}) =>
     Navigator.of(context).push(MaterialPageRoute<void>(
@@ -32,10 +32,10 @@ class BagSlot extends StatelessWidget {
       this.dim = false,
       this.dotted = false});
 
-  /// 묶음 81 #377: 장비 비교 표시 (▲ ▼ ⇄ 새)
+  /// 장비 비교 표시 (▲ ▼ ⇄ 새)
   final CompareMark? mark;
 
-  /// 묶음 81 #378: 새로 얻은 것 (주황 점)
+  /// 새로 얻은 것 (주황 점)
   final bool isNew;
 
   /// 「골라서 버리기」로 고름
@@ -107,7 +107,7 @@ class BagSlot extends StatelessWidget {
           border: Border.all(color: border, width: e is EquipEntry ? 2 : 1),
         ),
         child: Stack(children: [
-          // 11-11 #70: 그림이 칸의 85% 쯤
+          // 그림이 칸의 85% 쯤
           Positioned.fill(
             child: Padding(
               padding: const EdgeInsets.all(5),
@@ -167,7 +167,7 @@ class BagSlot extends StatelessWidget {
                         fontWeight: FontWeight.w800)),
               ),
             ),
-          // 물약 품질 (11-11 #74): 좋음·최상만 왼쪽 위에 작게
+          // 물약 품질: 좋음·최상만 왼쪽 위에 작게
           if (e case PotionEntry(:final key)
               when (AlchemyRules.parseKey(key)?.quality ?? PotionQuality.normal) !=
                   PotionQuality.normal)
@@ -206,7 +206,7 @@ class BagSlot extends StatelessWidget {
                       fontWeight: FontWeight.w800,
                       shadows: [Shadow(blurRadius: 3)])),
             ),
-          // 묶음 81 #377: 장비 비교 표시 (오른쪽 위)
+          // 장비 비교 표시 (오른쪽 위)
           if (mark != null)
             Positioned(
               right: 1,
@@ -236,7 +236,7 @@ class BagSlot extends StatelessWidget {
                         fontWeight: FontWeight.w900)),
               ),
             ),
-          // 묶음 81 #378: 새로 얻은 것 (주황 점, 왼쪽 위)
+          // 새로 얻은 것 (주황 점, 왼쪽 위)
           if (isNew)
             Positioned(
               left: 3,

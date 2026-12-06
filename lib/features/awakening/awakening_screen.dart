@@ -29,13 +29,13 @@ class AwakeningScreen extends StatefulWidget {
   const AwakeningScreen(
       {super.key, required this.onAwaken, this.onTooYoung, this.now, this.onConsent, this.onLoadRecord});
 
-  /// 묶음 64: 다른 휴대폰에서 하던 기록 불러오기 (로그인). 없으면 버튼을 숨김
+  /// 다른 휴대폰에서 하던 기록 불러오기 (로그인). 없으면 버튼을 숨김
   final Future<void> Function(BuildContext context)? onLoadRecord;
 
-  /// 묶음 57: 약관 동의를 마쳤을 때 (판 · 날짜를 기록에 남김)
+  /// 약관 동의를 마쳤을 때 (판 · 날짜를 기록에 남김)
   final Future<void> Function()? onConsent;
 
-  /// 만 14세 미만으로 확인됐을 때 (11-11 #86). 앱이 이용 불가 화면으로 바꾼다.
+  /// 만 14세 미만으로 확인됐을 때 . 앱이 이용 불가 화면으로 바꾼다.
   final VoidCallback? onTooYoung;
 
   /// 지금 시각 (테스트용, 없으면 기기 시각)
@@ -59,7 +59,7 @@ class IntroScene {
   /// 말하는 이 (없으면 주인공의 혼잣말)
   final String? speaker;
 
-  /// 줄마다 말하는 이가 다를 때 (묶음 25 #164). null 칸은 주인공
+  /// 줄마다 말하는 이가 다를 때 . null 칸은 주인공
   final List<String?>? speakers;
 
   String? speakerOf(int line) {
@@ -78,7 +78,7 @@ class _AwakeningScreenState extends State<AwakeningScreen> {
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.story);
   }
 
   static const scenes = [
@@ -132,10 +132,10 @@ class _AwakeningScreenState extends State<AwakeningScreen> {
   HeroLook _look = HeroLook.male;
   bool _submitting = false;
 
-  // 동의 (묶음 57: 이용약관 · 개인정보 · 위치기반 필수 3개 + 출생 연도)
+  // 동의 (이용약관 · 개인정보 · 위치기반 필수 3개 + 출생 연도)
   Set<LegalKind> _agreed = {};
   static const _docs = [LegalKind.terms, LegalKind.privacy, LegalKind.location];
-  // 이용 연령 (11-11 #86): 출생 연도만. 묶음 25 #162: 굴려서 고르는 휠
+  // 이용 연령: 출생 연도만. 굴려서 고르는 휠 (#86)
   static const _firstYear = 1920;
   static const _defaultYear = 2000;
   late final _yearWheel =
@@ -170,7 +170,7 @@ class _AwakeningScreenState extends State<AwakeningScreen> {
     _nameController.dispose();
     _spiritNameController.dispose();
     _yearWheel.dispose();
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 
@@ -226,7 +226,7 @@ class _AwakeningScreenState extends State<AwakeningScreen> {
       key: ValueKey('scene$_scene'),
       image: scene.image,
       speaker: speaker,
-      // 묶음 81 #376: 정령들은 이름 칩만, 주인공 혼잣말은 나레이션
+      // 정령들은 이름 칩만, 주인공 혼잣말은 나레이션
       who: speaker == null ? null : const SceneWho.name(),
       line: scene.lines[_line],
       lineKey: '$_scene-$_line',
@@ -343,7 +343,7 @@ class _AwakeningScreenState extends State<AwakeningScreen> {
   /// '으로' / '로' (받침에 맞춰)
   static String _ro(String name) => josa(name, '으로/로').substring(name.length);
 
-  /// 「한 번 정하면 바꿀 수 없어요」 확인 창 (11-11 #53)
+  /// 「한 번 정하면 바꿀 수 없어요」 확인 창
   Future<bool> _confirmFinal(String title) async {
     final ok = await showDialog<bool>(
       context: context,
@@ -432,7 +432,7 @@ class _AwakeningScreenState extends State<AwakeningScreen> {
 
   // ───────────────────────────────────────────── 각성 장면
 
-  /// 묶음 25 #163: 무대 그림(1122×1402)에서 마법진 가운데 자리 (그림 비율)
+  /// 무대 그림(1122×1402)에서 마법진 가운데 자리 (그림 비율) (#163)
   static const _stageW = 1122.0, _stageH = 1402.0;
   static const _circleX = 0.504, _circleY = 0.72;
 
@@ -440,7 +440,7 @@ class _AwakeningScreenState extends State<AwakeningScreen> {
     return LayoutBuilder(builder: (context, box) {
       final g = FinaleLayout.of(box.biggest);
       return Stack(fit: StackFit.expand, children: [
-        // 묶음 18 #147: 공통 무대 배경 1장 + 투명 배경 각성자. 남·여를 바꾸면
+        // 공통 무대 배경 1장 + 투명 배경 각성자. 남·여를 바꾸면
         // 각성자만 짧게 빛나며 바뀐다 (배경·정령·말풍선은 그대로)
         IllustratedScene(
           image: 'assets/images/bg_status_stage.webp',
@@ -450,7 +450,7 @@ class _AwakeningScreenState extends State<AwakeningScreen> {
           onNext: _awaken,
           // 그림 위에 사람을 세우므로 당겨 보이지 않는다 (자리가 어긋나지 않게)
           zoom: false,
-          who: const SceneWho.name(), // 묶음 81 #376: 정령은 이름 칩만
+          who: const SceneWho.name(), // 정령은 이름 칩만
           // 마법진 한가운데 각성자, 어깨 옆에 고른 정령
           decoration: Stack(children: [
             Positioned.fromRect(
@@ -478,7 +478,7 @@ class _AwakeningScreenState extends State<AwakeningScreen> {
         // 제목 자리를 비우려고 그림을 조금 내린다
         Positioned.fill(
           top: overlay != null ? MediaQuery.paddingOf(context).top + 46 : 0,
-          // 묶음 75: 옛 주인공 그림(bg_status_*) 대신 무대 + 새 주인공
+          // 옛 주인공 그림(bg_status_*) 대신 무대 + 새 주인공
           child: Stack(fit: StackFit.expand, children: [
             Image.asset('assets/images/bg_status_stage.webp',
                 fit: BoxFit.cover,
@@ -531,7 +531,7 @@ class _AwakeningScreenState extends State<AwakeningScreen> {
     });
   }
 
-  /// 묶음 25 #162: 「태어난 해」 + 고른 해를 크게, 옆에 위아래로 굴리는 휠.
+  /// 「태어난 해」 + 고른 해를 크게, 옆에 위아래로 굴리는 휠.
   /// 키보드는 뜨지 않는다. 처음엔 2000년에 놓여 있고, 굴리거나 누르면 고른 것
   Widget _yearPicker() {
     final last = _now.year;

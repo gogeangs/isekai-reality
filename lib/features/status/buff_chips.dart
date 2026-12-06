@@ -6,7 +6,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/top_notice.dart';
 import '../alchemy/alchemy_screen.dart' show PotionIcon;
 
-/// 묶음 81 #378: 상태 화면 HP · MP · 기력 막대 아래 지금 걸린 물약 칩 줄
+/// 상태 화면 HP · MP · 기력 막대 아래 지금 걸린 물약 칩 줄
 /// (물약 그림 · 이름 · 남은 전투/시간/걸음 — 지도 물약 띠와 같은 값). 누르면 효과 한 줄. 없으면 null
 Widget? buffChips(AppController c) {
   final buffs = c.activeBuffs;

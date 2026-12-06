@@ -19,16 +19,16 @@ class OrnateNavBar extends StatelessWidget {
       this.dimmed = const {},
       this.overlay = false});
 
-  /// 그림 위에 얹을 때 (묶음 38 마을 탭): 바탕을 비우고 아래로 갈수록 어두운 그라데이션
+  /// 그림 위에 얹을 때 (마을 탭): 바탕을 비우고 아래로 갈수록 어두운 그라데이션
   final bool overlay;
 
   final int index;
   final ValueChanged<int> onTap;
 
-  /// 빨간 점을 찍을 메뉴 (묶음 16 #130)
+  /// 빨간 점을 찍을 메뉴
   final Set<int> dots;
 
-  /// 튜토리얼 동안 흐리게 막아 둔 메뉴 (묶음 16 #125)
+  /// 튜토리얼 동안 흐리게 막아 둔 메뉴
   final Set<int> dimmed;
 
   /// 가운데 지도 메뉴 자리
@@ -74,7 +74,7 @@ class OrnateNavBar extends StatelessWidget {
               children: [
                 for (var i = 0; i < items.length; i++)
                   Expanded(
-                    // 묶음 85 #419: 네 칸 고르게
+                    // 네 칸 고르게
                     flex: 1,
                     child: KeyedSubtree(
                      key: tutorialNavKeys[i],
@@ -146,7 +146,7 @@ class OrnateNavBar extends StatelessWidget {
                                   ),
                               ]),
                               const SizedBox(height: 2),
-                              // 묶음 40: 기기 글자 크기를 키워도 탭 막대 칸(54)을 넘지 않게
+                              // 기기 글자 크기를 키워도 탭 막대 칸(54)을 넘지 않게
                               Text(items[i].$2,
                                   textScaler: MediaQuery.textScalerOf(context)
                                       .clamp(maxScaleFactor: 1.0),

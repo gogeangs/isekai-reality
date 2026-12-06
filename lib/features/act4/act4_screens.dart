@@ -30,14 +30,14 @@ part 'act4_screens/act4_scene.dart';
 part 'act4_screens/guild_list.dart';
 part 'act4_screens/raid_battle.dart';
 
-/// 마을 「길드 회관」 (묶음 59 #246): 4막 이야기 · 길드 만들기/들어가기 · 길드 · 회관 · 레이드 · 상점
+/// 마을 「길드 회관」: 4막 이야기 · 길드 만들기/들어가기 · 길드 · 회관 · 레이드 · 상점
 class GuildHallScreen extends StatefulWidget {
   const GuildHallScreen({super.key, required this.controller, this.tab = 0, this.inviteCode});
 
   final AppController controller;
   final int tab;
 
-  /// 묶음 60: 길드 초대 링크로 왔으면 코드 칸에 미리
+  /// 길드 초대 링크로 왔으면 코드 칸에 미리
   final String? inviteCode;
 
   @override
@@ -57,7 +57,7 @@ class _GuildHallScreenState extends State<GuildHallScreen> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await c.refreshGuild();
-      // 묶음 61: 금고 나눠 주기 · 기부 금화(거래 지갑)를 알려고
+      // 금고 나눠 주기 · 기부 금화(거래 지갑)를 알려고
       if (c.act5Open) await c.refreshErbard();
       if (c.guild?.inGuild == true && !(c.guild?.lian ?? true) && c.marketWallet == null) await c.refreshWallet();
       if (mounted) await showAct4Pending(context, c);
@@ -110,7 +110,7 @@ class _GuildHallScreenState extends State<GuildHallScreen> {
                           ),
                         ),
                       ),
-                    // 묶음 68 #275: 길드 대화방 (로그인 · 서버 길드)
+                    // 길드 대화방 (로그인 · 서버 길드)
                     if (!g!.lian && g.id != null && c.chatOpen)
                       Expanded(
                         child: Padding(

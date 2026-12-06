@@ -30,10 +30,10 @@ part 'smithy_screen/tabs.dart';
 
 part 'smithy_screen/widgets.dart';
 
-/// 마을 대장간 (11-10 #27): 장비 만들기 · 강화 · 수리 · 속성 · 재료 가공 · 보스 장비.
+/// 마을 대장간: 장비 만들기 · 강화 · 수리 · 속성 · 재료 가공 · 보스 장비.
 /// 장비는 대장간에서만 만든다.
 ///
-/// 묶음 40 (#220~#223): 위쪽(뒤로 가기 · 도르군 · 마석·금화 · 탭 두 줄)은 화면 위에 붙어 있고
+/// (~): 위쪽(뒤로 가기 · 도르군 · 마석·금화 · 탭 두 줄)은 화면 위에 붙어 있고
 /// 아래 내용만 굴러간다.
 class SmithyScreen extends StatefulWidget {
   const SmithyScreen({super.key, required this.controller});
@@ -48,15 +48,15 @@ class _SmithyScreenState extends State<SmithyScreen> {
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.town); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.town);
   }
 
-  /// 묶음 102 #533: 대장간 가공 판의 화로 그림
+  /// 대장간 가공 판의 화로 그림
   final _forgeKey = GlobalKey();
 
   int _tab = 0;
 
-  /// 묶음 82 #395: 강화 탭에서 「재료 가공에서 만들기」로 온 재료
+  /// 강화 탭에서 「재료 가공에서 만들기」로 온 재료
   MaterialId? _processFocus;
 
   /// 탭을 바꾼 뒤 마을 사람 말풍선 (탭 안내)
@@ -65,7 +65,7 @@ class _SmithyScreenState extends State<SmithyScreen> {
   /// 만들기 탭 부위 칩 (null = 전체)
   EquipSlot? _slot;
 
-  /// 묶음 99 #512: 만들기 탭의 장비 단계 (철이 지금 목록)
+  /// 만들기 탭의 장비 단계 (철이 지금 목록)
   GearTier _tier = GearTier.iron;
 
   /// 속성 탭: 「바꾸기」를 펼친 장비 · 고른 속성 · 「더 보기」를 연 장비
@@ -75,7 +75,7 @@ class _SmithyScreenState extends State<SmithyScreen> {
 
   static const tabs = ['만들기', '강화', '수리', '속성', '재료 가공', '보스 장비'];
 
-  /// 묶음 82 #395: 재료 가공 탭의 그 재료 줄로
+  /// 재료 가공 탭의 그 재료 줄로
   void _goProcess(MaterialId m) => setState(() {
         _tab = 4;
         _processFocus = m;
@@ -97,7 +97,7 @@ class _SmithyScreenState extends State<SmithyScreen> {
       backgroundColor: AppColors.deepNight,
       body: NightBackground(
         header: true,
-        interior: 'smithy', // 묶음 67 #272
+        interior: 'smithy',
         child: ListenableBuilder(
           listenable: c,
           builder: (context, _) {
@@ -117,7 +117,7 @@ class _SmithyScreenState extends State<SmithyScreen> {
                         onBack: () => Navigator.of(context).maybePop(),
                       ),
                       const SizedBox(height: 6),
-                      // 묶음 38 #213: 정령 띠 대신 마을 사람이 안내 (탭을 바꾸면 그 탭 안내)
+                      // 정령 띠 대신 마을 사람이 안내 (탭을 바꾸면 그 탭 안내)
                       NpcHeader(
                         controller: c,
                         npc: Npc.dorgun,
@@ -127,7 +127,7 @@ class _SmithyScreenState extends State<SmithyScreen> {
                         tabLine: _tabLine,
                       ),
                       const SizedBox(height: 6),
-                      // 묶음 30 #55: 대장간에서 쓰는 직업 스킬 (직업이 있을 때만)
+                      // 대장간에서 쓰는 직업 스킬 (직업이 있을 때만)
                       JobSkillBar(controller: c, places: const [
                         SkillPlace.smithyEnhance,
                         SkillPlace.smithyCraft,
@@ -163,7 +163,7 @@ class _SmithyScreenState extends State<SmithyScreen> {
                     Positioned.fill(
                       child: ListView(
                         key: const Key('smithyList'),
-                        // 묶음 26 #173: 아래 홈 표시줄만큼 더 비워 마지막 버튼이 가려지지 않게
+                        // 아래 홈 표시줄만큼 더 비워 마지막 버튼이 가려지지 않게
                         padding:
                             EdgeInsets.fromLTRB(14, 8, 14, 28 + pad.bottom),
                         children: switch (_tab) {
@@ -171,7 +171,7 @@ class _SmithyScreenState extends State<SmithyScreen> {
                           1 => _enhanceTab(),
                           2 => _repairTab(),
                           3 => _elementTab(),
-                          // 묶음 102 #533: 위에 화로 그림 (시작하면 재료가 화로로 날아감)
+                          // 위에 화로 그림 (시작하면 재료가 화로로 날아감)
                           4 => [
                             BenchStage(
                               art: _forgeKey,
@@ -215,9 +215,9 @@ class _SmithyScreenState extends State<SmithyScreen> {
     ));
   }
 
-  // ───────────────────────── 만들기 (#221)
+  // ───────────────────────── 만들기
 
-  /// 묶음 99 #512: 단계 칩 한 줄
+  /// 단계 칩 한 줄
   Widget _tierChips() => Row(key: const Key('tierChips'), children: [
         for (final t in GearTier.values) ...[
           Expanded(
@@ -239,7 +239,7 @@ class _SmithyScreenState extends State<SmithyScreen> {
         ],
       ]);
 
-  /// 묶음 99 #512: 은 · 흑철 · 미스릴 — 부위 11칸 격자 (#490 칸)
+  /// 은 · 흑철 · 미스릴 — 부위 11칸 격자 (칸)
   List<Widget> _tierGrid(GearTier t) {
     final p = c.player;
     return [
@@ -297,7 +297,7 @@ class _SmithyScreenState extends State<SmithyScreen> {
         ]),
       ),
       const SizedBox(height: 10),
-      // 묶음 19 #4-2: 채집이 열리면 첫 채집 도구는 무료
+      // -2: 채집이 열리면 첫 채집 도구는 무료
       if (c.featureOpen(Feature.harvest) && !c.harvestToolsReady) ...[
         _FirstToolPanel(onMake: () async {
           if (await c.makeFirstTools() && mounted) {
@@ -329,13 +329,13 @@ class _SmithyScreenState extends State<SmithyScreen> {
     ];
   }
 
-  // ───────────────────────── 강화 (#222)
+  // ───────────────────────── 강화
 
-  // ───────────────────────── 수리 (#222)
+  // ───────────────────────── 수리
 
-  // ───────────────────────── 속성 (#223)
+  // ───────────────────────── 속성
 
-  /// 묶음 66: 「특산물 더 넣기」를 고른 장비
+  /// 「특산물 더 넣기」를 고른 장비
   final Set<String> _extra = {};
 
   Future<void> _runSmith(EquipItem it, SmithAction a, {Element? to}) async {
@@ -403,7 +403,7 @@ class _SmithyScreenState extends State<SmithyScreen> {
       ]),
       if (!maxed && !_canSmith(SmithAction.upgrade, el) && !changing)
         _Short(lines: _smithShort(SmithAction.upgrade, el)),
-      // 묶음 66: 특산물 하나를 더 넣으면 망치질이 안정됨 (숫자는 숨김)
+      // 특산물 하나를 더 넣으면 망치질이 안정됨 (숫자는 숨김)
       if (!maxed && c.extraSpecialty != null)
         InkWell(
           key: Key('smith_extra_${it.uid}'),
@@ -491,7 +491,7 @@ class _SmithyScreenState extends State<SmithyScreen> {
 
   @override
   void dispose() {
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 }

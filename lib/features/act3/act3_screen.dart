@@ -42,7 +42,7 @@ Future<void> openJourney(BuildContext context, AppController c) async {
   await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => Act3Screen(controller: c)));
 }
 
-/// 처음 다리를 건너는 장면 (묶음 52 #243): 리안 · 가렌 · 첫 펫. 끝나면 3막이 열림
+/// 처음 다리를 건너는 장면: 리안 · 가렌 · 첫 펫. 끝나면 3막이 열림
 class BridgeSceneScreen extends StatefulWidget {
   const BridgeSceneScreen({super.key, required this.controller});
 
@@ -60,14 +60,14 @@ class _BridgeSceneScreenState extends State<BridgeSceneScreen> {
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.story);
     c.holdNoticesWhile(true);
   }
 
   @override
   void dispose() {
     c.holdNoticesWhile(false);
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 
@@ -113,7 +113,7 @@ class _BridgeSceneScreenState extends State<BridgeSceneScreen> {
   }
 }
 
-/// 3막 화면 (묶음 52 #243): 위 여정 기력 · 데려가는 동료 / 지도 · 일지 · 세계 / 아래 다음 지역 길
+/// 3막 화면: 위 여정 기력 · 데려가는 동료 / 지도 · 일지 · 세계 / 아래 다음 지역 길
 class Act3Screen extends StatefulWidget {
   const Act3Screen({super.key, required this.controller, this.tab = 0});
 
@@ -134,7 +134,7 @@ class _Act3ScreenState extends State<Act3Screen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _pending());
   }
 
-  /// 묶음 57: 지역에 처음 온 장면 · 미뤄 둔 큰 고르기 · 3막 끝 장면
+  /// 지역에 처음 온 장면 · 미뤄 둔 큰 고르기 · 3막 끝 장면
   Future<void> _pending() async {
     final r = c.regionNow;
     if (!mounted) return;
@@ -204,7 +204,7 @@ class _Act3ScreenState extends State<Act3Screen> {
 
   Widget _topBar() {
     final e = c.journeyEnergy;
-    // 묶음 95 #477: 램프 아이콘 · 막대를 누르면 채우는 법 · 쓰는 곳 안내
+    // 램프 아이콘 · 막대를 누르면 채우는 법 · 쓰는 곳 안내
     return Row(children: [
       Expanded(
         child: GestureDetector(
@@ -271,7 +271,7 @@ class _Act3ScreenState extends State<Act3Screen> {
     ]);
   }
 
-  /// 묶음 95 #477: 여정 기력 안내 (아스트라 · 길드 · 지팡이 보너스는 숨김)
+  /// 여정 기력 안내 (아스트라 · 길드 · 지팡이 보너스는 숨김)
   Future<void> _energyInfo() => showDialog<void>(
         context: context,
         builder: (d) => GameAlert(
@@ -358,7 +358,7 @@ class _Act3ScreenState extends State<Act3Screen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: [
-            // 묶음 99 #518: 「○○ 가는 길 · 길의 단서 ○ / 3」 + 단서 칸 3개 (누르면 단서 창) · 아래 「또는 걸어서」 막대
+            // 「○○ 가는 길 · 길의 단서 ○ / 3」 + 단서 칸 3개 (누르면 단서 창) · 아래 「또는 걸어서」 막대
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 GestureDetector(
@@ -408,7 +408,7 @@ class _Act3ScreenState extends State<Act3Screen> {
               ]),
             ),
             const SizedBox(width: 8),
-            // 묶음 99 #518: 마차 임무 (탐색 · 호위)
+            // 마차 임무 (탐색 · 호위)
             CartChip(controller: c, onChanged: () => setState(() {})),
           ]),
           if (c.canEnterNext) ...[
@@ -439,7 +439,7 @@ class _Act3ScreenState extends State<Act3Screen> {
   }
 }
 
-/// 묶음 99 #518: 단서 칸 하나 (찾은 칸 금색)
+/// 단서 칸 하나 (찾은 칸 금색)
 class _ClueBox extends StatelessWidget {
   const _ClueBox({super.key, required this.found, this.size = 22});
 
@@ -462,7 +462,7 @@ class _ClueBox extends StatelessWidget {
       );
 }
 
-/// 묶음 99 #518: 단서 창 — 단서마다 찾았는지만 (어디서 찾는지는 보이지 않음)
+/// 단서 창 — 단서마다 찾았는지만 (어디서 찾는지는 보이지 않음)
 Future<void> showClueSheet(BuildContext context, AppController c) => showGameSheet<void>(
       context: context,
       builder: (sheet) {
@@ -505,7 +505,7 @@ Future<void> showClueSheet(BuildContext context, AppController c) => showGameShe
       },
     );
 
-/// 묶음 99 #518: 「또는 걸어서」 창 — 오늘 채운 걸음 (걷기 · 싸움 · 마차)
+/// 「또는 걸어서」 창 — 오늘 채운 걸음 (걷기 · 싸움 · 마차)
 Future<void> showRoadSheet(BuildContext context, AppController c) => showGameSheet<void>(
       context: context,
       builder: (sheet) {
@@ -533,7 +533,7 @@ Future<void> showRoadSheet(BuildContext context, AppController c) => showGameShe
       },
     );
 
-/// 묶음 99 #518: 단서 셋이 다 모였을 때 큰 알림
+/// 단서 셋이 다 모였을 때 큰 알림
 Future<void> showRoadFound(BuildContext context, String line) => showDialog<void>(
       context: context,
       barrierColor: const Color(0xAA05060F),

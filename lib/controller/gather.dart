@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 걸음 주머니·길가 발견·떠돌이 상인 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 걸음 주머니·길가 발견·떠돌이 상인 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension GatherOps on AppController {
 
   GatherState get gather => _gather;
@@ -25,7 +25,7 @@ extension GatherOps on AppController {
           findsToday: 0,
           merchantToday: 0);
     }
-    // 승객 모드 (11-11 #61): 차 안에서 늘어난 걸음은 주머니·발견에 세지 않는다
+    // 승객 모드: 차 안에서 늘어난 걸음은 주머니·발견에 세지 않는다
     if (passengerMode) {
       g = g.copyWith(
           pouchesGiven: math.max(g.pouchesGiven, GatherRules.pouchesFor(today.steps)),
@@ -57,7 +57,7 @@ extension GatherOps on AppController {
       if (checked % GatherRules.merchantSteps < GatherRules.findSteps &&
           g.merchantToday < GatherRules.merchantPerDay &&
           _random.nextDouble() < GatherRules.merchantChance) {
-        // 상인은 내 근처(60~120m)에 선다 (11-11 #84)
+        // 상인은 내 근처(60~120m)에 선다
         final here = _lastFix?.point ?? fallbackCenter;
         final at = here == null
             ? null
@@ -106,7 +106,7 @@ extension GatherOps on AppController {
 
   /// 떠돌이 상인이 있는지
   bool get merchantHere =>
-      !inTutorial && // 묶음 18 #150
+      !inTutorial &&
       _gather.merchantUntil != null &&
       _gather.merchantUntil!.isAfter(_clock());
 
@@ -171,7 +171,7 @@ extension GatherOps on AppController {
     final today = await _todayRecord();
     await _save(today.copyWith(
         spends: DailyRecord.addCounts(today.spends, {Wallet.gold: price})));
-    // 한 번만 살 수 있다: 팔린 것은 「팔렸어요」로 남긴다 (11-11 #84)
+    // 한 번만 살 수 있다: 팔린 것은 「팔렸어요」로 남긴다
     if (m == null) {
       await _savePets(_pets.copyWith(recipeNotes: _pets.recipeNotes + 1));
     } else {

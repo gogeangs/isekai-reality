@@ -208,7 +208,7 @@ const Color kMarkDown = Color(0xFFEF6B62);
 const Color kMarkMix = Color(0xFFF2C94C);
 const Color kNewDot = Color(0xFFFF8A3D);
 
-/// 튜토리얼에서 볼 곳이 은은하게 반짝 (묶음 18 #148)
+/// 튜토리얼에서 볼 곳이 은은하게 반짝
 class TutorialGlow extends StatefulWidget {
   const TutorialGlow({super.key, required this.on, required this.child});
 
@@ -314,7 +314,7 @@ class _DiscardButton extends StatelessWidget {
 }
 
 
-/// 묶음 45 #232 · 81 #378: 가방 「보물」 펼침 — 가지고만 있으면 효과 (팔기·거래·버리기 안 됨)
+/// 81 가방 「보물」 펼침 — 가지고만 있으면 효과 (팔기·거래·버리기 안 됨)
 class PreciousPanel extends StatelessWidget {
   const PreciousPanel({super.key, required this.controller});
 
@@ -405,7 +405,7 @@ class PreciousPanel extends StatelessWidget {
   }
 }
 
-/// 묶음 81 #377: 「지금 입은 ○○와 비교」 + 초록 ↑ / 빨강 ↓ (입은 게 없으면 「이 부위는 비어 있어요」)
+/// 「지금 입은 ○○와 비교」 + 초록 ↑ / 빨강 ↓ (입은 게 없으면 「이 부위는 비어 있어요」)
 class EquipCompareBox extends StatelessWidget {
   const EquipCompareBox({super.key, required this.item, required this.worn});
 

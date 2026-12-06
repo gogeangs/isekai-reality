@@ -13,12 +13,12 @@ extension Act3FightOps on AppController {
     }
     _a3Enc = e;
     _stopResting();
-    // 묶음 97 #492: 3막 지역(속성) 싸움 · 보스 · 요새 층은 속성 공격이 더 아픔
+    // 3막 지역(속성) 싸움 · 보스 · 요새 층은 속성 공격이 더 아픔
     return _withEdge(
         e.kind.boss || e.kind == A3Kind.floor ? AlchemyRules.edgeBoss : AlchemyRules.edgeRegion, _a3Battle(floors));
   }
 
-  /// 묶음 87 #439: 등불 보스는 턴제 (말풍선 예고 · 동료 스킬 · 보스마다 특별 규칙)
+  /// 등불 보스는 턴제 (말풍선 예고 · 동료 스킬 · 보스마다 특별 규칙)
   bool isLampTurn(A3Enc e) => e.kind == A3Kind.lamp && e.foes.isNotEmpty && LampTurnRules.of(e.foes.first) != null;
 
   LampTurn? startLampTurn(A3Enc e) {
@@ -83,7 +83,7 @@ extension Act3FightOps on AppController {
     );
   }
 
-  /// 묶음 87 #439: 등불 보스 턴제가 끝났을 때 (이기면 보통 싸움과 같은 보상 · 지면 그 지역 마을로)
+  /// 등불 보스 턴제가 끝났을 때 (이기면 보통 싸움과 같은 보상 · 지면 그 지역 마을로)
   Future<Act3FightResult> finishLampTurn(LampTurn t) => _serial(() async {
         final e = _a3Enc ?? A3Enc(kind: A3Kind.lamp, foes: [LampTurnRules.monster(t.boss)]);
         _a3Enc = null;
@@ -93,8 +93,8 @@ extension Act3FightOps on AppController {
         await _saveVitals();
         if (_jobs.awakened) await _setJobMp(t.mp);
         await _spendBattleBuffs();
-        // 묶음 95 #482: 함께 싸운 동료(둘) 장비가 닳음
-        // 묶음 96 #484: 내 장비도 닳음 (보스 2 · 지면 +2는 아래 _defeated) · 동료 둘은 그 절반
+        // 함께 싸운 동료(둘) 장비가 닳음
+        // 내 장비도 닳음 (보스 2 · 지면 +2는 아래 _defeated) · 동료 둘은 그 절반
         await _wear(Act3Rules.fightWear(true));
         await _wearAllies(Act3Rules.fightWear(true) + (t.won ? 0 : RuleConstants.defeatExtraWear), take: 2);
         if (!t.won) {
@@ -133,10 +133,10 @@ extension Act3FightOps on AppController {
     )));
   }
 
-  /// 묶음 57 #244: 루체(유니콘)와 함께면 3막에서 져도 한 번 그 자리에서 다시 일어남
+  /// 루체(유니콘)와 함께면 3막에서 져도 한 번 그 자리에서 다시 일어남
   Battle _withUnicorn(Battle b) {
     if (_heroWith(PetSpecies.unicorn)) b.revives += 1;
-    // 묶음 57 지역 2~5 이름 있는 장비 (숨김)
+    // 지역 2~5 이름 있는 장비 (숨김)
     bool worn(EquipBase x) => _armory.items.any((i) => i.base == x && _armory.isWorn(i));
     if (worn(EquipBase.uniqPhoenixCharm)) b.revives += RegionRules.phoenixCharmRevive;
     final h = _clock().hour;
@@ -155,13 +155,13 @@ extension Act3FightOps on AppController {
       A3Kind.den => (BaldrinRules.denHp, BaldrinRules.denAtk),
       _ => (Act3Rules.fieldHp, Act3Rules.fieldAttack),
     };
-    // 묶음 57: 지역 2~5는 그 지역 레벨 · 지역마다 조금 더 · 심층은 층마다 더
+    // 지역 2~5는 그 지역 레벨 · 지역마다 조금 더 · 심층은 층마다 더
     final regionLv = reg == null ? Act3Rules.openLevel : Act3Rules.region(reg.region).level;
     final b = BattleRules.fieldFoe(level: Act3Rules.foeLevel(lv, regionLv), monster: m);
     var scale = reg == null ? 1.0 : RegionRules.hpScale(reg.region);
     final deep = reg != null && regionFloorNow(reg) > reg.floors.length && (k == A3Kind.floor || k == A3Kind.mid);
     if (deep) scale *= RegionRules.deepScale(regionFloorNow(reg));
-    // 묶음 87 #438: 요새 층 · 중간 보스 · 숨은 보스 (심층은 그대로)
+    // 요새 층 · 중간 보스 · 숨은 보스 (심층은 그대로)
     final ri = reg?.region.index ?? 0;
     final tune = deep
         ? 1.0
@@ -171,7 +171,7 @@ extension Act3FightOps on AppController {
             A3Kind.den => Act3Rules.hiddenTune[ri],
             _ => 1.0,
           };
-    // 묶음 99 #516: 지역마다 +7% (필드 · 요새 층 · 등불 · 중간 · 숨은 보스 모두)
+    // 지역마다 +7% (필드 · 요새 층 · 등불 · 중간 · 숨은 보스 모두)
     final power = Act3Rules.regionPower(ri);
     return Foe(
       monster: m,
@@ -190,7 +190,7 @@ extension Act3FightOps on AppController {
       uid: 'eq${a.nextId}',
       base: base,
       grade: grade,
-      // 묶음 99 #513: 3막 장비는 3막 표 · 그 몬스터가 잘 주는 능력
+      // 3막 장비는 3막 표 · 그 몬스터가 잘 주는 능력
       extras: EquipmentRules.rollExtras(grade, _random, act: 3, monster: monster),
       element: element ?? (base == EquipBase.baldrinWeapon ? Element.light : null),
     );
@@ -226,18 +226,18 @@ extension Act3FightOps on AppController {
         if (!battle.isOver) return const Act3FightResult(won: false);
         await keepBattleHp(battle);
         await _spendBattleBuffs();
-        // 묶음 95 #482: 함께 싸운 동료 장비가 닳음 (지면 더)
-        // 묶음 96 #484: 내 장비도 같은 표로 (지면 +2는 아래 _defeated에서 한 번만) · 동료는 그 절반
+        // 함께 싸운 동료 장비가 닳음 (지면 더)
+        // 내 장비도 같은 표로 (지면 +2는 아래 _defeated에서 한 번만) · 동료는 그 절반
         final wear = Act3Rules.fightWear(e.kind.boss || e.kind == A3Kind.floor);
         await _wear(wear);
         await _wearAllies(wear + (battle.phase != BattlePhase.cleared ? RuleConstants.defeatExtraWear : 0));
         if (battle.phase != BattlePhase.cleared) {
-          _cartAmbush = null; // 묶음 99 #518: 호위 싸움에서 지면 보상 없음
+          _cartAmbush = null; // 호위 싸움에서 지면 보상 없음
           await _defeated();
           _notify();
           return const Act3FightResult(won: false);
         }
-        // 묶음 95 #479: 보통 싸움은 넘친 것을 결과 창 팔기 / 버리기로, 보스(중간 · 등불 · 숨은)는 우편함 그대로
+        // 보통 싸움은 넘친 것을 결과 창 팔기 / 버리기로, 보스(중간 · 등불 · 숨은)는 우편함 그대로
         Future<Act3FightResult> win() =>
             _a3Win(e, count: battle.floors.length, extraLoot: battle.extraLoot, first: battle.floors.first.monster);
         return e.kind.boss ? win() : _battleLoot(win);
@@ -254,8 +254,8 @@ extension Act3FightOps on AppController {
       A3Kind.den => RuleConstants.fieldMonsterExp * BaldrinRules.denExp,
       _ => Act3Rules.fieldExp * count,
     };
-    // 묶음 66 #265: 잡는 순간의 레벨만큼 (숨김) · 묶음 98 #502: 3막은 기본값 약 40% 낮게
-    // 묶음 99 #516: 경험치도 지역 배율 (금화는 아님)
+    // 잡는 순간의 레벨만큼 (숨김) · 3막은 기본값 약 40% 낮게
+    // 경험치도 지역 배율 (금화는 아님)
     final exp = (exp0 *
             Act3Rules.expCut *
             Act3Rules.regionPower(reg?.region.index ?? 0) *
@@ -265,11 +265,11 @@ extension Act3FightOps on AppController {
     var gold = boss
         ? BaldrinRules.bossGoldMin + _random.nextInt(BaldrinRules.bossGoldMax - BaldrinRules.bossGoldMin + 1)
         : Act3Rules.fieldGoldMin + _random.nextInt(Act3Rules.fieldGoldMax - Act3Rules.fieldGoldMin + 1);
-    // 묶음 57: 흑등 상회의 빛 등불 — 이기면 금화 조금 더 (숨김)
+    // 흑등 상회의 빛 등불 — 이기면 금화 조금 더 (숨김)
     if (_armory.items.any((i) => i.base == EquipBase.uniqBlackLantern && _armory.isWorn(i))) {
       gold = (gold * (1 + RegionRules.blackLanternGold)).round();
     }
-    // 묶음 99 #513: 장비 「금화」
+    // 장비 「금화」
     gold = (gold * (1 + gear.exOf(ExtraRules.gold))).round();
     final today = await _todayRecord();
     await _save(today.copyWith(
@@ -318,7 +318,7 @@ extension Act3FightOps on AppController {
     for (final id in s.party) {
       final a = s.ally(id);
       if (a == null || cartAllies.contains(id)) continue;
-      // 묶음 97 #485: 뒤처진 동료는 배수 (보스 3배와 곱함)
+      // 뒤처진 동료는 배수 (보스 3배와 곱함)
       var lv = a.level,
           xp = a.exp + Act3Rules.allyExpField * (boss ? 3 : 1) * Act3Rules.allyCatchUp(a.level, player.level.level);
       while (lv < player.level.level && xp >= Act3Rules.allyExpToNext(lv)) {
@@ -331,14 +331,14 @@ extension Act3FightOps on AppController {
       // 마을 사람 동료는 함께 싸우면 친해지기 점수 (하루 쓰기 한도 안)
       if (a.story == StoryAlly.lian.name) await _npcUse(Npc.lian);
       if (a.story == StoryAlly.garen.name) await _npcUse(Npc.garen);
-      // 묶음 57: 바르칸 · 포포 · 세라도 마을 사람 친해지기와 이어짐
+      // 바르칸 · 포포 · 세라도 마을 사람 친해지기와 이어짐
       if (a.story == StoryAlly.barkan.name) await _npcUse(Npc.barkan);
       if (a.story == StoryAlly.popo.name) await _npcUse(Npc.popo);
       if (a.story == StoryAlly.sera.name) await _npcUse(Npc.sera);
     }
     final firstFight = !s.firstFight && first == MonsterId.goblinRaider && e.kind == A3Kind.field;
     _act3 = s.copyWith(firstFight: s.firstFight || firstFight, wins: s.wins + 1);
-    // 묶음 57: 지역 2~5
+    // 지역 2~5
     var lampNow = false;
     if (reg != null) {
       final (t, l) = await _regionAfterWin(reg, e, lines);
@@ -391,11 +391,11 @@ extension Act3FightOps on AppController {
           break;
       }
     }
-    // 묶음 92 #459 · 묶음 93 #467: 3막 등불 보스 · 숨은 보스 — 처음 쓰러뜨리면 진화의 돌 1개, 다시면 가끔
+    // 3막 등불 보스 · 숨은 보스 — 처음 쓰러뜨리면 진화의 돌 1개, 다시면 가끔
     if (e.kind == A3Kind.lamp || e.kind == A3Kind.den) {
       final k = '${e.kind == A3Kind.lamp ? 'evoLamp' : 'evoDen'}:${reg?.prefix ?? 'baldrin'}';
       final first = !_act3.has(k);
-      // 묶음 93 #466: 등불 보스는 쓰러뜨릴 때마다 그 지역 속성 보석 (처음 3개 · 다시 1~2개)
+      // 등불 보스는 쓰러뜨릴 때마다 그 지역 속성 보석 (처음 3개 · 다시 1~2개)
       if (e.kind == A3Kind.lamp) {
         final gem = Materials.elementGem(PetEvoRules.lampGemElement(reg?.weaponElement));
         final n = first
@@ -404,7 +404,7 @@ extension Act3FightOps on AppController {
         await _grant(0, 0, {gem: n}, title: Materials.info(gem).name);
         lines.add('${Materials.info(gem).name} $n개를 얻었어요');
       }
-      // 묶음 94 #474: 숨은 보스는 독 보석 (처음 3개 · 다시 1~2개)
+      // 숨은 보스는 독 보석 (처음 3개 · 다시 1~2개)
       if (e.kind == A3Kind.den) {
         final gem = Materials.elementGem(PetEvoRules.denGemElement);
         final n = first
@@ -420,7 +420,7 @@ extension Act3FightOps on AppController {
       }
     }
     if (tickets > 0) _act3 = _act3.copyWith(tickets: _act3.tickets + tickets);
-    // 묶음 98 #505 · 99 #518: 이기면 「또는 걸어서」 막대를 조금 (보스는 더) · 단서 ① 중간 보스 · ② 필드 낡은 이정표
+    // 99 이기면 「또는 걸어서」 막대를 조금 (보스는 더) · 단서 ① 중간 보스 · ② 필드 낡은 이정표
     var roadGot = 0;
     if (_roadOpen) {
       roadGot = switch (e.kind) {
@@ -450,7 +450,7 @@ extension Act3FightOps on AppController {
       await _grant(bonus, 0, const {}, title: '마차 호위');
       lines.add('수레를 지켜 냈어요 · 금화 +$bonus');
     }
-    // 묶음 97 #488: 책장 · 조각 (보통 싸움 = 책장 · 밤 그림자 걸음, 보스 = 유성 베기, 요새 층 · 등불 = 수호의 맹세)
+    // 책장 · 조각 (보통 싸움 = 책장 · 밤 그림자 걸음, 보스 = 유성 베기, 요새 층 · 등불 = 수호의 맹세)
     final book = <MaterialId, int>{};
     if (e.kind.boss) {
       _bossBookDrops(book);

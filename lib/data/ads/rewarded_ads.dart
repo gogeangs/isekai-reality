@@ -4,7 +4,7 @@ import 'dart:io' show Platform;
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-/// 보상형 광고 (묶음 15 #103, AdMob). 끝까지 본 경우에만 보상.
+/// 보상형 광고 (AdMob). 끝까지 본 경우에만 보상.
 ///
 /// - 빌드에 ADS_ON=1 일 때만 켠다. 광고 단위 ID 는 저장소 변수에서 넣고,
 ///   없으면 Google 시험 광고 ID 를 쓴다(시험 빌드는 언제나 시험 광고).
@@ -22,7 +22,7 @@ class RewardedAds {
   static const _iosUnit = String.fromEnvironment('ADMOB_REWARDED_IOS',
       defaultValue: 'ca-app-pub-3940256099942544/1712485313');
 
-  /// 출시 빌드만 실제 광고 단위 (묶음 19: 같은 AdMob 계정을 쓰는 다른 게임까지
+  /// 출시 빌드만 실제 광고 단위 ( 같은 AdMob 계정을 쓰는 다른 게임까지
   /// 정지되지 않게, 테스트 빌드는 언제나 Google 시험 광고). 빌드에 ADS_REAL=1 일 때만
   static const bool realAds = String.fromEnvironment('ADS_REAL') == '1';
 

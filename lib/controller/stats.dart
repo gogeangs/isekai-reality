@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 스탯·속성 점수 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 스탯·속성 점수 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension StatsOps on AppController {
 
   /// 포인트로 올린 값
@@ -81,7 +81,7 @@ extension StatsOps on AppController {
     _notify();
   }
 
-  // ───────────────────────────────────────────── 속성 점수 (11-11 #63, 숨김)
+  // ───────────────────────────────────────────── 속성 점수 (숨김)
 
   /// 사냥한 몬스터로 오르는 속성 점수 (기록 counters 'el:fire' 에 10배로 적는다)
   Map<String, int> _elementCounters(List<MonsterId> monsters) {
@@ -95,14 +95,14 @@ extension StatsOps on AppController {
     return out;
   }
 
-  /// 속성 점수 (화면에 숫자로 보여 주지 않는다). 묶음 32: 예전 기록에서 한 번 센 몫을 더한다
+  /// 속성 점수 (화면에 숫자로 보여 주지 않는다). 예전 기록에서 한 번 센 몫을 더한다
   Map<Element, double> get elementScores {
     final out = ElementRules.scoresFrom(_history);
     _elementSeed.forEach((e, v) => out[e] = (out[e] ?? 0) + v);
     return out;
   }
 
-  /// 묶음 32 #189: 속성 점수를 더한다 (오늘 기록 counters 'el:<속성>', 10배)
+  /// 속성 점수를 더한다 (오늘 기록 counters 'el:<속성>', 10배)
   Future<void> _gainElement(Element e, double pts) async {
     if (pts <= 0) return;
     final today = await _todayRecord();
@@ -131,7 +131,7 @@ extension StatsOps on AppController {
         'seed': {for (final e in _elementSeed.entries) e.key.name: e.value},
       });
 
-  /// 묶음 32 처음 열 때: 남은 기록(채집·물약·장비)으로 새 쌓이는 곳을 한 번 센다.
+  /// 처음 열 때: 남은 기록(채집·물약·장비)으로 새 쌓이는 곳을 한 번 센다.
   /// 이때 주 속성이 생기거나 바뀌어도 대사 없이 (프로필만)
   Future<void> _seedAura() async {
     final seed = <Element, double>{};

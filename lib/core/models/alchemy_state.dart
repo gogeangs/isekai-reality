@@ -27,7 +27,7 @@ class Brew {
 
 /// 마신 물약의 남은 효과 (버프·저항·풍요·수상한 물약)
 ///
-/// 11-11 #74: 전투·속성 물약은 남은 전투 수([battles]), 걸음 물약은
+/// 전투·속성 물약은 남은 전투 수([battles]), 걸음 물약은
 /// 마신 때 걸음([stepsFrom])부터 [stepsCap] 보까지, 나머지는 시간([until]).
 class ActiveBuff {
   const ActiveBuff({
@@ -89,7 +89,7 @@ class ActiveBuff {
   }
 }
 
-/// 변환대에서 진행 중인 변환 (11-11 #74). 넣은 것은 시작할 때 이미 뺐다.
+/// 변환대에서 진행 중인 변환 . 넣은 것은 시작할 때 이미 뺐다.
 class ConvertJob {
   const ConvertJob({
     required this.kind,
@@ -134,7 +134,7 @@ class ConvertJob {
   }
 }
 
-/// 묶음 100 #527: 가공 하나 (공방 증류기 · 대장간, 판마다 한 번에 하나)
+/// 가공 하나 (공방 증류기 · 대장간, 판마다 한 번에 하나)
 class ProcessJob {
   const ProcessJob({
     required this.recipe,
@@ -216,7 +216,7 @@ class CalledSpawn {
   }
 }
 
-/// 연금술 공방 (11-11 #57·#58). 따로 저장한다 ('alchemy').
+/// 연금술 공방 . 따로 저장한다 ('alchemy').
 class AlchemyState {
   const AlchemyState({
     this.potions = const {},
@@ -242,23 +242,23 @@ class AlchemyState {
     this.luckNoteWeek,
   });
 
-  /// 묶음 100 #527: 가공 판마다 진행 중인 것 ('workshop' 공방 증류기 · 'smithy' 대장간)
+  /// 가공 판마다 진행 중인 것 ('workshop' 공방 증류기 · 'smithy' 대장간)
   final Map<String, ProcessJob> processJobs;
 
-  /// 묶음 101 #529: 가공 「바로」 광고를 본 날 · 그날 본 횟수 (하루 [ProcessRules.rushAdsPerDay] 번)
+  /// 가공 「바로」 광고를 본 날 · 그날 본 횟수 (하루 [ProcessRules.rushAdsPerDay] 번)
   final String? rushAdDay;
   final int rushAds;
 
-  /// 묶음 75 #326: 「우연」 레시피 쪽지를 받은 날 (하루 1장까지)
+  /// 「우연」 레시피 쪽지를 받은 날 (하루 1장까지)
   final String? luckNoteDay;
 
-  /// 묶음 85 #418: 연금술사가 아니면 「우연」 쪽지는 일주일에 1장 (그 주 월요일)
+  /// 연금술사가 아니면 「우연」 쪽지는 일주일에 1장 (그 주 월요일)
   final String? luckNoteWeek;
 
-  /// 변환대 (11-11 #74, 1칸)
+  /// 변환대 (1칸)
   final ConvertJob? convert;
 
-  /// 연금술사 숙련도 점수 (11-11 #74). 직업 각성 전에는 모아 두기만 한다.
+  /// 연금술사 숙련도 점수 . 직업 각성 전에는 모아 두기만 한다.
   final int mastery;
 
   /// 가방의 공방 물약: 'healBig', 'healBig*'(완벽한 조제), '?:herb+herb'(수상한 물약)
@@ -273,7 +273,7 @@ class AlchemyState {
   /// 레시피를 안 물약 (재료·개수)
   final List<String> discovered;
 
-  /// 묶음 70 #298: 최상 품질로 만들어 본 물약 (레시피 칸 금빛 테두리)
+  /// 최상 품질로 만들어 본 물약 (레시피 칸 금빛 테두리)
   final List<String> bestMade;
 
   /// 레시피 쪽지로 재료만 안 물약
@@ -296,7 +296,7 @@ class AlchemyState {
   /// 자동 마시기: 중독·화상·눈부심이면 해독제·연고·맑은 눈 물약
   final bool autoCure;
 
-  /// 묶음 82 #392: 직업 MP가 이만큼(%) 아래면 마나 물약 (0 = 안 마심)
+  /// 직업 MP가 이만큼(%) 아래면 마나 물약 (0 = 안 마심)
   final int autoMp;
 
   /// 연금술사 전용: 이름 붙여 저장한 조합 (직업 각성 전에는 쓰지 않는다)

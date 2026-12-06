@@ -315,7 +315,7 @@ extension _GuildHallMembers on _GuildHallScreenState {
               },
             ),
             const SizedBox(width: 4),
-            // 묶음 75 #335: 프로필 사진
+            // 프로필 사진
             SocialFace(key: Key('guildFace_${m.uid}'), face: m.me ? c.avatarFace : m.face),
             const SizedBox(width: 6),
             Expanded(

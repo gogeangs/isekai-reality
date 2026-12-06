@@ -3,23 +3,23 @@ import 'package:flutter/material.dart';
 import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';
 
-/// 파티 깃발 (묶음 56): 흰 깃발 그림(flag_party)에 파티 색을 입히고 가운데 문양.
+/// 파티 깃발: 흰 깃발 그림(flag_party)에 파티 색을 입히고 가운데 문양.
 /// 그림이 오기 전에는 색 깃발을 그려서 대신한다.
 class PartyFlag extends StatelessWidget {
   const PartyFlag(
       {super.key, required this.emblem, required this.color, this.size = 56, this.npc = false, this.crown = false, this.gold = false});
 
-  /// 묶음 61: 길드 금고 상점 「금빛 깃발 문양」
+  /// 길드 금고 상점 「금빛 깃발 문양」
   final bool gold;
 
   final int emblem;
   final int color;
   final double size;
 
-  /// 묶음 60: 흑등 연맹 깃발 (검은 천 · 검은 등불 문양)
+  /// 흑등 연맹 깃발 (검은 천 · 검은 등불 문양)
   final bool npc;
 
-  /// 묶음 60: 왕성을 가진 길드 깃발 위 왕관 (다음 공성전까지)
+  /// 왕성을 가진 길드 깃발 위 왕관 (다음 공성전까지)
   final bool crown;
 
   @override
@@ -63,7 +63,7 @@ class PartyFlag extends StatelessWidget {
   }
 }
 
-/// 묶음 61: 있는 그림을 금빛으로 (금고 상점 꾸미기 · 깃발 문양)
+/// 있는 그림을 금빛으로 (금고 상점 꾸미기 · 깃발 문양)
 class GoldTint extends StatelessWidget {
   const GoldTint({super.key, required this.child});
 

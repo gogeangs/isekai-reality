@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'armory.dart';
 
-/// 정령·펫 원정 하나 (11-11 #38: 펫마다 하나씩 동시에)
+/// 정령·펫 원정 하나 (펫마다 하나씩 동시에)
 class Expedition {
   const Expedition({
     required this.spawnId,
@@ -34,15 +34,15 @@ class Expedition {
     bool? back,
   }) : back = back ?? cleared != null;
 
-  /// 묶음 95 #479: 가방이 가득해 들어가지 못한 것 (결과 창 팔기 / 버리기, 넘기면 팔기)
+  /// 가방이 가득해 들어가지 못한 것 (결과 창 팔기 / 버리기, 넘기면 팔기)
   final Map<String, int> over;
   final List<EquipItem> overEquips;
 
-  /// 묶음 82 #381: 따라간 주인공이 이 원정에서 줄어든 HP · 직업 MP
+  /// 따라간 주인공이 이 원정에서 줄어든 HP · 직업 MP
   final int hpLost;
   final int mpLost;
 
-  /// 돌아왔는지 (묶음 23 #172: 싸움 결과는 도착할 때 정하고, 결과 카드는 돌아온 뒤).
+  /// 돌아왔는지 (싸움 결과는 도착할 때 정하고, 결과 카드는 돌아온 뒤).
   /// 예전 기록은 결과가 있으면 돌아온 것으로 본다
   final bool back;
 
@@ -52,7 +52,7 @@ class Expedition {
   /// 돌아온 것으로 표시
   Expedition returned() => copy(back: true);
 
-  /// 기본 보상 (펫 특기로 더 가져온 것 빼고). 광고 보고 두 배는 이것만 (묶음 15 #103)
+  /// 기본 보상 (펫 특기로 더 가져온 것 빼고). 광고 보고 두 배는 이것만
   final Map<String, int> baseReward;
 
   /// 이 원정에 이미 쓴 광고 보상 ('half' 시간 절반 · 'double' 보상 두 배 · 'again' 한 번 더)
@@ -107,17 +107,17 @@ class Expedition {
         back: back ?? this.back,
       );
 
-  /// 묶음 70 #294: 하늘을 나는 펫이 곧장 날아가는 원정 (지도에 살짝 굽은 하늘 점선)
+  /// 하늘을 나는 펫이 곧장 날아가는 원정 (지도에 살짝 굽은 하늘 점선)
   final bool sky;
 
   /// 원정을 간 펫 (null 이면 정령)
   final String? petUid;
   final String? petName;
 
-  /// 정령이 따라가는 길 (위도, 경도) 점들. 비어 있으면 직선 (11-11 #42)
+  /// 정령이 따라가는 길 (위도, 경도) 점들. 비어 있으면 직선
   final List<(double, double)> route;
 
-  /// 몬스터가 도망쳤는지 (황금빛 등, 11-11 #51)
+  /// 몬스터가 도망쳤는지 (황금빛 등)
   final bool escaped;
 
   /// 받은 보상 ('exp'·'manaStone'·'gold'·재료 이름 → 수)
@@ -152,7 +152,7 @@ class Expedition {
   /// 돌아와서 결과 카드를 볼 차례인지
   bool get finished => cleared != null && back;
 
-  /// 가는 길 점들 (출발 → 몬스터). 끝은 언제나 몬스터 자리에 정확히 닿는다 (11-11 #90)
+  /// 가는 길 점들 (출발 → 몬스터). 끝은 언제나 몬스터 자리에 정확히 닿는다
   List<(double, double)> get path {
     if (sky) return skyArc((fromLat ?? lat, fromLng ?? lng), (lat, lng));
     if (route.length < 2) return [(fromLat ?? lat, fromLng ?? lng), (lat, lng)];
@@ -163,7 +163,7 @@ class Expedition {
     return [...route, (lat, lng)];
   }
 
-  /// 묶음 70 #294 · 72 #304: 두 점 사이를 살짝 굽은 하늘 길로 (가운데가 직선 길이의 10%만큼, 늘 가는 방향 왼쪽으로)
+  /// 72 두 점 사이를 살짝 굽은 하늘 길로 (가운데가 직선 길이의 10%만큼, 늘 가는 방향 왼쪽으로)
   static List<(double, double)> skyArc((double, double) a, (double, double) b) {
     final dy = b.$1 - a.$1, dx = b.$2 - a.$2;
     // 가는 방향의 왼쪽으로 (경도 보정은 대략)
@@ -194,7 +194,7 @@ class Expedition {
     return 0;
   }
 
-  /// 남은 길 (11-11 #92): 갈 때는 지금 자리 → 몬스터, 돌아올 때는 지금 자리 → 출발점.
+  /// 남은 길: 갈 때는 지금 자리 → 몬스터, 돌아올 때는 지금 자리 → 출발점.
   /// 발자국이 가는 방향을 가리키도록 언제나 지금 자리에서 시작한다.
   /// [skip] 만큼(0~1, 길 전체 비율) 앞부분을 건너뛴다 (발자국이 흘러가는 연출).
   List<(double, double)> remainingAt(DateTime now, {double skip = 0}) {
@@ -379,7 +379,7 @@ class Expedition {
 
 /// 시간에 따라 바뀌는 상태: HP, 정령 MP, 여관 휴식, 정령 원정.
 ///
-/// 묶음 81 #375: 잿빛 틈 · 하이랜드 섬으로 보낸 펫 (가서 기다리다가, 싸우거나 기다림이 끝나면 돌아옴)
+/// 잿빛 틈 · 하이랜드 섬으로 보낸 펫 (가서 기다리다가, 싸우거나 기다림이 끝나면 돌아옴)
 class SpotTrip {
   const SpotTrip({
     required this.kind,
@@ -512,10 +512,10 @@ class Vitals {
     this.trips = const [],
   });
 
-  /// 묶음 81 #375: 잿빛 틈 · 섬으로 보낸 펫 (자리마다 하나)
+  /// 잿빛 틈 · 섬으로 보낸 펫 (자리마다 하나)
   final List<SpotTrip> trips;
 
-  /// 묶음 81 #373: 여관 회복을 마지막으로 셈한 때 (체크인 뒤)
+  /// 여관 회복을 마지막으로 셈한 때 (체크인 뒤)
   final DateTime? restAt;
 
   /// 여관 회복 소수 (HP · 기력 · 직업 MP)
@@ -552,7 +552,7 @@ class Vitals {
   /// 여관 체크인 시각. 쉬는 중이 아니면 null.
   final DateTime? restStartedAt;
 
-  /// 진행 중이거나 결과를 아직 보지 않은 원정 (펫마다 하나, 11-11 #38)
+  /// 진행 중이거나 결과를 아직 보지 않은 원정 (펫마다 하나)
   final List<Expedition> expeditions;
 
   /// 첫 원정 (예전 코드·테스트용)

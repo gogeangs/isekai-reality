@@ -11,7 +11,7 @@ import '../../theme/ornaments.dart';
 part 'board_parchment/layout.dart';
 part 'board_parchment/quest_card.dart';
 
-/// 판타지 의뢰 게시판 (묶음 26 #180): 나무 게시판 위에 핀으로 꽂은 양피지 쪽지.
+/// 판타지 의뢰 게시판: 나무 게시판 위에 핀으로 꽂은 양피지 쪽지.
 ///
 /// 그림(board_bg·board_note·board_pin·board_seal·board_done)이 들어오면 그것을 쓰고,
 /// 없으면 코드로 그린 임시 그림을 쓴다.
@@ -36,7 +36,7 @@ TextStyle noteTitle([double size = 16]) =>
     AppText.title(size, color: kInk).copyWith(height: 1.3);
 
 /// 나무 게시판: 판자 + 테두리 나무틀. 안쪽에 쪽지들을 놓는다.
-/// 묶음 28: board_bg 그림은 위(문장·등불)·아래(나무틀 끝)를 그대로 두고
+/// board_bg 그림은 위(문장·등불)·아래(나무틀 끝)를 그대로 두고
 /// 가운데 판자만 세로로 이어 붙인다 (세로 9-slice). 그림이 없으면 코드로 그린 판자.
 class WoodBoard extends StatefulWidget {
   const WoodBoard(
@@ -44,7 +44,7 @@ class WoodBoard extends StatefulWidget {
 
   final Widget child;
 
-  /// 묶음 39 #217 전체 화면: 위쪽에 얹은 버튼·마을 사람 아래부터 내용 (최소 위 여백)
+  /// 전체 화면: 위쪽에 얹은 버튼·마을 사람 아래부터 내용 (최소 위 여백)
   final double topInset;
 
   /// 게시판이 화면 끝까지 이어지게 하는 최소 높이
@@ -53,7 +53,7 @@ class WoodBoard extends StatefulWidget {
   /// 내용이 시작 · 끝나는 위 · 아래 여백 (그림 픽셀)
   static const double artTop = 220, artBottom = 120, artWidth = 1024;
 
-  /// 묶음 65 #259: 그림에서 늘리지 않는 위 · 아래 (등불 · 모서리 쇠 장식이 다 들어가게, 그림 픽셀)
+  /// 그림에서 늘리지 않는 위 · 아래 (등불 · 모서리 쇠 장식이 다 들어가게, 그림 픽셀) (#259)
   static const double fixedTop = 360, fixedBottom = 260;
 
   @override
@@ -291,7 +291,7 @@ class ParchmentNote extends StatelessWidget {
 
   final Widget child;
 
-  /// 두 칸 쪽지 (묶음 37 #206): 세로 쪽지 그림 board_note_small, 높이는 내용만큼,
+  /// 두 칸 쪽지: 세로 쪽지 그림 board_note_small, 높이는 내용만큼
   /// 칸 높이가 정해지면(같은 줄의 높은 쪽) 그만큼 채운다
   final bool small;
 
@@ -309,7 +309,7 @@ class ParchmentNote extends StatelessWidget {
   /// 테두리 색 (긴급 의뢰는 빨강)
   final Color? edge;
 
-  /// 두 칸 쪽지 안 글·진행 줄의 좌우 여백 (보이는 종이 기준, 묶음 38 #215)
+  /// 두 칸 쪽지 안 글·진행 줄의 좌우 여백 (보이는 종이 기준) (#215)
   static const double smallSide = 22;
 
   /// 이 쪽지의 기울기 (도)
@@ -340,11 +340,11 @@ class ParchmentNote extends StatelessWidget {
       // 늘린 쪽지의 귀퉁이 장식이 겹치지 않을 만큼은 높게
       constraints: BoxConstraints(minHeight: small ? 56 : 78),
       child: Stack(children: [
-        // 묶음 28: 양피지 그림 (9-slice, 귀퉁이 장식은 늘리지 않음)
+        // 양피지 그림 (9-slice, 귀퉁이 장식은 늘리지 않음)
         Positioned.fill(
           child: Opacity(
             opacity: faded ? 0.82 : 1,
-            // 묶음 39 #218·#219: 엔진의 9조각 그리기(centerSlice)는 실제 기기(Impeller)에서
+            // 엔진의 9조각 그리기(centerSlice)는 실제 기기(Impeller)에서
             // 귀퉁이가 다르게 그려져 종이가 비뚤어지거나 잘려 보임 → 9조각을 직접 그린다
             child: small
                 ? NineSliceArt(
@@ -382,7 +382,7 @@ class ParchmentNote extends StatelessWidget {
             ),
           ),
         Padding(
-          // 묶음 38 #215: 둘레 투명 여백·찢긴 가장자리 안쪽 「보이는 종이」 기준으로
+          // 둘레 투명 여백·찢긴 가장자리 안쪽 「보이는 종이」 기준으로
           padding: small
               ? const EdgeInsets.fromLTRB(
                   ParchmentNote.smallSide, 17, ParchmentNote.smallSide, 13)

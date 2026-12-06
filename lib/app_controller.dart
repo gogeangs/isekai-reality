@@ -141,21 +141,21 @@ class AppController extends ChangeNotifier {
         profile: const PlayerProfile(name: '하루'),
         // 예시 모드는 처음부터 레벨업 연출이 뜨지 않도록 확인한 레벨을 비워 둔다
         history: DemoData.twoWeeks(today: now),
-        // 예시 모드는 Lv.14라 정령과 이미 헤어지고 부엉이와 함께한다 (11-11 #37)
+        // 예시 모드는 Lv.14라 정령과 이미 헤어지고 부엉이와 함께한다
         json: {
           'pets': DemoData.pets(today: now).toJson(),
-          // 예시 모드는 채집 도구를 이미 가졌다 (묶음 22)
+          // 예시 모드는 채집 도구를 이미 가졌다
           'harvest': {'granted': true},
-          // 묶음 31: 예시 모드는 스킬 페이지 안내를 이미 본 것으로
+          // 예시 모드는 스킬 페이지 안내를 이미 본 것으로
           'jobs': {
             'v31': true,
             'pageOpen': true,
             'pageIntro': true,
             'masteryShown': {for (final m in Mastery.values) m.name: 4},
           },
-          // 묶음 34: 예시 모드는 잿빛 틈 한마디를 이미 들은 것으로
+          // 예시 모드는 잿빛 틈 한마디를 이미 들은 것으로
           'act2': {'announced': 6},
-          // 묶음 35: 예시 모드는 마을 소개·쉼터 카드를 본 것으로 (넓은 마을 미리 보기는 켬)
+          // 예시 모드는 마을 소개·쉼터 카드를 본 것으로 (넓은 마을 미리 보기는 켬)
           'village': {
             'seen': ['intro', 'farewell', 'shelterCard', 'trainingCard', 'gardenCard'],
           },
@@ -166,7 +166,7 @@ class AppController extends ChangeNotifier {
       clock: clock,
     )
       ..walkEvents = false // 예시 모드는 걸음 주머니·길가 알림을 띄우지 않는다
-      ..villagePreviewWide = true // 묶음 35: 시설 12곳부터의 넓은 마을을 미리 보기
+      ..villagePreviewWide = true // 시설 12곳부터의 넓은 마을을 미리 보기
       ..quietTitles = true; // 예시 모드는 처음 칭호들을 축하 창 대신 띠로
   }
 
@@ -182,7 +182,7 @@ class AppController extends ChangeNotifier {
   /// 큰길·철로 격자. 있으면 필드 몬스터가 차도·철로 위에 나오지 않는다 (지금은 안산만).
   RoadMask? roads;
 
-  /// 장소 종류 격자 (묶음 13 C7, OSM). 없으면 채집 자리를 고르게, 배경은 기본
+  /// 장소 종류 격자 (C7, OSM). 없으면 채집 자리를 고르게, 배경은 기본
   PlaceGrid? lands;
 
   /// 그 자리의 장소 종류 (격자가 없으면 null)
@@ -191,24 +191,24 @@ class AppController extends ChangeNotifier {
   /// 전국 제외 구역 (학교·병원·묘지 둘레). 그 안에는 몬스터를 두지 않는다.
   ExclusionIndex? exclusions;
 
-  /// 원정 길 조각 (11-11 #42). 없으면 원정은 직선으로 날아간다.
+  /// 원정 길 조각 . 없으면 원정은 직선으로 날아간다.
   RouteTileSource routeTiles = const NoRouteTiles();
 
-  /// 묶음 55 #245: 로그인 · 기록 백업 · 서버 시간 (Firebase 설정이 없는 빌드 · 테스트는 null)
+  /// 로그인 · 기록 백업 · 서버 시간 (Firebase 설정이 없는 빌드 · 테스트는 null)
   CloudAuth? cloudAuth;
   BackupServer? backupServer;
   ServerClock? serverClock;
 
-  /// 묶음 56: 아르카 서버 (파티 · 문의). Firebase 설정이 없는 빌드 · 테스트는 null
+  /// 아르카 서버 (파티 · 문의). Firebase 설정이 없는 빌드 · 테스트는 null
   ArcaApi? arcaApi;
 
-  /// 묶음 57: 처음 시작 · 바뀐 약관 동의 창을 띄울지 (앱은 켬, 시험은 필요할 때만)
+  /// 처음 시작 · 바뀐 약관 동의 창을 띄울지 (앱은 켬, 시험은 필요할 때만)
   bool consentGate = false;
 
-  /// 묶음 57: 방금 끝난 필드 전투 (전리품 하나 더 · 금화)
+  /// 방금 끝난 필드 전투 (전리품 하나 더 · 금화)
   Battle? _lootBattle;
 
-  /// 묶음 57: 방금 잡은 몬스터가 그날 5번째 (한 번만 하는 한마디)
+  /// 방금 잡은 몬스터가 그날 5번째 (한 번만 하는 한마디)
   bool _fifthLine = false;
   bool _wordsFetched = false;
   String? _pendingInvite;
@@ -222,14 +222,14 @@ class AppController extends ChangeNotifier {
   bool _partyBusy = false;
   String? _partyNotice;
 
-  /// 묶음 61 #250: 가짜 위치가 마지막으로 잡힌 때 · 띠를 보였는지 (이번 실행) · 최대 시간당 걸음 (잠깐 보관)
+  /// 가짜 위치가 마지막으로 잡힌 때 · 띠를 보였는지 (이번 실행) · 최대 시간당 걸음 (잠깐 보관)
   DateTime? _mockAt;
   bool _mockBannerShown = false;
   bool _mockBannerPending = false;
   ({String day, DateTime at, int max})? _maxHourCache;
 
   /// 하루 기록에 남기는 「손으로 입력한 걸음」 (함께하는 기능에서만 뺌)
-  /// 묶음 90 #446: 원정 보상 두 배 광고 하루 횟수
+  /// 원정 보상 두 배 광고 하루 횟수 (#446)
   static const int expeditionDoublePerDay = 5;
 
   static const manualStepsKey = 'manualSteps';
@@ -239,15 +239,15 @@ class AppController extends ChangeNotifier {
   Future<void> Function()? onRestored;
   CloudState _cloud = const CloudState();
 
-  /// 묶음 53: 지금 하는 3막 싸움 · 주민 대화 횟수 (앱을 켠 동안)
+  /// 지금 하는 3막 싸움 · 주민 대화 횟수 (앱을 켠 동안)
   A3Enc? _a3Enc;
   final Map<String, int> _a3Talk = {};
-  // 묶음 58: 거래소 · 심층 순위
+  // 거래소 · 심층 순위
   bool _marketBusy = false;
   String? _marketError;
 
-  /// 묶음 65: 공성전 알림을 보인 것 (이 휴대폰만)
-  // 묶음 68 #275: 대화 · 친구
+  /// 공성전 알림을 보인 것 (이 휴대폰만)
+  // 대화 · 친구
   ChatMe? _chatMe;
   String? _chatError;
   String? _chatOpenRoom;
@@ -255,17 +255,17 @@ class AppController extends ChangeNotifier {
   final Map<String, List<ChatLine>> _chatLines = {};
   final Set<String> _chatMoreRooms = {};
 
-  // 묶음 65 #255: 영지 관리
+  // 영지 관리
   EstateDevView? _estateDev;
 
-  // 묶음 65 #252: 걸음 보상 한 줄 (잠깐만 보임)
+  // 걸음 보상 한 줄 (잠깐만 보임)
   String? _walkLine;
   DateTime? _walkLineAt;
 
   final Set<String> _siegeSeen = {};
   bool _siegeSeenLoaded = false;
 
-  /// 묶음 61: 거래 지갑 금화 (서버가 들고 있음, 마지막으로 받은 값)
+  /// 거래 지갑 금화 (서버가 들고 있음, 마지막으로 받은 값)
   int? _walletGold;
   Region? _deepRegion;
   bool _cloudBusy = false;
@@ -322,7 +322,7 @@ class AppController extends ChangeNotifier {
   PlayerProfile get profile => _profile;
   List<DailyRecord> get history => List.unmodifiable(_history);
 
-  /// 묶음 84 #400: 기록(history)으로 셈한 내 상태는 기록 목록이 바뀔 때만 다시 셈한다.
+  /// 기록(history)으로 셈한 내 상태는 기록 목록이 바뀔 때만 다시 셈한다.
   /// 예전엔 부를 때마다 모든 날을 처음부터 다시 셈해서(날마다 주간 의뢰까지), 기록이 쌓일수록
   /// 화면 한 번 그릴 때 수십 ~ 수백 번 부르는 지도 · 탭이 점점 느려졌다.
   /// _history 는 언제나 통째로 바꿔 끼우므로(안을 고치지 않음) 같은 목록이면 같은 값.
@@ -373,12 +373,12 @@ class AppController extends ChangeNotifier {
     return true;
   }
 
-  // 칭호 얻음 알림 (11-11 #41)
+  // 칭호 얻음 알림
   static const _titlesKey = 'titles';
   Set<TitleId> _seenTitles = {};
 
   /// 새로 얻었지만 아직 알려 주지 않은 칭호 (없으면 null)
-  /// 여럿이면 높은 등급부터 (묶음 77 #351)
+  /// 여럿이면 높은 등급부터
   TitleId? get newTitle {
     TitleId? best;
     for (final t in player.titles) {
@@ -391,15 +391,15 @@ class AppController extends ChangeNotifier {
   /// 칭호 축하 창 대신 위쪽 띠로만 (예시 모드)
   bool quietTitles = false;
 
-  /// 칭호 하나만 알린 것으로 (축하 연출을 하나씩, 11-11 #85)
+  /// 칭호 하나만 알린 것으로 (축하 연출을 하나씩)
   Future<void> acknowledgeTitle(TitleId t) async {
     _seenTitles = {..._seenTitles, t};
     await _saveSeenTitles();
     notifyListeners();
   }
 
-  /// 전투 화면이 열려 있는 동안 칭호 축하 같은 큰 연출을 미룬다 (11-11 #85)
-  /// 묶음 20 #160: 튜토리얼 중에도 모아 두었다가 끝난 뒤 #131 순서로
+  /// 전투 화면이 열려 있는 동안 칭호 축하 같은 큰 연출을 미룬다
+  /// 튜토리얼 중에도 모아 두었다가 끝난 뒤 순서로
   bool get holdNotices => _holdNotices > 0 || inTutorial;
   int _holdNotices = 0;
   void holdNoticesWhile(bool on) {
@@ -413,10 +413,10 @@ class AppController extends ChangeNotifier {
         'listed': [for (final t in _listedTitles) t.name],
       });
 
-  /// 프로필 칭호 목록에서 이미 보여 준 칭호 (묶음 26 #177: 처음 볼 때 한 번 빛남)
+  /// 프로필 칭호 목록에서 이미 보여 준 칭호 (처음 볼 때 한 번 빛남)
   Set<TitleId> _listedTitles = {};
 
-  /// 얻은 칭호, 새로 얻은 것부터 (묶음 26 #177)
+  /// 얻은 칭호, 새로 얻은 것부터
   List<TitleId> get titlesNewestFirst {
     final earned = player.titles;
     return [
@@ -446,7 +446,7 @@ class AppController extends ChangeNotifier {
     return (from: seen, to: now);
   }
 
-  // 이용 연령 (11-11 #86): 만 14세 미만으로 확인되면 이용할 수 없다
+  // 이용 연령: 만 14세 미만으로 확인되면 이용할 수 없다
   static const _ageKey = 'age';
   bool _ageBlocked = false;
   bool get ageBlocked => _ageBlocked;
@@ -457,7 +457,7 @@ class AppController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// 시작하다 생긴 오류 (묶음 16 #124). 있으면 화면이 「다시 시도」를 보여 준다
+  /// 시작하다 생긴 오류 . 있으면 화면이 「다시 시도」를 보여 준다
   String? get startError => _startError;
   String? _startError;
 
@@ -465,7 +465,7 @@ class AppController extends ChangeNotifier {
   List<String> get loadIssues => List.unmodifiable(_loadIssues);
   final List<String> _loadIssues = [];
 
-  /// 시작 (묶음 16 #124): 기록 하나를 못 읽어도 앱은 켜진다. 그래도 멈추면
+  /// 시작: 기록 하나를 못 읽어도 앱은 켜진다. 그래도 멈추면
   /// 무한 로딩 대신 「다시 시도」 화면 + 오류 기록
   Future<void> init() async {
     _startError = null;
@@ -499,7 +499,7 @@ class AppController extends ChangeNotifier {
   static const _startErrorsKey = 'startErrors';
 
   /// 저장 기록 하나를 읽는다. 틀린 기록이면 원본을 따로 남기고(지우지 않음) 기본값으로
-  // ───────────── 묶음 82 #396: 켜는 중 「읽기 전 저장」 막이
+  // ───────────── 켜는 중 「읽기 전 저장」 막이
   // 켜는 중(_startPlaying)에 아직 읽지 않은 기록을 저장하면 빈 기록으로 덮어써진다
   // (예: 첫 무기 표시가 마을 기록을 읽기 전에 돌아 마을 기록이 통째로 지워짐).
   // 아래 기록은 읽은 뒤에만 저장한다. 읽기 전 마을 표시는 모아 두었다가 읽은 뒤 합친다.
@@ -507,13 +507,13 @@ class AppController extends ChangeNotifier {
   final Set<String> _startLoaded = {};
   final List<String> _villagePending = [];
 
-  /// 묶음 82 #383: 이번 실행에서 보여 주는 중인 안내 (저장은 이미 「봤음」)
+  /// 이번 실행에서 보여 주는 중인 안내 (저장은 이미 「봤음」)
   final Set<String> _tourHold = {};
 
-  /// 묶음 82 #390: 두 번째부터의 새 잿빛 틈 소식 (띠로 한 번)
+  /// 두 번째부터의 새 잿빛 틈 소식 (띠로 한 번)
   AshAvatar? _riftNews;
 
-  /// 묶음 82: 되살리기로 다시 채운 마을 표시 (보고 · 시험)
+  /// 되살리기로 다시 채운 마을 표시 (보고 · 시험)
   List<String> revivedVillage = const [];
   static const Set<String> _lateKeys = {
     _masteryKey, _act2Key, _villageKey, _npcKey, _trainingKey, _gardenKey, _highlandKey,
@@ -563,7 +563,7 @@ class AppController extends ChangeNotifier {
 
   Future<void> _init() async {
     _loadIssues.clear();
-    // 묶음 55 #245: 로그인 상태 · 마지막 서버 시간 차이 (그 뒤 서버 시간을 새로 받음)
+    // 로그인 상태 · 마지막 서버 시간 차이 (그 뒤 서버 시간을 새로 받음)
     await _loadCloud();
     await _loadConsent();
     unawaited(refreshServerTime());
@@ -577,15 +577,15 @@ class AppController extends ChangeNotifier {
       return;
     }
     _profile = saved;
-    // 묶음 55: 서버 기록으로 바꾼 뒤 다시 읽을 때 (처음 화면이 아님)
+    // 서버 기록으로 바꾼 뒤 다시 읽을 때 (처음 화면이 아님)
     _needsAwakening = false;
     await _startPlaying();
   }
 
-  /// 묶음 100 #520: 기력 · HP 저장은 차례로 — 늘 「지금」 _vitals 를 씀 (늦게 끝난 옛 저장이 새 것을 덮지 않게)
+  /// 기력 · HP 저장은 차례로 — 늘 「지금」 _vitals 를 씀 (늦게 끝난 옛 저장이 새 것을 덮지 않게)
   /// (끝난 Future 에 잇지 않음 — 다른 Zone 에서 만든 컨트롤러도 멈추지 않게)
   Future<void>? _vitalsSaving;
-  // ───────────── 오늘 기록 쓰기 줄 세우기 (묶음 23 #167)
+  // ───────────── 오늘 기록 쓰기 줄 세우기
   // 읽고-고치고-저장하는 일은 한 번에 하나씩. 안에서 다시 부르면 그대로 이어서 한다.
   static final Object _lockZoneKey = Object();
   Future<void> _lockTail = Future<void>.value();
@@ -602,7 +602,7 @@ class AppController extends ChangeNotifier {
               try {
                 return await job();
               } finally {
-                // 묶음 91 #454: 일이 끝날 때마다 가방이 칸을 넘지 않게 (넘친 것은 우편함으로)
+                // 일이 끝날 때마다 가방이 칸을 넘지 않게 (넘친 것은 우편함으로)
                 await _settleBagQuiet();
               }
             }, zoneValues: {_lockZoneKey: this}))
@@ -611,22 +611,22 @@ class AppController extends ChangeNotifier {
 
   // ───────────────────────────────────────────── 설정
 
-  /// 이름 바꾸기 가격 (11-11 #53): 처음 1번 무료, 그다음 금화 300
+  /// 이름 바꾸기 가격: 처음 1번 무료, 그다음 금화 300 (#53)
   static const int renameGold = 300;
 
   // ───────────────────────────────────────────── 탐험
 
-  /// 위치 권한을 물어봤는지 (묶음 18 #148)
+  /// 위치 권한을 물어봤는지
   bool _locationAsked = false;
 
   HuntReward _lastReward = const HuntReward();
 
-  // ───────────── Lv.3~6 기능 안내 (묶음 19 #4-2)
+  // ───────────── Lv.3~6 기능 안내 (-2)
 
   static const guideHuntId = 'guide-hunt';
   bool _guideHunt = false;
 
-  // ───────────── 튜토리얼 (묶음 15 #104, Lv.1~2)
+  // ───────────── 튜토리얼 (Lv.1~2)
 
   static const _tutorialKey = 'tutorial';
 
@@ -638,19 +638,19 @@ class AppController extends ChangeNotifier {
   static const tutorialExpeditionId = 'tutorial-2';
   static bool isTutorialSpawn(String id) => id.startsWith('tutorial-');
 
-  // ───────────────────────────── 레벨에 따라 여는 기능 (묶음 16 #141~#144)
+  // ───────────────────────────── 레벨에 따라 여는 기능 (~)
   static const _gatesKey = 'gates';
 
   /// 이번 묶음 전부터 하던 사람: 열린 기능은 그대로 (잠그지 않음)
   bool _legacyGates = true;
   Set<String> _introsSeen = {};
 
-  /// 초반(Lv.2~5) 내 둘레 몬스터 (묶음 25 #171): 그날 처음 위치를 잡은 곳
-  // 숨은 숙련도 (묶음 27 #176)
+  /// 초반(Lv.2~5) 내 둘레 몬스터: 그날 처음 위치를 잡은 곳
+  // 숨은 숙련도
   static const _masteryKey = 'mastery';
   MasteryState _mastery = const MasteryState();
 
-  /// 직업 각성·새 MP·직업 스킬 (묶음 30 #55·#183)
+  /// 직업 각성·새 MP·직업 스킬
   static const _jobsKey = 'jobs';
   JobState _jobs = const JobState();
 
@@ -661,7 +661,7 @@ class AppController extends ChangeNotifier {
   /// 방금 강화 실패가 무사했는지
   bool _lastEnhanceSafe = false;
 
-  /// 묶음 32 #189: 예전 기록에서 한 번 센 속성 점수 · 마지막으로 알린 주 속성
+  /// 예전 기록에서 한 번 센 속성 점수 · 마지막으로 알린 주 속성
   static const _auraKey = 'aura';
   Map<Element, double> _elementSeed = const {};
   String? _auraAnnounced;
@@ -671,40 +671,40 @@ class AppController extends ChangeNotifier {
   static const _pinsKey = 'guidePins';
   String? _pinsDay;
   Map<String, GeoPoint> _pins = const {};
-  /// 묶음 35 마을: 본 소개·한마디·만난 마을 사람·쉼터 ('village')
+  /// 마을: 본 소개·한마디·만난 마을 사람·쉼터 ('village')
   static const _villageKey = 'village';
   Set<String> _village = {};
   Map<String, int> _npcVisits = {};
 
-  /// 묶음 42 #226: 마을 사람 친해지기 · 부탁 · 사연 ('npc')
+  /// 마을 사람 친해지기 · 부탁 · 사연 ('npc')
   static const _npcKey = 'npc';
   NpcState _npc = const NpcState();
   bool _npcReady = false;
 
-  /// 묶음 43 #228: 훈련장 ('training')
+  /// 훈련장 ('training')
   static const _trainingKey = 'training';
   TrainingState _training = const TrainingState();
 
-  /// 묶음 48 #230: 약초밭 ('garden')
+  /// 약초밭 ('garden')
   static const _gardenKey = 'garden';
   GardenState _garden = const GardenState();
 
-  /// 묶음 50 #146: 하이랜드 ('highland')
+  /// 하이랜드 ('highland')
   static const _highlandKey = 'highland';
   HighlandState _highland = const HighlandState();
 
-  /// 묶음 52 #243: 3막 ('act3')
+  /// 3막 ('act3')
   static const _act3Key = 'act3';
 
-  /// 묶음 97 #486: 새 레벨 표로 한 번 옮겼는지
+  /// 새 레벨 표로 한 번 옮겼는지
   static const _level97Key = 'level97';
   static const _level98Key = 'level98';
   Act3State _act3 = const Act3State();
-  // 묶음 59 #246: 4막 · 길드
+  // 4막 · 길드
   static const _act4Key = 'act4';
   static const _act5Key = 'act5';
   Act5State _act5 = const Act5State();
-  // 묶음 102 #531: 에르바르드 연대기
+  // 에르바르드 연대기
   static const _chronKey = 'chron';
   ChronicleState _chron = const ChronicleState();
   Set<int> _chronOpen = {...ChronicleRules.defaultOpen};
@@ -723,44 +723,44 @@ class AppController extends ChangeNotifier {
   Set<String> _noticeSeen = const {};
   String? _suspended;
 
-  /// 묶음 51 #242: 주점 ('tavern')
+  /// 주점 ('tavern')
   static const _tavernKey = 'tavern';
   TavernState _tavern = const TavernState();
 
-  /// 묶음 54: 건물 레벨업 ('buildings')
+  /// 건물 레벨업 ('buildings')
   static const _buildingsKey = 'buildings';
 
-  /// 묶음 56: 파티 ('party')
+  /// 파티 ('party')
   static const _partyKey = 'party';
   BuildingState _buildings = const BuildingState();
 
   /// 마지막으로 예약한 섬 알림 때 (같으면 다시 예약하지 않음)
   DateTime? _skyNoticeAt;
-  /// 묶음 83: 지금 층 판 (씨앗 · 층이 같으면 다시 만들지 않음)
+  /// 지금 층 판 (씨앗 · 층이 같으면 다시 만들지 않음)
   SkyBoard? _skyBoardMemo;
   String? _skyBoardKey;
 
   /// 방금 훈련을 마친 펫 이름 (위쪽 띠 한 번)
   String? _petTrainedNotice;
 
-  /// 묶음 45 #232: 전용 퀘스트 다음 단계 한마디 (위쪽 띠 한 번)
+  /// 전용 퀘스트 다음 단계 한마디 (위쪽 띠 한 번)
   (Npc, String)? _relicStageNotice;
 
-  /// 묶음 45 #231: 새 작은 부탁 (위쪽 띠 한 번)
+  /// 새 작은 부탁 (위쪽 띠 한 번)
   Npc? _smallNotice;
 
-  /// 방금 꺼낸 직업 소식의 문장 그림 (묶음 35)
+  /// 방금 꺼낸 직업 소식의 문장 그림
   String? _jobNoticeArt;
 
   /// 마을 그림을 넓게(좌우로 끌기) 미리 보기 — 예시 모드
   bool villagePreviewWide = false;
 
-  /// 묶음 34 2막: 쓰러뜨린 분신 · 본체 단계 · 결말 · 그날 잿빛 틈
+  /// 2막: 쓰러뜨린 분신 · 본체 단계 · 결말 · 그날 잿빛 틈
   static const _act2Key = 'act2';
   Act2State _act2 = const Act2State();
   bool _act2Ready = false;
 
-  /// 묶음 99 #518: 길의 단서 셋이 다 모였을 때 큰 알림 한 번 · 호위에서 붙은 싸움 (이기면 금화)
+  /// 길의 단서 셋이 다 모였을 때 큰 알림 한 번 · 호위에서 붙은 싸움 (이기면 금화)
   String? _roadFound;
   int? _cartAmbush;
 
@@ -768,7 +768,7 @@ class AppController extends ChangeNotifier {
   String? _nearDay;
   GeoPoint? _nearAnchor;
 
-  /// 한 번만 주는 선물을 받았는지 (묶음 23: 안내 기록과 따로, [Gift])
+  /// 한 번만 주는 선물을 받았는지 (안내 기록과 따로, [Gift])
   static const _giftsKey = 'gifts';
   Set<String> _gifts = {};
   bool _hpTipShown = true;
@@ -784,7 +784,7 @@ class AppController extends ChangeNotifier {
     Feature.relic: 10,
   };
 
-  /// 묶음 28 #181: 이 저장 방식으로 옮겼는지 (아니면 열 때 한 번 옮긴다)
+  /// 이 저장 방식으로 옮겼는지 (아니면 열 때 한 번 옮긴다)
   bool _gates28 = true;
 
   /// 업데이트 때 이미 Lv.7 이상이던 사람: 채집 자리를 모두 그대로 연다
@@ -801,29 +801,29 @@ class AppController extends ChangeNotifier {
   /// 안내가 지도에서 비출 채집 자리 (첫 물약 안내의 약초 덤불)
   String? _guideSpotId;
 
-  /// 채집 안내 중이면 바로 옆에 꽃 자리 하나 (#143)
+  /// 채집 안내 중이면 바로 옆에 꽃 자리 하나
   bool _harvestTutorial = false;
 
   /// 원정 결과를 정하는 중 (동행 펫 사냥 경험치를 주지 않는다)
   bool _resolving = false;
 
-  // ───────────────────────────────────────────── 가방 칸 (11-11 #48)
+  // ───────────────────────────────────────────── 가방 칸
 
   static const _bagKey = 'bag';
   BagState _bag = const BagState();
 
-  // ───────────── 보상형 광고 (묶음 15 #103). 숫자 규칙은 화면에 보이지 않는다
+  // ───────────── 보상형 광고 . 숫자 규칙은 화면에 보이지 않는다
 
   /// 광고를 끝까지 보면 true. 앱이 채워 넣는다 (테스트·광고 없는 빌드는 null)
   Future<bool> Function(String placement)? watchAd;
 
-  // 묶음 47 #240: 가방이 가득 찼을 때 (창을 띄울 차례 · 우편함에 맡긴 수)
+  // 가방이 가득 찼을 때 (창을 띄울 차례 · 우편함에 맡긴 수)
   int _bagMailed = 0;
 
-  /// 묶음 95 #482: 방금 망가진 동료 장비 알림
+  /// 방금 망가진 동료 장비 알림
   final List<String> _allyBroken = [];
 
-  /// 묶음 95 #479: 보통 전투 보상 중 가방에 못 들어간 것을 모으는 중 (null이면 우편함으로)
+  /// 보통 전투 보상 중 가방에 못 들어간 것을 모으는 중 (null이면 우편함으로)
   Map<String, int>? _sinkMats;
   List<EquipItem>? _sinkEquips;
 
@@ -834,13 +834,13 @@ class AppController extends ChangeNotifier {
   int _bagSoldN = 0;
   int _bagSoldGold = 0;
 
-  /// 묶음 91 #454: 가방 칸이 줄어 우편함에 넣은 것 수 · 마지막으로 본 가방 · 맞추는 중
+  /// 가방 칸이 줄어 우편함에 넣은 것 수 · 마지막으로 본 가방 · 맞추는 중
   int _bagShrunk = 0;
   Map<String, int>? _bagSnap;
   bool _settlingBag = false;
   bool _bagSettleQueued = false;
 
-  // ───────────────────────────────────────────── 스탯 5종 (11-11 #50)
+  // ───────────────────────────────────────────── 스탯 5종
 
   static const _statsKey = 'stats';
   StatAlloc _alloc = const StatAlloc();
@@ -855,14 +855,14 @@ class AppController extends ChangeNotifier {
 
   String? _shownLifeLine;
 
-  // ───────────────────────────────────────────── 정령 이별 · 펫 (11-11 #37·#38)
+  // ───────────────────────────────────────────── 정령 이별 · 펫
 
   static const _petsKey = 'pets';
   PetState _pets = const PetState();
 
   bool _newEgg = false;
 
-  /// 묶음 75 #320: 정령 · 마을 사람마다 다음에 보여 줄 대사 차례
+  /// 정령 · 마을 사람마다 다음에 보여 줄 대사 차례
   Map<String, int> _talkTurns = {};
   Map<String, int> get talkTurns => _talkTurns;
   Future<void> saveTalkTurns(Map<String, int> t) async {
@@ -870,18 +870,18 @@ class AppController extends ChangeNotifier {
     await _saveJson('talkTurns', _talkTurns);
   }
 
-  /// 묶음 75 #327: 방금 전투에서 얻은 알 등급 (결과 창에서 보여 줌)
+  /// 방금 전투에서 얻은 알 등급 (결과 창에서 보여 줌)
   EggGrade? _battleEgg;
 
-  /// 묶음 77 #337: 방금 필드 전투에서 얻은 몬스터 전용 장비 (결과 창에서 보여 줌)
+  /// 방금 필드 전투에서 얻은 몬스터 전용 장비 (결과 창에서 보여 줌)
   EquipItem? _battleMonGear;
 
-  /// 묶음 75 #327: 가방이 가득해 의뢰 알을 우편함에 넣었는지
+  /// 가방이 가득해 의뢰 알을 우편함에 넣었는지
   bool _eggMailed = false;
 
   LetterInfo? _newLetter;
 
-  // ───────────────────────────────────────────── 연금술 공방 (11-11 #57·#58)
+  // ───────────────────────────────────────────── 연금술 공방
 
   static const _alchemyKey = 'alchemy';
   AlchemyState _alc = const AlchemyState();
@@ -890,12 +890,12 @@ class AppController extends ChangeNotifier {
 
   /// 공방 물약을 전투 밖에서 마신다. 못 마시면 이유.
   ///
-  /// 11-11 #74: 전투·속성·탐험 물약은 종류마다 하나씩 걸린다. 같은 종류를 또
+  /// 전투·속성·탐험 물약은 종류마다 하나씩 걸린다. 같은 종류를 또
   /// 마시면 새 물약으로 바뀐다. 회복·마나는 바로 듣는다.
   /// 마신 뒤 덧붙여 알려 줄 말 (예: 유인 물약을 같은 날 또 마셨을 때)
   String? drinkNote;
 
-  // ───────────────────────────────────────────── 걸음 주머니 · 길가 · 상인 (11-11 #59)
+  // ───────────────────────────────────────────── 걸음 주머니 · 길가 · 상인
 
   static const _gatherKey = 'gather';
   GatherState _gather = const GatherState();
@@ -914,10 +914,10 @@ class AppController extends ChangeNotifier {
     return GeoPoint(from.lat + dLat, from.lng + dLng);
   }
 
-  // 지도에서 보여 달라는 자리 (위쪽 띠를 눌렀을 때, 11-11 #84)
+  // 지도에서 보여 달라는 자리 (위쪽 띠를 눌렀을 때)
   GeoPoint? _mapFocus;
 
-  // ───────────────────────────────────────────── 우편 (11-11 #65)
+  // ───────────────────────────────────────────── 우편
 
   static const _mailKey = 'mail';
   MailState _mail = const MailState();
@@ -925,7 +925,7 @@ class AppController extends ChangeNotifier {
   /// 운영 우편을 가져오는 곳 (1차: 앱에 담은 목록, 2차: 서버)
   List<MailSource> mailSources = const [AssetMailSource()];
 
-  // ───────────────────────────────────────────── 승객 확인 (11-11 #61)
+  // ───────────────────────────────────────────── 승객 확인
 
   static const _driveKey = 'drive';
   DriveState _drive = const DriveState();
@@ -936,7 +936,7 @@ class AppController extends ChangeNotifier {
   /// 마지막으로 움직인 때 (채집 미니게임은 멈춰 있어야 한다)
   DateTime? _lastMovingAt;
 
-  // ───────────────────────────────────────────── 채집 (11-11 #56)
+  // ───────────────────────────────────────────── 채집
 
   static const _harvestKey = 'harvest';
   HarvestState _harvest = const HarvestState();
@@ -946,12 +946,12 @@ class AppController extends ChangeNotifier {
 
   String? _lastRelicLore;
 
-  // ───────────────────────────────────────────── 대장간 · 장비 (11-10 #27)
+  // ───────────────────────────────────────────── 대장간 · 장비
 
   static const _armoryKey = 'armory';
   Armory _armory = const Armory();
 
-  // ───────────────────────────────────────────── 의뢰 게시판 (11-10 #26)
+  // ───────────────────────────────────────────── 의뢰 게시판
 
   static const _boardKey = 'board';
   BoardState _board = const BoardState();
@@ -976,17 +976,17 @@ class AppController extends ChangeNotifier {
 
   bool _justRested = false;
 
-  /// 묶음 81 #378: 가방 보기 기억 (null 이면 처음 — 지금 든 것은 새것으로 보지 않음)
+  /// 가방 보기 기억 (null 이면 처음 — 지금 든 것은 새것으로 보지 않음)
   Map<String, dynamic>? _bagView;
-  /// 묶음 81 #373: 여관 「가득 찼어요」 알림을 예약한 때 (자주 다시 예약하지 않게)
+  /// 여관 「가득 찼어요」 알림을 예약한 때 (자주 다시 예약하지 않게)
   DateTime? _innNotifyAt;
 
-  // ───────────── 전투 손맛 설정 (11-11 #75): 진동 · 효과음 · 2배속 · 첫 중독 안내
+  // ───────────── 전투 손맛 설정: 진동 · 효과음 · 2배속 · 첫 중독 안내
 
   static const _feelKey = 'feel';
   bool _vibrate = true;
 
-  /// 묶음 90 #448: 화면 흔들림 (설정, 기본 켬)
+  /// 화면 흔들림 (설정, 기본 켬)
   bool _shake = true;
   bool _sound = true;
   bool _bgm = true;
@@ -996,14 +996,14 @@ class AppController extends ChangeNotifier {
   bool _poisonTipSeen = false;
   bool _petCodexSeen = false;
   bool _petCodexAnnounced = false;
-  // 묶음 70 #293: 도감에서 본 칸 · 위쪽 띠로 알린 칸 ('m:<몬스터>' / 'p:<펫>'). null = 아직 셈 전
+  // 도감에서 본 칸 · 위쪽 띠로 알린 칸 ('m:<몬스터>' / 'p:<펫>'). null = 아직 셈 전
   Set<String>? _codexSeen;
   Set<String>? _codexAnnounced;
 
-  /// 맞춤형 광고 허용 (묶음 15 #103). null = 아직 묻지 않음 → 처음 광고 볼 때 묻는다
+  /// 맞춤형 광고 허용 . null = 아직 묻지 않음 → 처음 광고 볼 때 묻는다
   bool? _adPersonal;
 
-  // ───────────── 패배의 벌 · 지친 상태 (11-11 #75)
+  // ───────────── 패배의 벌 · 지친 상태
 
   static const _tiredKey = 'tired';
   DateTime? _tiredUntil;
@@ -1027,7 +1027,7 @@ class AppController extends ChangeNotifier {
   void _notifyRaw() => notifyListeners();
 
   void _notify() {
-    // 묶음 91 #454: 잠금 밖에서 가방이 칸을 넘었으면 곧 맞춘다 (잠금 안이면 일이 끝날 때 맞춤)
+    // 잠금 밖에서 가방이 칸을 넘었으면 곧 맞춘다 (잠금 안이면 일이 끝날 때 맞춤)
     if (_ready && !_bagSettleQueued && !_settlingBag && Zone.current[_lockZoneKey] != this) {
       try {
         if (bagUsed > bagCapacity) {

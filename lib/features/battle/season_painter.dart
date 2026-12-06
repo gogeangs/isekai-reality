@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../core/rules/season_rules.dart';
 
-/// 계절 입자 (묶음 14 A4, 그림 없이 코드로): 봄 꽃잎 · 여름 반딧불 · 가을 낙엽 · 겨울 눈송이가
+/// 계절 입자 (A4, 그림 없이 코드로): 봄 꽃잎 · 여름 반딧불 · 가을 낙엽 · 겨울 눈송이가
 /// 가끔 흩날린다. [t] 0~1 이 흐름(같은 값이면 멈춘 그림). [few] 면 입자를 줄인다(동작 줄이기).
 class SeasonPainter extends CustomPainter {
   SeasonPainter({required this.season, this.t = 0, this.few = false, this.seed = 7});

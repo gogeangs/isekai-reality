@@ -14,7 +14,7 @@ import 'pet_picker.dart';
 
 String _dist(double m) => m < 1000 ? '${m.round()}m' : '${(m / 1000).toStringAsFixed(1)}km';
 
-/// 묶음 81 #375: 지도에서 잿빛 틈 · 하이랜드 섬을 눌렀을 때 — 「걸어서 가기(○m)」 + 「원정 보내기」.
+/// 지도에서 잿빛 틈 · 하이랜드 섬을 눌렀을 때 — 「걸어서 가기(○m)」 + 「원정 보내기」.
 /// [kind] 'rift' · 'sky'. [title] 창 제목, [about] 한 줄 설명, [onEnter] 걸어서 닿았거나 펫이 기다릴 때 들어가기.
 Future<void> showTripSheet(
   BuildContext context,
@@ -167,7 +167,7 @@ class _TripSheetState extends State<TripSheet> {
               Text(expeditionReason(plan.check),
                   style: const TextStyle(color: AppColors.goldBright, fontSize: 13.5, fontWeight: FontWeight.w700)),
             ],
-            // 묶음 81 #373: 쉬는 중이면 여관 회복이 멈춤
+            // 쉬는 중이면 여관 회복이 멈춤
             if (c.resting && !noneFree)
               const Padding(
                 padding: EdgeInsets.only(top: 4),

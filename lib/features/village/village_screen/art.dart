@@ -33,16 +33,16 @@ class _VillageArt extends StatefulWidget {
   final bool Function(Facility) news;
   final AskKind? Function(Facility) ask;
 
-  /// 묶음 43 #228: 은은한 점 (빨간 점과 따로) · 처음 맞출 가로 자리 (그림 픽셀)
+  /// 은은한 점 (빨간 점과 따로) · 처음 맞출 가로 자리 (그림 픽셀)
   final bool Function(Facility) soft;
   final double? focusX;
 
-  /// 묶음 44 #225: 안 열린 건물의 공사 단계 · 이번에 완공 연출을 볼 건물
+  /// 안 열린 건물의 공사 단계 · 이번에 완공 연출을 볼 건물
   final int? Function(Facility) stage;
   final Set<Facility> built;
   final String Function(Facility) lockLabel;
 
-  /// 묶음 54: 건물 단계 · 고치는 중 · 이번에 레벨업 연출을 볼 건물
+  /// 건물 단계 · 고치는 중 · 이번에 레벨업 연출을 볼 건물
   final int Function(Facility) star;
   final bool Function(Facility) fixing;
   final Set<Facility> starred;
@@ -52,7 +52,7 @@ class _VillageArt extends StatefulWidget {
   /// 결말 뒤 처음: 탑 불꽃이 켜지는 연출
   final bool lighting;
 
-  /// 묶음 51: 방문마다 탑 불꽃 연출을 다시 시작하는 번호
+  /// 방문마다 탑 불꽃 연출을 다시 시작하는 번호
   final int lightRun;
 
   /// 소개 중: 탑을 금빛 테두리로
@@ -62,10 +62,10 @@ class _VillageArt extends StatefulWidget {
   final double bottomPad;
   final ValueChanged<FacilityInfo> onTap;
 
-  /// 묶음 52 #243: 빛의 다리 이름표 (3막으로)
+  /// 빛의 다리 이름표 (3막으로)
   final VoidCallback? onBridge;
 
-  /// 묶음 73 #312: 위쪽 띠 아래 끝 (화면 y)
+  /// 위쪽 띠 아래 끝 (화면 y)
   final ValueListenable<double>? topBand;
 
   @override
@@ -209,9 +209,9 @@ class _VillageArtState extends State<_VillageArt> {
             ),
           ),
         ),
-      // 묶음 69 #283: 2막 잿빛 안개 겹침은 없앰 (2막 내내 1막처럼 맑게)
+      // 2막 잿빛 안개 겹침은 없앰 (2막 내내 1막처럼 맑게)
       for (final f in widget.all) _building(f, r),
-      // 건물 이름표 (#212): 건물 아래쪽 가운데, 건물보다 위에
+      // 건물 이름표: 건물 아래쪽 가운데, 건물보다 위에
       for (final f in widget.all) _tag(f, r),
       if (widget.onBridge != null && widget.act == 3) _bridgeTag(r, viewW),
       // 소개 중: 탑을 금빛 테두리로 비춤
@@ -239,7 +239,7 @@ class _VillageArtState extends State<_VillageArt> {
   Widget _building(
       FacilityInfo f, Rect Function(double, double, double, double) r) {
     final open = widget.open(f.facility);
-    // 묶음 80 #368: 열리기 전 주점은 빈 공터 (그림 없이 이름표만)
+    // 열리기 전 주점은 빈 공터 (그림 없이 이름표만)
     if (f.facility == Facility.tavern && !open) return const SizedBox.shrink();
     final sp = f.spot;
     // 건물 그림은 정사각형, 아래 3% 는 여백
@@ -254,11 +254,11 @@ class _VillageArtState extends State<_VillageArt> {
                 : f.assetAt(open ? widget.star(f.facility) : 1),
         key: stage != null ? Key('build${stage}_${f.facility.name}') : null,
         fit: BoxFit.contain,
-        // 묶음 67: ★ 그림이 아직 없으면 ★1 그림
+        // ★ 그림이 아직 없으면 ★1 그림
         errorBuilder: (_, __, ___) => stage == null && open
             ? Image.asset(f.asset, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox())
             : const SizedBox());
-    // 묶음 44 #225: 열린 뒤 처음 → 공사 그림이 완공 그림으로 바뀌며 금빛으로 반짝 (1초쯤)
+    // 열린 뒤 처음 → 공사 그림이 완공 그림으로 바뀌며 금빛으로 반짝 (1초쯤)
     if (open && widget.built.contains(f.facility)) {
       pic = _BuiltReveal(
           key: Key('builtReveal_${f.facility.name}'),
@@ -266,7 +266,7 @@ class _VillageArtState extends State<_VillageArt> {
           to: pic,
           name: f.name);
     } else if (open && widget.starred.contains(f.facility)) {
-      // 묶음 54: 레벨업 → 앞 단계 그림이 새 그림으로 바뀌며 금빛 + 「여관 ★2!」
+      // 레벨업 → 앞 단계 그림이 새 그림으로 바뀌며 금빛 + 「여관 ★2!」
       final s = widget.star(f.facility);
       pic = _BuiltReveal(
           key: Key('starReveal_${f.facility.name}'),
@@ -292,7 +292,7 @@ class _VillageArtState extends State<_VillageArt> {
               rect.width * 0.8, rect.height * 0.88),
           child: Semantics(
             button: true,
-            // 묶음 75 #321: 건설 중 건물 이름은 감춤
+            // 건설 중 건물 이름은 감춤
             label: widget.open(f.facility) ? f.name : '건설 중인 건물',
             child: GestureDetector(
               // 열린 시설만 안내·시험이 찾는 이름 (facility_○○)
@@ -306,13 +306,13 @@ class _VillageArtState extends State<_VillageArt> {
     );
   }
 
-  /// 건물 이름표 (#212): 열린 건물 「여관」 · 안 열린 건물 「🔒 연금술 공방 · Lv.7」 ·
+  /// 건물 이름표: 열린 건물 「여관」 · 안 열린 건물 「🔒 연금술 공방 · Lv.7」
   /// 거래소 「거래소 · 준비 중」. 빨간 점은 이름표 오른쪽 위
   /// 빛의 다리 (탑 오른쪽 뒤 그림 자리)
   Widget _bridgeTag(Rect Function(double, double, double, double) r, double viewW) {
     final at = r(VillageScreen.bridge.dx, VillageScreen.bridge.dy, 0, 0);
     const half = 70.0;
-    // 묶음 73 #312: 위쪽 띠와 겹치면 그 아래로 내려 붙이고, 다리 그림이 화면 밖이면 숨김 (누르는 칸도 같이)
+    // 위쪽 띠와 겹치면 그 아래로 내려 붙이고, 다리 그림이 화면 밖이면 숨김 (누르는 칸도 같이)
     final band = widget.topBand?.value ?? 0;
     final top = math.max(at.top, band + 6);
     return Positioned(
@@ -364,11 +364,11 @@ class _VillageArtState extends State<_VillageArt> {
 
   Widget _tag(FacilityInfo f, Rect Function(double, double, double, double) r) {
     final open = widget.open(f.facility);
-    // 묶음 51: 거래소는 완공되면 다른 건물과 같은 이름표
+    // 거래소는 완공되면 다른 건물과 같은 이름표
     final market = f.facility == Facility.market && !open;
     final sp = f.spot;
     final bottom = r(sp.x, sp.y, 0, 0);
-    // 묶음 44 #225: 짓는 중인 건물은 🔨 + 「Lv.7 완공」 (펫 쉼터 「첫 펫과 함께 완공」)
+    // 짓는 중인 건물은 🔨 + 「Lv.7 완공」 (펫 쉼터 「첫 펫과 함께 완공」)
     final building = !open && !market && widget.stage(f.facility) != null;
     // 안 열린 건물·거래소는 두 줄 (이름 / 열리는 때) — 작은 화면에서도 옆 이름표와 겹치지 않게
     final star = open ? widget.star(f.facility) : 1;
@@ -383,7 +383,7 @@ class _VillageArtState extends State<_VillageArt> {
                     : '${widget.lockLabel(f.facility)} 완공'
                 : widget.lockLabel(f.facility);
     const half = 80.0;
-    // 묶음 75 #321: 완성되지 않은 건물(공사 중 · 준비 중 · 잠김)은 망치 + 「건설 중」 (무슨 건물인지 감춤) — 누르면 위쪽 띠
+    // 완성되지 않은 건물(공사 중 · 준비 중 · 잠김)은 망치 + 「건설 중」 (무슨 건물인지 감춤) — 누르면 위쪽 띠
     if (!open) {
       return Positioned(
         left: bottom.left - half,
@@ -471,7 +471,7 @@ class _VillageArtState extends State<_VillageArt> {
                           fontSize: 11,
                           height: 1.2,
                           fontWeight: FontWeight.w800)),
-                  // 묶음 54: 건물 단계 ★
+                  // 건물 단계 ★
                   if (star >= 2) ...[
                     const SizedBox(width: 2),
                     StarMark(key: Key('tagStar_${f.facility.name}'), star: star),
@@ -491,7 +491,7 @@ class _VillageArtState extends State<_VillageArt> {
                           fontWeight: FontWeight.w700)),
               ]),
             ),
-            // 묶음 43 #228: 오늘 하루 훈련 전이면 은은한 금빛 점 (왼쪽 위)
+            // 오늘 하루 훈련 전이면 은은한 금빛 점 (왼쪽 위)
             if (open && widget.soft(f.facility) && !widget.news(f.facility))
               Positioned(
                   key: Key('soft_${f.facility.name}'),
@@ -504,7 +504,7 @@ class _VillageArtState extends State<_VillageArt> {
                   right: widget.ask(f.facility) != null ? null : -5,
                   top: -6,
                   child: const _RedDot()),
-            // 묶음 42 #226: 부탁 「!」 (오른쪽 위, 빨간 점은 왼쪽으로)
+            // 부탁 「!」 (오른쪽 위, 빨간 점은 왼쪽으로)
             if (widget.ask(f.facility) case final k? when open)
               Positioned(
                   key: Key('ask_${f.facility.name}'),
@@ -518,7 +518,7 @@ class _VillageArtState extends State<_VillageArt> {
   }
 }
 
-/// 묶음 44 #225: 완공 연출 — 공사 그림이 완공 그림으로 바뀌며 금빛으로 반짝 + 「○○ 완공!」
+/// 완공 연출 — 공사 그림이 완공 그림으로 바뀌며 금빛으로 반짝 + 「○○ 완공!」
 class _BuiltReveal extends StatelessWidget {
   const _BuiltReveal(
       {super.key, required this.from, required this.to, required this.name, this.label});

@@ -8,9 +8,9 @@ import 'monsters.dart';
 /// 허수아비 연습 종류 (보통 · 단단한 · 속성)
 enum DummyKind { normal, hard, element }
 
-/// 마을 새 건물 「훈련장」 (묶음 43 #228). 수치는 숨은 값(처음 값, 테스트로 조정).
+/// 마을 새 건물 「훈련장」 . 수치는 숨은 값(처음 값, 테스트로 조정).
 /// 경험치는 어디에서도 주지 않는다 — 걷기가 중심
-/// 묶음 75 #324: 연습 결과 (준 피해 · 1초당 · 가장 센 한 방 · 치명타 비율 · 강타 · 스킬 · 지난 최고와 비교)
+/// 연습 결과 (준 피해 · 1초당 · 가장 센 한 방 · 치명타 비율 · 강타 · 스킬 · 지난 최고와 비교)
 class PracticeResult {
   const PracticeResult({
     required this.total,
@@ -25,7 +25,7 @@ class PracticeResult {
     this.skillFull = false,
   });
 
-  /// 묶음 75 #325: 연습으로 오늘 스킬을 충분히 익혔는지 (가렌 한마디)
+  /// 연습으로 오늘 스킬을 충분히 익혔는지 (가렌 한마디)
   final bool skillFull;
 
   final int total;
@@ -44,7 +44,7 @@ class PracticeResult {
 }
 
 class TrainingRules {
-  /// 묶음 75 #324: 연습 기록 시간 — 전투 한 틱을 0.9초로 (속도 배수와 상관없이)
+  /// 연습 기록 시간 — 전투 한 틱을 0.9초로 (속도 배수와 상관없이) (#324)
   static const double practiceTickSec = 0.9;
 
   /// 이보다 오래 친 판만 최고 기록에 남김
@@ -62,7 +62,7 @@ class TrainingRules {
 
   TrainingRules._();
 
-  /// 열리는 레벨 (#225 공사 중 규칙: Lv.10 터 닦기 · 11 뼈대 · 12 거의 완성)
+  /// 열리는 레벨 (공사 중 규칙: Lv.10 터 닦기 · 11 뼈대 · 12 거의 완성) (#225)
   static const int openLevel = 13;
 
   // ───────────── 연습
@@ -176,7 +176,7 @@ class TrainingRules {
   static Map<String, int> trialReward(int mark) => switch (mark) {
         5 => const {'manaStone': 3, 'ironShard': 3},
         10 => const {'manaStone': 5, 'ironIngot': 1},
-        // 묶음 54: 훈련장 ★3 → 20판 보상
+        // 훈련장 ★3 → 20판 보상
         20 => const {'manaStone': 12, 'manaOre': 1},
         _ => const {'manaStone': 8, 'labyrinthStone': 2},
       };

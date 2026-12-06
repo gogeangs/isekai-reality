@@ -22,27 +22,27 @@ class RecordsScreen extends StatefulWidget {
       this.trial,
       this.memory});
 
-  /// 묶음 42 #226: 마을 사람 이야기 (만난 사람마다 조각 4개, 못 본 조각은 null)
+  /// 마을 사람 이야기 (만난 사람마다 조각 4개, 못 본 조각은 null)
   final List<(Npc, List<String?>)> npcStories;
 
-  /// 묶음 43 #228: 시련 최고 기록 (이번 주 · 지금까지, 훈련장 전엔 null)
+  /// 시련 최고 기록 (이번 주 · 지금까지, 훈련장 전엔 null)
   final ({int week, int ever})? trial;
 
-  /// 왕의 사연 (묶음 34): 쓰러뜨린 분신 순서대로 늘어난다
+  /// 왕의 사연: 쓰러뜨린 분신 순서대로 늘어난다
   final List<String> kingStory;
 
-  /// 묶음 50 #146 하이랜드 비문 다섯 (1~5번 자리, 못 얻은 자리는 null). 하나도 없으면 빈 목록
+  /// 하이랜드 비문 다섯 (1~5번 자리, 못 얻은 자리는 null). 하나도 없으면 빈 목록
   final List<String?> skyStones;
 
   final PlayerState player;
 
-  /// 떠난 정령과의 추억 (묶음 29 #182): 처음 만난 날 · 함께한 날 수 · 함께 잡은 몬스터 수
+  /// 떠난 정령과의 추억: 처음 만난 날 · 함께한 날 수 · 함께 잡은 몬스터 수
   final ({String name, DateTime met, int days, int monsters})? memory;
 
-  /// 모은 고대 유물 글귀 (묶음 28 #181, 모은 것만)
+  /// 모은 고대 유물 글귀 (모은 것만)
   final List<String> prophecy;
 
-  /// 프로필 안 '기록' 영역으로 쓸 때 (위쪽 제목·여백 없이, 11-10 #24)
+  /// 프로필 안 '기록' 영역으로 쓸 때 (위쪽 제목·여백 없이)
   final bool embedded;
 
   static const List<String> week = ['월', '화', '수', '목', '금', '토', '일'];
@@ -167,7 +167,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
               for (final r in records)
                 (r?.fieldMonstersPurified ?? 0).toDouble(),
             ],
-            goal: 0, // 하루 한도가 드러나지 않게 목표선 없음 (11-11 #69)
+            goal: 0, // 하루 한도가 드러나지 않게 목표선 없음
             colors: const [Color(0xFF7A3FC0), Color(0xFFC9A0FF)],
             format: (v) => v == 0 ? '' : '${v.round()}',
           ),
@@ -201,7 +201,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
                 label: '새 칭호',
                 value: '$newTitles'),
           ]),
-          // 묶음 29 #182: 떠난 정령과의 추억
+          // 떠난 정령과의 추억
           if (widget.memory case final m?) ...[
             const SizedBox(height: 16),
             Text('${josa(m.name, '와/과')}의 추억',
@@ -218,7 +218,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
               ]),
             ),
           ],
-          // 묶음 28 #181: 고대 유물 글귀 (모은 조각만, 늘어나는 방식)
+          // 고대 유물 글귀 (모은 조각만, 늘어나는 방식)
           if (widget.prophecy.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text('고대 유물 글귀',
@@ -248,7 +248,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
                 ]),
               ),
           ],
-          // 묶음 34: 왕의 사연 (쓰러뜨린 분신만, 차례대로)
+          // 왕의 사연 (쓰러뜨린 분신만, 차례대로)
           if (widget.kingStory.isNotEmpty) ...[
             const SizedBox(height: 16),
             Text('왕의 사연',
@@ -278,7 +278,7 @@ class _RecordsScreenState extends State<RecordsScreen> {
                 ]),
               ),
           ],
-          // 묶음 50: 하이랜드 비문 (얻은 자리만 글, 나머지는 빈 돌판)
+          // 하이랜드 비문 (얻은 자리만 글, 나머지는 빈 돌판)
           if (widget.skyStones.any((t) => t != null)) ...[
             const SizedBox(height: 16),
             Text('하이랜드의 비문',

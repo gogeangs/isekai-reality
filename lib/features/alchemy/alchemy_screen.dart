@@ -21,7 +21,7 @@ import '../tutorial/feature_tour.dart'
 import '../jobs/job_skill_bar.dart';
 import '../../data/sound/bgm.dart';
 
-/// 연금술 공방 (11-11 #57·#58). 묶음 70 #297·#298: 「작업대 · 레시피」 두 탭
+/// 연금술 공방 . · 「작업대 · 레시피」 두 탭
 class AlchemyScreen extends StatefulWidget {
   const AlchemyScreen({super.key, required this.controller});
 
@@ -31,7 +31,7 @@ class AlchemyScreen extends StatefulWidget {
   State<AlchemyScreen> createState() => _AlchemyScreenState();
 }
 
-/// 레시피 갈래 (묶음 70 #298)
+/// 레시피 갈래
 enum RecipeGroup {
   all('전체'),
   heal('회복'),
@@ -56,7 +56,7 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.town); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.town);
   }
 
   RecipeGroup _group = RecipeGroup.all;
@@ -70,7 +70,7 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
   @override
   void dispose() {
     _bus.dispose();
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 
@@ -82,7 +82,7 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
       backgroundColor: AppColors.deepNight,
       body: NightBackground(
         header: true,
-        interior: 'alchemy', // 묶음 67 #272
+        interior: 'alchemy',
         child: ListenableBuilder(
           listenable: c,
           builder: (context, _) => Padding(
@@ -90,7 +90,7 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // 묶음 75 #318 B안: 위 「작업대」 + 오른쪽 위 둥근 「레시피」 버튼 (탭은 없앰)
+                // B안: 위 「작업대」 + 오른쪽 위 둥근 「레시피」 버튼 (탭은 없앰)
                 OrnateTopBar(
                   title: '작업대',
                   onBack: () => Navigator.of(context).maybePop(),
@@ -107,7 +107,7 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
                 JobSkillBar(
                     controller: widget.controller,
                     places: const [SkillPlace.alchemy]),
-                // 묶음 28 #181: 첫 물약 안내 중이면 회복 물약 판이 맨 위에
+                // 첫 물약 안내 중이면 회복 물약 판이 맨 위에
                 if (c.firstPotionGuide) ...[
                   _FirstPotionPanel(controller: c),
                   const SizedBox(height: 8),
@@ -180,7 +180,7 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
         Text('알아낸 레시피 ${known.length}',
             key: const Key('recipeCount'), style: AppText.title(17)),
         const SizedBox(height: 6),
-        // 묶음 78 #362: 탭은 한 줄 옆으로 밀기 + 개수 · 만들 수 있는 것 먼저 · 표시 뜻 한 줄
+        // 탭은 한 줄 옆으로 밀기 + 개수 · 만들 수 있는 것 먼저 · 표시 뜻 한 줄
         if (groups.length > 1)
           SizedBox(
             height: 36,
@@ -251,7 +251,7 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
         const SizedBox(height: 12),
         AlchemistPanel(controller: c),
         const SizedBox(height: 8),
-        // 묶음 99 #509: 연금술사가 아니면 숨긴 물약이 몇 가지인지 한 줄
+        // 연금술사가 아니면 숨긴 물약이 몇 가지인지 한 줄
         if (c.alchemistOnlyCount > 0) ...[
           const SizedBox(height: 10),
           KText('연금술사는 물약 ${c.alchemistOnlyCount}가지를 더 만들 수 있어요',
@@ -298,7 +298,7 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
       );
 }
 
-/// 레시피 한 칸 (묶음 78 #362 A안): 그림 · 이름 · 「⏱ 10분 · ×3」 · 재료 그림 줄(모자란 것은 흐리게 + 빨간 점).
+/// 레시피 한 칸 (A안): 그림 · 이름 · 「⏱ 10분 · ×3」 · 재료 그림 줄(모자란 것은 흐리게 + 빨간 점).
 /// 바로 만들 수 있으면 초록 테 + 「만들 수 있어요」 리본, 쪽지로 배웠으면 보라 「쪽지」 리본
 class _RecipeTile extends StatelessWidget {
   const _RecipeTile({required this.controller, required this.id, required this.onTap});
@@ -495,7 +495,7 @@ class _RecipeDetail extends StatelessWidget {
             const SizedBox(height: 8),
             Text('${info.minutes}분 · ${info.yields}개',
                 style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-            // 묶음 67 #273: 「약초」 칸에 잘 맞는 약초
+            // 「약초」 칸에 잘 맞는 약초
             if (info.counts.containsKey(MaterialId.herb) && herb != null)
               Text('잘 맞는 약초: ${Materials.info(herb).name}',
                   key: Key('bestHerb_${id.name}'),
@@ -564,7 +564,7 @@ class PotionIcon extends StatelessWidget {
             suspicious ? Icons.help_center_rounded : Icons.science_rounded,
             size: size * 0.8,
             color: colorOf(suspicious ? null : potion)));
-    // 저항 물약 병을 속성 색으로 (11-11 #75·3: 새 그림이 오기 전 임시로 색만 입힌다, 독은 그대로)
+    // 저항 물약 병을 속성 색으로 (3: 새 그림이 오기 전 임시로 색만 입힌다, 독은 그대로)
     final p = potion;
     if (!suspicious && p != null) {
       final info = AlchemyRules.info(p);
@@ -588,7 +588,7 @@ class PotionIcon extends StatelessWidget {
   }
 }
 
-/// 첫 물약 안내 판 (묶음 28 #181): 회복 물약 고르기 → 만들기 (바로 완성)
+/// 첫 물약 안내 판: 회복 물약 고르기 → 만들기 (바로 완성)
 class _FirstPotionPanel extends StatefulWidget {
   const _FirstPotionPanel({required this.controller});
 
@@ -682,7 +682,7 @@ Future<void> showBrewResult(BuildContext context, AppController c, BrewResult r)
     line = '맞는 조합이 아니었나 봐요. 무슨 효과일지는 마셔 봐야 알아요.';
   } else {
     final info = AlchemyRules.info(r.potion!);
-    // 품질 (11-11 #74): 등급만 보여 주고 판정은 숨긴다
+    // 품질: 등급만 보여 주고 판정은 숨긴다
     title = switch (r.quality) {
       PotionQuality.best => '최상 품질!',
       PotionQuality.good => '좋은 품질!',
@@ -712,14 +712,14 @@ Future<void> showBrewResult(BuildContext context, AppController c, BrewResult r)
   );
 }
 
-/// 재료 가공 (11-11 #59): 대장간 · 공방.
-/// 묶음 97 #490: 3열 격자 — 지금 만들 수 있는 칸(금테) 먼저 · 모자란 칸은 흐리게 뒤로
+/// 재료 가공: 대장간 · 공방.
+/// 3열 격자 — 지금 만들 수 있는 칸(금테) 먼저 · 모자란 칸은 흐리게 뒤로
 class ProcessPanel extends StatefulWidget {
   const ProcessPanel({super.key, required this.controller, this.smithy = false, this.focus});
 
   final AppController controller;
 
-  /// 묶음 82 #395: 강화 탭 「재료 가공에서 만들기」로 왔을 때 그 재료 칸을 금테로 (그 칸으로 스크롤)
+  /// 강화 탭 「재료 가공에서 만들기」로 왔을 때 그 재료 칸을 금테로 (그 칸으로 스크롤)
   final MaterialId? focus;
 
   /// 대장간 가공(광석·나무·가죽)인지, 공방 가공(젤리·약초·코어)인지
@@ -732,7 +732,7 @@ class ProcessPanel extends StatefulWidget {
 class _ProcessPanelState extends State<ProcessPanel> {
   final _focusKey = GlobalKey();
 
-  /// 묶음 101 #528: 진행 카드 (시작하면 반짝)
+  /// 진행 카드 (시작하면 반짝)
   final _card = GlobalKey<BenchPulseState>();
 
   @override
@@ -769,7 +769,7 @@ class _ProcessPanelState extends State<ProcessPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(widget.smithy ? '대장간 가공' : '공방 가공', style: AppText.title(19)),
-          // 묶음 100 #527: 진행 카드 (이름 · 막대 · 남은 시간 / 다 되면 「꺼내기」 · 30분 넘는 것은 「바로」)
+          // 진행 카드 (이름 · 막대 · 남은 시간 / 다 되면 「꺼내기」 · 30분 넘는 것은 「바로」)
           if (job != null) ...[
             const SizedBox(height: 8),
             BenchPulse(key: _card, child: ProcessJobCard(controller: c, smithy: widget.smithy)),
@@ -801,7 +801,7 @@ class _ProcessPanelState extends State<ProcessPanel> {
                     ready: ok,
                     focused: focused,
                     button: '가공',
-                    // 묶음 101 #528: 시작 알림 대신 칸에서 재료가 날아가고 진행 카드가 반짝
+                    // 시작 알림 대신 칸에서 재료가 날아가고 진행 카드가 반짝
                     onTapAt: (cell) async {
                       final from = r.inputs.keys.isNotEmpty
                           ? r.inputs.keys.first
@@ -829,11 +829,11 @@ class _ProcessPanelState extends State<ProcessPanel> {
   }
 }
 
-/// 묶음 100 #527: 가공 시간 「5분 · 1시간」
+/// 가공 시간 「5분 · 1시간」
 String processTimeLabel(int minutes) =>
     minutes >= 60 ? (minutes % 60 == 0 ? '${minutes ~/ 60}시간' : '${minutes ~/ 60}시간 ${minutes % 60}분') : '$minutes분';
 
-/// 묶음 100 #527: 가공 진행 카드 — 변환대 카드와 같은 모양 + 30분 넘는 가공은 오른쪽 「바로」
+/// 가공 진행 카드 — 변환대 카드와 같은 모양 + 30분 넘는 가공은 오른쪽 「바로」
 class ProcessJobCard extends StatefulWidget {
   const ProcessJobCard({super.key, required this.controller, required this.smithy});
 
@@ -934,7 +934,7 @@ class _ProcessJobCardState extends State<ProcessJobCard> {
   }
 }
 
-/// #473 처럼 작은 금색 「바로」 + 마석 · 광고 표시. 둘 다 못 쓰면 흐리게(누르면 창에서 이유)
+/// 처럼 작은 금색 「바로」 + 마석 · 광고 표시. 둘 다 못 쓰면 흐리게(누르면 창에서 이유)
 class _ProcessRushChip extends StatelessWidget {
   const _ProcessRushChip({required this.controller, required this.smithy});
 
@@ -993,7 +993,7 @@ Future<void> showProcessRushSheet(BuildContext context, AppController c, bool sm
             if (!d.mounted) return;
             if (ok) {
               Navigator.pop(d);
-              // 묶음 101 #528: 위 알림 대신 진행 카드가 반짝 (카드가 「꺼내기」로 바뀜)
+              // 위 알림 대신 진행 카드가 반짝 (카드가 「꺼내기」로 바뀜)
               if (context.mounted) context.findAncestorStateOfType<BenchPulseState>()?.pulse();
             } else if (ad) {
               showTopNotice(d, '광고를 끝까지 보지 못해 그대로예요.');
@@ -1023,7 +1023,7 @@ Future<void> showProcessRushSheet(BuildContext context, AppController c, bool sm
                     style: TextStyle(color: AppColors.danger, fontSize: 14, fontWeight: FontWeight.w700)),
               ],
               const SizedBox(height: 8),
-              // 묶음 101 #529: 광고는 하루 5번 — 다 쓰면 흐리게 + 한 줄
+              // 광고는 하루 5번 — 다 쓰면 흐리게 + 한 줄
               if (c.adsReady) ...[
                 AdButton(
                     key: const Key('processRushAd'),
@@ -1049,7 +1049,7 @@ Future<void> showProcessRushSheet(BuildContext context, AppController c, bool sm
       ),
     );
 
-/// 묶음 75 #318: 오른쪽 위 둥근 「레시피」 버튼
+/// 오른쪽 위 둥근 「레시피」 버튼
 class _RecipeButton extends StatelessWidget {
   const _RecipeButton({required this.onTap});
 

@@ -10,10 +10,10 @@ import 'stat_icon.dart';
 import '../tutorial/feature_tour.dart' show TourScreenMark;
 
 /// 스탯 화면에서 아직 나누지 않은 포인트 (확정 전 포함). 화면이 없으면 null.
-/// 능력치 안내(묶음 25 #165)가 「확정」을 가리킬 때를 안다
+/// 능력치 안내가 「확정」을 가리킬 때를 안다
 final ValueNotifier<int?> statDraftLeft = ValueNotifier<int?>(null);
 
-/// 스탯 포인트 분배 (11-11 #50).
+/// 스탯 포인트 분배 .
 /// 합계와 '포인트로 올린 값'만 보여 준다. 생활 활동으로 오른 값은 따로 보여 주지 않는다.
 class StatScreen extends StatefulWidget {
   const StatScreen({super.key, required this.controller});
@@ -28,13 +28,13 @@ class _StatScreenState extends State<StatScreen> {
   /// 아직 확정하지 않은 분배
   Stats _draft = Stats.zero;
 
-  /// 확정할 때 바뀐 스탯 숫자를 금빛으로 한 번 반짝인다 (11-11 #85)
+  /// 확정할 때 바뀐 스탯 숫자를 금빛으로 한 번 반짝인다
   Set<StatKind> _flash = {};
   int _flashTick = 0;
 
   AppController get c => widget.controller;
 
-  /// 묶음 76 #341: 주 직업 스탯 줄 「마법사 스킬」, 보조 직업 스탯이 다르면 「보조 · 상인 스킬」
+  /// 주 직업 스탯 줄 「마법사 스킬」, 보조 직업 스탯이 다르면 「보조 · 상인 스킬」
   String? _jobTag(StatKind k) {
     final main = c.mainJob, sub = c.subJob;
     if (main != null && JobRules.mainStat(main) == k) return '${JobRules.info(main).name} 스킬';
@@ -98,7 +98,7 @@ class _StatScreenState extends State<StatScreen> {
             }
             final shown = c.shownStats;
             final alloc = c.allocatedStats;
-            // 묶음 15 #110·#111: −·+ 와 「고르게 나누기」「확정」은 나눌 때만
+            // −·+ 와 「고르게 나누기」「확정」은 나눌 때만
             final dividing = c.unspentPoints > 0 || _draft.total > 0;
             return ListView(
               padding: EdgeInsets.fromLTRB(14, top + 6, 14, 28),
@@ -131,7 +131,7 @@ class _StatScreenState extends State<StatScreen> {
                       for (final k in StatKind.values)
                         _StatRow(
                           kind: k,
-                          // 묶음 76 #341: 주 직업 · 보조 직업 스킬이 세지는 스탯
+                          // 주 직업 · 보조 직업 스킬이 세지는 스탯
                           jobTag: _jobTag(k),
                           jobMain: k == widget.controller.mainJobStat,
                           icon: icon(k),
@@ -230,7 +230,7 @@ class _StatRow extends StatelessWidget {
     this.jobMain = false,
   });
 
-  /// 묶음 76 #341: 「마법사 스킬」 · 「보조 · 상인 스킬」 (없으면 null) · 주 직업이면 금테
+  /// 「마법사 스킬」 · 「보조 · 상인 스킬」 (없으면 null) · 주 직업이면 금테
   final String? jobTag;
   final bool jobMain;
 
@@ -246,7 +246,7 @@ class _StatRow extends StatelessWidget {
   final VoidCallback onAdd;
   final VoidCallback? onRemove;
 
-  /// 메달 크기 (묶음 15 #109: 줄 높이에 꽉 차게, 예전의 약 2배)
+  /// 메달 크기 (줄 높이에 꽉 차게, 예전의 약 2배) (#109)
   static const double medal = 52;
 
   @override

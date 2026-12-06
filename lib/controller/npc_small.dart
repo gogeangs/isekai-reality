@@ -29,7 +29,7 @@ class NpcAskLine {
   bool get ready => progress.isNotEmpty && progress.every((x) => x.done);
 }
 
-/// 묶음 45 #231·#232: 마을 사람 작은 부탁 · 게시판 쪽지 · 전용 아이템 퀘스트.
+/// 마을 사람 작은 부탁 · 게시판 쪽지 · 전용 아이템 퀘스트.
 /// 큰 부탁(사연)·친해지기 규칙은 그대로, 작은 부탁은 친밀도 단계와 상관없이 그 건물이 열린 뒤
 extension NpcSmallOps on AppController {
   // ───────────── 받을 때 · 셈
@@ -308,7 +308,7 @@ extension NpcSmallOps on AppController {
         for (final name in _npc.relics)
           if (Npc.values.where((x) => x.name == name).firstOrNull case final n?)
             NpcSmallRules.relicOf(n),
-        // 묶음 51: 바르칸 4번째 부탁의 상단 인장
+        // 바르칸 4번째 부탁의 상단 인장
         if (hasBarkanSeal) NpcSmallRules.barkanSeal,
       ];
 
@@ -378,7 +378,7 @@ extension NpcSmallOps on AppController {
   }
 
   /// 상태 탭 「마을 사람 부탁」: 받은 부탁 모두 (큰 · 특별한 · 작은)
-  /// 묶음 69 #286: 아직 받지 않은 새 부탁 (게시판 「마을 사람 부탁」에 「새 부탁」 리본)
+  /// 아직 받지 않은 새 부탁 (게시판 「마을 사람 부탁」에 「새 부탁」 리본)
   List<({Npc npc, AskKind kind})> get newAsks => [
         for (final n in Npc.values) ...[
           if (requestActive(n) == null && requestOffer(n) != null) (npc: n, kind: AskKind.big),

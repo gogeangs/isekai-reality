@@ -166,7 +166,7 @@ class OrnateTopBar extends StatelessWidget {
             // 눈 문장은 누를 기능이 없어 뺐다 (11-10 A4). 제목이 가운데 오게 빈칸
             const SizedBox(width: 40),
           const SizedBox(width: 6),
-          // 11-11 #71: 제목 뒤 어두운 띠를 없애고 글자 그림자·테두리로 읽히게
+          // 제목 뒤 어두운 띠를 없애고 글자 그림자·테두리로 읽히게
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
@@ -210,7 +210,7 @@ class ChipBadge extends StatelessWidget {
 }
 
 /// 화면 전체 배경 (남색 + 보랏빛)
-/// 묶음 67 #272: 건물 안 바탕 — 위쪽 기준으로 화면을 덮고(그림 위 40%에 그 건물다운 벽 · 물건),
+/// 건물 안 바탕 — 위쪽 기준으로 화면을 덮고(그림 위 40%에 그 건물다운 벽 · 물건)
 /// 위는 옅게 · 아래로 갈수록 밤빛에 가까운 그라데이션을 한 겹. 그림이 없으면 아무것도 그리지 않음
 class InteriorArt extends StatelessWidget {
   const InteriorArt({super.key, required this.name});
@@ -254,7 +254,7 @@ class NightBackground extends StatelessWidget {
 
   final Widget child;
 
-  /// 묶음 67 #272: 건물 안 바탕 그림 (bg_in_<이름>). 그림이 없으면 지금처럼 밤하늘
+  /// 건물 안 바탕 그림 (bg_in_<이름>). 그림이 없으면 지금처럼 밤하늘
   final String? interior;
 
   /// 휴대폰 상태 표시줄(시계·배터리) 뒤에 어두운 띠를 깐다.
@@ -374,7 +374,7 @@ class FadeToNight extends StatelessWidget {
 }
 
 
-/// 한글 단어 단위로 줄을 바꾸는 글자 (11-11 #47). Text 와 같이 쓰되
+/// 한글 단어 단위로 줄을 바꾸는 글자 . Text 와 같이 쓰되
 /// '시 / 작해요'처럼 단어 가운데서 끊기지 않는다.
 class KText extends StatelessWidget {
   const KText(

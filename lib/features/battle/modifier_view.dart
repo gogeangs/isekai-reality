@@ -4,7 +4,7 @@ import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 
-/// 수식어 등급 색 (11-10 #21): 없음 흰색, 일반 초록, 희귀 파랑, 전설 주황
+/// 수식어 등급 색: 없음 흰색, 일반 초록, 희귀 파랑, 전설 주황
 Color modGradeColor(ModGrade g) => switch (g) {
       ModGrade.none => AppColors.text,
       ModGrade.common => const Color(0xFF7BE08A),

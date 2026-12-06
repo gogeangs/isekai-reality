@@ -24,10 +24,10 @@ part 'board_screen/quests.dart';
 part 'board_screen/errands.dart';
 part 'board_screen/npc_asks.dart';
 
-/// 마을 의뢰 게시판 (11-10 #26): 오늘의 의뢰 · 주간 · 길드 · 긴급.
+/// 마을 의뢰 게시판: 오늘의 의뢰 · 주간 · 길드 · 긴급.
 /// 경험치는 오늘의·주간 의뢰만, 길드·긴급 의뢰는 금화·재료만 준다.
-/// 묶음 26 #180: 나무 게시판에 핀으로 꽂은 양피지 쪽지 모양.
-/// 묶음 33 #200·#201: 한 줄에 쪽지 2개(이름·진행만), 누르면 상세 창. 끝낸 쪽지는
+/// 나무 게시판에 핀으로 꽂은 양피지 쪽지 모양.
+/// 한 줄에 쪽지 2개(이름·진행만), 누르면 상세 창. 끝낸 쪽지는
 /// 「완료」 인장이 찍히고 떼어지듯 사라진다
 class BoardScreen extends StatefulWidget {
   const BoardScreen({super.key, required this.controller});
@@ -38,7 +38,7 @@ class BoardScreen extends StatefulWidget {
   State<BoardScreen> createState() => _BoardScreenState();
 }
 
-/// 묶음 39 #217: 나무 게시판 그림이 화면 전체(폭에 맞추고 위아래로 스크롤).
+/// 나무 게시판 그림이 화면 전체(폭에 맞추고 위아래로 스크롤).
 /// 뒤로 가기·하르트 얼굴·이름 띠·말풍선은 게시판 위쪽에 얹는다(뒤에 살짝 어두운 그라데이션)
 class _BoardScreenState extends State<BoardScreen> {
   AppController get controller => widget.controller;
@@ -46,7 +46,7 @@ class _BoardScreenState extends State<BoardScreen> {
   /// 위에 얹은 머리(뒤로 가기 + 하르트 + 탭)의 높이. 그려 본 뒤 재서 맞춘다
   double? _headerH;
 
-  /// 묶음 70 #300: 같은 날 다시 들어오면 마지막 탭
+  /// 같은 날 다시 들어오면 마지막 탭
   static String? _lastDay;
   static BoardTab? _lastTab;
 
@@ -78,7 +78,7 @@ class _BoardScreenState extends State<BoardScreen> {
                 if (controller.board.slots[i].accepted && controller.errandProgress(i) >= tp.target) i
           ].isNotEmpty,
         BoardTab.npc => controller.activeAsks.any(_askDone),
-        // 묶음 84 #404: 긴급 의뢰를 아직 안 받았거나 다 해서 보상을 받을 수 있을 때
+        // 긴급 의뢰를 아직 안 받았거나 다 해서 보상을 받을 수 있을 때
         BoardTab.today => _urgentOpen && (!controller.board.urgentAccepted || _urgentReady),
         _ => false,
       };
@@ -88,7 +88,7 @@ class _BoardScreenState extends State<BoardScreen> {
   bool get _urgentReady =>
       controller.board.urgentAccepted && controller.urgentProgress >= controller.urgent!.quest.target;
 
-  /// 묶음 78 #309: 탭의 받을 것 수 (빨간 숫자)
+  /// 탭의 받을 것 수 (빨간 숫자)
   int _claimCount(BoardTab t) => switch (t) {
         BoardTab.errand => [
             for (var i = 0; i < controller.board.slots.length; i++)
@@ -190,7 +190,7 @@ class _BoardScreenState extends State<BoardScreen> {
       body: ListenableBuilder(
         listenable: controller,
         builder: (context, _) {
-          // 묶음 16 #142: 막 열린 게시판(Lv.4)은 오늘의 의뢰만
+          // 막 열린 게시판(Lv.4)은 오늘의 의뢰만
           final full = controller.boardFull;
           final urgent = full ? controller.urgent : null;
           final headerH = _headerH ?? pad.top + 210;
@@ -240,7 +240,7 @@ class _BoardScreenState extends State<BoardScreen> {
                       onBack: () => Navigator.of(context).maybePop(),
                     ),
                     const SizedBox(height: 6),
-                    // 묶음 38 #213: 정령 띠 대신 마을 사람이 안내
+                    // 정령 띠 대신 마을 사람이 안내
                     NpcHeader(
                       controller: controller,
                       npc: Npc.hart,
@@ -250,7 +250,7 @@ class _BoardScreenState extends State<BoardScreen> {
                           : null,
                     ),
                     const SizedBox(height: 8),
-                    // 묶음 70 #300: 쪽지 모양 탭
+                    // 쪽지 모양 탭
                     Row(children: [
                       for (final (i, t) in tabs.indexed) ...[
                         if (i > 0) const SizedBox(width: 6),
@@ -278,7 +278,7 @@ class _BoardScreenState extends State<BoardScreen> {
   }
 }
 
-/// 묶음 70 #300: 게시판 탭
+/// 게시판 탭
 enum BoardTab {
   today('오늘'),
   weekly('주간'),
@@ -289,7 +289,7 @@ enum BoardTab {
   final String label;
 }
 
-/// 묶음 77 #350: 마을 사람 쪽지가 붙은 조합 의뢰 칸
+/// 마을 사람 쪽지가 붙은 조합 의뢰 칸
 List<int> _npcNotes(AppController c) => [
       for (var i = 0; i < c.board.slots.length; i++)
         if (BoardRules.template(c.board.slots[i].templateId, level: c.player.level.level)?.npc != null) i,

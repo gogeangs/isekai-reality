@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 채집·채집 도구 (묶음 21: [AppController] 에서 나눔. 상태 칸은 본체에 있다)
+/// 채집·채집 도구 ([AppController] 에서 나눔. 상태 칸은 본체에 있다)
 extension HarvestOps on AppController {
 
   HarvestState get harvest => _harvest;
@@ -13,8 +13,8 @@ extension HarvestOps on AppController {
 
   /// 지도에 보이는 채집 자리 (지금 위치 둘레 3km)
   List<HarvestSpot> get harvestSpots {
-    if (inTutorial) return const []; // 묶음 18 #150
-    // 묶음 28 #181: 막 열린 채집 자리 하나는 그날 내 가까이에 (안내 자리)
+    if (inTutorial) return const [];
+    // 막 열린 채집 자리 하나는 그날 내 가까이에 (안내 자리)
     final spots = _baseHarvestSpots();
     final guides = _guideHarvestSpots();
     final path = [..._skySpots(), ..._breadSpots(), ..._regionMatSpots()];
@@ -22,7 +22,7 @@ extension HarvestOps on AppController {
     return [...path, ...guides, ...spots];
   }
 
-  /// 보물 상자인지 (도구 없이 연다) — 하늘 상자 · 지역 재료 (묶음 102 #530: 길 찾기 상자 지움)
+  /// 보물 상자인지 (도구 없이 연다) — 하늘 상자 · 지역 재료 (길 찾기 상자 지움)
   bool isTreasure(HarvestSpot s) => _isSkyChest(s) || _isRegionMat(s);
 
   /// 방금 연 보물 상자의 금화
@@ -35,14 +35,14 @@ extension HarvestOps on AppController {
         if (fix == null || s.point.distanceTo(fix.point) > HarvestRules.reachM) {
           return null;
         }
-        // 묶음 49 #235: 무가 찾은 하늘 상자
+        // 무가 찾은 하늘 상자
         if (_isSkyChest(s)) return _openSky(s);
-        // 묶음 58: 등불 켠 지역 재료
+        // 등불 켠 지역 재료
         if (_isRegionMat(s)) return _openRegionMat(s);
         return null;
       });
 
-  /// 새로 열린 채집 자리를 그날 가까이(50~150m)에 하나씩 (#179처럼 그날 고정)
+  /// 새로 열린 채집 자리를 그날 가까이(50~150m)에 하나씩 (처럼 그날 고정)
   List<HarvestSpot> _guideHarvestSpots() {
     if (_legacyGates || _lastFix == null) return const [];
     final day = DailyRecord.dayKeyOf(_clock());
@@ -75,7 +75,7 @@ extension HarvestOps on AppController {
     if (key != _spotsKey) {
       _spotsKey = key;
       _spotsCache = HarvestRules.spotsAround(center,
-          // 묶음 30: 약초꾼·길 찾기로 더 멀리 보이면 그만큼 더 둘러본다
+          // 약초꾼·길 찾기로 더 멀리 보이면 그만큼 더 둘러본다
           radiusM: math.max(HarvestRules.radiusM, harvestMapRadius + 100),
           roads: roads,
           exclusions: exclusions,
@@ -84,7 +84,7 @@ extension HarvestOps on AppController {
           density: lure ? AlchemyRules.lureHarvest : 1,
           night: night,
           land: lands?.kindAt);
-      // 묶음 16 #143: 새로 시작한 사람은 Lv.5에 채집이 열리고, 처음엔 꽃·버섯 자리만
+      // 새로 시작한 사람은 Lv.5에 채집이 열리고, 처음엔 꽃·버섯 자리만
       if (!_legacyGates) {
         final lv = player.level.level;
         _spotsCache = lv < 5
@@ -94,11 +94,11 @@ extension HarvestOps on AppController {
                   HarvestSpot(
                       id: 'tutorial-harvest',
                       kind: HarvestKind.flower,
-                      // 묶음 26 #179: 처음 정한 자리에 고정
-                      // 묶음 33 #199: 내 위치(화살표)와 겹치지 않게 25~40m 빈자리
+                      // 처음 정한 자리에 고정
+                      // 내 위치(화살표)와 겹치지 않게 25~40m 빈자리
                       point: _pinned('tutorial-harvest', _clearSpotNear) ??
                           _clearSpotNear(_lastFix!.point)),
-                // 묶음 28 #181: 도구별로 레벨마다 나눠 연다 (업데이트 때 Lv.7 이상이던 사람은 모두)
+                // 도구별로 레벨마다 나눠 연다 (업데이트 때 Lv.7 이상이던 사람은 모두)
                 for (final x in _spotsCache)
                   if (_harvestAll || lv >= HarvestRules.openLevel(x.kind)) x,
               ];
@@ -119,7 +119,7 @@ extension HarvestOps on AppController {
       _harvest.spots[s.id]?.untilNext(_clock(), recharge: _spotRecharge);
 
   /// 도구 내구도 (처음 채집 전에는 새 도구로 친다)
-  /// 묶음 23: 도구를 가지고 있을 때만 센다 (없으면 0, 「도구 필요」 규칙)
+  /// 도구를 가지고 있을 때만 센다 (없으면 0, 「도구 필요」 규칙)
   int toolDurability(HarvestTool t) =>
       _harvest.granted ? _harvest.durability(t) : 0;
 
@@ -133,10 +133,10 @@ extension HarvestOps on AppController {
   int harvestEase(HarvestKind k) =>
       _harvest.tierOf(HarvestRules.info(k).tool).index;
 
-  /// 묶음 46 #233: 같은 종류에서 완벽이 이어진 수 (불꽃 아이콘, 숫자는 안 보임)
+  /// 같은 종류에서 완벽이 이어진 수 (불꽃 아이콘, 숫자는 안 보임)
   int harvestKindStreak(HarvestKind k) => _harvest.kindStreak[k.name] ?? 0;
 
-  /// 묶음 46 #234: 이 미니게임을 처음 하는지 (처음만 큰 설명)
+  /// 이 미니게임을 처음 하는지 (처음만 큰 설명)
   bool harvestGameFirst(HarvestKind k) => !_harvest.gamesSeen.contains(k.name);
 
   Future<void> markHarvestGameSeen(HarvestKind k) async {
@@ -145,8 +145,8 @@ extension HarvestOps on AppController {
         _harvest.copyWith(gamesSeen: [..._harvest.gamesSeen, k.name]));
   }
 
-  /// 묶음 97 #489: 광석 바위에서 나오는 광석의 막 (4막~ 미스릴 · 3막 흑철 · 2막 은 · 1막 철)
-  /// 묶음 98 #495: 「막」은 그 막 이야기가 열린 뒤 (2막 = 정령과 헤어진 뒤). 물약 값 · 강화 주괴도 이 막
+  /// 광석 바위에서 나오는 광석의 막 (4막~ 미스릴 · 3막 흑철 · 2막 은 · 1막 철)
+  /// 「막」은 그 막 이야기가 열린 뒤 (2막 = 정령과 헤어진 뒤). 물약 값 · 강화 주괴도 이 막
   int get oreAct => act4Open || act5Open
       ? 4
       : act3Open
@@ -159,7 +159,7 @@ extension HarvestOps on AppController {
   int get oreHardness => HarvestRules.oreHardness(oreAct, _harvest.tierOf(HarvestTool.pickaxe));
 
 
-  /// 도구를 다음 등급으로 (묶음 70: 모두 대장간)
+  /// 도구를 다음 등급으로 (모두 대장간)
   CraftCheck canUpgradeTool(HarvestTool t) {
     final cost = HarvestRules.upgradeCostFor(t, _harvest.tierOf(t));
     if (cost == null) return CraftCheck.maxed;
@@ -191,7 +191,7 @@ extension HarvestOps on AppController {
     return true;
   });
 
-  /// 도구에 속성을 입힌다: 빛나는 속성 코어 1개 + 금화 100 (11-11 #83, #63과 같다).
+  /// 도구에 속성을 입힌다: 빛나는 속성 코어 1개 + 금화 100 (과 같다).
   /// 그 속성의 귀한 재료가 더 잘 나온다 (숨김).
   Future<bool> imbueTool(HarvestTool t, Element e) =>
       _serial(() async {
@@ -225,12 +225,12 @@ extension HarvestOps on AppController {
   }
 
   /// 채집한다. [grade] 가 quick 이면 빠른 채집, 아니면 미니게임 결과.
-  /// [rare]: 묶음 46 미니게임이 정한 귀한 재료 (true 꼭 · false 없음 · null 보통처럼)
+  /// [rare]: 미니게임이 정한 귀한 재료 (true 꼭 · false 없음 · null 보통처럼)
   Future<Map<MaterialId, int>?> harvestAt(HarvestSpot s, HarvestGrade grade,
           {bool? rare}) =>
       _serial(() async {
     final minigame = grade != HarvestGrade.quick;
-    // 묶음 31: 채집 감각 → 잠시 동안 「좋음」이 가끔 「완벽」으로 (숨김)
+    // 채집 감각 → 잠시 동안 「좋음」이 가끔 「완벽」으로 (숨김)
     if (grade == HarvestGrade.good &&
         skillTimedOn(JobSkill.harvestSense) &&
         _random.nextDouble() <
@@ -253,7 +253,7 @@ extension HarvestOps on AppController {
     final charge = h.spots[s.id] ??
         SpotCharge(charges: HarvestRules.maxCharges, at: now);
     final tool = s.info.tool;
-    // 한 종류에서 완벽을 많이 쌓았으면 빠른 채집도 「좋음」 (11-11 #83, 숨김)
+    // 한 종류에서 완벽을 많이 쌓았으면 빠른 채집도 「좋음」 (숨김)
     final effective =
         !minigame && h.mastered(s.kind) ? HarvestGrade.good : grade;
     final streak = !minigame
@@ -271,11 +271,11 @@ extension HarvestOps on AppController {
         land: lands?.kindAt(s.point),
         night: HarvestRules.isNight(now),
         oreAct: oreAct);
-    // 묶음 27 #176: 그 종류(약초·광석·나무) 채집 숙련도 → 가끔 하나 더, 도구가 가끔 안 닳음 (숨김)
+    // 그 종류(약초·광석·나무) 채집 숙련도 → 가끔 하나 더, 도구가 가끔 안 닳음 (숨김)
     final hk = MasteryRules.harvestKind(s.kind);
     final hf = hk == null ? 0.0 : _detailFrac(MasteryRules.harvestKey(hk));
     final mats = {...rolled};
-    // 묶음 99 #513: 장비 「채집」 — 그 확률로 하나 더
+    // 장비 「채집」 — 그 확률로 하나 더
     if (mats.isNotEmpty && _random.nextDouble() < gear.exOf(ExtraRules.harvest)) {
       final k = mats.keys.first;
       mats[k] = mats[k]! + 1;
@@ -287,26 +287,26 @@ extension HarvestOps on AppController {
     final keepTool =
         minigame && _masteryRoll(MasteryRules.harvestToolSave * hf);
     final relic = s.kind == HarvestKind.relic;
-    // 묶음 30·31: 풍요의 손길 → 이번 채집 두 배 / 발굴 → 귀한 유물 재료 꼭 /
+    // 31: 풍요의 손길 → 이번 채집 두 배 / 발굴 → 귀한 유물 재료 꼭 /
     // 보석 세공사 → 보석을 가끔 하나 더 / 뿌리째 캐기 → 남은 횟수를 쓰지 않음 (숨김)
     if (mats.isNotEmpty) {
-      // 묶음 102 #530: 발굴(고고학자) 지움 — 유물 자리는 풍요의 손길을 받지 않음 (그대로)
+      // 발굴(고고학자) 지움 — 유물 자리는 풍요의 손길을 받지 않음 (그대로)
       if (!relic && await _consumeSkill(JobSkill.bountyTouch)) {
         for (final k in [...mats.keys]) {
           mats[k] = mats[k]! * 2;
         }
       }
     }
-    // 묶음 48 #230: 약초밭이 열린 뒤 약초·꽃·버섯 채집에서 가끔 그 자리의 씨앗
-    // 묶음 54: 버섯 수프 → 그날 채집할 때 가끔 하나 더 (숨김)
+    // 약초밭이 열린 뒤 약초·꽃·버섯 채집에서 가끔 그 자리의 씨앗
+    // 버섯 수프 → 그날 채집할 때 가끔 하나 더 (숨김)
     if (mats.isNotEmpty &&
         mealOn(Meal.mushroomSoup) &&
         _random.nextDouble() < BuildingRules.soupExtra) {
       final k = mats.keys.first;
       mats[k] = mats[k]! + 1;
     }
-    // 묶음 57 #244: 고르(베히모스)와 함께면 채집할 때 가끔 하나 더 (마레는 묶음 58부터 물가를 걸을 때 — _mareWalk)
-    // 묶음 57 #249: 숲의 각인(생산 주 + 보조 채집가) → 가끔 하나 더 (숨김)
+    // 고르(베히모스)와 함께면 채집할 때 가끔 하나 더 (마레는 부터 물가를 걸을 때 — _mareWalk)
+    // 숲의 각인(생산 주 + 보조 채집가) → 가끔 하나 더 (숨김)
     if (mats.isNotEmpty) {
       final more = (_heroWith(PetSpecies.behemoth) ? PetRules.behemothExtra : 0) +
           0.12 * imprintOf(JobId.herbalist, combat: false);
@@ -315,8 +315,8 @@ extension HarvestOps on AppController {
         mats[k] = mats[k]! + 1;
       }
     }
-    // 묶음 86 #425: 공용 스킬 「채집 요령」 → 가끔 하나 더
-    // 묶음 97 #488: 채집 → 대지의 숨결 조각 가끔
+    // 공용 스킬 「채집 요령」 → 가끔 하나 더
+    // 채집 → 대지의 숨결 조각 가끔
     if (mats.isNotEmpty) _addDrop(mats, MaterialId.shardEarthBreath, BookDropRules.harvestEarth);
     final gk = commonLevel(JobSkill.bookGatherKnack);
     if (mats.isNotEmpty && gk > 0 && _random.nextDouble() < JobRules.gatherKnackChance(gk)) {
@@ -325,7 +325,7 @@ extension HarvestOps on AppController {
     }
         var seed = mats.isNotEmpty ? _rollGatherSeed(s.kind) : null;
     if (seed != null) mats[seed] = (mats[seed] ?? 0) + 1;
-    // 묶음 102 #530: 감정을 지우며 채집에 옮겨 두었던 감정 보상(종족 재료 · 빛나는 씨앗 · 쪽지)도 뺌
+    // 감정을 지우며 채집에 옮겨 두었던 감정 보상(종족 재료 · 빛나는 씨앗 · 쪽지)도 뺌
     final keepCharge = await _consumeSkill(JobSkill.rootPull);
     h = h.copyWith(
       spots: keepCharge
@@ -340,7 +340,7 @@ extension HarvestOps on AppController {
           ? {...h.perfects, s.kind.name: (h.perfects[s.kind.name] ?? 0) + 1}
           : h.perfects,
       relics: relic ? h.relics + 1 : h.relics,
-      // 묶음 46 #233: 같은 종류 완벽 연속 (불꽃)
+      // 같은 종류 완벽 연속 (불꽃)
       kindStreak: minigame
           ? {
               ...h.kindStreak,
@@ -350,11 +350,11 @@ extension HarvestOps on AppController {
             }
           : h.kindStreak,
     ).pruned(now);
-    // 묶음 13 C8: 유물 이야기는 보류. 이야기 칸만 비우고 유물·재료는 그대로
+    // C8: 유물 이야기는 보류. 이야기 칸만 비우고 유물·재료는 그대로
     _lastRelicLore = relic && HarvestRules.relicLore.isNotEmpty
         ? HarvestRules.relicLore[(h.relics - 1) % HarvestRules.relicLore.length]
         : null;
-    // 묶음 28 #181: 고대 유물을 처음 세 번 캘 때 예언 조각 하나씩 (차례대로)
+    // 고대 유물을 처음 세 번 캘 때 예언 조각 하나씩 (차례대로)
     _lastProphecy = null;
     if (relic && _prophecy < HarvestRules.prophecy.length) {
       _lastProphecy = _prophecy;
@@ -363,9 +363,9 @@ extension HarvestOps on AppController {
     }
     await _saveHarvest(h);
     await _grant(0, 0, mats);
-    // 묶음 42 #226: 마르타·엘리엘 부탁 (물가 · 고대 유물)
+    // 마르타·엘리엘 부탁 (물가 · 고대 유물)
     if (s.kind == HarvestKind.water) await _npcTally(NpcTally.water);
-    // 묶음 45 #231: 작은 부탁 · 게시판 쪽지 (채집 모두 · 종류별)
+    // 작은 부탁 · 게시판 쪽지 (채집 모두 · 종류별)
     await _npcTally(NpcTally.gather);
     await _npcTally(NpcTally.gatherOf(s.kind.name));
     await _count('harvest');
@@ -381,7 +381,7 @@ extension HarvestOps on AppController {
       await _save(today.copyWith(
           counters: DailyRecord.addCounts(today.counters, {'relicDug': 1})));
     }
-    // 묶음 32 #189: 물가 → 물, 광석 → 금속, 나무·약초 → 대지 (숨은 속성 점수)
+    // 물가 → 물, 광석 → 금속, 나무·약초 → 대지 (숨은 속성 점수)
     switch (s.kind) {
       case HarvestKind.water:
         await _gainElement(Element.water, ElementRules.waterScore);
@@ -410,7 +410,7 @@ extension HarvestOps on AppController {
         for (var i = 0; i < _prophecy; i++) HarvestRules.prophecy[i].$1,
       ];
 
-  /// 도구 수리: 금화 30 + 재료 1 (묶음 70 #302: 모두 대장간)
+  /// 도구 수리: 금화 30 + 재료 1 (모두 대장간)
   Future<bool> repairTool(HarvestTool t) =>
       _serial(() async {
     if (!_harvest.granted || _harvest.durability(t) >= toolMaxOf(t)) {

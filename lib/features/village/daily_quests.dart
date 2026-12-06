@@ -6,7 +6,7 @@ import '../../theme/ornaments.dart';
 import 'board_parchment.dart';
 
 /// 오늘의 의뢰 (11-10: 상태 화면에서 의뢰 게시판으로 옮김).
-/// 묶음 26 #180: 「일일 퀘스트」 → 「오늘의 의뢰」, 양피지 쪽지 모양
+/// 「일일 퀘스트」 → 「오늘의 의뢰」, 양피지 쪽지 모양
 
 class DailyQuestPanel extends StatelessWidget {
   const DailyQuestPanel({
@@ -43,7 +43,7 @@ class DailyQuestPanel extends StatelessWidget {
   }
 }
 
-/// 진행 중인 의뢰를 위로, 끝낸 의뢰를 아래로 (11-11 #45)
+/// 진행 중인 의뢰를 위로, 끝낸 의뢰를 아래로
 List<QuestProgress> sortedQuests(List<QuestProgress> qs) => [
       for (final q in qs)
         if (!q.completed) q,
@@ -51,7 +51,7 @@ List<QuestProgress> sortedQuests(List<QuestProgress> qs) => [
         if (q.completed) q,
     ];
 
-/// 한 종류를 모두 끝내면 작은 쪽지 한 장으로 접히는 의뢰 묶음 (11-11 #45). 누르면 펼친다.
+/// 한 종류를 모두 끝내면 작은 쪽지 한 장으로 접히는 의뢰 묶음 . 누르면 펼친다.
 class FoldingQuestPanel extends StatefulWidget {
   const FoldingQuestPanel({
     super.key,
@@ -142,7 +142,7 @@ class QuestRowView extends StatelessWidget {
     final current =
         quest.unit == '보' ? comma(quest.current) : '${quest.current}';
     final target = quest.unit == '보' ? comma(quest.target) : '${quest.target}';
-    // 끝낸 의뢰는 흐리게 + 「완료」 인장 (11-11 #45, 묶음 26 #180)
+    // 끝낸 의뢰는 흐리게 + 「완료」 인장
     return ParchmentNote(
       seed: seed + quest.title.length,
       faded: quest.completed,
@@ -177,7 +177,7 @@ class QuestRowView extends StatelessWidget {
   }
 }
 
-/// 3개 모두 완료 보너스 + 연속 달성 일수: 맨 아래 큰 쪽지(금색 리본) (11-10 C2, 묶음 26 #180)
+/// 3개 모두 완료 보너스 + 연속 달성 일수: 맨 아래 큰 쪽지(금색 리본) (11-10 C2)
 class AllDoneRow extends StatelessWidget {
   const AllDoneRow(
       {super.key, required this.done, required this.streak, this.count = 3});

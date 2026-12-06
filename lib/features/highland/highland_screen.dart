@@ -25,7 +25,7 @@ import 'sky_walk_view.dart';
 
 enum _Stage { entry, walk, soldier, guardian, result }
 
-/// 하이랜드 (묶음 50 #146 · 묶음 83 #389): 하늘에 뜬 섬 하나.
+/// 하이랜드: 하늘에 뜬 섬 하나.
 /// 오르기(하늘 깃털 1) → 쿼터뷰 구름 걷기 3층(석상 병사 · 유물 조각 · 계단) →
 /// 꼭대기 제단에서 수호자 턴제 → 결과. 오르는 중에 나가면 그대로 이어서 (앱을 다시 켜도).
 class HighlandScreen extends StatefulWidget {
@@ -59,7 +59,7 @@ class _HighlandScreenState extends State<HighlandScreen> {
   int _walkNo = 0;
   Timer? _watch;
 
-  /// 묶음 91 #458: 이어하기 창을 띄운 중
+  /// 이어하기 창을 띄운 중
   bool _asking = false;
 
   /// 들어올 때 섬 (그사이 섬이 사라져도 그림·이름은 그대로)
@@ -149,7 +149,7 @@ class _HighlandScreenState extends State<HighlandScreen> {
       _walkNews = '석상 병사가 길을 비켜 줬어요 · 하늘 돌 조각 $n';
       _walkNo++;
     });
-    // 묶음 95 #479: 가방이 가득해 남은 것 — 팔기 / 버리기
+    // 가방이 가득해 남은 것 — 팔기 / 버리기
     await showBattleRestDialog(context, _c);
     if (!mounted) return;
     if (_c.skyStuck) await _endClimb(SkyEnd.noWind);
@@ -159,7 +159,7 @@ class _HighlandScreenState extends State<HighlandScreen> {
 
   Future<void> _endClimb(SkyEnd why) async {
     if (_stage == _Stage.result || _asking) return;
-    // 묶음 91 #458: 바람이 다한 순간(결과 창 전) 이어하기 창
+    // 바람이 다한 순간(결과 창 전) 이어하기 창
     if (why == SkyEnd.noWind && _c.canContinueSky) {
       _asking = true;
       final go = await showSkyContinueDialog(context, _c);
@@ -313,7 +313,7 @@ class _HighlandScreenState extends State<HighlandScreen> {
         tickInterval: widget.tickInterval,
         playerName: _c.profile.name,
         look: _c.profile.look,
-        heroJob: _c.heroJobArt, // 묶음 76 #307
+        heroJob: _c.heroJobArt,
         vibrate: _c.vibrate,
         sound: _c.sound,
         hour: _c.now.hour,
@@ -547,7 +547,7 @@ class _HighlandScreenState extends State<HighlandScreen> {
   }
 }
 
-/// 섬 띄우기 (지도에서 누를 때): 걸어서 닿았으면 들어가고, 아니면 「걸어서 가기 · 원정 보내기」 창 (묶음 81 #375)
+/// 섬 띄우기 (지도에서 누를 때): 걸어서 닿았으면 들어가고, 아니면 「걸어서 가기 · 원정 보내기」 창
 Future<void> openSkyIsland(BuildContext context, AppController c) async {
   final s = c.skyIsland;
   if (s == null) return;
@@ -573,7 +573,7 @@ Future<void> openSkyIsland(BuildContext context, AppController c) async {
   );
 }
 
-/// 비문 한 조각 (묶음 50): 돌판이 떠오르고 → 글귀 → 「기록에 남겨 두기」
+/// 비문 한 조각: 돌판이 떠오르고 → 글귀 → 「기록에 남겨 두기」
 Future<void> showSkyInscription(BuildContext context, int index) =>
     showDialog<void>(
       context: context,
@@ -668,7 +668,7 @@ class _InscriptionViewState extends State<_InscriptionView>
   }
 }
 
-/// 처음 하늘에 섬이 뜰 때 짧은 장면 (묶음 50 #146). 주인공 한마디 → 첫 펫 두 마디.
+/// 처음 하늘에 섬이 뜰 때 짧은 장면 . 주인공 한마디 → 첫 펫 두 마디.
 /// 끝나면 첫 펫이 주운 하늘 깃털 하나.
 class HighlandSceneScreen extends StatefulWidget {
   const HighlandSceneScreen({super.key, required this.controller});
@@ -693,14 +693,14 @@ class _HighlandSceneScreenState extends State<HighlandSceneScreen> {
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.story);
     c.holdNoticesWhile(true);
   }
 
   @override
   void dispose() {
     c.holdNoticesWhile(false);
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 
@@ -727,7 +727,7 @@ class _HighlandSceneScreenState extends State<HighlandSceneScreen> {
           key: ValueKey('skyScene$_line'),
           image: HighlandRules.scene,
           speaker: l.speaker,
-          // 묶음 81 #376: 주인공은 오른쪽 얼굴, 펫은 왼쪽 얼굴 (꼬리 없음)
+          // 주인공은 오른쪽 얼굴, 펫은 왼쪽 얼굴 (꼬리 없음)
           who: l.hero ? SceneWho.hero(c.profile.look) : SceneWho.petOr(c.firstPet ?? c.voicePet),
           line: l.line,
           lineKey: 'skyScene-$_line',
@@ -738,7 +738,7 @@ class _HighlandSceneScreenState extends State<HighlandSceneScreen> {
   }
 }
 
-/// 묶음 91 #458: 바람이 다했을 때 이어하기 — 깃털(있을 때만) · 광고(섬이 한 번 뜰 때 3번) · 내려가기.
+/// 바람이 다했을 때 이어하기 — 깃털(있을 때만) · 광고(섬이 한 번 뜰 때 3번) · 내려가기.
 /// 이어하면 true (같은 판 · 같은 층 · 걷은 칸 그대로, 바람 = 그 층 바람)
 Future<bool> showSkyContinueDialog(BuildContext context, AppController c) async {
   final pick = await showDialog<String>(

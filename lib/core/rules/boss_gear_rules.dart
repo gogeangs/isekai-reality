@@ -13,10 +13,10 @@ import 'materials.dart';
 import 'monsters.dart';
 import 'party_rules.dart';
 
-/// 보스 장비 세트 (11-11 #82). 보스마다 6부위 한 벌.
-/// 묶음 34: ash = 「잿빛 왕의 유품」 (만들 수 없고 분신·본체에게서만 얻는다)
-/// 묶음 50: sky = 「하이랜드 수호 기사」 (하늘 돌 조각 + 섬 결정으로 만든다)
-/// 묶음 56: party = 파티 보스 세트 「동행」 (파티 보스 재료로 만든다)
+/// 보스 장비 세트 . 보스마다 6부위 한 벌.
+/// ash = 「잿빛 왕의 유품」 (만들 수 없고 분신·본체에게서만 얻는다)
+/// sky = 「하이랜드 수호 기사」 (하늘 돌 조각 + 섬 결정으로 만든다)
+/// party = 파티 보스 세트 「동행」 (파티 보스 재료로 만든다)
 enum BossSet { warden, flame, frost, grove, night, storm, ash, sky, party }
 
 /// 6개 세트 효과 (보스 고유 능력, 확률·배율은 숨김)
@@ -39,13 +39,13 @@ enum BossSetAbility {
   /// 천둥 그리폰: 가끔 한 번 더 공격
   chain,
 
-  /// 잿빛 왕의 유품 (묶음 34): 잿빛 몬스터에게 더 세고 덜 다친다
+  /// 잿빛 왕의 유품: 잿빛 몬스터에게 더 세고 덜 다친다
   ashBane,
 
-  /// 하이랜드 수호 기사 (묶음 50): 섬이 조금 더 오래 떠 있다
+  /// 하이랜드 수호 기사: 섬이 조금 더 오래 떠 있다
   skyKnight,
 
-  /// 「동행」 (묶음 56): 파티 보스에게 더 세고, 함께 있을 때 더 자란다
+  /// 「동행」: 파티 보스에게 더 세고, 함께 있을 때 더 자란다
   companion,
 }
 
@@ -94,7 +94,7 @@ class BossSetInfo {
   final List<(EquipBase, String, String)> parts;
 }
 
-/// 보스 장비 규칙 (11-11 #82, 숫자는 제안값)
+/// 보스 장비 규칙 (숫자는 제안값)
 class BossGearRules {
   BossGearRules._();
 
@@ -227,7 +227,7 @@ class BossGearRules {
     ),
   ];
 
-  /// 「잿빛 왕의 유품」 (묶음 34): 대장간에서 만들 수 없다. 분신 다섯과 본체가 한 부위씩.
+  /// 「잿빛 왕의 유품」: 대장간에서 만들 수 없다. 분신 다섯과 본체가 한 부위씩.
   /// 부위 순서는 다른 세트와 같다 (무기·머리·몸·장갑·신발·장신구)
   static const BossSetInfo relicSet = BossSetInfo(
     id: BossSet.ash,
@@ -251,7 +251,7 @@ class BossGearRules {
     ],
   );
 
-  /// 「하이랜드 수호 기사」 (묶음 50 #146): 대장간 보스 장비 탭. 부위마다 하늘 돌 조각 + 그 부위 결정
+  /// 「하이랜드 수호 기사」: 대장간 보스 장비 탭. 부위마다 하늘 돌 조각 + 그 부위 결정
   static const BossSetInfo skySet = BossSetInfo(
     id: BossSet.sky,
     name: '하이랜드 수호 기사',
@@ -274,7 +274,7 @@ class BossGearRules {
     ],
   );
 
-  /// 「동행」 (묶음 56 #236): 대장간 보스 장비 탭. 부위마다 파티 보스 재료 + 금화
+  /// 「동행」: 대장간 보스 장비 탭. 부위마다 파티 보스 재료 + 금화
   static const BossSetInfo partySet = BossSetInfo(
     id: BossSet.party,
     name: '동행 세트',
@@ -353,7 +353,7 @@ class BossGearRules {
 
   static ({double attack, double reduce, double maxHp}) baseStat(EquipSlot s) =>
       switch (s) {
-        EquipSlot.weapon => (attack: 0.12, reduce: 0.0, maxHp: 0.0), // 묶음 19: 도끼(+10%)보다 조금 위
+        EquipSlot.weapon => (attack: 0.12, reduce: 0.0, maxHp: 0.0), // 도끼(+10%)보다 조금 위
         EquipSlot.head => (attack: 0.0, reduce: 0.035, maxHp: 0.0),
         EquipSlot.body => (attack: 0.0, reduce: 0.08, maxHp: 0.0),
         EquipSlot.hands => (attack: 0.0, reduce: 0.025, maxHp: 0.0),
@@ -377,7 +377,7 @@ class BossGearRules {
         ),
   ];
 
-  /// 묶음 57: 「동행」 세트 그림이 와서 임시 그림은 없음
+  /// 「동행」 세트 그림이 와서 임시 그림은 없음
   static const Map<EquipBase, String> _tempArt = {};
 
   // ───────────── 만들기 (대장간 NPC, 숫자는 제안값)
@@ -403,7 +403,7 @@ class BossGearRules {
     return (shards: math.max(1, c.shards ~/ 3), gold: c.gold ~/ 2);
   }
 
-  /// 묶음 85 #405: 부위마다 실패 손실 — 하이랜드 세트는 그 부위 하늘 돌 값의 1/3
+  /// 부위마다 실패 손실 — 하이랜드 세트는 그 부위 하늘 돌 값의 1/3
   /// (무기 4 · 몸 3 · 머리 2 · 장신구 2 · 손 1 · 발 1), 그 밖은 [failLoss]
   static ({int shards, int gold}) failLossOf(EquipBase base) {
     final slot = EquipmentRules.info(base).slot;
@@ -468,28 +468,28 @@ class SetBonus {
     this.lanternBurst = 0,
   });
 
-  /// 묶음 59 「등불 수호단」: 2개 길드 걸음 목표에 내 걸음 더 · 4개 레이드 피해 더 · 6개 가끔 등불 빛 (숨김)
+  /// 「등불 수호단」: 2개 길드 걸음 목표에 내 걸음 더 · 4개 레이드 피해 더 · 6개 가끔 등불 빛 (숨김)
   final double lanternSteps;
   final double guildRaid;
   final double lanternBurst;
 
-  /// 묶음 56: 「동행」 — 파티 보스에게 주는 피해 · 함께 있을 때 사냥 경험치 (숨김)
+  /// 「동행」 — 파티 보스에게 주는 피해 · 함께 있을 때 사냥 경험치 (숨김)
   final double partyBoss;
   final double togetherExp;
 
-  /// 묶음 53: 볼크의 금 간 투구 — 막을 때 적이 멈출 확률 (숨김)
+  /// 볼크의 금 간 투구 — 막을 때 적이 멈출 확률 (숨김)
   final double guardFlash;
 
-  /// 묶음 53: 바람의 은빛 목걸이 — 펫 게이지가 이만큼 빨리 참 (틱)
+  /// 바람의 은빛 목걸이 — 펫 게이지가 이만큼 빨리 참 (틱)
   final int petFaster;
 
-  /// 하이랜드 수호 기사 (묶음 50): 4개 — 하늘 속성 공격에 받는 피해 감소 (숨김)
+  /// 하이랜드 수호 기사: 4개 — 하늘 속성 공격에 받는 피해 감소 (숨김)
   final double skyTaken;
 
   /// 2개: 걸을 때 하늘 깃털이 조금 더 잘 모임
   final bool skyFeather;
 
-  /// 잿빛 왕의 유품 (묶음 34): 잿빛 몬스터에게 주는 피해 증가 · 받는 피해 감소 (숨김)
+  /// 잿빛 왕의 유품: 잿빛 몬스터에게 주는 피해 증가 · 받는 피해 감소 (숨김)
   final double ashDealt;
   final double ashTaken;
 
@@ -517,9 +517,9 @@ class SetBonus {
     var ashTaken = 0.0;
     var skyTaken = 0.0;
     var skyFeather = false;
-    // 묶음 53 #243: 「발드린 문지기」 일반 세트 · 지역 1 이름 있는 장비 (숨김)
+    // 「발드린 문지기」 일반 세트 · 지역 1 이름 있는 장비 (숨김)
     var baldrin = 0;
-    // 묶음 57: 지역 2~5 일반 세트 (지역마다 따로 셈)
+    // 지역 2~5 일반 세트 (지역마다 따로 셈)
     final regionSets = <Region, int>{};
     var lantern = 0;
     var guardFlash = 0.0;

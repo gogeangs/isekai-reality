@@ -20,8 +20,8 @@ part 'ally_screens/recruit.dart';
 
 const List<String> _statNames = ['힘', '체력', '민첩', '지능'];
 
-/// 주점 「동료」 탭 (묶음 52 #243): 데려가는 동료 둘 · 이야기 동료 · 이름 없는 동료 · 모집
-/// 묶음 90 #449: 주점 「동료」 탭 — 맨 위 「나 + 데려갈 둘」 · 칩 · 2열 카드 · 모집권 띠
+/// 주점 「동료」 탭: 데려가는 동료 둘 · 이야기 동료 · 이름 없는 동료 · 모집
+/// 주점 「동료」 탭 — 맨 위 「나 + 데려갈 둘」 · 칩 · 2열 카드 · 모집권 띠
 class AllyTab extends StatefulWidget {
   const AllyTab({super.key, required this.controller});
 
@@ -40,7 +40,7 @@ class _AllyTabState extends State<AllyTab> {
   int? _pick;
   _AllyFilter _filter = _AllyFilter.all;
 
-  /// 묶음 91 #453: 이번에 탭을 열었을 때 새로 온 동료 (「NEW」 리본, 열면 모두 본 것으로)
+  /// 이번에 탭을 열었을 때 새로 온 동료 (「NEW」 리본, 열면 모두 본 것으로)
   final Set<String> _fresh = {};
   bool _seeing = false;
 
@@ -333,7 +333,7 @@ class _AllyTabState extends State<AllyTab> {
                 ]),
               ]),
             ),
-            // 묶음 93 #465: 모집권 0 + 광고 남음 → 큰 버튼이 광고 · 모집권이 있으면 아래 작은 광고 버튼
+            // 모집권 0 + 광고 남음 → 큰 버튼이 광고 · 모집권이 있으면 아래 작은 광고 버튼
             SizedBox(
               width: 142,
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -383,7 +383,7 @@ class _AllyTabState extends State<AllyTab> {
   }
 }
 
-/// 동료 카드 (얼굴 · 이름 · Lv · 역할 · 특성). 묶음 93 #462: 카드를 누르면 상세, 오른쪽 아래 버튼으로 데려가기 · 빼기
+/// 동료 카드 (얼굴 · 이름 · Lv · 역할 · 특성). 카드를 누르면 상세, 오른쪽 아래 버튼으로 데려가기 · 빼기
 class _AllyCard extends StatelessWidget {
   const _AllyCard(
       {required this.c,
@@ -397,7 +397,7 @@ class _AllyCard extends StatelessWidget {
   final AllyData ally;
   final bool inParty;
 
-  /// 묶음 91 #453: 새로 온 동료 「NEW」 리본
+  /// 새로 온 동료 「NEW」 리본
   final bool fresh;
 
   /// 데려가기 · 빼기 (지금 규칙 그대로)

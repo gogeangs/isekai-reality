@@ -1,4 +1,4 @@
-/// 받은 마을 사람 부탁 하나 (묶음 42 #226)
+/// 받은 마을 사람 부탁 하나
 class ActiveRequest {
   const ActiveRequest({
     required this.index,
@@ -61,7 +61,7 @@ class ActiveRequest {
   }
 }
 
-/// 마을 사람 친해지기 · 부탁 (묶음 42 #226). 따로 저장한다 ('npc').
+/// 마을 사람 친해지기 · 부탁 . 따로 저장한다 ('npc').
 /// 점수·단계는 화면에 보이지 않는다.
 class NpcState {
   const NpcState({
@@ -115,7 +115,7 @@ class NpcState {
   /// 계속 듣는 특별 보상 ('minaPouch' · 'lumiNest')
   final List<String> perks;
 
-  // ───────────── 묶음 45 #231·#232
+  // ─────────────
 
   /// 받을 수 있는 작은 부탁 (사람 → 작은 부탁 번호)
   final Map<String, int> smallOffer;

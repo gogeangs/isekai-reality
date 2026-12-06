@@ -34,7 +34,7 @@ class _AskMark extends StatelessWidget {
   }
 }
 
-/// 은은한 금빛 점 (묶음 43: 오늘 할 일이 남았을 때, 빨간 점보다 약하게)
+/// 은은한 금빛 점 (오늘 할 일이 남았을 때, 빨간 점보다 약하게)
 class SoftDot extends StatelessWidget {
   const SoftDot({super.key, this.size = 9});
 
@@ -173,7 +173,7 @@ class GoldButtonLiteBox extends StatelessWidget {
       );
 }
 
-/// 묶음 54: 건물 단계 표시 (작은 금빛 별을 단계 수만큼)
+/// 건물 단계 표시 (작은 금빛 별을 단계 수만큼)
 class StarMark extends StatelessWidget {
   const StarMark({super.key, required this.star, this.size = 10});
 

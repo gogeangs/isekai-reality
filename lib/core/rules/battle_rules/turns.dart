@@ -26,7 +26,7 @@ extension BattleTurns on Battle {
         petrified = false;
         freezeImmune = 3;
       case null when p.jobMpRatio > 0:
-        // 묶음 82 #392: 직업 MP 마나 물약
+        // 직업 MP 마나 물약
         final now = jobMpNow?.call();
         if (now == null || jobMpMax <= 0 || now >= jobMpMax) return false;
         onJobMp?.call(math.min(jobMpMax - now, math.max(1, (jobMpMax * p.jobMpRatio).round())));
@@ -73,7 +73,7 @@ extension BattleTurns on Battle {
         if (p.cure == CureKind.dazzle && drink(p.key)) break;
       }
     }
-    // 묶음 82 #392: 한 턴에 하나 — 상태 이상 → HP → MP
+    // 한 턴에 하나 — 상태 이상 → HP → MP
     if (potionsDrunk > before) {
       autoCured = true;
       return;
@@ -156,14 +156,14 @@ extension BattleTurns on Battle {
       lastWasSkill = false;
       lastEvent = null;
       _clearAshMoves();
-      // 묶음 34: 잿빛 군주는 감정 단계가 바뀔 때 한 줄
+      // 잿빛 군주는 감정 단계가 바뀔 때 한 줄
       lastMove = foe.move == null ? null : Act2Rules.ofMove(foe.move!)?.kingLine;
       _prepareStrong();
       return;
     }
     ticks++;
     floorTicks++;
-    // 묶음 56: 파티 보스 한 판은 정해진 턴까지 (그때까지 준 피해만 셈)
+    // 파티 보스 한 판은 정해진 턴까지 (그때까지 준 피해만 셈)
     if (tickLimit != null && ticks > tickLimit!) {
       timeUp = true;
       phase = BattlePhase.escaped;
@@ -174,7 +174,7 @@ extension BattleTurns on Battle {
     lastGuard = null;
     lastGuardBroken = false;
     lastEvent = null;
-    // 묶음 58: 이름 있는 장비 회복 (숨김)
+    // 이름 있는 장비 회복 (숨김)
     if (regenChance > 0 && playerHp > 0 && playerHp < playerMaxHp && _rng.nextDouble() < regenChance) {
       final before = playerHp;
       playerHp = math.min(playerMaxHp, playerHp + math.max(1, (playerMaxHp * regenRatio).round()));
@@ -190,7 +190,7 @@ extension BattleTurns on Battle {
     lastResist = false;
     lastHealed = 0;
     lastMove = null;
-    // 묶음 99 #513: 시작 MP (희귀 장비) — 첫 차례에 한 번
+    // 시작 MP (희귀 장비) — 첫 차례에 한 번
     if (startMp > 0 && onJobMp != null) {
       onJobMp!(startMp);
       startMp = 0;
@@ -199,7 +199,7 @@ extension BattleTurns on Battle {
     if (skillLockTurns > 0) skillLockTurns--;
     _ashMove();
     lastDealt = 0;
-    // 묶음 57 #244: 이그니스(드래곤)와 함께면 싸움을 시작할 때 불을 한 번 뿜음
+    // 이그니스(드래곤)와 함께면 싸움을 시작할 때 불을 한 번 뿜음
     if (openingFire > 0 && ticks == 1 && !practice) {
       final d = _elemental(math.max(1, (_vary(playerAttack) * openingFire).round()), Element.fire);
       _hitFoe(d);
@@ -273,7 +273,7 @@ extension BattleTurns on Battle {
       _setOnHit(dmg);
       _checkRage();
       _afterHit(dmg);
-      // 묶음 57: 도적 각인 — 가끔 한 번 더
+      // 도적 각인 — 가끔 한 번 더
       if (doubleHit > 0 && phase == BattlePhase.fighting && _rng.nextDouble() < doubleHit) {
         final d2 = math.max(1, (dmg * 0.6).round());
         lastDealt += d2;
@@ -283,7 +283,7 @@ extension BattleTurns on Battle {
     }
     if (phase != BattlePhase.fighting) return;
 
-    // 묶음 52 #243: 3막 동료들이 차례로 친다
+    // 3막 동료들이 차례로 친다
     if (allies.isNotEmpty) {
       _alliesTurn();
       if (phase != BattlePhase.fighting) return;
@@ -305,14 +305,14 @@ extension BattleTurns on Battle {
       if (phase != BattlePhase.fighting) return;
     }
 
-    // 묶음 31: 가시덩굴·독 물약 계속 피해
+    // 가시덩굴·독 물약 계속 피해
     if (foeDotTurns > 0) {
       foeDotTurns--;
       _hitFoe(math.max(1, (f.maxHp * foeDotRatio).round()));
       if (phase != BattlePhase.fighting) return;
     }
 
-    // 묶음 34 눈물비: 그사이 스스로 회복
+    // 눈물비: 그사이 스스로 회복
     if (tearTurns > 0) {
       tearTurns--;
       if (foeHp < f.maxHp) {
@@ -362,7 +362,7 @@ extension BattleTurns on Battle {
     } else if (regenTurns > 0) {
       regenTurns--;
     }
-    // 고목 세트 6개: 매 턴 HP 조금 회복 (11-11 #82)
+    // 고목 세트 6개: 매 턴 HP 조금 회복
     if (setAbilities.contains(BossSetAbility.regrow) && playerHp < playerMaxHp) {
       final before = playerHp;
       playerHp = math.min(playerMaxHp,
@@ -371,7 +371,7 @@ extension BattleTurns on Battle {
       setProcs++;
     }
     _autoDrink();
-    // 묶음 34 고립: 그동안 펫 게이지가 멈춘다
+    // 고립: 그동안 펫 게이지가 멈춘다
     if (isolateTurns > 0) {
       isolateTurns--;
     } else if (skillCharge < skillChargeTicks) {
@@ -379,7 +379,7 @@ extension BattleTurns on Battle {
     }
     if (heroSkills) {
       if (bashCharge < bashNeed) bashCharge++;
-      // 묶음 57: 전사 — 강타가 더 빨리 참 (두 턴에 한 번 더)
+      // 전사 — 강타가 더 빨리 참 (두 턴에 한 번 더)
       if (bashFast && floorTicks.isEven && bashCharge < bashNeed) bashCharge++;
       // 전투 함성: 강타가 더 빨리 참
       if (rallyTurns > 0 && bashCharge < bashNeed) bashCharge++;
@@ -414,7 +414,7 @@ extension BattleTurns on Battle {
       blockNext = false;
       _strongNow = false;
       lastEvent = '막았다!';
-      // 묶음 57 수호: 막고 되받아침
+      // 수호: 막고 되받아침
       if (tauntTurns > 0 || _guardCounter) {
         _guardCounter = false;
         _hitFoe(math.max(1, _vary(playerAttack)));
@@ -441,7 +441,7 @@ extension BattleTurns on Battle {
       lastEvent = '회피!';
       return;
     }
-    // 묶음 97 #488: 그림자 걸음 — 가끔 피하고 되받아침
+    // 그림자 걸음 — 가끔 피하고 되받아침
     final shadow = commonLevels[JobSkill.bookShadowStep] ?? 0;
     if (shadow > 0 && _rng.nextDouble() < JobRules.shadowStepChance(shadow)) {
       lastEvent = '그림자 걸음!';
@@ -450,26 +450,26 @@ extension BattleTurns on Battle {
       return;
     }
     var atk = f.attack.toDouble();
-    // 묶음 69 #281: 도플갱어 — 첫 공격은 내 공격을 따라 함 · 웨어울프 — 보름달 밤엔 더 셈
+    // 도플갱어 — 첫 공격은 내 공격을 따라 함 · 웨어울프 — 보름달 밤엔 더 셈
     if (f.trait == MonsterTrait.mirror && !_mirrored) {
       _mirrored = true;
       atk = math.max(atk, playerAttack * Battle.mirrorShare);
       lastEvent = '내 공격을 따라 했어요!';
     }
     if (f.trait == MonsterTrait.moon && fullMoon) atk *= Battle.fullMoonAttack;
-    // 11-11 #75: 예고한 강한 공격 (그 틱의 첫 공격만)
+    // 예고한 강한 공격 (그 틱의 첫 공격만)
     final strong = _strongNow;
     if (strong) {
       atk *= _strongNowMult;
       _strongNow = false;
     }
     if (enraged) atk *= Battle.bossRageAttack;
-    // 묶음 34: 분노 폭발 · 빼앗은 힘 · 유품 세트
+    // 분노 폭발 · 빼앗은 힘 · 유품 세트
     if (f.move == AshMove.rage) {
       atk *= 1 + Act2Rules.rageMax * (1 - foeHp / f.maxHp);
     }
     if (stolenTurns > 0) atk *= Act2Rules.stolenAttack;
-    // 묶음 52 #243: 3막 동료가 있으면 가끔 동료를 노린다 (대신 맞는 동료가 먼저)
+    // 3막 동료가 있으면 가끔 동료를 노린다 (대신 맞는 동료가 먼저)
     if (allies.isNotEmpty) {
       final target = _foeTarget();
       if (target != null) {
@@ -500,17 +500,17 @@ extension BattleTurns on Battle {
     }
     if (damageTaken != 1) atk *= damageTaken;
     if (takenMult != 1) atk *= takenMult;
-    // 묶음 97 #488: 단단한 방패 — 받는 피해 조금 줄임
+    // 단단한 방패 — 받는 피해 조금 줄임
     final shield = commonLevels[JobSkill.bookSturdyShield] ?? 0;
     if (shield > 0) atk *= 1 - JobRules.sturdyShieldCut(shield);
     final element = f.element;
-    // 묶음 97 #492: 보스 · 깊은 층 · 속성 지역은 그 속성 공격이 더 아픔 (저항 물약을 챙기면 눈에 띄게 편함)
+    // 보스 · 깊은 층 · 속성 지역은 그 속성 공격이 더 아픔 (저항 물약을 챙기면 눈에 띄게 편함)
     if (element != null && elementEdge > 0) atk *= 1 + elementEdge;
     if (element != null && (resist[element] ?? 0) > 0) {
       atk *= 1 - resist[element]!;
     }
     if (element != null && elementGuard > 0) atk *= 1 - elementGuard;
-    // 방어 속성 장비·주 속성 (11-11 #63, 숫자는 숨김)
+    // 방어 속성 장비·주 속성 (숫자는 숨김)
     if (element != null) {
       if (guardElements.contains(element)) {
         atk *= SmithRules.guardAt(guardLevels[element] ?? 0);
@@ -522,19 +522,19 @@ extension BattleTurns on Battle {
       shieldHits--;
       lastEvent ??= '보호막!';
     }
-    // 묶음 92 #459: 저주 쪼기 — 몬스터 공격이 잠시 약해짐
+    // 저주 쪼기 — 몬스터 공격이 잠시 약해짐
     if (foeWeakHits > 0) {
       atk *= PetRules.curseTaken;
       foeWeakHits--;
     }
-    // 문지기 세트 6개: 돌 피부 (11-11 #82, 숨김)
+    // 문지기 세트 6개: 돌 피부 (숨김)
     if (setAbilities.contains(BossSetAbility.stoneSkin) &&
         _rng.nextDouble() < BossGearRules.stoneSkinChance) {
       atk *= 0.5;
       setProcs++;
       lastEvent ??= '돌 피부!';
     }
-    // 막기 (11-11 #75): 막기는 받는 피해 -60%, 완벽한 막기는 피해 없음 + 반격
+    // 막기: 막기는 받는 피해 -60%, 완벽한 막기는 피해 없음 + 반격
     if (strong && _guard == null) lastGuardBroken = true;
     if (strong && _guard != null) {
       final g = _guard!;
@@ -555,7 +555,7 @@ extension BattleTurns on Battle {
       if (guardFlash > 0) _maybeStun(guardFlash);
     }
     final taken = _vary(math.max(1, atk.round()));
-    // 묶음 97 #488: 수호의 맹세 — HP가 1/4 아래일 때 큰 피해(남은 HP 절반 넘게)를 한 번 막음
+    // 수호의 맹세 — HP가 1/4 아래일 때 큰 피해(남은 HP 절반 넘게)를 한 번 막음
     final oath = commonLevels[JobSkill.bookGuardOath] ?? 0;
     if (oath > 0 && !oathUsed && playerHp <= playerMaxHp * JobRules.guardOathBelow && taken * 2 > playerHp) {
       oathUsed = true;
@@ -564,7 +564,7 @@ extension BattleTurns on Battle {
       if (heal > 0) playerHp = math.min(playerMaxHp, playerHp + heal);
       return;
     }
-    // 묶음 99 #513: 첫 피해 막기 (희귀 장비)
+    // 첫 피해 막기 (희귀 장비)
     if (firstShield > 0) {
       firstShield--;
       lastEvent = '막아냈어요!';
@@ -572,7 +572,7 @@ extension BattleTurns on Battle {
     }
     lastTaken += taken;
     playerHp = math.max(0, playerHp - taken);
-    // 묶음 97 #488: 반격 본능 — 맞으면 가끔 되받아침
+    // 반격 본능 — 맞으면 가끔 되받아침
     final counter = commonLevels[JobSkill.bookCounter] ?? 0;
     if (counter > 0 && playerHp > 0 && _rng.nextDouble() < JobRules.counterChance(counter)) {
       _hitFoe(math.max(1, _vary((playerAttack * JobRules.counterPower).round())));
@@ -580,7 +580,7 @@ extension BattleTurns on Battle {
       _checkRage();
       if (phase != BattlePhase.fighting) return;
     }
-    // 묶음 92 #459: 강철 방벽 — 받은 피해 일부를 돌려줌
+    // 강철 방벽 — 받은 피해 일부를 돌려줌
     if (thornHits > 0) {
       thornHits--;
       _hitFoe(math.max(1, (taken * PetRules.bulwarkThorns).round()));
@@ -592,7 +592,7 @@ extension BattleTurns on Battle {
       _hitFoe(math.max(1, (taken * 0.5).round()));
       if (phase != BattlePhase.fighting) return;
     }
-    // 묶음 57 도발 · 성기사의 맹세: 맞을 때마다 되받아침
+    // 도발 · 성기사의 맹세: 맞을 때마다 되받아침
     if (tauntTurns > 0) {
       _hitFoe(math.max(1, (taken * 0.6 + playerAttack * 0.4).round()));
       if (paladin) {
@@ -687,7 +687,7 @@ extension BattleTurns on Battle {
       case PetSkill.shield:
         shieldHits = PetRules.shieldHits(adult: petAdult);
         lastEvent = '보호막!';
-      // 묶음 33 #185 희귀 펫
+      // 희귀 펫
       case PetSkill.thunderClaw:
         if (_rng.nextDouble() < PetRules.thunderStun) {
           _foeBound = true;
@@ -715,7 +715,7 @@ extension BattleTurns on Battle {
       case PetSkill.stoneWall:
         shieldHits = PetRules.stoneWallHits(adult: petAdult);
         lastEvent = '돌 방벽!';
-      // 묶음 49 #235 영웅 펫
+      // 영웅 펫
       case PetSkill.galeFang:
         lastEvent = '질풍 송곳니!';
       case PetSkill.mossShell:
@@ -745,7 +745,7 @@ extension BattleTurns on Battle {
             playerHp + math.max(1, (playerMaxHp * PetRules.haloHeal).round()));
         _healed(playerHp - before);
         lastEvent = '새벽 햇무리!';
-      // 묶음 57 #244 전설 펫
+      // 전설 펫
       case PetSkill.starWing:
         lastEvent = '별빛 날개!';
       case PetSkill.quake:
@@ -775,7 +775,7 @@ extension BattleTurns on Battle {
             playerHp + math.max(1, (playerMaxHp * PetRules.hornHeal).round()));
         _healed(playerHp - before);
         lastEvent = '성스러운 뿔!';
-      // 묶음 92 #459 진화 스킬
+      // 진화 스킬
       case PetSkill.cursePeck:
         foeWeakHits = PetRules.curseHits;
         lastEvent = '저주 쪼기!';
@@ -860,21 +860,21 @@ extension BattleTurns on Battle {
     }
   }
 
-  /// 속성 상성 (11-11 #63): 배율은 숨기고 문구로만 알린다.
-  /// [level] 은 장비 속성 강화 단계 (11-11 #74): 강할 때 배율이 더 커진다.
+  /// 속성 상성: 배율은 숨기고 문구로만 알린다.
+  /// [level] 은 장비 속성 강화 단계: 강할 때 배율이 더 커진다.
   int _elemental(int dmg, Element? attack, {int level = 0}) {
     var m = ElementRules.multiplier(attack, foe.element);
     if (noWeakness && m < 1) m = 1;
     if (m > 1 && level > 0) m = SmithRules.strongAt(level);
     var d = dmg * m;
     if (attack != null && attack == mainElement) d *= 1 + ElementRules.mainBonus;
-    // 묶음 97 #492: 공격 속성 물약 — 그 속성으로 칠 때 더 셈
+    // 공격 속성 물약 — 그 속성으로 칠 때 더 셈
     if (attack != null && attack == weaponPotion) d *= 1 + AlchemyRules.weaponPotionDamage;
-    // 보스 장비 4개 세트: 그 속성 공격 강화 (11-11 #82)
+    // 보스 장비 4개 세트: 그 속성 공격 강화
     if (attack != null && setAttack[attack] != null) d *= 1 + setAttack[attack]!;
-    // 잿빛 왕의 유품 (묶음 34)
+    // 잿빛 왕의 유품
     if (ashDealt > 0 && foeIsAsh) d *= 1 + ashDealt;
-    // 묶음 99 #513: 장비 속성 피해
+    // 장비 속성 피해
     if (attack != null && elemBoost > 0) d *= 1 + elemBoost;
     if (m > 1) {
       lastEvent = Battle.superEffective;
@@ -894,13 +894,13 @@ extension BattleTurns on Battle {
       if (damage > practiceMax) practiceMax = damage;
       return;
     }
-    // 묶음 57 골렘 「돌벽」: 잠시 받는 피해가 줄어요
+    // 골렘 「돌벽」: 잠시 받는 피해가 줄어요
     if (stoneWallTurns > 0) {
       final cut = math.max(1, (damage * 0.5).round());
       if (lastDealt >= damage) lastDealt -= damage - cut;
       damage = cut;
     }
-    // 묶음 59 레이드: 망자의 방패 · 등껍질 숨기 (받는 피해가 크게 줄어요)
+    // 레이드: 망자의 방패 · 등껍질 숨기 (받는 피해가 크게 줄어요)
     if (raidShieldTurns > 0 || raidShellTurns > 0) {
       final cut = math.max(1, (damage * (raidShellTurns > 0 ? 0.25 : 0.4)).round());
       if (lastDealt >= damage) lastDealt -= damage - cut;
@@ -908,7 +908,7 @@ extension BattleTurns on Battle {
     }
     foeHp = math.max(0, foeHp - damage);
     if (foeHp > 0) return;
-    // 묶음 99 #513: 쓰러뜨리면 HP (희귀 장비)
+    // 쓰러뜨리면 HP (희귀 장비)
     if (killHeal > 0 && playerHp > 0 && playerHp < playerMaxHp) {
       final before = playerHp;
       playerHp = math.min(playerMaxHp, playerHp + math.max(1, (playerMaxHp * killHeal).round()));

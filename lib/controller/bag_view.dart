@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 묶음 81 #378: 가방 화면 — 새로 얻은 것(주황 점, 한 번 보면 사라짐) · 최근 얻은 차례 · 정렬(마지막 것 기억)
+/// 가방 화면 — 새로 얻은 것(주황 점, 한 번 보면 사라짐) · 최근 얻은 차례 · 정렬(마지막 것 기억)
 enum BagSort {
   recent('최근 얻은 순'),
   grade('등급 높은 순'),
@@ -83,7 +83,7 @@ extension BagViewOps on AppController {
   }
 }
 
-/// 묶음 81 #377: 가방 장비가 같은 부위에 입은 것보다 좋은지
+/// 가방 장비가 같은 부위에 입은 것보다 좋은지
 extension EquipMarkOps on AppController {
   /// 그 부위가 비어 있으면 [CompareMark.fresh] · 같으면 null
   CompareMark? equipMark(EquipItem item) {

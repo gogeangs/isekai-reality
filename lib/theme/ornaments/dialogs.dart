@@ -1,12 +1,12 @@
 part of '../ornaments.dart';
 
-/// 키보드 닫기 (11-11 #73): 입력칸 포커스를 풀고 키보드를 내린다.
+/// 키보드 닫기: 입력칸 포커스를 풀고 키보드를 내린다.
 void hideKeyboard() {
   FocusManager.instance.primaryFocus?.unfocus();
   SystemChannels.textInput.invokeMethod<void>('TextInput.hide');
 }
 
-/// 입력칸 바깥을 누르면 키보드를 닫는다 (11-11 #73, 앱 전체).
+/// 입력칸 바깥을 누르면 키보드를 닫는다 (앱 전체).
 /// 입력칸·복사/붙여넣기 메뉴를 누를 때는 그대로 둔다.
 class TapOutsideToHideKeyboard extends StatelessWidget {
   const TapOutsideToHideKeyboard({super.key, required this.child});
@@ -36,7 +36,7 @@ class TapOutsideToHideKeyboard extends StatelessWidget {
       );
 }
 
-/// 화면을 옮기거나 창이 닫힐 때마다 키보드를 닫는다 (11-11 #73)
+/// 화면을 옮기거나 창이 닫힐 때마다 키보드를 닫는다
 class KeyboardCloser extends NavigatorObserver {
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
@@ -95,14 +95,14 @@ ButtonStyle dangerButtonStyle() => gameButtonStyle(gold: false).copyWith(
 /// 취소: 작은 글자 버튼
 ButtonStyle smallButtonStyle() => const ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(64, 36)),
-      // 묶음 71: 금빛 버튼과 같은 제목 글꼴 (글꼴을 비워 두면 버튼마다 다른 글꼴로 나옴)
+      // 금빛 버튼과 같은 제목 글꼴 (글꼴을 비워 두면 버튼마다 다른 글꼴로 나옴)
       textStyle: WidgetStatePropertyAll(
           TextStyle(fontFamily: 'Title', fontSize: 14, fontWeight: FontWeight.w700)),
       foregroundColor: WidgetStatePropertyAll(AppColors.textMuted),
     );
 
-/// 금테 공용 팝업 (11-11 #72). AlertDialog 와 같은 모양으로 쓴다.
-/// 마지막 버튼은 금색, 나머지는 어두운 버튼. 닫히면 키보드도 닫는다 (#73).
+/// 금테 공용 팝업 . AlertDialog 와 같은 모양으로 쓴다.
+/// 마지막 버튼은 금색, 나머지는 어두운 버튼. 닫히면 키보드도 닫는다 .
 class GameAlert extends StatelessWidget {
   const GameAlert({
     super.key,
@@ -119,7 +119,7 @@ class GameAlert extends StatelessWidget {
   /// 창 자리. 입력 창은 아래(키보드 바로 위)에 붙인다.
   final AlignmentGeometry? alignment;
 
-  /// 묶음 19 6-1: 확인 창 버튼 규칙. 기본 행동은 금빛(크게), 되돌릴 수 없는
+  /// 6-1: 확인 창 버튼 규칙. 기본 행동은 금빛(크게), 되돌릴 수 없는
   /// 행동(버리기·분해·팔기·지우기)은 붉은 테두리, 취소는 아래에 작은 글자.
   /// 버튼 글자는 언제나 한 줄.
   static const _cancelWords = {
@@ -233,7 +233,7 @@ class GameAlert extends StatelessWidget {
   }
 }
 
-/// 묶음 65 #253: 양피지 쪽지 (board_note 800×400) — 그림 비율 2:1 그대로, 네 모서리 장식 · 위아래 찢긴 테두리가 다 보이게.
+/// 양피지 쪽지 (board_note 800×400) — 그림 비율 2:1 그대로, 네 모서리 장식 · 위아래 찢긴 테두리가 다 보이게.
 /// 글은 안쪽 테두리 안 가운데 (넘치면 작게 줄임)
 class ParchmentSheet extends StatelessWidget {
   const ParchmentSheet({super.key, required this.width, required this.child, this.tint, this.fallback = const Color(0xFFF1E0B8)});

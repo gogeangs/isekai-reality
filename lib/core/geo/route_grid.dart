@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'geo.dart';
 
-/// 전국 길 조각 (11-11 #42).
+/// 전국 길 조각 .
 ///
 /// tool/build_route_tiles.py 가 OpenStreetMap 자료로 만든다.
 /// 조각 하나는 위도 0.045° × 경도 0.05625° (약 5km × 5km), 10m 칸 500 × 500.

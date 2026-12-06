@@ -6,7 +6,7 @@ Future<void> showAct4Pending(BuildContext context, AppController c) async {
   while (context.mounted && guard++ < 8) {
     final s4 = c.pendingAct4Scene;
     final s5 = s4 == null ? c.pendingAct5Scene : null;
-    // 묶음 102 #531: 5막 첫 편 뒤 에르바르드 연대기 (act 6 으로 같은 화면)
+    // 5막 첫 편 뒤 에르바르드 연대기 (act 6 으로 같은 화면)
     final s = s4 ?? s5 ?? c.pendingChronScene;
     if (s == null) return;
     final act = s4 != null ? 4 : s5 != null ? 5 : 6;
@@ -17,14 +17,14 @@ Future<void> showAct4Pending(BuildContext context, AppController c) async {
   }
 }
 
-/// 4막 「길드 창설」 장면 한 개 (묶음 59 #246)
+/// 4막 「길드 창설」 장면 한 개
 class Act4SceneScreen extends StatefulWidget {
   const Act4SceneScreen({super.key, required this.controller, required this.scene, this.act = 4});
 
   final AppController controller;
   final Act4Scene scene;
 
-  /// 묶음 60: 5막 장면도 같은 화면 (본 기록은 5막 쪽에)
+  /// 5막 장면도 같은 화면 (본 기록은 5막 쪽에)
   final int act;
 
   @override
@@ -39,14 +39,14 @@ class _Act4SceneScreenState extends State<Act4SceneScreen> {
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.story); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.story);
     c.holdNoticesWhile(true);
   }
 
   @override
   void dispose() {
     c.holdNoticesWhile(false);
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 

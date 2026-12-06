@@ -22,13 +22,13 @@ import 'npc_header.dart';
 const _introLine = '허허, 드디어 장을 여는군! 값을 정해 걸어 두든, 경매에 붙이든 자네 마음일세. '
     '다만 장부는 내가 꼼꼼히 보네. 같은 집 식구끼리 주고받는 건 안 되고, 터무니없는 값도 안 받네.';
 const _openGuide = '물건을 걸어 두면 내가 대신 팔아 주지. 팔린 금화와 산 물건은 내 이름으로 우편으로 보내네.';
-/// 묶음 61: 거래 지갑 처음 볼 때 (개발 초안)
+/// 거래 지갑 처음 볼 때 (개발 초안)
 const _walletIntro = '장부를 하나 더 만들었네. 장에서 쓰는 금화는 내게 맡겨 두게 — 「거래 지갑」일세. '
     '사고, 걸고, 부르는 건 지갑 금화로만 하고, 판 금화와 돌려받는 금화도 지갑으로 들어오지. '
     '꺼내고 싶을 땐 언제든 말하게. 우편으로 보내 주겠네.';
 const _loginGuide = '장은 열렸네. 다만 장부에 이름을 올려야 하니, 로그인한 각성자만 거래할 수 있네.';
 
-/// 거래소 (묶음 58 #229): 사기 · 올리기 · 경매 · 내 장부. 로그인한 각성자만
+/// 거래소: 사기 · 올리기 · 경매 · 내 장부. 로그인한 각성자만
 class MarketScreen extends StatefulWidget {
   const MarketScreen({super.key, required this.controller, this.tab = 0});
 
@@ -153,7 +153,7 @@ class _MarketScreenState extends State<MarketScreen> {
         ]),
       );
 
-  /// 묶음 61: 지갑 ○ 금화 · 맡기기 · 꺼내기
+  /// 지갑 ○ 금화 · 맡기기 · 꺼내기
   Widget _walletBar() {
     final w = c.marketWallet;
     return OrnatePanel(
@@ -302,7 +302,7 @@ class _MarketScreenState extends State<MarketScreen> {
           MarketKind.equip => e == null
               ? const Icon(Icons.shield_rounded)
               : EquipIcon(base: e.base, grade: e.grade, size: size),
-          // 묶음 75 #334: 거래소 알은 등급이 보임
+          // 거래소 알은 등급이 보임
           MarketKind.egg => EggArt(size: size, grade: EggGrade.values.where((g) => g.label == name).firstOrNull ?? EggGrade.common),
           MarketKind.alc => switch (PotionId.values.where((p) => p.name == key).firstOrNull) {
               final p? => PotionIcon(potion: p, size: size),
@@ -311,7 +311,7 @@ class _MarketScreenState extends State<MarketScreen> {
         },
       );
 
-  /// 묶음 99 #511: 장비 칸 한 줄 — 강화 · 내구도 · 속성 (그대로 넘어감)
+  /// 장비 칸 한 줄 — 강화 · 내구도 · 속성 (그대로 넘어감)
   Widget _equipMeta(EquipItem e, String id) => Text(
         [
           if (e.enhance > 0) '강화 +${e.enhance}',
@@ -711,7 +711,7 @@ class _SellSheetState extends State<_SellSheet> {
   }
 }
 
-/// 묶음 61: 맡기기 · 꺼내기 창 (금화 정하기)
+/// 맡기기 · 꺼내기 창 (금화 정하기)
 class WalletSheet extends StatefulWidget {
   const WalletSheet({super.key, required this.c, required this.deposit, required this.max});
 

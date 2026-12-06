@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/rules/rules.dart';
 
-/// 스탯 아이콘 (11-11 #95): 둥근 금테 메달 그림(stat_<스탯>.png)이 들어오면 그것을,
+/// 스탯 아이콘: 둥근 금테 메달 그림(stat_<스탯>.png)이 들어오면 그것을
 /// 오기 전에는 지금 아이콘을 쓴다. 스탯이 나오는 모든 곳에서 함께 쓴다.
 class StatIcon extends StatelessWidget {
   const StatIcon(this.kind, {super.key, this.size = 22, this.color});

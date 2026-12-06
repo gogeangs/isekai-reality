@@ -8,7 +8,7 @@ import 'pet_rules.dart';
 import 'title_rules.dart';
 import 'town_rules.dart';
 
-/// 3막 지역 2~5 (묶음 57 #243): 발드린(묶음 53)과 같은 틀 — 마을 · 주민 4 · 필드 3 · 던전 5층 · 숨은 장소 ·
+/// 3막 지역 2~5: 발드린과 같은 틀 — 마을 · 주민 4 · 필드 3 · 던전 5층 · 숨은 장소
 /// 메인 흐름 · 큰 고르기 · 서브 4 + 동료 퀘스트 · 몬스터 7 · 장비 6 · 이름 있는 장비 3 · 지역 무기 · 칭호.
 /// 숫자는 개발이 정한 숨은 값(처음 값, 테스트로 조정). 화면엔 문장만.
 
@@ -41,10 +41,10 @@ enum RQKind {
   /// 서로 다른 재료 [target]가지 (종류마다 2개) 건네기
   mats,
 
-  /// 받은 뒤 걸음 (묶음 99 #518: 3막 의뢰에서는 쓰지 않음)
+  /// 받은 뒤 걸음 (3막 의뢰에서는 쓰지 않음)
   walk,
 
-  /// 묶음 99 #518: 마차 호위 [target]번 다녀오기
+  /// 마차 호위 [target]번 다녀오기
   escort,
 
   /// 그 지역 중간 보스 쓰러뜨리기
@@ -67,7 +67,7 @@ class RQuest {
     this.embers = false,
   });
 
-  /// 묶음 58: 테스 「다섯 불의 기록」 — 걸음에 더해 다섯 지역 불씨(그 지역에 들어갈 때 하나씩)도 모아야 끝남
+  /// 테스 「다섯 불의 기록」 — 걸음에 더해 다섯 지역 불씨(그 지역에 들어갈 때 하나씩)도 모아야 끝남
   final bool embers;
 
   final String id;
@@ -234,7 +234,7 @@ class RegionContent {
 
   String get prefix => region.name;
 
-  /// 묶음 58: 현실 지도에 나오는 이 지역 재료
+  /// 현실 지도에 나오는 이 지역 재료
   MaterialId get mapMat => switch (region) {
         Region.selenia => MaterialId.stardust,
         Region.elowin => MaterialId.gemEarth,
@@ -251,11 +251,11 @@ abstract final class RegionRules {
   /// 서브 퀘스트 보상: 모집권 1 + 금화
   static const int sideTickets = 1;
 
-  /// 묶음 58: 등불 켠 지역 재료가 현실 지도에 나올 확률(지역마다 하루) · 거리
+  /// 등불 켠 지역 재료가 현실 지도에 나올 확률(지역마다 하루) · 거리
   static const double mapMatChance = 0.6;
   static const double mapMatMinM = 200, mapMatMaxM = 600;
 
-  /// 묶음 58: 다섯 불씨 (지역 수)
+  /// 다섯 불씨 (지역 수)
   static const int embersNeed = 5;
   static const int sideGold = 100;
 
@@ -378,23 +378,23 @@ abstract final class RegionRules {
   /// 이름 있는 장비 숨은 효과 (숨김)
   static const double grumHammerPerLevel = 0.02; // 강화 단계가 높을수록 피해 더
   static const double blackLanternGold = 0.15; // 이기면 금화 조금 더
-  static const double stardustBootsFind = 0.10; // 묶음 58: 1,000보마다 이 확률로 별가루 1 (하루 3번까지)
+  static const double stardustBootsFind = 0.10; // 1,000보마다 이 확률로 별가루 1 (하루 3번까지)
   static const int stardustBootsPerDay = 3;
-  static const double momoWreathRegen = 0.12; // 묶음 58: 매 턴 이 확률로 HP 조금
+  static const double momoWreathRegen = 0.12; // 매 턴 이 확률로 HP 조금
   static const double momoWreathRatio = 0.04;
   static const double arbelBound = 0.20; // 묶인 적에게 피해 더
-  static const double elderHeartGarden = 0.15; // 묶음 58: 약초밭이 이만큼 빨리 (자라는 시간 줄어듦)
-  static const double lucyFlowerAllyRegen = 0.10; // 묶음 58: 매 턴 이 확률로 동료 HP 조금
-  static const double kingCloakPotion = 0.08; // 묶음 58: 회복 물약을 쓰면 동료도 최대 HP의 이만큼
+  static const double elderHeartGarden = 0.15; // 약초밭이 이만큼 빨리 (자라는 시간 줄어듦)
+  static const double lucyFlowerAllyRegen = 0.10; // 매 턴 이 확률로 동료 HP 조금
+  static const double kingCloakPotion = 0.08; // 회복 물약을 쓰면 동료도 최대 HP의 이만큼
   static const double moonFangNight = 0.15; // 밤에 피해 더
   static const double teoCloakAsh = 0.10; // 잿빛에게 받는 피해 덜
-  static const double naomiStaffEnergy = 0.25; // 묶음 58: 걸을 때 여정 기력이 이만큼 더
+  static const double naomiStaffEnergy = 0.25; // 걸을 때 여정 기력이 이만큼 더
   static const int phoenixCharmRevive = 1; // 3막에서 한 번 버팀
 
   /// 지역 일반 세트 (숨김): 2개 받는 피해 ↓ · 4개 주는 피해 ↑ · 6개 둘 다 더
   static const double set2Taken = 0.05, set4Dealt = 0.08, set6Taken = 0.10, set6Dealt = 0.15;
 
-  /// 묶음 58: 이번 주 심층 지역 (서버 deep.js 와 같은 규칙: 2026-11-16 주부터 셀레니아 → 엘로윈 → 모르발 → 아우렐)
+  /// 이번 주 심층 지역 (서버 deep.js 와 같은 규칙: 2026-11-16 주부터 셀레니아 → 엘로윈 → 모르발 → 아우렐)
   static Region deepRegionOf(DateTime now) {
     final k = now.toUtc().add(const Duration(hours: 9));
     final day = DateTime.utc(k.year, k.month, k.day);

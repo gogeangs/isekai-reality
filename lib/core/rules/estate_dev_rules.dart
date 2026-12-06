@@ -1,7 +1,7 @@
 import 'erbard_rules.dart';
 import 'materials.dart';
 
-/// 묶음 65 (2/2) #255 영지 관리: 시설 · 특산물 · 번영 단계 · 영주의 정책 (이름 · 그림만. 숫자는 서버가 정하고 화면에 안 보임)
+/// (2/2) 영지 관리: 시설 · 특산물 · 번영 단계 · 영주의 정책 (이름 · 그림만. 숫자는 서버가 정하고 화면에 안 보임)
 class FacilityInfo2 {
   const FacilityInfo2(this.id, this.name, this.line);
   final String id;

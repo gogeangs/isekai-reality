@@ -5,7 +5,7 @@ import 'field_monster_rules.dart';
 import 'monsters.dart';
 import 'place_grid.dart';
 
-/// 몬스터가 떨어뜨리거나 잡화상에서 사는 재료 (11-10 #20, 대장간 제작에 쓴다).
+/// 몬스터가 떨어뜨리거나 잡화상에서 사는 재료 (대장간 제작에 쓴다).
 /// 이름은 저장된 기록의 키라 바꾸지 않는다.
 enum MaterialId {
   slimeJelly,
@@ -21,7 +21,6 @@ enum MaterialId {
   ironShard,
   twig,
   poisonGland,
-  // 11-11 #31·#40·#35
   rabbitMeat,
   smallHorn,
   goldenRabbitFur,
@@ -41,7 +40,7 @@ enum MaterialId {
   darkJelly,
   shadowCore,
   herb,
-  // 11-11 #59 던전 재료 · 가공 재료
+  // 던전 재료 · 가공 재료
   labyrinthStone,
   runeStone,
   ironIngot,
@@ -55,7 +54,7 @@ enum MaterialId {
   glowEarthCore,
   glowLightCore,
   glowShadowCore,
-  // 11-11 #63 새 속성 슬라임
+  // 새 속성 슬라임
   iceJelly,
   iceCore,
   thunderJelly,
@@ -68,12 +67,12 @@ enum MaterialId {
   glowThunderCore,
   glowMetalCore,
   glowPoisonCore,
-  // 11-11 #56 채집 귀한 재료
+  // 채집 귀한 재료
   dewHerb,
   manaOre,
   sturdyKnot,
   riverPearl,
-  // 11-11 #74 속성 마석 (공방 전용: 속성 물약 재료)
+  // 속성 마석 (공방 전용: 속성 물약 재료)
   stoneFire,
   stoneWater,
   stoneWind,
@@ -84,7 +83,7 @@ enum MaterialId {
   stoneThunder,
   stoneMetal,
   stonePoison,
-  // 11-11 #75 보스 전용 재료 · 보스 장비 조각
+  // 보스 전용 재료 · 보스 장비 조각
   bossWardenHeart,
   bossKingOrb,
   bossFrostFang,
@@ -92,7 +91,7 @@ enum MaterialId {
   bossQueenWing,
   bossThunderFeather,
   bossShard,
-  // 11-11 #83 채집 2: 버섯 · 꽃 · 보석 · 유물
+  // 채집 2: 버섯 · 꽃 · 보석 · 유물
   shadeMushroom,
   poisonMushroom,
   moonMushroom,
@@ -115,12 +114,12 @@ enum MaterialId {
   gemPoison,
   ancientShard,
   relicSeal,
-  // 묶음 48 #230 약초밭 씨앗 (흔한 · 보통 · 보통 · 귀한)
+  // 약초밭 씨앗 (흔한 · 보통 · 보통 · 귀한)
   herbSeed,
   flowerSeed,
   sporeSeed,
   glowSeed,
-  // 묶음 50 #146 하이랜드: 하늘 깃털 · 하늘 돌 조각 · 섬 결정 다섯
+  // 하이랜드: 하늘 깃털 · 하늘 돌 조각 · 섬 결정 다섯
   skyFeather,
   skyStone,
   cloudCrystal,
@@ -128,40 +127,40 @@ enum MaterialId {
   sunDew,
   frostCrystal,
   fallsPearl,
-  // 묶음 53 #243: 잿빛 빈 갑주 조각 (지역 무기 「관문의 빛 창」 재료)
+  // 잿빛 빈 갑주 조각 (지역 무기 「관문의 빛 창」 재료)
   hollowPlate,
-  // 묶음 56 #236: 파티 보스 재료 (대장간 「동행」 세트)
+  // 파티 보스 재료 (대장간 「동행」 세트)
   golemCore,
   hydraScale,
   wyvernClaw,
   krakenPearl,
-  // 묶음 57 #243 3막 지역 2~5: 별가루 · 등불 보스 조각 (지역 무기 재료)
+  // 3막 지역 2~5: 별가루 · 등불 보스 조각 (지역 무기 재료)
   stardust,
   cartWheel,
   elderBark,
   captainCrest,
   undyingEmber,
-  // 묶음 59 #246 길드 레이드 재료
+  // 길드 레이드 재료
   giantLight,
   ancientScale,
   lichRelic,
   tortoiseShell,
-  // 묶음 65 #255: 영지 특산물 (길드 창고에서 받음)
+  // 영지 특산물 (길드 창고에서 받음)
   lightRelic,
   metalOre,
   earthWood,
   darkCrystal,
   fireStone,
-  // 묶음 67 #273: 이세계 약초 (herb = 엘라린 잎 그대로)
+  // 이세계 약초 (herb = 엘라린 잎 그대로)
   gortRoot,
   silvaFern,
   mireaGrass,
   zephiraLeaf,
   noctiGrass,
   mandragora,
-  // 묶음 92 #459: 펫을 한 번 더 진화시키는 돌
+  // 펫을 한 번 더 진화시키는 돌
   evoStone,
-  // 묶음 97 #488: 낡은 책장 (보통 스킬북 20장) · 희귀 스킬북 조각 (책마다 10장)
+  // 낡은 책장 (보통 스킬북 20장) · 희귀 스킬북 조각 (책마다 10장)
   oldPage,
   shardMeteor,
   shardGuardOath,
@@ -169,7 +168,7 @@ enum MaterialId {
   shardLuckyHand,
   shardWindRide,
   shardEarthBreath,
-  // 묶음 97 #489: 막마다 광석 · 주괴 · 드문 광석
+  // 막마다 광석 · 주괴 · 드문 광석
   silverOre,
   silverIngot,
   darkIronOre,
@@ -178,7 +177,7 @@ enum MaterialId {
   mithrilIngot,
   goldOre,
   starIron,
-  // 묶음 98 #501: 희귀 스킬북 (조각 10장으로 만든 책 · 사고팔 수 있음 · 읽으면 배움 / 단계 +1)
+  // 희귀 스킬북 (조각 10장으로 만든 책 · 사고팔 수 있음 · 읽으면 배움 / 단계 +1)
   rareBookMeteor,
   rareBookGuardOath,
   rareBookShadowStep,
@@ -191,7 +190,7 @@ class MaterialInfo {
   const MaterialInfo(this.id, this.name, this.description,
       {this.rare = false, this.price, this.processed = false, this.image});
 
-  /// 그림 이름이 mat_<이름> 이 아닐 때 (묶음 48 씨앗: seed_○○)
+  /// 그림 이름이 mat_<이름> 이 아닐 때 (씨앗: seed_○○)
   final String? image;
 
   /// 판매 값을 따로 정한 재료 (가공 재료)
@@ -256,7 +255,7 @@ class Materials {
     MaterialInfo(MaterialId.lightCore, '빛의 코어', '빛 슬라임의 코어.', rare: true),
     MaterialInfo(MaterialId.darkJelly, '어둠 젤리', '그림자 같은 젤리. 모아 두는 재료예요.'),
     MaterialInfo(MaterialId.shadowCore, '그림자 코어', '어둠 슬라임의 코어.', rare: true),
-    // 묶음 67 #273: 「약초」는 이세계 약초 7종 (저장 키 herb 는 그대로 엘라린 잎)
+    // 「약초」는 이세계 약초 7종 (저장 키 herb 는 그대로 엘라린 잎)
     MaterialInfo(MaterialId.herb, '엘라린 잎', '흰 꽃이 피는 부드러운 잎. 상처에 붙이면 금방 아물어요.'),
     MaterialInfo(MaterialId.gortRoot, '고르트 뿌리', '쓰디쓴 붉은 뿌리. 독을 빼는 데 그만이에요.'),
     MaterialInfo(MaterialId.silvaFern, '실바 고사리', '잎맥에 금빛이 도는 숲 고사리. 먹으면 힘이 솟아요.'),
@@ -264,7 +263,6 @@ class Materials {
     MaterialInfo(MaterialId.zephiraLeaf, '제피라 잎', '깃털처럼 가벼운 잎. 바람을 타고 날아다녀요.'),
     MaterialInfo(MaterialId.noctiGrass, '녹티 풀', '밤에만 은빛 별무늬가 떠오르는 풀.'),
     MaterialInfo(MaterialId.mandragora, '만드라고라 뿌리', '잠든 아이처럼 생긴 귀한 뿌리. 깨우지 않게 살살 캐세요.', rare: true),
-    // 묶음 92 #459
     MaterialInfo(MaterialId.evoStone, '진화의 돌', '펫을 한 번 더 진화시키는 무지개빛 돌. 3막 보스와 하이랜드 수호자가 남겨요.',
         rare: true, price: 400),
     MaterialInfo(MaterialId.labyrinthStone, '미궁 석재',
@@ -311,7 +309,7 @@ class Materials {
         rare: true, price: 80, processed: true),
     MaterialInfo(MaterialId.glowPoisonCore, '빛나는 독 코어', '독 코어 3개를 합친 것. 대장간에서 장비에 속성을 입힐 때 써요.',
         rare: true, price: 80, processed: true),
-    // 11-11 #56 채집 귀한 재료
+    // 채집 귀한 재료
     MaterialInfo(MaterialId.dewHerb, '이슬 맺힌 약초',
         '새벽 이슬을 머금은 약초. 공방에서 약초 진액 2개로 가공해요.', rare: true),
     MaterialInfo(MaterialId.manaOre, '마력 광석',
@@ -320,7 +318,7 @@ class Materials {
         '오래된 나무의 단단한 옹이. 대장간에서 단단한 목재 2개로 가공해요.', rare: true),
     MaterialInfo(MaterialId.riverPearl, '강의 진주',
         '물가에서 건진 작은 진주. 공방에서 정제 에센스 2개로 가공해요.', rare: true),
-    // 11-11 #75 보스 전용 재료
+    // 보스 전용 재료
     MaterialInfo(MaterialId.bossWardenHeart, '문지기의 심장', '미궁 문지기를 쓰러뜨리면 나와요. 돌처럼 단단하게 뛰는 심장.', rare: true, price: 100),
     MaterialInfo(MaterialId.bossKingOrb, '왕의 불꽃 구슬', '불꽃 슬라임 왕을 쓰러뜨리면 나와요. 꺼지지 않는 불꽃이 담겼어요.', rare: true, price: 100),
     MaterialInfo(MaterialId.bossFrostFang, '서리 송곳니', '서리 늑대왕을 쓰러뜨리면 나와요. 만지면 손끝이 시려요.', rare: true, price: 100),
@@ -328,7 +326,7 @@ class Materials {
     MaterialInfo(MaterialId.bossQueenWing, '여왕의 밤날개', '그림자 박쥐 여왕을 쓰러뜨리면 나와요. 빛을 삼키는 날개.', rare: true, price: 100),
     MaterialInfo(MaterialId.bossThunderFeather, '천둥 깃털', '천둥 그리폰을 쓰러뜨리면 나와요. 찌릿찌릿 번개가 흘러요.', rare: true, price: 100),
     MaterialInfo(MaterialId.bossShard, '보스 장비 조각', '던전 보스가 가끔 떨어뜨려요. 대장간 「보스 장비」에서 써요.', rare: true, price: 100),
-    // 11-11 #83 채집 2
+    // 채집 2
     MaterialInfo(MaterialId.shadeMushroom, '그늘버섯', '숲 그늘에서 자라는 보랏빛 버섯. 어둠의 기운이 조금 있어요.'),
     MaterialInfo(MaterialId.poisonMushroom, '독버섯', '알록달록한 독버섯. 맨손으로 만지면 안 돼요.'),
     MaterialInfo(MaterialId.moonMushroom, '달빛 버섯', '밤에 은은하게 빛나는 귀한 버섯.', rare: true),
@@ -351,7 +349,7 @@ class Materials {
     MaterialInfo(MaterialId.gemPoison, '독 보석', '독의 기운이 담긴 초록 보석.', rare: true),
     MaterialInfo(MaterialId.ancientShard, '옛 토기 조각', '고대 유물 자리에서 붓으로 털어 낸 토기 조각.'),
     MaterialInfo(MaterialId.relicSeal, '고대 인장', '오래전 이세계의 문양이 새겨진 인장.', rare: true, price: 120),
-    // 묶음 48 #230 약초밭 씨앗 (약초밭에 심으면 걸음으로 자라요)
+    // 약초밭 씨앗 (약초밭에 심으면 걸음으로 자라요)
     MaterialInfo(MaterialId.herbSeed, '약초 씨앗', '약초밭에 심어 두면 시간이 지나며 자라 약초가 돼요.',
         price: 8, image: 'seed_herb'),
     MaterialInfo(MaterialId.flowerSeed, '꽃 씨앗', '약초밭에 심어 두면 시간이 지나며 자라 그 계절 꽃잎이 돼요.',
@@ -360,7 +358,7 @@ class Materials {
         price: 12, image: 'seed_flower'),
     MaterialInfo(MaterialId.glowSeed, '빛나는 씨앗', '저쪽 숲에서 온 귀한 씨앗. 오래 걸으면 햇살 꽃가루가 돼요.',
         price: 40, image: 'seed_glow'),
-    // 묶음 50 #146 하이랜드
+    // 하이랜드
     MaterialInfo(MaterialId.skyFeather, '하늘 깃털',
         '하늘에 뜬 섬에 오를 때 하나 써요. 걷다 보면 바람에 실려 와요.',
         price: 10, image: 'item_skyFeather'),
@@ -380,7 +378,7 @@ class Materials {
     MaterialInfo(MaterialId.hollowPlate, '빈 갑주 조각',
         '잿빛 빈 갑주가 무너질 때 남은 갑옷 조각. 대장간에서 「관문의 빛 창」을 만들 때 써요.',
         rare: true, price: 60),
-    // 묶음 56 #236: 파티 보스 재료
+    // 파티 보스 재료
     MaterialInfo(MaterialId.golemCore, '골렘의 심장돌',
         '거대 골렘 가슴에서 빛나던 돌. 대장간 「동행」 세트에 써요.', rare: true, price: 60),
     MaterialInfo(MaterialId.hydraScale, '히드라 비늘',
@@ -389,7 +387,7 @@ class Materials {
         '잿빛이 걷힌 날카로운 발톱. 대장간 「동행」 세트에 써요.', rare: true, price: 60),
     MaterialInfo(MaterialId.krakenPearl, '크라켄 진주',
         '깊은 바다빛을 머금은 큰 진주. 대장간 「동행」 세트에 써요.', rare: true, price: 60),
-    // 묶음 57 #243 3막 지역 2~5
+    // 3막 지역 2~5
     MaterialInfo(MaterialId.stardust, '별가루',
         '셀레니아 골짜기에서 빛나던 가루. 등불을 켜면 다시 반짝이기 시작해요. 「장터의 저울 도끼」에 써요.',
         rare: true, price: 50),
@@ -405,7 +403,7 @@ class Materials {
     MaterialInfo(MaterialId.undyingEmber, '꺼지지 않는 불씨',
         '여명의 근원에서 주운 불씨. 대장간에서 「여명의 불꽃 활」을 만들 때 써요.',
         rare: true, price: 60),
-    // 묶음 59 #246 길드 레이드
+    // 길드 레이드
     MaterialInfo(MaterialId.giantLight, '거인의 빛 조각',
         '빛을 먹는 거인이 흩어질 때 남은 빛. 길드 상점 「등불 수호단」에 써요.', rare: true, price: 70),
     MaterialInfo(MaterialId.ancientScale, '고룡의 비늘',
@@ -414,7 +412,7 @@ class Materials {
         '리치 왕의 왕관에서 떨어진 조각. 길드 상점 「등불 수호단」에 써요.', rare: true, price: 70),
     MaterialInfo(MaterialId.tortoiseShell, '거북 등딱지 조각',
         '대지의 거북 등에서 떨어진 단단한 조각. 길드 상점 「등불 수호단」에 써요.', rare: true, price: 70),
-    // 11-11 #74 속성 마석: 공방에서 마석 3 + 그 속성 코어 1로 정제
+    // 속성 마석: 공방에서 마석 3 + 그 속성 코어 1로 정제
     MaterialInfo(MaterialId.stoneFire, '불꽃의 마석', '공방에서 속성 물약을 만들 때 써요. (마석 정제로 만들어요)',
         rare: true, price: 60, processed: true),
     MaterialInfo(MaterialId.stoneWater, '물의 마석', '공방에서 속성 물약을 만들 때 써요. (마석 정제로 만들어요)',
@@ -435,7 +433,7 @@ class Materials {
         rare: true, price: 60, processed: true),
     MaterialInfo(MaterialId.stonePoison, '독의 마석', '공방에서 속성 물약을 만들 때 써요. (마석 정제로 만들어요)',
         rare: true, price: 60, processed: true),
-    // 묶음 97 #488: 스킬북 책장 · 조각
+    // 스킬북 책장 · 조각
     MaterialInfo(MaterialId.oldPage, '낡은 책장', '누렇게 바랜 책장. 20장을 모으면 길드 조합에서 보통 스킬북 한 권으로 바꿀 수 있어요.',
         price: 15),
     MaterialInfo(MaterialId.shardMeteor, '유성 베기 조각', '타다 남은 책장 조각. 10장을 모으면 희귀 스킬북 「유성 베기」가 돼요.',
@@ -450,7 +448,7 @@ class Materials {
         rare: true, price: 60),
     MaterialInfo(MaterialId.shardEarthBreath, '대지의 숨결 조각', '흙 내음이 밴 책장 조각. 10장을 모으면 희귀 스킬북 「대지의 숨결」이 돼요.',
         rare: true, price: 60),
-    // 묶음 97 #489: 막마다 광석 · 주괴
+    // 막마다 광석 · 주괴
     MaterialInfo(MaterialId.silverOre, '은 광석', '2막 땅의 광석 바위에서 나는 은빛 광석. 대장간에서 은 주괴로 녹여요.', price: 8),
     MaterialInfo(MaterialId.silverIngot, '은 주괴', '은 광석 3개를 녹여 만든 주괴. 은 곡괭이와 장비 강화에 써요.',
         price: 32, processed: true),
@@ -466,7 +464,7 @@ class Materials {
         rare: true, price: 90),
     MaterialInfo(MaterialId.starIron, '별철 조각', '하늘에서 떨어진 별의 쇠. 아주 드물고, 잡화상에서 아주 비싸게 쳐줘요.',
         rare: true, price: 400),
-    // 묶음 98 #501: 희귀 스킬북 (값 = 잡화상 파는 값, 거래소 기준 값은 [MarketRules.rareBookBase])
+    // 희귀 스킬북 (값 = 잡화상 파는 값, 거래소 기준 값은 [MarketRules.rareBookBase])
     MaterialInfo(MaterialId.rareBookMeteor, '희귀 스킬북 · 유성 베기', '읽으면 「유성 베기」를 배워요. 이미 배웠으면 그 스킬이 한 단계 올라요 (5단계까지).',
         rare: true, price: 1500, image: 'skill_bookMeteor'),
     MaterialInfo(MaterialId.rareBookGuardOath, '희귀 스킬북 · 수호의 맹세', '읽으면 「수호의 맹세」를 배워요. 이미 배웠으면 그 스킬이 한 단계 올라요 (5단계까지).',
@@ -479,7 +477,7 @@ class Materials {
         rare: true, price: 1200, image: 'skill_bookWindRide'),
     MaterialInfo(MaterialId.rareBookEarthBreath, '희귀 스킬북 · 대지의 숨결', '읽으면 「대지의 숨결」을 배워요. 이미 배웠으면 그 스킬이 한 단계 올라요 (5단계까지).',
         rare: true, price: 1200, image: 'skill_bookEarthBreath'),
-    // 묶음 65 #255: 영지 특산물
+    // 영지 특산물
     MaterialInfo(MaterialId.lightRelic, '성스러운 백합', '빛의 성당이 있는 영지에서 나는 특산물이에요. 거래소에 내놓을 수 있어요.', rare: true, price: 120),
     MaterialInfo(MaterialId.metalOre, '청동 광석', '드워프 광산이 있는 영지에서 나는 특산물이에요. 거래소에 내놓을 수 있어요.', rare: true, price: 120),
     MaterialInfo(MaterialId.earthWood, '엘프 고목 가지', '엘프 목재소가 있는 영지에서 나는 특산물이에요. 거래소에 내놓을 수 있어요.', rare: true, price: 120),
@@ -489,7 +487,7 @@ class Materials {
 
   static MaterialInfo info(MaterialId id) => all.firstWhere((m) => m.id == id);
 
-  /// 묶음 67 #273: 「약초」 묶음 (흔한 것부터 — 아무 약초나 쓸 때 이 순서로 빠짐)
+  /// 「약초」 묶음 (흔한 것부터 — 아무 약초나 쓸 때 이 순서로 빠짐)
   static const List<MaterialId> herbGroup = [
     MaterialId.herb,
     MaterialId.gortRoot,
@@ -511,7 +509,7 @@ class Materials {
   /// 필요한 재료를 화면에 쓸 때: 약초(herb)는 「아무 약초」
   static String needName(MaterialId m) => m == MaterialId.herb ? '아무 약초' : info(m).name;
 
-  /// 재료의 속성 (속성 젤리·코어, 11-11 #63). 없으면 null.
+  /// 재료의 속성 (속성 젤리·코어). 없으면 null.
   static Element? elementOf(MaterialId m) => switch (m) {
         MaterialId.fireJelly || MaterialId.fireCore || MaterialId.glowFireCore || MaterialId.stoneFire => Element.fire,
         MaterialId.waterJelly || MaterialId.waterCore || MaterialId.glowWaterCore || MaterialId.stoneWater => Element.water,
@@ -523,7 +521,7 @@ class Materials {
         MaterialId.thunderJelly || MaterialId.thunderCore || MaterialId.glowThunderCore || MaterialId.stoneThunder => Element.thunder,
         MaterialId.metalJelly || MaterialId.metalCore || MaterialId.glowMetalCore || MaterialId.stoneMetal => Element.metal,
         MaterialId.poisonJelly || MaterialId.poisonCore || MaterialId.glowPoisonCore || MaterialId.stonePoison => Element.poison,
-        // 11-11 #83 채집 2
+        // 채집 2
         MaterialId.gemFire => Element.fire,
         MaterialId.gemWater => Element.water,
         MaterialId.gemWind || MaterialId.breezeBloom => Element.wind,
@@ -537,8 +535,8 @@ class Materials {
         _ => null,
       };
 
-  /// 속성 마석 (11-11 #74)
-  /// 속성 보석 (11-11 #83)
+  /// 속성 마석
+  /// 속성 보석
   static MaterialId elementGem(Element e) => switch (e) {
         Element.fire => MaterialId.gemFire,
         Element.water => MaterialId.gemWater,
@@ -648,7 +646,7 @@ class LootRules {
   static ({List<MaterialId> common, MaterialId rare, double chance}) dropsOf(
           MonsterId m) =>
       switch (m) {
-        // 묶음 57: 등불을 켠 지역 몬스터가 현실 지도에 나올 때 (그 지역 재료)
+        // 등불을 켠 지역 몬스터가 현실 지도에 나올 때 (그 지역 재료)
         MonsterId.orcMerc || MonsterId.koboldMiner || MonsterId.gargoyle || MonsterId.livingArmor =>
           (common: [MaterialId.ironShard], rare: MaterialId.stardust, chance: rareChance),
         MonsterId.treant || MonsterId.giantSpider || MonsterId.dryad || MonsterId.woodWolf =>
@@ -657,7 +655,7 @@ class LootRules {
           (common: [MaterialId.batWing], rare: MaterialId.gemDark, chance: rareChance),
         MonsterId.salamander || MonsterId.ifrit || MonsterId.koboldrake || MonsterId.cultFlamePriest =>
           (common: [MaterialId.fireJelly], rare: MaterialId.fireCore, chance: rareChance),
-        // 묶음 69 #280: 3막 지역 1 몬스터가 지도에 나올 때 (그 몬스터에 어울리는 재료)
+        // 3막 지역 1 몬스터가 지도에 나올 때 (그 몬스터에 어울리는 재료)
         MonsterId.goblinRaider =>
           (common: [MaterialId.toughHide, MaterialId.ironShard], rare: MaterialId.gemEarth, chance: rareChance),
         MonsterId.skeletonGuard =>
@@ -666,7 +664,7 @@ class LootRules {
           (common: [MaterialId.windJelly], rare: MaterialId.windCore, chance: rareChance),
         MonsterId.ogre =>
           (common: [MaterialId.toughHide, MaterialId.boarMeat], rare: MaterialId.smallTusk, chance: rareChance),
-        // 묶음 69 #281: Lv.50 지도 몬스터 (지금 재료 중 어울리는 것)
+        // Lv.50 지도 몬스터 (지금 재료 중 어울리는 것)
         MonsterId.doppelganger => (common: [MaterialId.darkJelly], rare: MaterialId.shadowCore, chance: rareChance * 1.5),
         MonsterId.arachne => (common: [MaterialId.poisonJelly], rare: MaterialId.poisonCore, chance: rareChance * 1.5),
         MonsterId.sphinx => (common: [MaterialId.fireJelly], rare: MaterialId.fireCore, chance: rareChance * 1.5),
@@ -681,7 +679,7 @@ class LootRules {
         MonsterId.werewolf => (common: [MaterialId.windJelly, MaterialId.ratHide], rare: MaterialId.windCore, chance: rareChance * 1.5),
         MonsterId.deathKnight => (common: [MaterialId.darkJelly, MaterialId.ironShard], rare: MaterialId.shadowCore, chance: rareChance * 1.5),
         MonsterId.basilisk => (common: [MaterialId.poisonJelly], rare: MaterialId.poisonCore, chance: 0.3),
-        // 묶음 60: 에르바르드 야생 수비대 (그 지방 재료)
+        // 에르바르드 야생 수비대 (그 지방 재료)
         MonsterId.wildGriffin || MonsterId.wildKnightCaptain =>
           (common: [MaterialId.lightJelly], rare: MaterialId.stardust, chance: rareChance * 2),
         MonsterId.wildTroll || MonsterId.wildRuneGolem =>
@@ -738,14 +736,14 @@ class LootRules {
             rare: MaterialId.labyrinthCore,
             chance: rareChance
           ),
-        // 11-11 #75 새 보스: 전용 재료는 던전 보상에서 따로 준다
+        // 새 보스: 전용 재료는 던전 보상에서 따로 준다
         MonsterId.fireSlimeKing ||
         MonsterId.frostWolfKing ||
         MonsterId.ancientTreant ||
         MonsterId.shadowBatQueen ||
         MonsterId.thunderGriffin =>
           (common: [MaterialId.wardenShard], rare: MaterialId.labyrinthCore, chance: rareChance),
-        // 예전 정령 몬스터 (지금은 나오지 않음) · 묶음 34 분신·본체 (재료 대신 유품)
+        // 예전 정령 몬스터 (지금은 나오지 않음) · 분신·본체 (재료 대신 유품)
         MonsterId.ashRage ||
         MonsterId.ashSorrow ||
         MonsterId.ashGreed ||
@@ -756,23 +754,23 @@ class LootRules {
         MonsterId.dummyHard ||
         MonsterId.dummyElement ||
         MonsterId.trainingGolem ||
-        // 묶음 50 하이랜드: 하늘 재료는 섬 보상에서 따로 준다
+        // 하이랜드: 하늘 재료는 섬 보상에서 따로 준다
         MonsterId.guardWind ||
         MonsterId.guardThunder ||
         MonsterId.guardLight ||
         MonsterId.guardIce ||
         MonsterId.guardWater ||
         MonsterId.stoneSoldier ||
-        // 묶음 52 3막: 저쪽 몬스터는 장비·금화를 따로 준다
+        // 3막: 저쪽 몬스터는 장비·금화를 따로 준다
         MonsterId.ashHounds ||
         MonsterId.ashArmor ||
         MonsterId.ashWolfAlpha ||
-        // 묶음 56: 파티 보스는 보스 재료를 따로 준다
+        // 파티 보스는 보스 재료를 따로 준다
         MonsterId.partyGolem ||
         MonsterId.partyHydra ||
         MonsterId.partyWyvern ||
         MonsterId.partyKraken ||
-        // 묶음 57: 지역 2~5 보스
+        // 지역 2~5 보스
         MonsterId.orcCaptain ||
         MonsterId.ashCart ||
         MonsterId.metalColossus ||
@@ -803,7 +801,7 @@ class LootRules {
           (common: [MaterialId.slimeJelly], rare: MaterialId.slimeCore, chance: rareChance),
       };
 
-  /// 초반에 아직 쓸 곳이 없는 재료 → 초반 제작에 쓰는 재료 (#129)
+  /// 초반에 아직 쓸 곳이 없는 재료 → 초반 제작에 쓰는 재료
   static const earlyCommon = {
     MaterialId.fireJelly: MaterialId.slimeJelly,
     MaterialId.waterJelly: MaterialId.slimeJelly,
@@ -819,7 +817,7 @@ class LootRules {
     MaterialId.boarMeat: MaterialId.toughHide,
   };
 
-  // ───────────── 묶음 85 #413: 단계 몬스터도 물약 재료 (숨김)
+  // ───────────── 단계 몬스터도 물약 재료 (숨김)
 
   /// 단계 몬스터(2~5단계 · 밤 몬스터)가 물약 재료(슬라임 젤리 · 물 젤리 · 나비 가루)를 줄 확률
   static const double potionMatChance = 0.4;
@@ -873,7 +871,7 @@ class LootRules {
         : const [MaterialId.slimeJelly, MaterialId.waterJelly];
   }
 
-  // ───────────── 묶음 86 #424: 1단계에만 기대던 레시피 재료도 단계 몬스터가 가끔 (물약 재료보다 드물게)
+  // ───────────── 1단계에만 기대던 레시피 재료도 단계 몬스터가 가끔 (물약 재료보다 드물게) (#424)
   static const double tierRecipeChance = 0.15;
 
   /// 토끼 고기 · 작은 엄니: 숲 · 공원 · 산 / 잠의 가루: 밤 / 황금빛 토끼털: 희귀 · 전설 수식어 (장소 상관없음)
@@ -895,12 +893,12 @@ class LootRules {
   }
 
   /// 필드 몬스터 한 마리: 그 몬스터 재료 1 (+귀한 재료). [rareBonus] 는 행운 보너스.
-  /// 묶음 85 #413: 단계 몬스터는 물약 재료 · 장소 속성 젤리도 가끔 ([land] 는 잡은 자리 장소)
+  /// 단계 몬스터는 물약 재료 · 장소 속성 젤리도 가끔 ([land] 는 잡은 자리 장소)
   static Map<MaterialId, int> field(MonsterId m, math.Random rng,
       {double rareBonus = 0, bool early = false, LandKind? land, bool rareMod = false}) {
     final d = dropsOf(m);
     var common = d.common[rng.nextInt(d.common.length)];
-    // 묶음 16 #129: 처음(Lv.5까지)엔 바로 쓰는 재료만. 속성 젤리 → 슬라임 젤리
+    // 처음(Lv.5까지)엔 바로 쓰는 재료만. 속성 젤리 → 슬라임 젤리
     if (early) common = earlyCommon[common] ?? common;
     final out = <MaterialId, int>{
       common: 1,
@@ -936,7 +934,7 @@ class LootRules {
       MaterialId.wardenShard: 1,
       if (rng.nextDouble() < rareChance) MaterialId.labyrinthCore: 1,
       if (rng.nextDouble() < rareChance) MaterialId.batFang: 1,
-      // 11-11 #75: 보스 전용 재료 1개(확정) + 보스 장비 조각 30%
+      // 보스 전용 재료 1개(확정) + 보스 장비 조각 30%
       bossMaterial(boss): 1,
       if (rng.nextDouble() < bossShardChance) MaterialId.bossShard: 1,
     };

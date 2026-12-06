@@ -10,7 +10,7 @@ import '../../theme/top_notice.dart';
 import '../town/material_view.dart';
 import 'npc_header.dart' show NpcFace;
 
-/// 건물 레벨업 (묶음 54): 시설 맨 위 마을 사람 말풍선 아래 작은 칸.
+/// 건물 레벨업: 시설 맨 위 마을 사람 말풍선 아래 작은 칸.
 /// 「★2로 고치기」(모은 정도 점) → 고치기 창 · 고치는 중이면 「고치는 중 · ○분」.
 class BuildingUpgradeBar extends StatelessWidget {
   const BuildingUpgradeBar({super.key, required this.controller, required this.npc});

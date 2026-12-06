@@ -27,14 +27,14 @@ class _RaidBattleScreenState extends State<RaidBattleScreen> {
   @override
   void initState() {
     super.initState();
-    Bgm.instance.push(this, BgmTrack.boss); // 묶음 102 #532
+    Bgm.instance.push(this, BgmTrack.boss);
     c.holdNoticesWhile(true);
   }
 
   @override
   void dispose() {
     c.holdNoticesWhile(false);
-    Bgm.instance.pop(this); // 묶음 102 #532
+    Bgm.instance.pop(this);
     super.dispose();
   }
 
@@ -90,7 +90,7 @@ class _RaidBattleScreenState extends State<RaidBattleScreen> {
                         tickInterval: widget.tickInterval,
                         playerName: c.profile.name,
                         look: c.profile.look,
-                        heroJob: c.heroJobArt, // 묶음 76 #307
+                        heroJob: c.heroJobArt,
                         vibrate: c.vibrate,
                         sound: c.sound,
                         hour: c.now.hour,

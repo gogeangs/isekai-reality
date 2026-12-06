@@ -14,13 +14,13 @@ import 'pet_evolve.dart';
 import '../battle/element_view.dart';
 import '../../theme/top_notice.dart';
 
-/// 펫 목록 (11-11 #38): 데리고 다니기, 먹이 주기, 이름 바꾸기, 자연으로 돌려보내기
+/// 펫 목록: 데리고 다니기, 먹이 주기, 이름 바꾸기, 자연으로 돌려보내기
 class PetScreen extends StatefulWidget {
   const PetScreen({super.key, required this.controller, this.focus});
 
   final AppController controller;
 
-  /// 묶음 75 #328: 이 펫 자세히 (그 카드로 굴리고 금테)
+  /// 이 펫 자세히 (그 카드로 굴리고 금테)
   final String? focus;
 
   @override
@@ -30,14 +30,14 @@ class PetScreen extends StatefulWidget {
 class _PetScreenState extends State<PetScreen> {
   AppController get controller => widget.controller;
 
-  /// 묶음 99 #510: 무대에 보이는 펫 (처음엔 동행 중인 펫 · 알림에서 오면 그 펫)
+  /// 무대에 보이는 펫 (처음엔 동행 중인 펫 · 알림에서 오면 그 펫)
   String? _sel;
 
   @override
   void initState() {
     super.initState();
     _sel = widget.focus;
-    // 묶음 92 #459: 펫 화면을 열면 그날 「진화할 수 있어요」 점은 사라짐
+    // 펫 화면을 열면 그날 「진화할 수 있어요」 점은 사라짐
     WidgetsBinding.instance.addPostFrameCallback((_) => controller.seeEvoDot());
   }
 
@@ -52,7 +52,7 @@ class _PetScreenState extends State<PetScreen> {
           listenable: controller,
           builder: (context, _) {
             final c = controller;
-            // 묶음 86 #426: 데리고 다니는 펫이 맨 앞 (나머지는 지금 순서)
+            // 데리고 다니는 펫이 맨 앞 (나머지는 지금 순서)
             final comp = c.pets.companion;
             final pets = [
               ...c.pets.pets.where((p) => p.uid == comp),
@@ -74,7 +74,7 @@ class _PetScreenState extends State<PetScreen> {
                     style: const TextStyle(color: AppColors.text, fontSize: 14),
                   ),
                 ),
-                // 묶음 35: 알은 펫 쉼터 둥지에서도 (부화 규칙은 그대로)
+                // 알은 펫 쉼터 둥지에서도 (부화 규칙은 그대로)
                 if (c.shelterOpen && c.bagEggs.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   FrameButton(
@@ -114,7 +114,7 @@ class _PetScreenState extends State<PetScreen> {
   }
 }
 
-/// 묶음 99 #510: 펫 상태 한 마디 (동행 · 원정 중 6분 · 훈련 중 · 쉬는 중)
+/// 펫 상태 한 마디 (동행 · 원정 중 6분 · 훈련 중 · 쉬는 중)
 String petStatusLine(AppController c, Pet pet) {
   if (c.petTrainingLeft(pet.uid) != null) return '훈련 중';
   if (c.petAwayLeft(pet.uid) case final d?) {
@@ -126,7 +126,7 @@ String petStatusLine(AppController c, Pet pet) {
   return '쉬는 중';
 }
 
-/// 묶음 99 #510: 무대 — 상태 화면 무대 그림 위에 펫을 크게 (큰 아이폰 무대 약 340 · 펫 약 236, SE 290 · 200)
+/// 무대 — 상태 화면 무대 그림 위에 펫을 크게 (큰 아이폰 무대 약 340 · 펫 약 236, SE 290 · 200)
 class _PetStage extends StatelessWidget {
   const _PetStage({required this.controller, required this.pet});
 
@@ -194,7 +194,7 @@ class _PetStage extends StatelessWidget {
   }
 }
 
-/// 묶음 99 #510: 펫 고르기 칸 (그림 56 · 이름 · 상태). 4마리 넘으면 옆으로 밀기
+/// 펫 고르기 칸 (그림 56 · 이름 · 상태). 4마리 넘으면 옆으로 밀기
 class _PetChips extends StatelessWidget {
   const _PetChips({required this.controller, required this.pets, required this.selected, required this.onPick});
 
@@ -283,7 +283,7 @@ class _PetCard extends StatelessWidget {
     text.dispose();
     if (name == null) return;
     final ok = await controller.renamePet(pet.uid, name);
-    // 묶음 51: 마을 사람 이름은 펫 이름으로 쓸 수 없다
+    // 마을 사람 이름은 펫 이름으로 쓸 수 없다
     if (!ok && name.trim().isNotEmpty && context.mounted) {
       showTopNotice(context, NameRules.banned(name) ? NameRules.bannedMessage : '마을 사람 이름은 쓸 수 없어요',
           icon: Icons.info_outline_rounded);
@@ -308,7 +308,7 @@ class _PetCard extends StatelessWidget {
           ),
         ) ==
         true;
-    // 묶음 85 #409: 보낼 수 없으면 까닭만
+    // 보낼 수 없으면 까닭만
     if (c.releaseBlock(pet.uid) case final why?) {
       showTopNotice(context, why, icon: Icons.info_outline_rounded);
       return;
@@ -508,10 +508,10 @@ Future<void> _showFeed(BuildContext context, AppController c, Pet pet) =>
                       '펫 간식 경험치 +40·친밀도 +5, 귀한 재료 +15, 보통 재료 +3 (친밀도 +1)',
                       style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
                   const SizedBox(height: 8),
-                  // 묶음 73 #314: 줄마다 아이콘 칸 44 고정 · 「주기」는 금빛 알약 버튼 (0개면 흐린 회색)
+                  // 줄마다 아이콘 칸 44 고정 · 「주기」는 금빛 알약 버튼 (0개면 흐린 회색)
                   _FeedRow(
                     key: const Key('feedSnack'),
-                    // 묶음 76 #317: 가방과 같은 그림
+                    // 가방과 같은 그림
                     icon: Image.asset('assets/images/item_pet_snack.webp',
                         key: const Key('feedSnackArt'),
                         width: 40,

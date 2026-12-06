@@ -1,6 +1,6 @@
 part of '../guild_screen.dart';
 
-/// 묶음 86 #425 · 묶음 90 #450: 조합 「스킬북」 — 책장(deco_guild_shelf 4단) 위에 책 카드 2열 × 4줄.
+/// 조합 「스킬북」 — 책장(deco_guild_shelf 4단) 위에 책 카드 2열 × 4줄.
 /// 산 책은 초록 「배움」 도장 + 버튼 흐리게, 금화가 모자라면 흐리게 + 「금화가 ○○ 더 필요해요」
 class _BookList extends StatelessWidget {
   const _BookList({required this.controller});
@@ -10,7 +10,7 @@ class _BookList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    // 묶음 97 #488: 그 막이 열린 보통 책만
+    // 그 막이 열린 보통 책만
     final books = c.shownBooks;
     final rows = (books.length / 2).ceil();
     final pages = c.player.materialCount(MaterialId.oldPage);
@@ -18,7 +18,7 @@ class _BookList extends StatelessWidget {
       const KText('스킬북을 사면 그 스킬을 Lv.1로 배워요. 스킬 포인트로 단계를 올리고, 직업을 바꿔도 남아요.',
           style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
       const SizedBox(height: 6),
-      // 묶음 97 #488: 낡은 책장 20장 = 보통 책 한 권
+      // 낡은 책장 20장 = 보통 책 한 권
       Row(key: const Key('guildPages'), children: [
         const MaterialIcon(MaterialId.oldPage, size: 26),
         const SizedBox(width: 6),
@@ -58,7 +58,7 @@ class _BookList extends StatelessWidget {
           ]),
         ),
       ),
-      // 묶음 97 #488: 희귀 책 (조합에서 팔지 않음 · 조각 10장)
+      // 희귀 책 (조합에서 팔지 않음 · 조각 10장)
       const SizedBox(height: 14),
       Text('희귀 책', key: const Key('guildRareBooks'), style: AppText.title(16, color: AppColors.goldBright)),
       const SizedBox(height: 2),
@@ -78,7 +78,7 @@ class _BookList extends StatelessWidget {
   }
 }
 
-/// 묶음 97 #488 · 98 #501: 희귀 책 칸 — 아이콘 · 이름 · 「배움 · ○단계 · 가방에 책 ○권 · 조각 ○ / 10」 · 다 모으면 「책으로 만들기」
+/// 98 희귀 책 칸 — 아이콘 · 이름 · 「배움 · ○단계 · 가방에 책 ○권 · 조각 ○ / 10」 · 다 모으면 「책으로 만들기」
 class RareBookCard extends StatelessWidget {
   const RareBookCard({super.key, required this.c, required this.book});
 
@@ -91,7 +91,7 @@ class RareBookCard extends StatelessWidget {
     final info = JobRules.skill(s);
     final has = c.hasBook(s);
     final n = c.player.materialCount(shard);
-    // 묶음 98 #501: 조각 10장 → 가방에 책 (배운 뒤에도 또 만들 수 있음 — 읽으면 단계 +1)
+    // 조각 10장 → 가방에 책 (배운 뒤에도 또 만들 수 있음 — 읽으면 단계 +1)
     final ready = n >= JobRules.shardsPerBook;
     final lv = has ? c.skillLevel(s) : 0;
     final inBag = c.rareBookCount(s);
@@ -241,7 +241,7 @@ class _BookCard extends StatelessWidget {
                         style: TextStyle(color: AppColors.textMuted, fontSize: 12.5, fontWeight: FontWeight.w800)),
                   )
                 : c.player.materialCount(MaterialId.oldPage) >= JobRules.pagesPerBook
-                    // 묶음 97 #488: 책장이 20장이면 책장으로
+                    // 책장이 20장이면 책장으로
                     ? GoldButton(
                         key: Key('bookPages_${s.name}'),
                         label: '책장 ${JobRules.pagesPerBook}장',

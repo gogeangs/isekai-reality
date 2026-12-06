@@ -7,7 +7,7 @@ import 'modifier_rules.dart';
 
 part 'pet_rules/data.dart';
 
-/// 펫 등급: 일반 · 희귀(묶음 33 #185) · 영웅(묶음 49 #235)
+/// 펫 등급: 일반 · 희귀 · 영웅
 enum PetGrade { common, rare, hero, legend }
 
 /// 펫 종류. 이름은 저장 키라 바꾸지 않는다.
@@ -20,21 +20,21 @@ enum PetSpecies {
   owl,
   lizard,
   homunculus,
-  // 묶음 33 #185 희귀 펫
+  // 희귀 펫
   griffin,
   direwolf,
   drake,
   kelpie,
   mimic,
   golem,
-  // 묶음 49 #235 영웅 펫 (바람 · 모스 · 녹턴 · 무 · 엠버 · 여명)
+  // 영웅 펫 (바람 · 모스 · 녹턴 · 무 · 엠버 · 여명)
   wolf,
   turtle,
   panther,
   whale,
   phoenix,
   stag,
-  // 묶음 57 #244 전설 펫 (아스트라 · 고르 · 셰이드 · 마레 · 이그니스 · 루체)
+  // 전설 펫 (아스트라 · 고르 · 셰이드 · 마레 · 이그니스 · 루체)
   pegasus,
   behemoth,
   nightmare,
@@ -51,28 +51,28 @@ enum PetSkill {
   insight,
   ember,
   shield,
-  // 묶음 33 #185 희귀 펫
+  // 희귀 펫
   thunderClaw,
   frostBite,
   flameBreath,
   tideWrap,
   ambush,
   stoneWall,
-  // 묶음 49 #235 영웅 펫
+  // 영웅 펫
   galeFang,
   mossShell,
   shadowPounce,
   tidalSong,
   rebirthFlame,
   dawnHalo,
-  // 묶음 57 #244 전설 펫
+  // 전설 펫
   starWing,
   quake,
   nightTerror,
   abyssTide,
   dragonFire,
   holyHorn,
-  // 묶음 92 #459 진화 (다른 속성 갈래: 전투 스킬이 바뀜)
+  // 진화 (다른 속성 갈래: 전투 스킬이 바뀜)
   cursePeck,
   frostClaw,
   whirlTongue,
@@ -87,7 +87,7 @@ enum PetSkill {
   steelBulwark,
 }
 
-/// 묶음 92 #459: 펫 진화 갈래 하나 (일반 · 희귀 12종, Lv.20에 한 번)
+/// 펫 진화 갈래 하나 (일반 · 희귀 12종, Lv.20에 한 번)
 class PetEvo {
   const PetEvo(this.species, this.code, this.name, this.text,
       {this.skill, this.skillName, this.element});
@@ -130,10 +130,10 @@ class PetSpeciesInfo {
     this.walk,
   });
 
-  /// 영웅 펫: 동행 중 걸을 때 함께하는 효과 (문장만, 묶음 49 #235)
+  /// 영웅 펫: 동행 중 걸을 때 함께하는 효과 (문장만)
   final String? walk;
 
-  /// 기본 속성 (11-11 #63, 호문쿨루스는 무속성 null)
+  /// 기본 속성 (호문쿨루스는 무속성 null)
   final Element? element;
 
   final PetSpecies id;
@@ -152,15 +152,15 @@ class PetSpeciesInfo {
   /// 좋아하는 재료 (돌려보낼 때 남긴다)
   final MaterialId favorite;
 
-  /// 묶음 70 #294: 하늘을 나는 펫 (원정은 곧장 직선, 길·물·막힌 곳을 따지지 않음)
+  /// 하늘을 나는 펫 (원정은 곧장 직선, 길·물·막힌 곳을 따지지 않음)
   bool get flies => PetRules.flyers.contains(id);
 
-  /// [awake]: 영웅 펫이 단짝(친밀도 100)이 되면 「각성 모습」 (묶음 49 #235)
+  /// [awake]: 영웅 펫이 단짝(친밀도 100)이 되면 「각성 모습」
   String asset({required bool adult, bool awake = false}) =>
       'assets/images/pet_${id.name}_${awake ? 'awake' : adult ? 'adult' : 'baby'}.webp';
 }
 
-/// 묶음 75 #334: 알 등급 (얻는 순간 정함)
+/// 알 등급 (얻는 순간 정함)
 enum EggGrade {
   common('알', 'pet_egg', 80),
   rare('희귀한 알', 'pet_egg_rare', 250),
@@ -175,7 +175,7 @@ enum EggGrade {
   /// 그림 (희귀 · 영웅 · 전설 그림이 오기 전엔 pet_egg)
   final String image;
 
-  /// 잡화상에 팔 때 금화 (숨은 값, 묶음 80 #365 절반쯤)
+  /// 잡화상에 팔 때 금화 (숨은 값, 절반쯤)
   final int price;
 
   String get asset => 'assets/images/$image.webp';
@@ -194,10 +194,10 @@ enum EggGrade {
 class PetRules {
   PetRules._();
 
-  /// 묶음 81 #372: 3마리까지 (원정은 가진 펫 모두 한 번에)
+  /// 3마리까지 (원정은 가진 펫 모두 한 번에) (#372)
   static const int maxPets = 3;
 
-  /// 묶음 70 #294: 하늘을 나는 펫
+  /// 하늘을 나는 펫
   static const Set<PetSpecies> flyers = {
     PetSpecies.crow,
     PetSpecies.owl,
@@ -209,7 +209,7 @@ class PetRules {
   };
   static const int maxLevel = 20;
 
-  /// 묶음 72 더하기: 전투 무대용 그림이 따로 있는 펫 (성체 · 각성일 때, 오른쪽을 봄)
+  /// 더하기: 전투 무대용 그림이 따로 있는 펫 (성체 · 각성일 때, 오른쪽을 봄)
   static const Set<PetSpecies> battleArt = {
     PetSpecies.golem,
     PetSpecies.mimic,
@@ -218,7 +218,7 @@ class PetRules {
     PetSpecies.homunculus,
   };
 
-  /// 묶음 72 더하기: 성체(· 각성) 그림이 왼쪽을 보는 펫 — 전투에서는 좌우를 뒤집어 몬스터 쪽을 보게
+  /// 더하기: 성체(· 각성) 그림이 왼쪽을 보는 펫 — 전투에서는 좌우를 뒤집어 몬스터 쪽을 보게
   static const Set<PetSpecies> facesLeft = {
     PetSpecies.blackCat,
     PetSpecies.crow,
@@ -235,13 +235,13 @@ class PetRules {
     PetSpecies.unicorn,
     PetSpecies.whale,
     PetSpecies.wolf,
-    // 묶음 92 #461: 빠져 있던 셋 (성체 · 각성 그림이 왼쪽)
+    // 빠져 있던 셋 (성체 · 각성 그림이 왼쪽)
     PetSpecies.griffin,
     PetSpecies.panther,
     PetSpecies.behemoth,
   };
 
-  /// 묶음 92 #461: 아기 그림이 왼쪽을 보는 펫 (검은 고양이 · 정면 5종 · 거북 아기는 그대로)
+  /// 아기 그림이 왼쪽을 보는 펫 (검은 고양이 · 정면 5종 · 거북 아기는 그대로)
   static const Set<PetSpecies> babyFacesLeft = {
     PetSpecies.crow,
     PetSpecies.lizard,
@@ -268,7 +268,7 @@ class PetRules {
           ? 'assets/images/pet_${s.name}_battle.webp'
           : info(s).asset(adult: adult, awake: awake);
 
-  /// 전투 무대에서 좌우를 뒤집는지 (그림마다 보는 방향 표 · 묶음 92 #461 아기도)
+  /// 전투 무대에서 좌우를 뒤집는지 (그림마다 보는 방향 표 · 아기도)
   static bool flipInBattle(PetSpecies s, {required bool adult, bool awake = false}) =>
       (adult || awake) ? !battleArt.contains(s) && facesLeft.contains(s) : babyFacesLeft.contains(s);
 
@@ -278,10 +278,10 @@ class PetRules {
   /// 정령과 이별하는 레벨
   static const int farewellLevel = 11;
 
-  /// 빛 조각에서 태어나는 첫 펫 (묶음 29 #182): 숨은 주 속성에 맞춰.
+  /// 빛 조각에서 태어나는 첫 펫: 숨은 주 속성에 맞춰.
   /// 바람 까마귀 · 어둠 검은 고양이 · 독 두꺼비 · 빛 부엉이 · 불 꼬마 도마뱀,
   /// 그 밖이거나 아직 없으면 호문쿨루스
-  /// 묶음 32 #189: ① 연금술이 큰 숙련도 1등이면 호문쿨루스 ② 아니면 펫이 있는 5속성
+  /// ① 연금술이 큰 숙련도 1등이면 호문쿨루스 ② 아니면 펫이 있는 5속성
   /// (바람·어둠·독·빛·불) 중 가장 높은 점수(30점이 안 돼도) ③ 다섯 모두 0이면 호문쿨루스
   static PetSpecies firstPetFrom(Map<Element, double> scores,
       {bool alchemyTop = false}) {
@@ -320,16 +320,16 @@ class PetRules {
 
   /// Lv.11 이후 필드 사냥 (수식어 등급별)
   static double fieldEggChance(ModGrade grade) => switch (grade) {
-        // 묶음 78 #361: 보통 0.5% · 희귀 2% · 전설 8%
+        // 보통 0.5% · 희귀 2% · 전설 8%
         ModGrade.none || ModGrade.common => 0.005,
         ModGrade.rare => 0.02,
         ModGrade.legend => 0.08,
       };
 
   /// 던전 보스를 쓰러뜨렸을 때
-  static const double dungeonEggChance = 0.04; // 묶음 78 #361: 10% → 4%
+  static const double dungeonEggChance = 0.04; // 10% → 4% (#361)
 
-  /// 묶음 78 #361: 사냥 · 던전에서 얻는 알은 하루 이만큼까지 (자정에 다시)
+  /// 사냥 · 던전에서 얻는 알은 하루 이만큼까지 (자정에 다시) (#361)
   static const int huntEggsPerDay = 1;
   static const String huntEggKey = 'huntEgg';
 
@@ -339,7 +339,7 @@ class PetRules {
   /// 품은 뒤 저절로 부화하기까지
   static const Duration hatchTime = Duration(hours: 12);
 
-  /// 묶음 35 지침: 원정에서 진 펫이 쉬는 시간 (그냥 두면 1시간, 쉼터에 두면 그때부터 15분)
+  /// 지침: 원정에서 진 펫이 쉬는 시간 (그냥 두면 1시간, 쉼터에 두면 그때부터 15분)
   static const Duration tiredFor = Duration(hours: 1);
   static const Duration shelterRest = Duration(minutes: 15);
 
@@ -358,7 +358,7 @@ class PetRules {
   static int hatchGoldCost(DateTime startedAt, DateTime now) =>
       hoursLeft(startedAt, now) * hatchGoldPerHour;
 
-  /// 부화할 때 희귀 펫이 나올 확률 (묶음 33 #185, 숨은 값)
+  /// 부화할 때 희귀 펫이 나올 확률 (숨은 값) (#185)
   static const double rareChance = 0.10;
 
   static const List<PetSpecies> commonSpecies = [
@@ -381,7 +381,7 @@ class PetRules {
 
   static bool isRare(PetSpecies s) => info(s).grade == PetGrade.rare;
 
-  // ───────────────────────── 영웅 펫 (묶음 49 #235, 숨은 값)
+  // ───────────────────────── 영웅 펫 (숨은 값)
 
   static const List<PetSpecies> heroSpecies = [
     PetSpecies.wolf,
@@ -394,7 +394,7 @@ class PetRules {
 
   static bool isHero(PetSpecies s) => info(s).grade == PetGrade.hero;
 
-  // ───────────────────────── 전설 펫 (묶음 57 #244, 숨은 값)
+  // ───────────────────────── 전설 펫 (숨은 값)
 
   static const List<PetSpecies> legendSpecies = [
     PetSpecies.pegasus,
@@ -488,7 +488,7 @@ class PetRules {
   static const int stagMp = 4;
   static bool isDawn(DateTime t) => t.hour >= 5 && t.hour < 9;
 
-  /// 묶음 75 #334: 알을 얻는 순간 등급 (전설 → 영웅 → 희귀 → 일반, 확률이 없으면 굴리지 않음)
+  /// 알을 얻는 순간 등급 (전설 → 영웅 → 희귀 → 일반, 확률이 없으면 굴리지 않음)
   static EggGrade rollEggGrade(math.Random rng, {double heroChance = 0, double legendChance = 0}) {
     if (legendChance > 0 && rng.nextDouble() < legendChance) return EggGrade.legend;
     if (heroChance > 0 && rng.nextDouble() < heroChance) return EggGrade.hero;
@@ -496,7 +496,7 @@ class PetRules {
     return EggGrade.common;
   }
 
-  /// 묶음 75 #334: 그 등급 알에서 깨어날 펫 (주 속성 3배 · 연금술 1등 호문쿨루스 3배 그대로)
+  /// 그 등급 알에서 깨어날 펫 (주 속성 3배 · 연금술 1등 호문쿨루스 3배 그대로)
   static PetSpecies speciesOfGrade(math.Random rng, EggGrade grade,
       {PetSpecies? favored, Element? element, bool alchemyTop = false}) {
     final pool = [
@@ -523,7 +523,7 @@ class PetRules {
       bool alchemyTop = false,
       double heroChance = 0,
       double legendChance = 0}) {
-    // 묶음 57: 전설 → 영웅 → 희귀 → 일반 순서 (확률이 없으면 굴리지도 않는다)
+    // 전설 → 영웅 → 희귀 → 일반 순서 (확률이 없으면 굴리지도 않는다)
     final legend = legendChance > 0 && rng.nextDouble() < legendChance;
     // 영웅 확률이 없으면 굴리지도 않는다 (다른 결과를 흔들지 않게)
     final hero = !legend && heroChance > 0 && rng.nextDouble() < heroChance;
@@ -538,21 +538,21 @@ class PetRules {
               : commonSpecies) ...[
         s,
         if (s == favored) s,
-        // 알을 얻을 때의 주 속성 (11-11 #63): 그 속성 펫이 3배
+        // 알을 얻을 때의 주 속성: 그 속성 펫이 3배
         if (element != null && info(s).element == element) ...[s, s],
-        // 묶음 32 #189: 연금술이 큰 숙련도 1등이면 호문쿨루스 3배
+        // 연금술이 큰 숙련도 1등이면 호문쿨루스 3배
         if (alchemyTop && s == PetSpecies.homunculus) ...[s, s],
       ],
     ];
     return pool[rng.nextInt(pool.length)];
   }
 
-  /// 같은 속성 재료를 먹이면 경험치 1.5배 (11-11 #63)
+  /// 같은 속성 재료를 먹이면 경험치 1.5배 (#63)
   static const double sameElementFood = 1.5;
 
   // ───────────────────────── 공용 MP
 
-  /// 묶음 81 #372: 기력은 레벨로만 (펫 수 보너스 없음)
+  /// 기력은 레벨로만 (펫 수 보너스 없음)
   static int mpMaxBonus(int pets) => 0;
   static int mpRegenBonus(int pets) => 0;
 
@@ -594,11 +594,11 @@ class PetRules {
   static const int bondPerFood = 1;
   static const int bondPerSnack = 5;
 
-  /// 친밀도 100(단짝)이면 원정 특기 ×1.2. 기운 공명(#191)이면 효과 +10% (숨김)
+  /// 친밀도 100(단짝)이면 원정 특기 ×1.2. 기운 공명이면 효과 +10% (숨김)
   static double bondMultiplier(int bond, {bool resonant = false}) =>
       (bond >= maxBond ? 1.2 : 1.0) * (resonant ? resonanceBoost : 1.0);
 
-  // ───────────────────────── 기운 공명 (묶음 32 #191, 숨은 값)
+  // ───────────────────────── 기운 공명 (숨은 값)
 
   /// 펫 속성이 내 주 속성과 같으면: 원정 특기·던전 스킬 효과 +10%
   static const double resonanceBoost = 1.10;
@@ -609,9 +609,9 @@ class PetRules {
   static bool resonant(PetSpecies s, Element? main) =>
       main != null && info(s).element == main;
 
-  // ───────────────────────── 호문쿨루스 (묶음 32 #190, 숨은 값)
+  // ───────────────────────── 호문쿨루스 (숨은 값)
 
-  /// 원정 특기 문구 (#184)
+  /// 원정 특기 문구
   static const String homunculusSpecial =
       '원정에서 재료를 많이 가져오고, 어느 몬스터에게도 약하지 않아요. 함께 있으면 물약이 가끔 하나 더 나와요';
 
@@ -636,17 +636,17 @@ class PetRules {
   static double travelTimeFactor(PetSpecies s,
       {required bool adult, int bond = 0, bool resonant = false, bool evo = false, bool night = false}) {
     final m = bondMultiplier(bond, resonant: resonant) * (evo ? evoSpecial : 1);
-    // 묶음 92 #459: 그림자 고양이는 밤엔 빨리 다녀옴
+    // 그림자 고양이는 밤엔 빨리 다녀옴
     if (evo && s == PetSpecies.blackCat) return night ? 1 - evoCatNightTravel * m : 1;
     return switch (s) {
       PetSpecies.crow => 1 - (adult ? 0.30 : 0.20) * m,
-      // 묶음 33 #185: 그리핀 빨리, 켈피 다른 원정도 조금 빨리
+      // 그리핀 빨리, 켈피 다른 원정도 조금 빨리
       PetSpecies.griffin => 1 - (adult ? 0.35 : 0.25) * m,
       PetSpecies.kelpie => 1 - (adult ? 0.15 : 0.10) * m,
-      // 묶음 49 #235 영웅 펫
+      // 영웅 펫
       PetSpecies.wolf => 1 - (adult ? 0.40 : 0.30) * m,
       PetSpecies.stag => 1 - (adult ? 0.25 : 0.18) * m,
-      // 묶음 57 #244 전설 펫
+      // 전설 펫
       PetSpecies.pegasus => 1 - (adult ? 0.50 : 0.40) * m,
       PetSpecies.unicorn => 1 - (adult ? 0.32 : 0.25) * m,
       _ => 1,
@@ -667,14 +667,14 @@ class PetRules {
     if (s == PetSpecies.kelpie && waterside) {
       return 1 - (adult ? 0.70 : 0.60) * m;
     }
-    // 묶음 92 #459: 파도 켈피는 모든 원정이 가벼움
+    // 파도 켈피는 모든 원정이 가벼움
     if (s == PetSpecies.kelpie && evo) return 1 - evoKelpieMp * m;
-    // 묶음 49 #235 영웅 펫
+    // 영웅 펫
     if (s == PetSpecies.whale) {
       return 1 - (waterside ? (adult ? 0.80 : 0.70) : (adult ? 0.45 : 0.35)) * m;
     }
     if (s == PetSpecies.phoenix) return 1 - (adult ? 0.35 : 0.25) * m;
-    // 묶음 57 #244 전설 펫
+    // 전설 펫
     if (s == PetSpecies.leviathan) {
       return 1 - (waterside ? (adult ? 0.90 : 0.80) : (adult ? 0.55 : 0.45)) * m;
     }
@@ -709,17 +709,17 @@ class PetRules {
     if (s == PetSpecies.blackCat && night) {
       return 1 + (adult ? 0.25 : 0.15) * m;
     }
-    // 묶음 33 #185 희귀 펫
+    // 희귀 펫
     if (s == PetSpecies.griffin) return 1 + (adult ? 0.15 : 0.10) * m;
     if (s == PetSpecies.direwolf) return 1 + (adult ? 0.25 : 0.18) * m;
     if (s == PetSpecies.drake) return 1 + (adult ? 0.15 : 0.10) * m;
-    // 묶음 49 #235 영웅 펫
+    // 영웅 펫
     if (s == PetSpecies.wolf) return 1 + (adult ? 0.22 : 0.15) * m;
     if (s == PetSpecies.panther) {
       return 1 + (night ? (adult ? 0.45 : 0.35) : (adult ? 0.18 : 0.12)) * m;
     }
     if (s == PetSpecies.phoenix) return 1 + (adult ? 0.30 : 0.22) * m;
-    // 묶음 57 #244 전설 펫
+    // 전설 펫
     if (s == PetSpecies.pegasus) return 1 + (adult ? 0.30 : 0.22) * m;
     if (s == PetSpecies.nightmare) {
       return 1 + (night ? (adult ? 0.60 : 0.48) : (adult ? 0.28 : 0.20)) * m;
@@ -729,10 +729,10 @@ class PetRules {
     return 1;
   }
 
-  /// 원정 성공 때 더 가져오는 재료 수 (호문쿨루스: +2, 성체는 가끔 +3. 묶음 32 #190)
+  /// 원정 성공 때 더 가져오는 재료 수 (호문쿨루스: +2, 성체는 가끔 +3.)
   static int extraMaterials(PetSpecies s, math.Random rng,
       {required bool adult, int bond = 0, bool evo = false, bool waterside = false}) {
-    // 묶음 92 #459: 진화(원정 갈래) — 서리 군주 늑대 · 현자의 호문쿨루스는 하나 더, 늪의 왕두꺼비는 물가에서
+    // 진화(원정 갈래) — 서리 군주 늑대 · 현자의 호문쿨루스는 하나 더, 늪의 왕두꺼비는 물가에서
     if (evo && s == PetSpecies.toad) return waterside ? evoToadWater : 0;
     final more = evo && (s == PetSpecies.direwolf || s == PetSpecies.homunculus) ? 1 : 0;
     return more + _extraMaterials(s, rng, adult: adult, bond: bond);
@@ -740,14 +740,14 @@ class PetRules {
 
   static int _extraMaterials(PetSpecies s, math.Random rng,
       {required bool adult, int bond = 0}) {
-    // 묶음 49 #235: 모스 2 (성체 가끔 3) · 여명 1 (성체 가끔 2)
+    // 모스 2 (성체 가끔 3) · 여명 1 (성체 가끔 2)
     if (s == PetSpecies.turtle) {
       return adult && rng.nextDouble() < 0.5 * bondMultiplier(bond) ? 3 : 2;
     }
     if (s == PetSpecies.stag) {
       return adult && rng.nextDouble() < 0.5 * bondMultiplier(bond) ? 2 : 1;
     }
-    // 묶음 57 #244: 고르 3 (성체 가끔 4) · 루체 2 (성체 가끔 3)
+    // 고르 3 (성체 가끔 4) · 루체 2 (성체 가끔 3)
     if (s == PetSpecies.behemoth) {
       return adult && rng.nextDouble() < 0.5 * bondMultiplier(bond) ? 4 : 3;
     }
@@ -755,7 +755,7 @@ class PetRules {
       return adult && rng.nextDouble() < 0.5 * bondMultiplier(bond) ? 3 : 2;
     }
     if (s == PetSpecies.direwolf) {
-      // 묶음 33 #185: 다이어울프 이기면 재료 더 (성체는 가끔 하나 더)
+      // 다이어울프 이기면 재료 더 (성체는 가끔 하나 더)
       if (adult && rng.nextDouble() < 0.5 * bondMultiplier(bond)) return 2;
       return 1;
     }
@@ -773,7 +773,7 @@ class PetRules {
   static bool keepsMpOnLoss(PetSpecies s) =>
       s == PetSpecies.golem || s == PetSpecies.turtle || s == PetSpecies.behemoth;
 
-  /// 「잘 맞아요」(#188): 먼 목표 · 기력이 많이 드는 원정 기준 (숨은 값)
+  /// 「잘 맞아요」: 먼 목표 · 기력이 많이 드는 원정 기준 (숨은 값) (#188)
   static const double farM = 1000;
   static const int costlyMp = 20;
 
@@ -793,28 +793,28 @@ class PetRules {
         PetSkill.insight => 3.0,
         PetSkill.ember => adult ? 3.5 : 3.0,
         PetSkill.shield => 2.0,
-        // 묶음 33 #185 희귀 펫 (일반보다 한 단계 세게)
+        // 희귀 펫 (일반보다 한 단계 세게)
         PetSkill.thunderClaw => adult ? 5.5 : 4.5,
         PetSkill.frostBite => adult ? 4.0 : 3.5,
         PetSkill.flameBreath => adult ? 4.5 : 4.0,
         PetSkill.tideWrap => adult ? 3.5 : 3.0,
         PetSkill.ambush => adult ? 3.5 : 3.0,
         PetSkill.stoneWall => 2.5,
-        // 묶음 49 #235 영웅 펫 (희귀보다 한 단계 세게)
+        // 영웅 펫 (희귀보다 한 단계 세게)
         PetSkill.galeFang => adult ? 6.5 : 5.5,
         PetSkill.mossShell => 3.0,
         PetSkill.shadowPounce => adult ? 5.0 : 4.5,
         PetSkill.tidalSong => adult ? 4.0 : 3.5,
         PetSkill.rebirthFlame => adult ? 6.0 : 5.0,
         PetSkill.dawnHalo => adult ? 3.5 : 3.0,
-        // 묶음 57 #244 전설 펫 (영웅보다 한 단계 세게)
+        // 전설 펫 (영웅보다 한 단계 세게)
         PetSkill.starWing => adult ? 7.5 : 6.5,
         PetSkill.quake => adult ? 5.0 : 4.5,
         PetSkill.nightTerror => adult ? 6.0 : 5.5,
         PetSkill.abyssTide => adult ? 5.0 : 4.5,
         PetSkill.dragonFire => adult ? 7.0 : 6.0,
         PetSkill.holyHorn => adult ? 4.5 : 4.0,
-        // 묶음 92 #459 진화 스킬 (성체보다 한 단계 세게 — 희귀 성체가 일반 성체보다 센 만큼쯤)
+        // 진화 스킬 (성체보다 한 단계 세게 — 희귀 성체가 일반 성체보다 센 만큼쯤)
         PetSkill.cursePeck => 6.0,
         PetSkill.frostClaw => 5.5,
         PetSkill.whirlTongue => 4.0,
@@ -829,7 +829,7 @@ class PetRules {
         PetSkill.steelBulwark => 3.0,
       };
 
-  // ───────────────────────── 묶음 92 #459 진화 (숨은 값)
+  // ───────────────────────── 진화 (숨은 값)
 
   /// 진화하는 레벨 (최대 레벨)
   static const int evoLevel = 20;
@@ -893,8 +893,8 @@ class PetRules {
   /// 스킬 충전 틱 (쪼기만 4, 나머지는 기본 5)
   static int? skillChargeTicks(PetSkill s) => switch (s) {
         PetSkill.peck || PetSkill.cursePeck => 4,
-        PetSkill.galeFang => 3, // 묶음 49: 질풍 송곳니는 더 빨리
-        PetSkill.starWing => 3, // 묶음 57: 별빛 날개도
+        PetSkill.galeFang => 3, // 질풍 송곳니는 더 빨리
+        PetSkill.starWing => 3, // 별빛 날개도
         _ => null,
       };
 
@@ -906,7 +906,7 @@ class PetRules {
   static int mossHits({required bool adult}) => adult ? 8 : 7;
   static const double haloHeal = 0.06;
 
-  /// 전설 펫 던전 스킬 (숨은 값, 묶음 57 #244): 땅울림 멈출 확률 · 악몽 묶을 확률 ·
+  /// 전설 펫 던전 스킬 (숨은 값): 땅울림 멈출 확률 · 악몽 묶을 확률 (#244)
   /// 심해 물살 회복 · 용의 불꽃 타는 턴 · 성스러운 뿔 회복
   static const double quakeStun = 0.50;
   static const double terrorBind = 0.45;
@@ -918,7 +918,7 @@ class PetRules {
   static double insightBonus({required bool adult}) => adult ? 0.30 : 0.20;
   static const int insightTurns = 3;
 
-  /// 작은 보호막: 다음 3번(성체 4번) 받는 피해 -50% (묶음 32 #190)
+  /// 작은 보호막: 다음 3번(성체 4번) 받는 피해 -50%
   static int shieldHits({required bool adult}) => adult ? 4 : 3;
 
   // ───────────────────────── 정보
@@ -934,7 +934,7 @@ class PetRules {
 
   static const Map<PetSpecies, PetSpeciesInfo> _info = _petInfo;
   static const Map<PetSpecies, PetSpeciesInfo> _heroInfo = _petHeroInfo;
-  /// 묶음 57 #244 전설 펫 6 (속성마다 하나)
+  /// 전설 펫 6 (속성마다 하나)
   static const Map<PetSpecies, PetSpeciesInfo> _legendInfo = _petLegendInfo;
   static const List<LetterInfo> letters = _petLetters;
 }
@@ -980,7 +980,7 @@ class LetterInfo {
       ].join(' · ');
 }
 
-/// 묶음 92 #459: 진화의 돌 얻는 곳 (숨은 값)
+/// 진화의 돌 얻는 곳 (숨은 값)
 class PetEvoRules {
   PetEvoRules._();
 
@@ -992,11 +992,11 @@ class PetEvoRules {
   static const int dungeonPerDay = 1;
   static const String dungeonKey = 'evoDungeon';
 
-  /// 묶음 93 #466: 등불 보스 속성 보석 (처음 · 다시 최소~최대)
+  /// 등불 보스 속성 보석 (처음 · 다시 최소~최대) (#466)
   static const int lampGemFirst = 3;
   static const int lampGemMin = 1, lampGemMax = 2;
 
-  /// 하이랜드 수호자: 그 섬 속성 보석 개수(묶음 94 #474) · 던전 보스(2막 이후) 보석 확률
+  /// 하이랜드 수호자: 그 섬 속성 보석 개수 · 던전 보스(2막 이후) 보석 확률 (#474)
   static const int guardianGems = 2;
   static const double dungeonGemChance = 0.25;
 
@@ -1004,7 +1004,7 @@ class PetEvoRules {
   /// 아우렐 불), 발드린은 테오의 창(빛)
   static Element lampGemElement(Element? regionWeapon) => regionWeapon ?? Element.light;
 
-  /// 묶음 94 #474: 3막 숨은 보스 독 보석 (처음 · 다시 최소~최대)
+  /// 3막 숨은 보스 독 보석 (처음 · 다시 최소~최대) (#474)
   static const int denGemFirst = 3;
   static const int denGemMin = 1, denGemMax = 2;
   static const Element denGemElement = Element.poison;

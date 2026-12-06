@@ -22,8 +22,8 @@ import '../smithy/set_aura.dart';
 import '../battle/element_view.dart';
 import '../bulssi/bulssi_mood.dart';
 
-/// 묶음 73 #261: 서 있는 주인공 (지치면 지친 모습)
-/// 묶음 76 #307: 주 직업이 있으면 그 직업 차림 (지치면 직업과 상관없이 지친 모습)
+/// 서 있는 주인공 (지치면 지친 모습)
+/// 주 직업이 있으면 그 직업 차림 (지치면 직업과 상관없이 지친 모습)
 String heroBaseAsset(HeroLook look, {bool tired = false, String? job}) =>
     'assets/images/hero_${tired ? 'stand_tired' : job ?? 'base'}_'
     '${look == HeroLook.female ? 'female' : 'male'}.webp';
@@ -64,26 +64,26 @@ class StatusScreen extends StatelessWidget {
     this.requestPanel,
   });
 
-  /// 묶음 42 #226: 받은 마을 사람 부탁 (의뢰 칸)
+  /// 받은 마을 사람 부탁 (의뢰 칸)
   final Widget? requestPanel;
 
-  /// 스킬 페이지 열기 (묶음 31 #198, 열린 뒤에만). 쓰지 않은 스킬 포인트가 있으면 점
+  /// 스킬 페이지 열기 (열린 뒤에만). 쓰지 않은 스킬 포인트가 있으면 점
   final VoidCallback? onOpenSkills;
   final bool skillDot;
 
-  /// 직업 스킬 MP 막대 (묶음 30, 직업 각성 뒤에만)
+  /// 직업 스킬 MP 막대 (직업 각성 뒤에만)
   final Widget? jobMpBar;
 
-  /// 묶음 77 #353: 직업 MP (각성 뒤만, 지금 · 최대). 있으면 위 줄 HP | MP · 아래 줄 기력
+  /// 직업 MP (각성 뒤만, 지금 · 최대). 있으면 위 줄 HP | MP · 아래 줄 기력
   final (int, int)? jobMp;
 
-  /// 묶음 77 #355: 스탯 · 스킬 카드 둘 (없으면 예전 한 줄)
+  /// 스탯 · 스킬 카드 둘 (없으면 예전 한 줄)
   final Widget? cards;
 
-  /// 계절 (상태 화면 무대 위 계절 입자, 묶음 14 A4)
+  /// 계절 (상태 화면 무대 위 계절 입자, A4)
   final Season? season;
 
-  /// 게임 시계 (정령 대사 시간대, 묶음 23). 없으면 휴대폰 시계
+  /// 게임 시계 (정령 대사 시간대). 없으면 휴대폰 시계
   final DateTime? now;
 
   final PlayerState player;
@@ -115,10 +115,10 @@ class StatusScreen extends StatelessWidget {
   /// 여관에서 쉬는 중이면 남은 시간
   final Duration? restLeft;
 
-  /// 묶음 81 #373: 원정 중이라 여관 회복이 멈춤
+  /// 원정 중이라 여관 회복이 멈춤
   final bool innPaused;
 
-  /// 묶음 81 #378: HP · MP · 기력 막대 아래 지금 걸린 물약 칩 줄 (없으면 줄 없음)
+  /// HP · MP · 기력 막대 아래 지금 걸린 물약 칩 줄 (없으면 줄 없음)
   final Widget? buffRow;
 
   /// 정령이 원정 중이면 한 줄 안내 (예: '원정 중 · 12분 뒤 돌아와요')
@@ -131,7 +131,7 @@ class StatusScreen extends StatelessWidget {
   final TitleId? equippedTitle;
   final HeroLook look;
 
-  /// 묶음 76 #307: 주 직업 그림 ('warrior' …, 없으면 기본 주인공)
+  /// 주 직업 그림 ('warrior' …, 없으면 기본 주인공)
   final String? heroJob;
 
   @override
@@ -160,18 +160,18 @@ class StatusScreen extends StatelessWidget {
                 ? SpiritMood.cheer
                 : SpiritMood.normal;
 
-    // 11-11 #66: 한 화면에 고정 (당겨도 끌려 내려가지 않게). 작은 기기에서만
+    // 한 화면에 고정 (당겨도 끌려 내려가지 않게). 작은 기기에서만
     // 끝에서 튕기지 않는 스크롤. 무대 그림은 상태 표시줄 뒤까지 깐다.
     return NightBackground(
       statusScrim: false,
       child: LayoutBuilder(builder: (context, box) {
-        // 묶음 16 #134: 화면 높이 비율로 (아이폰 13 높이를 1로 두고 지금과 같게)
+        // 화면 높이 비율로 (아이폰 13 높이를 1로 두고 지금과 같게)
         final k = statusScale(MediaQuery.sizeOf(context).height);
         // 아래 정보(레벨·HP·MP·스탯)가 차지하는 높이 (대략)
         final below = 300.0 * k + (restLeft != null ? 48 : 0);
         final slotTop = top + 168 * k;
         final heroH = (box.maxHeight - below).clamp(320.0, 470.0 + top);
-        // 묶음 66 #269: 아래로 내리면 위쪽(상태 줄 · 프로필 · 우편 · 설정 줄)에 가림막을 깔아
+        // 아래로 내리면 위쪽(상태 줄 · 프로필 · 우편 · 설정 줄)에 가림막을 깔아
         // HP · 기력 줄이 시각 · 배터리 · 버튼과 겹치지 않게
         return _TopScrim(
           height: top + 58,
@@ -195,14 +195,14 @@ class StatusScreen extends StatelessWidget {
                     top: top,
                     season: season,
                     tired: curHp <= 0,
-                    // 보스 장비 6개 세트 외형 (11-11 #82): 그림 전에는 세트 빛깔
+                    // 보스 장비 6개 세트 외형: 그림 전에는 세트 빛깔
                     aura: switch (armory == null
                         ? null
                         : SetBonus.of(armory!.worn).look) {
                       final set? => Color(BossGearRules.info(set).aura),
                       null => null,
                     }),
-                // 장비 칸 (11-11 #44): 왼쪽 무기·장갑·장신구, 오른쪽 머리·몸·신발.
+                // 장비 칸: 왼쪽 무기·장갑·장신구, 오른쪽 머리·몸·신발.
                 // 말풍선(오른쪽 위) 아래에서 시작하고, 각성자·마법진은 가리지 않게 작게
                 if (armory != null) ...[
                   Positioned(
@@ -234,7 +234,7 @@ class StatusScreen extends StatelessWidget {
                     ),
                   ),
                 ],
-                // 묶음 20 #159: 지도와 같은 자리·모양의 정령 배지(프로필 아래) +
+                // 지도와 같은 자리·모양의 정령 배지(프로필 아래) +
                 // 오른쪽 말풍선. 폭은 오른쪽 장비 칸 앞까지
                 Positioned(
                   top: top + 64,
@@ -243,7 +243,7 @@ class StatusScreen extends StatelessWidget {
                     key: const Key('statusSpirit'),
                     line: line,
                     mood: mood,
-                    // 묶음 75 #320: 지금 상황 · 새 소식(원정 · 걸음 · 생활 보너스)이면 그 말부터
+                    // 지금 상황 · 새 소식(원정 · 걸음 · 생활 보너스)이면 그 말부터
                     urgent: lifeLine != null,
                     hideAfter: const Duration(seconds: 12),
                     maxBubbleWidth: math.max(
@@ -268,7 +268,7 @@ class StatusScreen extends StatelessWidget {
                       ? '새내기 각성자'
                       : TitleRules.info(equippedTitle!).name,
                 ),
-                // 11-10 #25: 여관에서 쉬는 중일 때만 한 줄 (일일 퀘스트는 의뢰 게시판으로)
+                // 여관에서 쉬는 중일 때만 한 줄 (일일 퀘스트는 의뢰 게시판으로)
                 if (restLeft != null) ...[
                   const SizedBox(height: 10),
                   _RestLine(
@@ -302,9 +302,9 @@ class StatusScreen extends StatelessWidget {
                     child: _StatsSection(
                         stats: stats ?? player.stats,
                         unspent: unspentPoints,
-                        // 묶음 15 #104: 스탯 분배는 Lv.2에 열린다
+                        // 스탯 분배는 Lv.2에 열린다
                         locked: player.level.level < 2,
-                        // 묶음 20 #157: 열리기 전에는 숫자만 (누를 곳·자물쇠 없음)
+                        // 열리기 전에는 숫자만 (누를 곳·자물쇠 없음)
                         onOpen: player.level.level < 2 ? null : onOpenStats),
                   ),
                   if (onOpenSkills != null) ...[
@@ -325,7 +325,7 @@ class StatusScreen extends StatelessWidget {
   }
 }
 
-/// 묶음 66 #269: 스크롤한 만큼 위쪽 가림막이 짙어짐 (내리기 전엔 그림이 상태 줄 뒤까지 그대로)
+/// 스크롤한 만큼 위쪽 가림막이 짙어짐 (내리기 전엔 그림이 상태 줄 뒤까지 그대로)
 class _TopScrim extends StatefulWidget {
   const _TopScrim({required this.height, required this.child});
   final double height;
@@ -378,7 +378,7 @@ class _TopScrimState extends State<_TopScrim> {
 
 // ───────────────────────────────────────────────────────────── 각성자 그림
 
-/// 무대형 배경 (11-11 #39): 남·여 공통 무대 그림, 가운데 마법진 위에 각성자.
+/// 무대형 배경: 남·여 공통 무대 그림, 가운데 마법진 위에 각성자.
 /// 은은한 테두리 빛과 발밑 그림자로 배경과 나눈다. 오른쪽 위 하늘은 정령 말풍선 자리.
 class _HeroArt extends StatelessWidget {
   const _HeroArt(
@@ -402,7 +402,7 @@ class _HeroArt extends StatelessWidget {
   /// 상태 표시줄 높이
   final double top;
 
-  /// 묶음 75 #329: 위 버튼 줄 높이 + 여유 (그 아래에서 머리가 시작)
+  /// 위 버튼 줄 높이 + 여유 (그 아래에서 머리가 시작) (#329)
   static const double topBar = 66;
 
   @override
@@ -412,7 +412,7 @@ class _HeroArt extends StatelessWidget {
       final h = box.maxHeight;
       // 마법진 가운데 (무대 그림의 아래쪽 1/4쯤)
       final floorY = h * 0.86;
-      // 묶음 75 #329: 머리 꼭대기가 위 버튼 줄(레벨 얼굴 · 대화 · 우편 · 설정, 상태 줄 + 58) 아래로 오게
+      // 머리 꼭대기가 위 버튼 줄(레벨 얼굴 · 대화 · 우편 · 설정, 상태 줄 + 58) 아래로 오게
       final heroH = (floorY - top - topBar).clamp(120.0, 520.0);
       return Stack(fit: StackFit.expand, children: [
         // 무대: 아래쪽은 밤하늘 배경에 경계 없이 녹인다
@@ -429,7 +429,7 @@ class _HeroArt extends StatelessWidget {
               alignment: const Alignment(0, 0.55),
               errorBuilder: (_, __, ___) => const SizedBox()),
         ),
-        // 계절 입자 (묶음 14 A4): 무대 위에 은은하게, 멈춘 그림으로
+        // 계절 입자 (A4): 무대 위에 은은하게, 멈춘 그림으로
         if (season != null)
           Positioned.fill(
             child: IgnorePointer(
@@ -465,7 +465,7 @@ class _HeroArt extends StatelessWidget {
           right: 0,
           top: floorY - heroH,
           height: heroH,
-          // #81 2단계: 상태 화면은 서기(숨쉬기)만. 동작 줄이기면 멈춘 그림
+          // 2단계: 상태 화면은 서기(숨쉬기)만. 동작 줄이기면 멈춘 그림
           child: BreathingHero(
             enabled: !tired,
             child: Stack(alignment: Alignment.bottomCenter, children: [
@@ -488,7 +488,7 @@ class _HeroArt extends StatelessWidget {
                 fit: BoxFit.contain,
                 semanticLabel: '기본 각성자',
                 errorBuilder: (_, __, ___) => const SizedBox()),
-            // 묶음 19 6-3: 세트마다 다른 무늬·반짝임
+            // 6-3: 세트마다 다른 무늬·반짝임
             if (SetAuraPattern.ofAura(aura) case final set?)
               Positioned.fill(child: SetAuraPattern(set: set)),
           ]),
@@ -499,14 +499,14 @@ class _HeroArt extends StatelessWidget {
   }
 }
 
-/// 상태 화면 배치 비율 (묶음 16 #134): 화면 높이가 아이폰 13 과 같으면 1
+/// 상태 화면 배치 비율: 화면 높이가 아이폰 13 과 같으면 1
 double statusScale(double h) =>
     h.isFinite && h > 0 ? (h / statusRefHeight).clamp(0.82, 1.18) : 1;
 
 /// 아이폰 13 (390×844) 화면 높이
 const statusRefHeight = 844.0;
 
-/// 장비 칸 3개가 [room] 높이 안에 들어가게 (묶음 15 #108):
+/// 장비 칸 3개가 [room] 높이 안에 들어가게
 /// 모자라면 간격을 먼저 줄이고(8 → 3), 그래도 모자라면 칸을 조금 줄인다(50 → 36).
 ({double size, double gap}) gearSlotFit(double room) {
   const full = 50.0, gapMax = 8.0, gapMin = 3.0, sizeMin = 36.0;
@@ -559,10 +559,10 @@ class _GearSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final it = item;
-    // 11-11 #98: 등급색 테두리, 강화는 빛 세기로(숫자 숨김), 속성은 구석에 작은 아이콘
+    // 등급색 테두리, 강화는 빛 세기로(숫자 숨김), 속성은 구석에 작은 아이콘
     final color = it == null ? AppColors.gold : wornBorderColor(it);
     final glow = it == null ? 0.0 : enhanceGlow(it.enhance);
-    // 묶음 19 #4-2: 안내가 가리키는 칸은 금빛으로 빛난다
+    // -2: 안내가 가리키는 칸은 금빛으로 빛난다
     return ValueListenableBuilder<EquipSlot?>(
       valueListenable: tourGlowSlot,
       builder: (context, lit, child) => lit != slot
@@ -665,7 +665,7 @@ class _RestLine extends StatelessWidget {
   }
 }
 
-/// 오늘 정보: HP | 정령 MP 나란히 (11-11 #68: 던전 게이지·던전 열기는 지도로 옮겼다)
+/// 오늘 정보: HP | 정령 MP 나란히 (던전 게이지·던전 열기는 지도로 옮겼다)
 class _StatusPanel extends StatelessWidget {
   const _StatusPanel({
     required this.player,
@@ -682,7 +682,7 @@ class _StatusPanel extends StatelessWidget {
   final Widget? jobMpBar;
   final (int, int)? jobMp;
 
-  /// 여관에서 쉬는 중: 막대가 천천히 차오르며 살짝 빛난다 (묶음 15 #107)
+  /// 여관에서 쉬는 중: 막대가 천천히 차오르며 살짝 빛난다
   final bool resting;
   final PlayerState player;
   final int maxHp;
@@ -691,7 +691,7 @@ class _StatusPanel extends StatelessWidget {
   final int mpMax;
   final String? spiritAway;
 
-  /// 묶음 77 #353: 각성하고 처음 볼 때 MP 막대가 빈 데서 차오름 (앱을 켤 때마다 한 번)
+  /// 각성하고 처음 볼 때 MP 막대가 빈 데서 차오름 (앱을 켤 때마다 한 번)
   static bool _mpShown = false;
 
   @override
@@ -754,7 +754,7 @@ class _StatusPanel extends StatelessWidget {
               duration: Duration(milliseconds: first ? 1100 : 1),
               curve: Curves.easeOutCubic,
               builder: (_, r, __) => _Gauge(
-                icon: 'job_mp', // 묶음 81 #373: 기력(파란 구슬)과 다른 보라 MP
+                icon: 'job_mp', // 기력(파란 구슬)과 다른 보라 MP
                 label: 'MP',
                 ratio: r,
                 colors: const [Color(0xFF8A5BE0), Color(0xFFB27BFF)],
@@ -814,7 +814,7 @@ class _LevelLine extends StatelessWidget {
   }
 }
 
-/// 스탯 5종 한 줄 (11-11 #50). 누르면 포인트 분배 화면.
+/// 스탯 5종 한 줄 . 누르면 포인트 분배 화면.
 /// 나눌 포인트가 있으면 알림 점. 숫자는 합계만 보여 준다.
 class _StatsSection extends StatelessWidget {
   const _StatsSection(
@@ -853,7 +853,7 @@ class _StatsSection extends StatelessWidget {
                   fontSize: 14,
                   fontWeight: FontWeight.w700)),
           const SizedBox(width: 8),
-          // 11-11 #95: 스탯마다 아이콘 + 숫자
+          // 스탯마다 아이콘 + 숫자
           Expanded(
             child: FittedBox(
               fit: BoxFit.scaleDown,
@@ -897,7 +897,7 @@ class _StatsSection extends StatelessWidget {
   }
 }
 
-/// 「스킬」 버튼 (묶음 31 #198)
+/// 「스킬」 버튼
 class _SkillsButton extends StatelessWidget {
   const _SkillsButton({required this.onTap, this.dot = false});
 

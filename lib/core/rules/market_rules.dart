@@ -13,7 +13,7 @@ import 'region_rules.dart';
 import 'tier_gear_rules.dart';
 import 'town_rules.dart';
 
-/// 거래소에 올리는 것 (묶음 58 #229)
+/// 거래소에 올리는 것
 enum MarketKind { mat, equip, item, egg, alc }
 
 extension MarketKindLabel on MarketKind {
@@ -26,7 +26,7 @@ extension MarketKindLabel on MarketKind {
       };
 }
 
-/// 거래소 규칙 (묶음 58 #229). 돈이라 값 · 시세 · 수수료는 숫자로 보여 줌.
+/// 거래소 규칙 . 돈이라 값 · 시세 · 수수료는 숫자로 보여 줌.
 /// 서버(firebase/functions/src/market.js)도 같은 값을 [catalogJson] 으로 받아 다시 확인한다.
 abstract final class MarketRules {
   /// 한 사람이 한 번에 올려 둘 수 있는 칸
@@ -84,7 +84,7 @@ abstract final class MarketRules {
     EquipBase.rabbitBoots,
     EquipBase.tuskNecklace,
     EquipBase.bow,
-    // 묶음 59: 첫 무기 종류도 대장간에서 만든 것은 팖 (받은 것은 [EquipItem.gift] 로 막음)
+    // 첫 무기 종류도 대장간에서 만든 것은 팖 (받은 것은 [EquipItem.gift] 로 막음)
     EquipBase.ironSword,
     EquipBase.woodAxe,
     EquipBase.ironSpear,
@@ -95,19 +95,19 @@ abstract final class MarketRules {
     EquipBase.baldrinFeet,
     EquipBase.baldrinAcc,
     for (final r in RegionRules.all) ...r.gear,
-    // 묶음 99 #512: 단계 장비 (은 · 흑철 · 미스릴)
+    // 단계 장비 (은 · 흑철 · 미스릴)
     for (final i in TierGearRules.infos) i.id,
-    // 묶음 99 #511: 보스 세트 (잿빛 왕의 유품은 빼고)
+    // 보스 세트 (잿빛 왕의 유품은 빼고)
     for (final set in BossGearRules.allSets)
       if (bossTradable.contains(set.id)) for (final p in set.parts) p.$1,
   };
 
-  /// 묶음 99 #511: 거래소에 올릴 수 있는 보스 세트
+  /// 거래소에 올릴 수 있는 보스 세트
   static const Set<BossSet> bossTradable = {
     BossSet.warden, BossSet.flame, BossSet.frost, BossSet.grove, BossSet.night, BossSet.storm, BossSet.sky, BossSet.party,
   };
 
-  /// 묶음 99 #511: 보스 세트 기준 값 (강화 +0, 부위 배율 전) — 세트마다
+  /// 보스 세트 기준 값 (강화 +0, 부위 배율 전) — 세트마다
   static int bossSetBase(BossSet s) => switch (s) {
         BossSet.warden => 600,
         BossSet.flame => 700,
@@ -151,7 +151,7 @@ abstract final class MarketRules {
 
   static bool equipTradable(EquipItem e) => !e.gift && equipBases.contains(e.base);
 
-  /// 묶음 59: 못 파는 재료 — 지역 무기 조각 (지역 무기는 직접 잡아서만)
+  /// 못 파는 재료 — 지역 무기 조각 (지역 무기는 직접 잡아서만)
   static const Set<MaterialId> blockedMats = {
     MaterialId.hollowPlate,
     MaterialId.cartWheel,
@@ -162,13 +162,13 @@ abstract final class MarketRules {
 
   static bool matTradable(MaterialId m) => !blockedMats.contains(m) && !JobRules.isShard(m);
 
-  /// 묶음 98 #501: 희귀 스킬북 거래소 기준 값 (잡화상 파는 값의 2배)
+  /// 희귀 스킬북 거래소 기준 값 (잡화상 파는 값의 2배)
   static int rareBookBase(MaterialId m) => BagRules.materialPrice(m) * 2;
 
   /// 재료 하나의 기준 값 (희귀 스킬북은 따로)
   static int matBase(MaterialId m) => JobRules.isRareBookItem(m) ? rareBookBase(m) : BagRules.materialPrice(m);
 
-  /// 묶음 59: 공방 물약 하나의 기준 값 (잡화상에도 있는 물약은 [MarketKind.item] 로)
+  /// 공방 물약 하나의 기준 값 (잡화상에도 있는 물약은 [MarketKind.item] 로)
   static const int alcBase = 40;
 
   static bool alcTradable(PotionId p) => !TownRules.bagItems.any((i) => i.name == p.name);
@@ -215,7 +215,7 @@ abstract final class MarketRules {
     final out = {
       'slots': slots,
       'fixedHours': fixedHours,
-      // 묶음 67 #271: 거래소 ★1 · ★2 · ★3
+      // 거래소 ★1 · ★2 · ★3
       'slotsByStar': [for (var i = 1; i <= 3; i++) BuildingRules.marketSlots(i)],
       'fixedHoursByStar': [for (var i = 1; i <= 3; i++) BuildingRules.marketFixedHours(i)],
       'auctionHours': auctionHours,
@@ -234,7 +234,7 @@ abstract final class MarketRules {
           g.name: BagRules.equipPrice(EquipItem(uid: '_', base: EquipBase.cap, grade: g)),
       },
       'equipBases': [for (final b in EquipBase.values) if (equipBases.contains(b)) b.name],
-      // 묶음 99 #511 · #512: 보스 부위 값 · 단계 배율
+      // 보스 부위 값 · 단계 배율
       'equipValue': {
         for (final b in EquipBase.values)
           if (bossValue(b) case final v?) b.name: v,

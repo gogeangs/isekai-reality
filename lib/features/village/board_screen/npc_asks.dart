@@ -1,6 +1,6 @@
 part of '../board_screen.dart';
 
-/// 묶음 66 #268: 게시판 맨 아래 「마을 사람 부탁」 — 다 한 부탁이 맨 위, 누르면 그 사람 부탁 창
+/// 게시판 맨 아래 「마을 사람 부탁」 — 다 한 부탁이 맨 위, 누르면 그 사람 부탁 창
 class _NpcAskPanel extends StatelessWidget {
   const _NpcAskPanel({required this.controller});
 
@@ -9,7 +9,7 @@ class _NpcAskPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final list = [...controller.activeAsks];
-    // 묶음 69 #286: 아직 안 받은 새 부탁도 함께 (누르면 그 사람 부탁 창에서 받기)
+    // 아직 안 받은 새 부탁도 함께 (누르면 그 사람 부탁 창에서 받기)
     final fresh = controller.newAsks;
     final notes = _npcNotes(controller);
     if (list.isEmpty && fresh.isEmpty && notes.isEmpty) return const SizedBox.shrink();
@@ -43,7 +43,7 @@ class _NpcAskPanel extends StatelessWidget {
             ),
           for (final (i, a) in going.indexed) _ask(context, a, i + doneList.length, done(a)),
         ]),
-        // 묶음 77 #350: 그 아래 지금 마을 사람 쪽지
+        // 그 아래 지금 마을 사람 쪽지
         if (notes.isNotEmpty) ...[
           const SizedBox(height: 10),
           const BoardPlaque('마을 사람 쪽지'),

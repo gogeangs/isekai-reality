@@ -1,4 +1,4 @@
-// 묶음 57: 약관 · 동의 — 문서 판(버전)과 적용일, 바뀔 때 알리는 날
+// 약관 · 동의 — 문서 판(버전)과 적용일, 바뀔 때 알리는 날
 //
 // 문서를 고칠 때: 아래 목록에 같은 문서의 새 판을 더한다(지난 판은 지우지 않음).
 //  - 적용일 7일 전부터(불리하게 바뀌면 30일 전부터) 배너 · 우편으로 알린다
@@ -32,7 +32,7 @@ class LegalVersion {
   const LegalVersion(this.kind, this.version, this.effective,
       {this.unfavorable = false, this.summary = '', this.noticeOnly = false});
 
-  /// 묶음 63: 다시 동의 없이 알림만 하는 판 (예전 판에 동의했으면 그대로 이어서)
+  /// 다시 동의 없이 알림만 하는 판 (예전 판에 동의했으면 그대로 이어서)
   final bool noticeOnly;
   final LegalKind kind;
   final int version;
@@ -58,26 +58,26 @@ abstract final class LegalRules {
     LegalVersion(LegalKind.privacy, 1, DateTime(2026, 11, 17)),
     LegalVersion(LegalKind.location, 1, DateTime(2026, 11, 17)),
     LegalVersion(LegalKind.operation, 1, DateTime(2026, 11, 17)),
-    // 묶음 60: 정책 문서 최신본(거래소 · 순위 · 길드 · 공성 · 운영 기록, 만 14세 확인은 동의 화면, 이용약관 보강). 적용일 = 빌드 날
+    // 정책 문서 최신본(거래소 · 순위 · 길드 · 공성 · 운영 기록, 만 14세 확인은 동의 화면, 이용약관 보강). 적용일 = 빌드 날
     LegalVersion(LegalKind.terms, 2, v2Date, summary: '계약 거절 · 회사 의무 · 광고성 알림 · 확인 중 임시 제한 · 글의 권리 · 이용자 배상 문구를 더했어요'),
     LegalVersion(LegalKind.privacy, 2, v2Date, summary: '거래소 · 심층 순위 · 길드 · 공성전 · 운영 기록과 보관 기간을 더했어요'),
     LegalVersion(LegalKind.location, 2, v2Date, summary: '만 14세 확인을 동의 화면에서 해요'),
     LegalVersion(LegalKind.operation, 2, v2Date),
-    // 묶음 62: 개인정보 처리방침만 3판 (공성전 · 부정 이용 막기 · 마법 돋보기 ML Kit · 보관 기간)
+    // 개인정보 처리방침만 3판 (공성전 · 부정 이용 막기 · 마법 돋보기 ML Kit · 보관 기간)
     LegalVersion(LegalKind.privacy, 3, v3Date, summary: '공성전 · 부정 이용 막기 기록과 보관 기간, 마법 돋보기 처리 방식을 더했어요'),
-    // 묶음 63: 처리방침 4판 — 알림만 (적용 = 빌드 날 + 7일)
+    // 처리방침 4판 — 알림만 (적용 = 빌드 날 + 7일)
     LegalVersion(LegalKind.privacy, 4, v4Date,
         noticeOnly: true,
         summary: '처리 위탁에 진짜 앱 확인(Google Play Integrity · Apple DeviceCheck · App Attest)을 더하고, 서버 기능 목록에 공성전 · 부정 이용 막기를 적었어요'),
   ];
 
-  /// 묶음 63 판의 적용일 (빌드 날 11-18 + 7일)
+  /// 판의 적용일 (빌드 날 11-18 + 7일)
   static final DateTime v4Date = DateTime(2026, 11, 25);
 
-  /// 묶음 62 판의 적용일 (빌드가 나가는 날)
+  /// 판의 적용일 (빌드가 나가는 날)
   static final DateTime v3Date = DateTime(2026, 11, 18);
 
-  /// 묶음 60 판의 적용일 (빌드가 나가는 날)
+  /// 판의 적용일 (빌드가 나가는 날)
   static final DateTime v2Date = DateTime(2026, 11, 18);
 
   /// 로그인 백업 동의 판 (문구가 바뀌면 올림)

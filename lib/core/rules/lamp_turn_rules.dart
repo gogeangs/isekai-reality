@@ -5,9 +5,9 @@ import 'ash_turn_rules.dart' show AshTurnSkill;
 import 'battle_rules.dart';
 import 'monsters.dart';
 
-/// 묶음 87 #439: 3막 등불 보스 다섯을 턴제로.
+/// 3막 등불 보스 다섯을 턴제로.
 ///
-/// 하이랜드 수호자 턴제(묶음 83)와 같은 틀: 보스 옆 말풍선이 「다음 턴에 할 일」을 미리 알려 주고
+/// 하이랜드 수호자 턴제와 같은 틀: 보스 옆 말풍선이 「다음 턴에 할 일」을 미리 알려 주고
 /// (큰 기술은 붉은 테 + 이름 + 한 줄), 처음 싸울 땐 맞는 명령에 초록 테.
 /// 한 턴 = 내 명령 → 펫(자동) → 동료 둘(자동 공격) → 보스.
 /// 동료 스킬은 몇 턴마다 차고, 차면 금색 「○○ 스킬」 버튼이 켜져 그 턴 내 명령 대신 쓸 수 있다.
@@ -143,7 +143,7 @@ class LampTurnRules {
   static const int allyEvery = 3;
   static const int allyFirstWait = 2;
 
-  // ───────────── 숫자 (숨김 · #438에서 맞춤)
+  // ───────────── 숫자 (숨김 · 에서 맞춤)
 
   /// 보스 HP = 그 레벨 기준 공격 × 이 값 × 보스마다 × 지역마다
   static const double foeHpBase = 27;

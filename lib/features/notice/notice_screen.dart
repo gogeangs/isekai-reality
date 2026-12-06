@@ -5,7 +5,7 @@ import '../../core/format.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 
-/// 묶음 59: 운영 공지 띠 (홈 위, 닫으면 그 공지는 다시 안 뜸)
+/// 운영 공지 띠 (홈 위, 닫으면 그 공지는 다시 안 뜸)
 class NoticeBanner extends StatelessWidget {
   const NoticeBanner({super.key, required this.controller});
 

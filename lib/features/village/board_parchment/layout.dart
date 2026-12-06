@@ -102,7 +102,7 @@ class _NineSlicePainter extends CustomPainter {
       old.art != art || old.slice != slice || old.scale != scale;
 }
 
-/// 같은 줄 칸들을 같은 폭으로 놓고, 가장 높은 칸의 높이에 모두 맞춘다 (묶음 39 #218).
+/// 같은 줄 칸들을 같은 폭으로 놓고, 가장 높은 칸의 높이에 모두 맞춘다 .
 /// 칸마다 실제로 그려 본 높이로 정하므로(미리 재는 값이 아님) 어떤 칸도 줄 밖으로 넘치지 않는다
 class EqualHeightRow extends MultiChildRenderObjectWidget {
   const EqualHeightRow({super.key, required super.children, this.gap = 0});

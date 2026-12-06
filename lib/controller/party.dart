@@ -14,7 +14,7 @@ class PartyBossResult {
   final String? error;
 }
 
-/// 파티 (묶음 56 #236): 주점 「파티」 탭. 판정은 서버(arcaApi)가 하고, 보상은 여기서 준다.
+/// 파티: 주점 「파티」 탭. 판정은 서버(arcaApi)가 하고, 보상은 여기서 준다.
 /// 결말(본체) 뒤 · 로그인해야 쓸 수 있다. 파티원 위치는 어디에도 보이지 않는다.
 extension PartyOps on AppController {
   PartyView? get party => _partyView;
@@ -33,7 +33,7 @@ extension PartyOps on AppController {
     return u != null && _clock().isBefore(u) && (_partyView?.inParty ?? _partyLocal.joined);
   }
 
-  /// 묶음 69 #280: 지도 몬스터 단계는 내 레벨 — 파티와 함께 있으면 파티장 레벨
+  /// 지도 몬스터 단계는 내 레벨 — 파티와 함께 있으면 파티장 레벨
   int get spawnTierLevel {
     if (partyNear) {
       for (final m in _partyView?.members ?? const <PartyMember>[]) {
@@ -48,7 +48,7 @@ extension PartyOps on AppController {
   Future<Map<String, dynamic>> _partyMe() async => {
         'name': _profile.name,
         'level': player.level.level,
-        'face': avatarFace, // 묶음 75 #335
+        'face': avatarFace,
         ...await _socialSteps(),
         'device': await deviceId(),
       };
@@ -106,17 +106,17 @@ extension PartyOps on AppController {
     await _partyCall('/party/state');
   }
 
-  /// 묶음 57: 초대 링크로 앱이 열렸을 때 (홈 화면이 「파티에 들어갈까요?」)
+  /// 초대 링크로 앱이 열렸을 때 (홈 화면이 「파티에 들어갈까요?」)
   String? get pendingInvite => _pendingInvite;
   void handleInviteLink(Uri u) {
-    // 묶음 68: 친구 초대 링크 (/join/f/<8자리>)
+    // 친구 초대 링크 (/join/f/<8자리>)
     final f = ChatRules.friendCodeFromLink(u);
     if (f != null) {
       _pendingFriendCode = f;
       _notify();
       return;
     }
-    // 묶음 60: 길드 초대 링크
+    // 길드 초대 링크
     final g = PartyRules.guildCodeFromLink(u);
     if (g != null) {
       _pendingGuildInvite = g;
@@ -142,7 +142,7 @@ extension PartyOps on AppController {
     return c;
   }
 
-  /// 묶음 57: 금칙어는 앱에서 먼저 거름 (서버가 기준)
+  /// 금칙어는 앱에서 먼저 거름 (서버가 기준)
   bool _bannedParty(String? name) {
     if (name == null || !NameRules.banned(name)) return false;
     _partyError = 'banned_word';
@@ -364,7 +364,7 @@ extension PartyOps on AppController {
     try {
       final token = await a.idToken();
       if (token == null) return;
-      // 묶음 61: 가짜 위치면 칸 번호를 보내지 않음 (표시만)
+      // 가짜 위치면 칸 번호를 보내지 않음 (표시만)
       final (r, c) = PartyRules.cellOf(fix.point.lat, fix.point.lng);
       final j = await api.post('/party/near', fix.mocked || mockLocation ? {'mock': true} : {'r': r, 'c': c},
           token: token);

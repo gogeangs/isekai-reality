@@ -16,7 +16,7 @@ import '../tutorial/feature_tour.dart' show TourScreenMark;
 import '../profile/profile_screen.dart' show AvatarFace, SocialFace;
 import 'chat_tour.dart';
 
-/// 묶음 68 #275: 상태 화면 위 우편 버튼 옆 말풍선 (안 읽은 수 빨간 점). 로그인했을 때만
+/// 상태 화면 위 우편 버튼 옆 말풍선 (안 읽은 수 빨간 점). 로그인했을 때만
 class ChatButton extends StatefulWidget {
   const ChatButton({super.key, required this.controller});
   final AppController controller;
@@ -45,7 +45,7 @@ class _ChatButtonState extends State<ChatButton> {
 
   Future<void> _poll() async {
     if (!mounted || !c.chatOpen) return;
-    // 묶음 70 #291: 초대 링크로 들어왔으면 초대한 사람과 바로 친구
+    // 초대 링크로 들어왔으면 초대한 사람과 바로 친구
     final inviter = await c.claimInvite();
     if (inviter != null && mounted) {
       showTopNotice(context, '$inviter님과 친구가 됐어요', icon: Icons.people_rounded);
@@ -63,7 +63,7 @@ class _ChatButtonState extends State<ChatButton> {
         listenable: c,
         builder: (context, _) {
           if (!c.chatOpen) return const SizedBox.shrink();
-          // 묶음 70 #291: 초대 링크로 열렸으면 바로 친구 (레벨과 상관없이)
+          // 초대 링크로 열렸으면 바로 친구 (레벨과 상관없이)
           if (c.pendingFriendCode != null && !_opening) {
             _opening = true;
             WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -71,7 +71,7 @@ class _ChatButtonState extends State<ChatButton> {
               _opening = false;
             });
           }
-          // 묶음 70: 친구는 Lv.8부터 (사람 모양) · 「세계」 말풍선은 Lv.11부터
+          // 친구는 Lv.8부터 (사람 모양) · 「세계」 말풍선은 Lv.11부터
           if (!c.friendsOpen) return const SizedBox.shrink();
           final world = c.worldOpen;
           final n = world ? (c.chatMe?.unread ?? 0) : (c.chatMe?.requests.length ?? 0);
@@ -87,7 +87,7 @@ class _ChatButtonState extends State<ChatButton> {
                   color: const Color(0xCC14163A),
                   border: Border.all(color: AppColors.gold, width: 1.5),
                 ),
-                // 묶음 72 #303: 우편 버튼처럼 그림 26 (없으면 글꼴 아이콘)
+                // 우편 버튼처럼 그림 26 (없으면 글꼴 아이콘)
                 child: Center(
                   child: Image.asset('assets/images/${world ? 'icon_chat' : 'icon_friends'}.webp',
                       width: 26,
@@ -362,7 +362,7 @@ class _ChatHubScreenState extends State<ChatHubScreen> {
           },
         ),
       )),
-        // 묶음 70 #291: Lv.8 친구 장면 뒤 친구 화면 안내
+        // Lv.8 친구 장면 뒤 친구 화면 안내
         const Positioned.fill(child: FriendTourOverlay()),
       ]),
     ));
@@ -412,7 +412,7 @@ class _ChatHubScreenState extends State<ChatHubScreen> {
         OrnatePanel(
           key: const Key('friendCodePanel'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // 묶음 70 #291: 초대한 친구 · 보상 받음
+            // 초대한 친구 · 보상 받음
             Text('초대한 친구 ${me.invited.clamp(0, me.inviteMax)}/${me.inviteMax} · 보상 받음 ${me.invitePaid}',
                 key: const Key('inviteStat'),
                 style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w700)),
@@ -863,7 +863,7 @@ class _Bubble extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          // 묶음 75 #335: 다른 사람 말 옆에 프로필 사진
+          // 다른 사람 말 옆에 프로필 사진
           if (!mine) ...[
             SocialFace(key: Key('chatFace_${l.id}'), face: l.face, size: 32),
             const SizedBox(width: 6),

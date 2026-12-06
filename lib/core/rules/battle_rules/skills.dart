@@ -188,14 +188,6 @@ extension BattleSkills on Battle {
       case JobSkill.rush:
         _startSkill('돌진!');
         _strike(2.2 * p);
-      case JobSkill.galeSlash:
-        _startSkill('질풍 베기!');
-        _strike(1.4 * p);
-        dodgeNext = true;
-      case JobSkill.weakStab:
-        _startSkill('약점 찌르기!');
-        final w = _foeWeakTo;
-        _strike((w == null ? 1.4 : 1.8) * p, element: w);
       case JobSkill.chargeOrder:
         _startSkill('돌격 명령!');
         _strike(1.0 * p * RuleConstants.skillDamageMultiplier,
@@ -208,20 +200,12 @@ extension BattleSkills on Battle {
       case JobSkill.spellbladeSlash:
         _startSkill('마검 베기!');
         _strike(3.0 * p, element: _foeWeakTo ?? mainElement ?? attackElement);
-      case JobSkill.sageStrike:
-        _startSkill('현자의 일섬!');
-        final w = _foeWeakTo;
-        _strike((w != null ? 3.0 : 2.0) * p, element: w);
       case JobSkill.masterSlash:
         _startSkill('명검 베기!');
         _strike((1.6 + 0.1 * weaponEnhance) * p);
       case JobSkill.runeBurst:
         _startSkill('룬 폭발!');
         _strike(2.2 * p, element: attackElement, useElement: true);
-      case JobSkill.gemShard:
-        _startSkill('보석 파편!');
-        _strike(1.4 * p);
-        _maybeStun(0.30);
       case JobSkill.healingLight:
         _startSkill('치유의 빛!');
         final d = _strike(1.2 * p, element: Element.light);
@@ -231,18 +215,6 @@ extension BattleSkills on Battle {
       case JobSkill.vitalStrike:
         _startSkill('급소 사격!');
         _strike(1.0 * p, crit: true);
-      case JobSkill.relicLight:
-        _startSkill('고대 유물의 빛!');
-        _strike(1.2 * p, element: Element.light);
-        blockNext = true;
-      case JobSkill.blessedStrike:
-        _startSkill('축복의 일격!');
-        _strike(1.2 * p);
-        regenTurns = 3;
-      case JobSkill.bundleSwing:
-        _startSkill('짐 보따리 휘두르기!');
-        _strike(1.3 * p);
-        _maybeStun(0.30);
       case JobSkill.counterSlash:
         _startSkill('반격 베기!');
         _strike(1.3 * p);
@@ -486,10 +458,6 @@ extension BattleSkills on Battle {
         _startSkill('꽃가루 날리기!');
         _strike(1.3 * p, element: Element.earth);
         dodgeNext = true;
-      case JobSkill.dazzleLens:
-        _startSkill('눈부신 렌즈!');
-        _strike(1.4 * p, element: Element.light);
-        if (phase == BattlePhase.fighting) _foeBound = true;
       case JobSkill.scaleWeight:
         _startSkill('저울추 던지기!');
         _strike(2.0 * p);
@@ -582,9 +550,6 @@ extension BattleSkills on Battle {
       case Mastery.walk:
         _strike(1.5);
         playerSpeed = math.max(playerSpeed, baseSpeed * 1.3);
-      case Mastery.appraise:
-        final w = _foeWeakTo;
-        _strike(w == null ? 1.4 : 1.6, element: w);
       case Mastery.spirit:
         _strike(1.8, element: Element.light);
       case Mastery.trade:

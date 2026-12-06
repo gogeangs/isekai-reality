@@ -16,12 +16,8 @@ dependencies:
   flutter_local_notifications: ^18.0.1
   timezone: ^0.10.0
   url_launcher: ^6.3.0
-  # 11-11 #60 마법 돋보기: 카메라, 얼굴 인식(휴대폰 안에서), 사진 저장, 공유
-  camera: ^0.11.0
-  google_mlkit_face_detection: ">=0.12.0 <1.0.0"
-  gal: ^2.3.0
+  # 공유 (파티 · 4막 초대). 묶음 102 #530: 마법 돋보기(카메라 · 얼굴 찾기 · 사진 저장)는 지움
   share_plus: ^11.0.0
-  # AR 필터 다시 할 때 여기: camerakit_flutter (Snap Camera Kit) — 묶음 80 #370에서 뺌
   # 묶음 15 #103 보상형 광고 (AdMob)
   google_mobile_ads: ^9.0.0
   app_tracking_transparency: ^2.0.6

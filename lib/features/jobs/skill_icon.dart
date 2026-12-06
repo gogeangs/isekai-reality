@@ -89,8 +89,8 @@ class SkillArt {
     JobSkill.runTogether, JobSkill.focusForge, JobSkill.masterTouch, JobSkill.quickRepair,
     JobSkill.masterBlade, JobSkill.runeCarve, JobSkill.quickBrew, JobSkill.recipeHunch,
     JobSkill.instantBrew, JobSkill.specialSale, JobSkill.bountyTouch, JobSkill.harvestSense,
-    JobSkill.rootPull, JobSkill.sproutCare, JobSkill.trueEye, JobSkill.wideView, JobSkill.memoryRead,
-    JobSkill.polish, JobSkill.bargain, JobSkill.knack, JobSkill.regular, JobSkill.bigPack,
+    JobSkill.rootPull, JobSkill.sproutCare,
+    JobSkill.bargain, JobSkill.knack, JobSkill.regular, JobSkill.bigPack,
     JobSkill.cheer, JobSkill.snackPouch, JobSkill.eggWarm,
   };
 

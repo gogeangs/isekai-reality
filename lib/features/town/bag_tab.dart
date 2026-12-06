@@ -14,7 +14,6 @@ import '../smithy/equipment_view.dart';
 import '../../core/models/pet_state.dart';
 import '../alchemy/alchemy_screen.dart' show PotionIcon;
 import '../battle/auto_use_window.dart';
-import '../lens/lens_screen.dart' show openLens;
 import '../pets/farewell_screen.dart';
 import '../pets/pet_art.dart';
 import 'bag_sheet.dart';
@@ -59,8 +58,7 @@ class ItemEntry extends BagEntry {
   @override
   BagFilter get kind => switch (item) {
         ShopItem.expeditionCompass ||
-        ShopItem.purifyIncense ||
-        ShopItem.raceLens =>
+        ShopItem.purifyIncense =>
           BagFilter.other,
         _ => BagFilter.consumable,
       };
@@ -1194,11 +1192,6 @@ class _EntrySheet extends StatelessWidget {
           height: 44,
           onPressed: check == UseCheck.ok
               ? () async {
-                  if (item == ShopItem.raceLens) {
-                    final nav = Navigator.of(context)..pop();
-                    await openLens(nav, c);
-                    return;
-                  }
                   await c.useItem(item);
                   if (context.mounted) Navigator.of(context).pop();
                 }

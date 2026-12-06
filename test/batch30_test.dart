@@ -252,7 +252,6 @@ void main() {
       while (again.jobMp >= 30) {
         await again.payBattleSkill(JobSkill.rush);
       }
-      expect(await again.useJobSkill(JobSkill.pathFind), SkillUse.cannot);
     });
 
     test('걸음 1,000보마다 MP 10%, 레벨업 가득', () async {

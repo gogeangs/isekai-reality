@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isekai_reality/app_controller.dart';
-import 'package:isekai_reality/core/geo/geo.dart';
 import 'package:isekai_reality/core/models/daily_record.dart';
 import 'package:isekai_reality/core/models/job_state.dart';
 import 'package:isekai_reality/core/models/pet_state.dart';
@@ -271,32 +270,10 @@ void main() {
   });
 
   group('묶음 31 확인 답', () {
-    test('먼 눈: 30분 동안 새로 나타나는 희귀 수식어 몬스터가 더 자주 + 지도에 눈에 띄게', skip: '묶음 57 직업 개편으로 바뀐 규칙 (batch57_test 에서 확인)', () async {
-      final c = await start(account(16, big: {'walk': 50}));
-      await c.awakenJob(JobId.explorer);
-      expect(await c.raiseSkill(JobSkill.farSight), isTrue);
-      expect(c.farSightBonus, 0);
-      await c.handleFix(const LocationFix(point: GeoPoint(37.3219, 126.8309)));
-      final before = {for (final s in c.todaySpawns) s.id: s.modifiers};
-      expect(await c.useJobSkill(JobSkill.farSight), SkillUse.ok);
-      expect(c.farSightBonus, greaterThan(0));
-      // 이미 있던 몬스터의 수식어는 그대로
-      for (final s in c.todaySpawns) {
-        if (before.containsKey(s.id)) expect(s.modifiers, before[s.id]);
-      }
-      const rare = FieldSpawn(
-          id: 'x',
-          monster: MonsterId.slime,
-          point: GeoPoint(37.32, 126.83),
-          modifiers: [ModifierId.golden]);
-      expect(c.spotsSpecial(rare), rare.grade.index >= ModGrade.rare.index);
-      expect(JobRules.skill(JobSkill.farSight).text, '30분 동안 특별한 몬스터를 찾아내요');
-    });
   });
 
   group('#192 숙련도 빠르기·길드 힌트', () {
     test('앞으로 쌓이는 양', () {
-      expect(MasteryRules.appraiseOnce, 3);
       expect(MasteryRules.brew, 2);
       expect(MasteryRules.craft, 2);
       expect(MasteryRules.enhance, 2);

@@ -121,9 +121,6 @@ Future<void> useSkillFromUi(BuildContext context, AppController c, JobSkill s,
     case JobSkill.runeCarve:
       await _runeCarve(context, c);
       return;
-    case JobSkill.polish:
-      await _polish(context, c);
-      return;
     case JobSkill.negotiate:
       await _negotiate(context, c);
       return;
@@ -215,38 +212,6 @@ Future<void> _runeCarve(BuildContext context, AppController c) async {
   final r = await c.runeCarve(uid, e);
   if (!context.mounted) return;
   _result(context, r, '룬을 새겼어요 · ${e.label} 속성');
-}
-
-Future<void> _polish(BuildContext context, AppController c) async {
-  final uid = await _pick<String>(context, '광택을 낼 장신구', [
-    for (final i in c.armory.items)
-      if (EquipmentRules.info(i.base).slot == EquipSlot.accessory) (i.uid, i.name),
-  ]);
-  if (uid == null || !context.mounted) return;
-  final before = c.armory.byUid(uid)?.extras ?? const <String, int>{};
-  final after = await c.polishRoll(uid);
-  if (!context.mounted) return;
-  if (after == null) {
-    _result(context, SkillUse.cannot, '');
-    return;
-  }
-  String line(Map<String, int> m) => m.isEmpty
-      ? '추가 능력치 없음'
-      : [
-          for (final e in m.entries)
-            '${EquipmentRules.statName(e.key)} +${e.value}',
-        ].join(' · ');
-  final keepNew = await _pick<bool>(context, '어느 쪽을 남길까요?', [
-    (false, '이전 · ${line(before)}'),
-    (true, '새것 · ${line(after)}'),
-  ]);
-  if (!context.mounted) return;
-  if (keepNew == true) {
-    await c.polishKeep(uid, after);
-    if (context.mounted) showTopNotice(context, '광택을 냈어요 · 새 능력치를 남겼어요');
-  } else {
-    showTopNotice(context, '광택을 냈어요 · 이전 능력치를 남겼어요');
-  }
 }
 
 Future<void> _quickRepair(BuildContext context, AppController c) async {

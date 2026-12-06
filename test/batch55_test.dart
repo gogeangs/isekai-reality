@@ -210,31 +210,6 @@ void main() {
   });
 
   group('서버 날짜', () {
-    test('휴대폰 날짜를 앞당겨도 서버 날짜로 셈 → 무료 감정을 다시 받지 못함', () async {
-      var device = t0;
-      final r = await start(account(), device: () => device);
-      await r.c.refreshServerTime();
-      for (var i = 0; i < LensRules.freePerDay; i++) {
-        await r.c.appraise([Race.elf]);
-      }
-      expect(r.c.lensFreeLeft, 0);
-      // 휴대폰 날짜만 하루 뒤로
-      device = t0.add(const Duration(days: 1));
-      await r.c.refreshServerTime();
-      expect(DailyRecord.dayKeyOf(r.c.now), '2026-11-17');
-      expect(r.c.lensFreeLeft, 0);
-      // 인터넷이 끊겨도 마지막으로 받은 차이를 씀
-      r.server.offline = true;
-      await r.c.refreshServerTime();
-      expect(r.c.lensFreeLeft, 0);
-      // 서버도 하루가 지나면 다시
-      r.server
-        ..offline = false
-        ..time = t0.add(const Duration(days: 1)).toUtc();
-      await r.c.refreshServerTime();
-      expect(r.c.lensFreeLeft, LensRules.freePerDay);
-    });
-
     test('서버 시간 차이는 다음에 켤 때도 씀 (인터넷 없이 시작)', () async {
       var device = t0.add(const Duration(days: 3));
       final s = account();

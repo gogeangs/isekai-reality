@@ -27,7 +27,6 @@ import 'core/models/gather_state.dart';
 import 'core/models/drive_state.dart';
 import 'core/models/harvest_state.dart';
 import 'core/models/job_state.dart';
-import 'core/models/lens_state.dart';
 import 'core/models/mail_state.dart';
 import 'core/models/mastery_state.dart';
 import 'core/models/npc_state.dart';
@@ -80,7 +79,6 @@ part 'controller/hero_pets.dart';
 part 'controller/highland.dart';
 part 'controller/jobs.dart';
 part 'controller/jobs57.dart';
-part 'controller/lens.dart';
 part 'controller/mail.dart';
 part 'controller/market.dart';
 part 'controller/mastery.dart';
@@ -757,7 +755,6 @@ class AppController extends ChangeNotifier {
     } else {
       _gifts = {for (final x in (gifts['got'] as List?) ?? const []) '$x'};
     }
-    _lens = await _load(_lensKey, LensState.fromJson, const LensState());
     // 묶음 25 #171: 초반 내 둘레 몬스터의 그날 기준 자리
     final near = await _load(_nearKey, (j) => j, null);
     if (near != null &&
@@ -790,6 +787,7 @@ class AppController extends ChangeNotifier {
     // 묶음 31: 스킬 두 갈래·스킬 페이지 (예전 기록 옮기기)
     await _migrateSkills31();
     await _migrateJobs57(); // 묶음 57 #249 직업 개편
+    await _cleanRemoved102(); // 묶음 102 #530 지운 직업 · 물건 정리
     await _fitSkillPool(); // 묶음 86 #431 한 주머니
     // 묶음 34 2막: 진행 (없으면 처음부터. Lv.12 이상 예전 계정은 분노의 잿빛 틈부터)
     _act2 = await _load(_act2Key, Act2State.fromJson, const Act2State());
@@ -1059,9 +1057,6 @@ class AppController extends ChangeNotifier {
   bool _jobFind = false;
   int _lastTreasureGold = 0;
 
-  /// 먼 눈을 쓸 때 이미 지도에 있던 몬스터 (그 수식어는 그대로)
-  Set<String>? _farSightSeen;
-
   /// 방금 강화 실패가 무사했는지
   bool _lastEnhanceSafe = false;
 
@@ -1177,7 +1172,6 @@ class AppController extends ChangeNotifier {
     Feature.smithy: 3,
     Feature.board: 4,
     Feature.harvest: 5,
-    Feature.lens: 6,
     Feature.alchemy: 7,
     Feature.ore: 8,
     Feature.wood: 9,
@@ -1352,11 +1346,6 @@ class AppController extends ChangeNotifier {
 
   String? _lastRelicLore;
 
-  // ───────────────────────────────────────────── 마법 돋보기 「감정」 (11-11 #60)
-
-  static const _lensKey = 'lens';
-  LensState _lens = const LensState();
-
   // ───────────────────────────────────────────── 대장간 · 장비 (11-10 #27)
 
   static const _armoryKey = 'armory';
@@ -1504,7 +1493,7 @@ enum Feature {
   smithy,
   board,
   harvest,
-  lens,
+  // 묶음 102 #530: 돋보기(lens) 지움 — 저장된 이름은 읽을 때 무시
   // 묶음 28 #181: Lv.7 약초 덤불·연금술 공방 · Lv.8 광석 · Lv.9 나무·물가 · Lv.10 고대 유물
   alchemy,
   ore,
@@ -1538,29 +1527,6 @@ class ExpeditionPlan {
 
   /// 한쪽 길 시간 (돌아오기까지는 두 배)
   final Duration oneWay;
-}
-
-/// 감정 결과
-class AppraiseResult {
-  const AppraiseResult({
-    required this.races,
-    this.firsts = const [],
-    this.exp = 0,
-    this.material,
-    this.note = false,
-    this.albumId,
-  });
-
-  final List<Race> races;
-
-  /// 앨범에 남은 사진 id (11-11 #97)
-  final String? albumId;
-
-  /// 처음 감정한 종족 (도감에 새로 남음)
-  final List<Race> firsts;
-  final int exp;
-  final MaterialId? material;
-  final bool note;
 }
 
 /// 원정 MP를 채울 마나 물약 하나 (11-11 #64)

@@ -44,16 +44,16 @@ void main() {
   });
 
   group('수비대 분신 그림', () {
-    test('지금 직업 20가지 → 그림 6장 (기획 연결표)', () {
+    test('지금 직업 16가지 → 그림 6장 (기획 연결표 · 묶음 102 #530)', () {
       const table = {
         MonsterId.cloneWarrior: [JobId.warrior, JobId.blacksmith, JobId.adventurer, JobId.allCrafter],
-        MonsterId.cloneArcher: [JobId.archer, JobId.herbalist, JobId.explorer, JobId.ashHunter],
-        MonsterId.cloneMage: [JobId.mage, JobId.alchemist, JobId.appraiser, JobId.archaeologist],
-        MonsterId.clonePriest: [JobId.priest, JobId.pilgrim],
+        MonsterId.cloneArcher: [JobId.archer, JobId.herbalist, JobId.ashHunter],
+        MonsterId.cloneMage: [JobId.mage, JobId.alchemist],
+        MonsterId.clonePriest: [JobId.priest],
         MonsterId.cloneRogue: [JobId.rogue, JobId.merchant, JobId.nightWalker],
         MonsterId.cloneKnight: [JobId.knight, JobId.tamer, JobId.gateHeir],
       };
-      expect(table.values.expand((x) => x).length, 20);
+      expect(table.values.expand((x) => x).length, 16);
       for (final e in table.entries) {
         for (final j in e.value) {
           expect(ErbardRules.cloneOf(j.name), e.key, reason: '${JobRules.info(j).name} → ${e.key.name}');

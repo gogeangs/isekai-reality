@@ -1,6 +1,5 @@
 import '../models/daily_record.dart';
 import 'board_rules.dart';
-import 'lens_rules.dart';
 import 'materials.dart';
 import 'rule_constants.dart';
 
@@ -42,9 +41,7 @@ enum ShopItem {
   /// 약초: 회복 물약 재료 (하루 5개, 11-11)
   herb,
 
-  /// 마법 돋보기 「감정」: 카메라로 비춘 사람의 이세계 종족을 감정한다 (11-11 #60, 하루 3개).
-  /// 예전 [magicLens](안개 걷기)와는 다른 물건이다.
-  raceLens,
+  // 묶음 102 #530: 종족 렌즈(raceLens) 지움 — 가방에 남은 것은 산 값 금화로 돌려줌
 
   /// 작은 마나 물약 (묶음 30 #183): 새 MP 20% (하루 3개, Lv.15 직업 각성 뒤)
   jobManaSmall,
@@ -369,15 +366,6 @@ class TownRules {
       material: MaterialId.sturdyKnot,
     ),
     ShopItemInfo(
-      item: ShopItem.raceLens,
-      name: '마법 돋보기',
-      description: '가방에 넣어 두고, 카메라로 비추면 그 사람의 이세계 종족을 감정해요.',
-      price: LensRules.price,
-      limit: ShopLimit.perDay,
-      perLimit: LensRules.perDay,
-      icon: 'icon_lens',
-    ),
-    ShopItemInfo(
       item: ShopItem.magicLens,
       name: '마법 돋보기',
       description: '지금 있는 곳 주변 150m의 안개를 걷어요.',
@@ -542,7 +530,6 @@ class TownRules {
     ShopItem.bulssiPotion,
     ShopItem.expeditionCompass,
     ShopItem.purifyIncense,
-    ShopItem.raceLens,
     ShopItem.jobManaSmall,
     ShopItem.jobMana,
   };
@@ -555,6 +542,23 @@ class TownRules {
 
   /// 선물로 받은 개수를 적는 counters 키 (정령 편지 등)
   static String giftKey(ShopItem item) => 'gift:${item.name}';
+
+  /// 묶음 102 #530: 지운 종족 렌즈 한 개 값 (가방에 남은 만큼 금화로 돌려줌)
+  static const String removedRaceLens = 'raceLens';
+  static const int removedRaceLensPrice = 40;
+
+  /// 이름으로 센 가방 개수 (지운 물건 정리용)
+  static int bagCountByName(List<DailyRecord> history, String name) {
+    var n = 0;
+    for (final r in history) {
+      n += r.shopPurchases.where((p) => p == name).length +
+          r.goldPurchases.where((p) => p == name).length +
+          (r.counters['gift:$name'] ?? 0) -
+          r.itemsUsed.where((p) => p == name).length -
+          (r.counters['drop:$name'] ?? 0);
+    }
+    return n < 0 ? 0 : n;
+  }
 
   /// 가방에 남은 개수 (산 것 − 쓴 것 − 버리거나 판 것)
   static int bagCount(List<DailyRecord> history, ShopItem item) {

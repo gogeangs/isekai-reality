@@ -172,7 +172,7 @@ void main() {
   test('#332 짝 칭호 설명 조사', () {
     expect(TitleRules.earnedLine(TitleId.pairRunesmith), contains('「룬 대장장이」를 찾았어요'));
     expect(TitleRules.earnedLine(TitleId.pairWeaponsmith), contains('「무기 장인」을 찾았어요'));
-    expect(TitleRules.earnedLine(TitleId.pairRanger), contains('「레인저」를 찾았어요'));
+    expect(TitleRules.earnedLine(TitleId.pairPaladin), contains('「성기사」를 찾았어요'));
     expect(TitleRules.earnedLine(TitleId.pairNightThief), contains('「밤의 도둑」을 찾았어요'));
   });
 

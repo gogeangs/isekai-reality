@@ -120,7 +120,7 @@ jobs:
         if: matrix.shard == 0
         shell: bash
         run: |
-          { for n in camera google_mlkit_face_detection google_mlkit_commons gal share_plus; do
+          { for n in share_plus audioplayers; do
               d=$(find ~/.pub-cache/hosted -maxdepth 2 -type d -name "${n}-*" | sort -V | tail -1); echo "== $d"
             done
           } > api-notes.txt 2>&1 || true

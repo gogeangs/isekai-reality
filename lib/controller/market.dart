@@ -252,9 +252,9 @@ extension MarketOps on AppController {
         case MarketKind.mat:
           await _save(today.copyWith(spends: DailyRecord.addCounts(today.spends, {own.key: qty})));
         case MarketKind.item:
-          final i = ShopItem.values.byName(own.key);
+          // 묶음 102 #530: 지운 물건 이름이어도 멈추지 않게 (이름으로 바로 적음)
           await _save(today.copyWith(
-            counters: DailyRecord.addCounts(today.counters, {TownRules.dropKey(i): qty}),
+            counters: DailyRecord.addCounts(today.counters, {'drop:${own.key}': qty}),
           ));
         case MarketKind.equip:
           await _saveArmory(_armory.copyWith(items: [

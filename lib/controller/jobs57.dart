@@ -259,3 +259,89 @@ extension Job57Ops on AppController {
     return k != null && JobPairRules.preferredWeapons(m).contains(k);
   }
 }
+
+/// 묶음 102 #530: 지운 기능 정리 (출시 전 시험 계정만 해당)
+extension Removed102 on AppController {
+  /// 지운 직업이 주 직업이면 각성 전으로 (쓴 스킬 포인트는 배운 스킬을 비워 돌려줌),
+  /// 보조 · 짝 · 직업 숙련 · 전투 칸에서 지운 것은 빼고, 종족 렌즈는 산 값 금화로, 감정 숙련 · 돋보기 기록은 비움.
+  /// 다시 돌려도 바뀌는 것이 없음
+  Future<void> _cleanRemoved102() async {
+    try {
+      const gone = JobPairRules.removedJobs;
+      final j = _jobs;
+      final mainGone = j.main != null && gone.contains(j.main);
+      bool skillOk(String k) => JobRules.parseSkill(k) != null;
+      bool slotOk(String x) {
+        final i = x.indexOf(':');
+        if (i < 0) return true;
+        final kind = x.substring(0, i), name = x.substring(i + 1);
+        return switch (kind) {
+          'job' => skillOk(name),
+          'mastery' => Mastery.values.any((m) => m.name == name),
+          _ => true,
+        };
+      }
+
+      final owned = [for (final s in j.owned) if (!gone.contains(s)) s];
+      final pairs = [for (final p in j.pairs) if (!JobPairRules.removedPairs.contains(p)) p];
+      JobState next;
+      if (mainGone) {
+        // 각성 전으로: 배운 스킬 · 직업 숙련을 비워 포인트를 모두 돌려줌 (산 스킬북은 Lv.1로 남음)
+        next = j.copyWith(
+          awakened: false,
+          owned: owned,
+          subs: const [],
+          apprentice: false,
+          learned: {
+            for (final b in j.books)
+              if (skillOk(b)) b: 1,
+          },
+          drill: const {},
+          loadout: const [],
+          free: [for (final f in j.free) if (skillOk(f) && j.books.contains(f)) f],
+          pairs: pairs,
+          pending: const [],
+        );
+        next = JobState.fromJson({...next.toJson()}..remove('main'));
+      } else {
+        next = j.copyWith(
+          owned: owned,
+          subs: [for (final s in j.subs) if (!gone.contains(s)) s],
+          learned: {
+            for (final e in j.learned.entries)
+              if (skillOk(e.key)) e.key: e.value,
+          },
+          drill: {
+            for (final e in j.drill.entries)
+              if (!gone.contains(e.key)) e.key: e.value,
+          },
+          loadout: [for (final x in j.loadout) if (slotOk(x)) x],
+          free: [for (final f in j.free) if (skillOk(f)) f],
+          pairs: pairs,
+        );
+      }
+      if (jsonEncode(next.toJson()) != jsonEncode(j.toJson())) {
+        _jobs = next;
+        await _saveJson(AppController._jobsKey, _jobs.toJson());
+      }
+      // 종족 렌즈: 가방에 남은 만큼 산 값 금화로 돌려줌 (버린 것으로 적어 다시 세지 않음)
+      final lenses = TownRules.bagCountByName(_history, TownRules.removedRaceLens);
+      if (lenses > 0 && _history.isNotEmpty) {
+        final today = await _todayRecord();
+        await _save(today.copyWith(
+          gains: DailyRecord.addCounts(today.gains, {'gold': lenses * TownRules.removedRaceLensPrice}),
+          counters: DailyRecord.addCounts(today.counters, {'drop:${TownRules.removedRaceLens}': lenses}),
+        ));
+      }
+      // 감정 숙련 · 돋보기 기록
+      if (_mastery.big.containsKey('appraise')) {
+        _mastery = _mastery.copyWith(big: {..._mastery.big}..remove('appraise'));
+        await _saveMastery();
+      }
+      final lens = await store.loadJson('lens');
+      if (lens != null && lens.isNotEmpty) await _saveJson('lens', const {});
+    } catch (_) {
+      // 정리는 다음에 켤 때 다시 해 봄 (게임은 그대로 이어짐)
+    }
+  }
+}

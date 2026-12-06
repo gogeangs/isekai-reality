@@ -167,8 +167,6 @@ class _GuildScreenState extends State<GuildScreen> {
         JobId.herbalist => '채집',
         JobId.tamer => '펫',
         JobId.merchant => '장사',
-        JobId.explorer => '걷기',
-        JobId.appraiser => '감정',
         _ => '숨은 이명',
       };
 

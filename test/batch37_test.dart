@@ -1,88 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:isekai_reality/app_controller.dart';
-import 'package:isekai_reality/core/models/lens_state.dart';
-import 'package:isekai_reality/core/rules/rules.dart';
-import 'package:isekai_reality/data/health/health_source.dart';
-import 'package:isekai_reality/data/storage/record_store.dart';
-import 'package:isekai_reality/features/lens/photo_frame.dart';
-import 'package:isekai_reality/features/lens/race_stickers.dart';
 import 'package:isekai_reality/features/village/board_screen.dart';
 
 void main() {
-  final t0 = DateTime(2026, 11, 16, 10);
-
-  Future<AppController> start(InMemoryRecordStore store) async {
-    final c = AppController(
-      store: store,
-      health: FakeHealthSource(stepsByDay: const {}),
-      clock: () => t0,
-    )..mailSources = const [];
-    await c.init();
-    return c;
-  }
-
-  group('#210 돋보기 하루 무료 5번', () {
-    test('하루 무료 5번 · 감정 보상 5번', () {
-      expect(LensRules.freePerDay, 5);
-      expect(LensRules.rewardedPerDay, 5);
-    });
-
-    test('무료 5번을 쓰면 가방 돋보기, 셈은 다시 열어도 남는다', () async {
-      final store = InMemoryRecordStore(
-          profile: const PlayerProfile(name: '하루'));
-      final c = await start(store);
-      expect(c.lensFreeLeft, 5);
-      for (var i = 0; i < 3; i++) {
-        expect(await c.appraise(const [Race.elf]), isNotNull);
-      }
-      expect(c.lensFreeLeft, 2);
-      final again = await start(store);
-      expect(again.lensFreeLeft, 2);
-      for (var i = 0; i < 2; i++) {
-        expect(await again.appraise(const [Race.elf]), isNotNull);
-      }
-      expect(again.lensFreeToday, isFalse);
-      expect(again.canAppraise, isFalse); // 가방 돋보기 없음
-      expect(await again.appraise(const [Race.elf]), isNull);
-    });
-
-    test('예전 기록: 오늘 이미 무료를 쓴 사람은 남은 4번', () async {
-      final c = await start(InMemoryRecordStore(
-        profile: const PlayerProfile(name: '하루'),
-        json: {
-          'lens': const LensState(
-                  seen: ['elf'], day: '2026-11-16', rewardedToday: 1,
-                  freeDay: '2026-11-16')
-              .toJson(),
-        },
-      ));
-      expect(c.lensFreeLeft, 4);
-      expect(c.lensRewardsLeft, 4);
-    });
-
-    test('예전 기록: 어제 무료를 쓴 사람은 오늘 5번', () async {
-      final c = await start(InMemoryRecordStore(
-        profile: const PlayerProfile(name: '하루'),
-        json: {
-          'lens': const LensState(freeDay: '2026-11-15', freeUsed: 5).toJson(),
-        },
-      ));
-      expect(c.lensFreeLeft, 5);
-    });
-  });
-
-  group('#207 #208 #209 감정 사진', () {
-    test('2D 종족 장식은 그리지 않는다', () {
-      expect(raceStickersOn, isFalse);
-    });
-
-    test('아래 띠 세 줄은 금테 안 이름판에', () {
-      expect(PhotoFrame.plateTop, greaterThan(1250));
-      expect(PhotoFrame.plateTop + 106 + 20, lessThan(1392));
-    });
-  });
-
   group('#206 의뢰 게시판 쪽지', () {
     test('짧은 이름은 그대로 한 줄, 조금 긴 이름은 글씨를 줄여 한 줄, 아주 길면 두 줄',
         () {

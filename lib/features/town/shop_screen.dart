@@ -46,7 +46,6 @@ extension ShopGroupInfo on ShopGroup {
         ShopItem.expeditionCompass ||
         ShopItem.purifyIncense ||
         ShopItem.spareKey ||
-        ShopItem.raceLens ||
         ShopItem.magicLens =>
           ShopGroup.travel,
       };
@@ -80,8 +79,6 @@ class ShopScreen extends StatefulWidget {
         ShopItem.spareKey => '여분의 열쇠를 샀어요. 던전 열쇠가 하나 늘었어요!',
         ShopItem.bulssiPotion => '가방에 넣었어요!',
         ShopItem.magicLens => '마법 돋보기는 더 이상 팔지 않아요.',
-        ShopItem.raceLens =>
-          '마법 돋보기를 가방에 넣었어요. 가방에서 「감정하기」로 친구의 종족을 감정해 봐요!',
         ShopItem.expeditionCompass =>
           '원정 나침반을 가방에 넣었어요. 원정을 보내기 전에 써요!',
         ShopItem.purifyIncense =>
@@ -118,7 +115,6 @@ class ShopScreen extends StatefulWidget {
       ShopItem.spareKey => '오늘 던전 열쇠 +1',
       ShopItem.expeditionCompass => '다음 원정 이동 시간 절반',
       ShopItem.purifyIncense => '피운 날 몬스터 경험치 더',
-      ShopItem.raceLens => '사람의 이세계 종족 감정',
       ShopItem.magicLens => '주변 안개 걷기',
       ShopItem.ironShard => '무기 재료',
       ShopItem.twig => '지팡이 재료',

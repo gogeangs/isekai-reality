@@ -13,10 +13,6 @@ import 'package:isekai_reality/core/models/pet_state.dart';
 import 'package:isekai_reality/core/models/vitals.dart';
 import 'package:isekai_reality/core/rules/rules.dart';
 import 'package:isekai_reality/features/jobs/guild_screen.dart';
-import 'package:isekai_reality/features/lens/demo_filter_engine.dart';
-import 'package:isekai_reality/features/lens/lens_output.dart';
-import 'package:isekai_reality/features/lens/lens_screen.dart';
-import 'package:isekai_reality/features/lens/race_stickers.dart';
 import 'package:isekai_reality/features/town/bag_tab.dart';
 import 'package:isekai_reality/features/town/inn_screen.dart';
 import 'package:isekai_reality/features/town/sell_sheet.dart';
@@ -130,44 +126,6 @@ void main() {
 
   for (final d in [_devices[1], _devices[0]]) {
     final n = d.$1;
-
-    testWidgets('b80 $n: 1 돋보기', (tester) async {
-      _device(tester, d);
-      LensScreen.engineFactory = DemoFilterEngine.new;
-      LensOutput.saver = (_) async => null;
-      late AppController c;
-      await tester.runAsync(() async {
-        c = await startVillage(8, gains: {'gold': 3000});
-        await c.buy(ShopItem.raceLens);
-        await StickerArt.load();
-      });
-      await _page(tester, LensScreen(key: ObjectKey('lens$n'), controller: c));
-      await _settle(tester, 4);
-      await tester.tap(find.byKey(const Key('pickRace')));
-      await _settle(tester, 4);
-      await _shot(tester, '${n}_01_돋보기_종족칸_엘프도준비중');
-      await tester.tap(find.byKey(const Key('race_elf')));
-      await _settle(tester, 3);
-      await _shot(tester, '${n}_02_돋보기_엘프누름_곧만나요');
-      await tester.tapAt(const Offset(10, 10));
-      await _settle(tester, 4);
-      await tester.tap(find.byKey(const Key('appraise')));
-      await tester.pump(const Duration(milliseconds: 1100));
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 200));
-      }
-      await tester.tap(find.byKey(const Key('lensToFilter')));
-      await _settle(tester, 4);
-      await _shot(tester, '${n}_03_돋보기_스티커장식');
-      await tester.runAsync(() async {
-        await tester.tap(find.byKey(const Key('lensShutter')));
-        await Future<void>.delayed(const Duration(seconds: 2));
-      });
-      await _settle(tester, 2);
-      await _shot(tester, '${n}_04_돋보기_사진');
-      await tester.pumpWidget(const SizedBox());
-      await tester.pump(const Duration(seconds: 9));
-    });
 
     testWidgets('b80 $n: 2 알 팔기', (tester) async {
       _device(tester, d);

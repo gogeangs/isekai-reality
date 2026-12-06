@@ -52,10 +52,10 @@ extension ShopBagOps on AppController {
   });
 
   /// 살 수 있는지 (가방 칸까지 본다)
-  /// 잡화상에 보이는 물건 (묶음 16 #144: 감정 돋보기는 Lv.6에 열린다)
+  /// 잡화상에 보이는 물건
   List<ShopItemInfo> get shopItems => [
         for (final i in TownRules.items)
-          if ((i.item != ShopItem.raceLens || featureOpen(Feature.lens)) &&
+          if (
               // 묶음 30: 마나 물약은 직업 각성 뒤에만 (그 전엔 MP가 없다)
               (i.jobMpRatio <= 0 || jobsOpen) &&
               // 묶음 54: 잡화상 ★2 물건 · ★3 그날 특별한 물건

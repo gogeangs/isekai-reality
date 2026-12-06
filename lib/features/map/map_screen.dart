@@ -28,7 +28,6 @@ import '../../core/models/vitals.dart' show Expedition;
 import 'map_config.dart';
 import '../../theme/top_notice.dart';
 import '../tutorial/targets.dart';
-import '../lens/lens_screen.dart' show openLens;
 import '../jobs/job_skill_bar.dart';
 import '../act2/ash_battle_screen.dart' show openRift, AshBattleScreen;
 import '../highland/highland_screen.dart' show openSkyIsland;
@@ -259,23 +258,11 @@ class _MapScreenState extends State<MapScreen> {
               onPurify: () => showSpawnSheet(context, controller, spawn),
             ),
           ),
-        // 묶음 19 #154: 돋보기 (Lv.6부터, 내 위치 버튼 반대편 오른쪽 아래)
-        if (!tut && !expOpen && controller.featureOpen(Feature.lens))
-          Positioned(
-            right: 12,
-            bottom: (card ? cardBottom + 150 : cardBottom) + 8,
-            child: KeyedSubtree(
-              key: tutorialLensKey,
-              child: _LensButton(controller: controller),
-            ),
-          ),
-        // 묶음 52 #243: 3막 「여정」 (돋보기 위)
+        // 묶음 52 #243: 3막 「여정」 (묶음 102 #530: 돋보기 자리를 지워 그 자리에)
         if (!tut && !expOpen && controller.act3Available)
           Positioned(
             right: 12,
-            bottom: (card ? cardBottom + 150 : cardBottom) +
-                8 +
-                (controller.featureOpen(Feature.lens) ? 62 : 0),
+            bottom: (card ? cardBottom + 150 : cardBottom) + 8,
             child: _JourneyButton(controller: controller),
           ),
         // 묶음 66 #267: 몬스터가 바뀌기까지 (던전 띠 바로 위 왼쪽 작은 줄)

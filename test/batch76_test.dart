@@ -56,10 +56,6 @@ void main() {
       expect(JobRules.heroArtJob(JobId.ashHunter), JobId.ashHunter);
       expect(JobRules.statPairJob(JobId.ashHunter), JobId.archer);
       expect(JobRules.heroArtJob(JobId.alchemist), JobId.alchemist);
-      expect(JobRules.heroArtJob(JobId.archaeologist), JobId.archaeologist);
-      expect(JobRules.statPairJob(JobId.archaeologist), JobId.mage);
-      expect(JobRules.heroArtJob(JobId.pilgrim), JobId.pilgrim);
-      expect(JobRules.statPairJob(JobId.pilgrim), JobId.priest);
       expect(JobRules.heroArtJob(JobId.merchant), JobId.merchant);
       expect(JobRules.heroArtJob(JobId.nightWalker), JobId.nightWalker);
       expect(JobRules.statPairJob(JobId.nightWalker), JobId.rogue);
@@ -111,7 +107,7 @@ void main() {
       expect(JobRules.mainStat(JobId.tamer), StatKind.vitality);
       expect(JobRules.mainStat(JobId.archer), StatKind.agility);
       expect(JobRules.mainStat(JobId.herbalist), StatKind.agility);
-      for (final j in [JobId.mage, JobId.priest, JobId.alchemist, JobId.appraiser]) {
+      for (final j in [JobId.mage, JobId.priest, JobId.alchemist]) {
         expect(JobRules.mainStat(j), StatKind.intellect, reason: j.name);
       }
       expect(JobRules.mainStat(JobId.rogue), StatKind.luck);
@@ -285,7 +281,7 @@ void main() {
     });
 
     test('쓰는 곳 칩 글', () {
-      expect(skillPlaceLabel(SkillPlace.lens), '감정 렌즈');
+      expect(skillPlaceLabel(SkillPlace.map), isNotEmpty);
     });
   });
 }

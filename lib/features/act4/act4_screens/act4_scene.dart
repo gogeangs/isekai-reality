@@ -5,12 +5,15 @@ Future<void> showAct4Pending(BuildContext context, AppController c) async {
   var guard = 0;
   while (context.mounted && guard++ < 8) {
     final s4 = c.pendingAct4Scene;
-    final s = s4 ?? c.pendingAct5Scene;
+    final s5 = s4 == null ? c.pendingAct5Scene : null;
+    // 묶음 102 #531: 5막 첫 편 뒤 에르바르드 연대기 (act 6 으로 같은 화면)
+    final s = s4 ?? s5 ?? c.pendingChronScene;
     if (s == null) return;
-    final act = s4 != null ? 4 : 5;
+    final act = s4 != null ? 4 : s5 != null ? 5 : 6;
     await Navigator.of(context).push(MaterialPageRoute<void>(
         fullscreenDialog: true, builder: (_) => Act4SceneScreen(controller: c, scene: s, act: act)));
-    if (!(act == 4 ? c.act4.has(s.id) : c.act5.has(s.id))) return;
+    final seen = switch (act) { 4 => c.act4.has(s.id), 5 => c.act5.has(s.id), _ => c.chronicle.has(s.id) };
+    if (!seen) return;
   }
 }
 
@@ -55,6 +58,13 @@ class _Act4SceneScreenState extends State<Act4SceneScreen> {
     if (_done) return;
     _done = true;
     final s = widget.scene;
+    if (widget.act == 6) {
+      final note = await c.markChronScene(s);
+      if (!mounted) return;
+      if (note != null) showTopNotice(context, note, icon: Icons.auto_stories_rounded);
+      Navigator.of(context).pop();
+      return;
+    }
     if (widget.act == 5) {
       await c.markAct5Scene(s);
       if (!mounted) return;
@@ -113,7 +123,7 @@ class _Act4SceneScreenState extends State<Act4SceneScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
                     color: const Color(0xAA000000), borderRadius: BorderRadius.circular(10)),
-                child: Text('${widget.act}막 · ${s.place}',
+                child: Text(widget.act == 6 ? '에르바르드 연대기 · ${s.place}' : '${widget.act}막 · ${s.place}',
                     style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w800)),
               ),
             ),

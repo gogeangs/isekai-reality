@@ -17,11 +17,14 @@ import '../battle/hero_rig.dart' show weaponKindOf;
 import '../party/party_flag.dart';
 import '../../data/sound/bgm.dart';
 import 'estate_manage_screen.dart';
+import '../../theme/bench_feedback.dart' show showNearNotice;
+import '../town/material_view.dart' show MaterialIcon;
 
 part 'erbard_screens/estate_sheet.dart';
 part 'erbard_screens/erbard_battle.dart';
 part 'erbard_screens/garrison.dart';
 part 'erbard_screens/siege.dart';
+part 'erbard_screens/chronicle_sheet.dart';
 
 /// 에르바르드로 (길드 회관 · 지도): 볼 장면부터
 Future<void> openErbard(BuildContext context, AppController c) async {
@@ -159,7 +162,8 @@ class _ErbardScreenState extends State<ErbardScreen> {
                   OrnateTopBar(
                     title: '에르바르드',
                     onBack: () => Navigator.of(context).pop(),
-                    trailing: c.siegeOpen ? _tickets() : null,
+                    // 묶음 102 #531: 닫혀 있어도 혼자 길(야생 수비대)에 공성권을 씀
+                    trailing: _tickets(),
                   ),
                   _story(v),
                 ]),
@@ -217,6 +221,8 @@ class _ErbardScreenState extends State<ErbardScreen> {
       ]);
 
   Widget _story(ErbardView v) {
+    // 묶음 102 #531: 첫 편을 끝내면 에르바르드 연대기
+    if (c.act5Done && c.chronAvailable) return _chronStory(v);
     final pending = c.pendingAct5Scene;
     return Container(
       key: const Key('act5Story'),
@@ -253,6 +259,59 @@ class _ErbardScreenState extends State<ErbardScreen> {
         if (v.active && v.gauge != null) ...[
           const SizedBox(height: 5),
           SiegeGaugeRow(gauge: v.gauge!, mine: v.myEstates.length),
+        ],
+        const SizedBox(height: 3),
+        Text(siegeLine(v, c.now),
+            key: const Key('siegeLine'),
+            style: TextStyle(color: v.active ? const Color(0xFFFF8A65) : AppColors.textMuted, fontSize: 12, fontWeight: FontWeight.w700)),
+      ]),
+    );
+  }
+
+  /// 묶음 102 #531: 연대기 지금 장 · 할 일 한 줄 · 걸음 막대 · 이야기 / 할 일 보기
+  Widget _chronStory(ErbardView v) {
+    final ch = c.chronChapter;
+    final part = c.chronPart <= 0 ? null : ChronicleRules.part(c.chronPart);
+    final pending = c.pendingChronScene;
+    return Container(
+      key: const Key('chronStory'),
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+      decoration: BoxDecoration(
+        color: const Color(0xD0141838),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0x66E8C46A)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(
+            child: Text(
+                ch == null || part == null ? '에르바르드 연대기' : '연대기 ${part.n}편 ${ch.n}장 · ${ch.title}',
+                style: AppText.title(14.5)),
+          ),
+          if (pending != null)
+            TextButton(
+              key: const Key('chronStoryWatch'),
+              style: TextButton.styleFrom(minimumSize: const Size(0, 28), padding: const EdgeInsets.symmetric(horizontal: 8)),
+              onPressed: () => showAct4Pending(context, c),
+              child: const Text('이야기 보기', style: TextStyle(color: AppColors.goldBright, fontWeight: FontWeight.w800)),
+            )
+          else if (ch != null)
+            TextButton(
+              key: const Key('chronOpen'),
+              style: TextButton.styleFrom(minimumSize: const Size(0, 28), padding: const EdgeInsets.symmetric(horizontal: 8)),
+              onPressed: () => showChronicleSheet(context, c),
+              child: const Text('할 일', style: TextStyle(color: AppColors.goldBright, fontWeight: FontWeight.w800)),
+            ),
+        ]),
+        KText(c.chronGoal, key: const Key('chronStoryGoal'), style: const TextStyle(color: AppColors.text, fontSize: 12.5)),
+        if (ch != null && c.chronicle.has(ch.opening.id)) ...[
+          const SizedBox(height: 4),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+                value: c.chronStepProgress, minHeight: 5, backgroundColor: const Color(0x33FFFFFF), color: AppColors.goldBright),
+          ),
         ],
         const SizedBox(height: 3),
         Text(siegeLine(v, c.now),

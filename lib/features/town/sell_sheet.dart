@@ -18,7 +18,7 @@ int sellPrice(BagEntry e) => switch (e) {
       EggEntry(:final egg) => egg.grade.price,
       // 묶음 97 #494: 공방 물약 (넣은 재료 값보다 조금 더)
       PotionEntry(:final key) => PotionPriceRules.sellKey(key),
-      PouchEntry() => 0,
+      PouchEntry() || KeepsakeEntry() => 0,
     };
 
 /// 팔기 탭 묶음

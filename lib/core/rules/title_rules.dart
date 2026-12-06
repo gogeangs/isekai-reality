@@ -107,6 +107,10 @@ enum TitleId {
   // 묶음 60 #247: 5막 에르바르드
   erbardCrown,
   pioneer,
+  // 묶음 102 #531: 에르바르드 연대기 1~3편
+  chronBell,
+  chronLedger,
+  chronForge,
   // 묶음 69 #281: 바실리스크 첫 사냥
   basiliskSlayer,
   // 묶음 70 #291·#292: 친구 초대 3명 · 「세계」 첫 인사
@@ -221,6 +225,9 @@ class TitleRules {
       TitleId.erbardCrown => '공성전에서 에르바르드 왕성을 지켰어요',
       TitleId.vanguard => '공성전에서 길드 가장 앞에 섰어요 (다음 공성전 끝까지)',
       TitleId.pioneer => '5막 「흑등 연맹의 귀환」을 끝냈어요',
+      TitleId.chronBell => '에르바르드 연대기 「종이 다시 울리면」을 끝냈어요',
+      TitleId.chronLedger => '에르바르드 연대기 「흑등의 장부」를 끝냈어요',
+      TitleId.chronForge => '에르바르드 연대기 「잿불 대장간의 겨울」을 끝냈어요',
       TitleId.basiliskSlayer => '아주 드물게 나타나는 바실리스크를 처음 쓰러뜨렸어요',
       TitleId.wayfarers => '초대한 친구 셋이 함께 걷게 됐어요',
       TitleId.firstHello => '「세계」에 처음 인사를 건넸어요',
@@ -278,6 +285,7 @@ class TitleRules {
   static const Set<TitleId> rareTitles = {
     TitleId.smithMaster, TitleId.harvestMaster, TitleId.alchemyMaster, TitleId.combatMaster,
     TitleId.walkMaster, TitleId.spiritMaster, TitleId.tradeMaster,
+    TitleId.chronBell, TitleId.chronLedger, TitleId.chronForge,
     ...bossTitles,
     TitleId.raidGiant, TitleId.raidDragon, TitleId.raidLich, TitleId.raidTortoise,
     ...ashTitles,
@@ -331,6 +339,9 @@ class TitleRules {
     TitleId.guildLegend,
     TitleId.erbardCrown,
     TitleId.pioneer,
+    TitleId.chronBell,
+    TitleId.chronLedger,
+    TitleId.chronForge,
     TitleId.basiliskSlayer,
     TitleId.wayfarers,
     TitleId.firstHello,
@@ -530,6 +541,9 @@ class TitleRules {
     TitleInfo(TitleId.erbardCrown, '에르바르드의 왕관', '숨은 칭호'),
     TitleInfo(TitleId.vanguard, '선봉장', '숨은 칭호'),
     TitleInfo(TitleId.pioneer, '에르바르드의 개척자', '숨은 칭호'),
+    TitleInfo(TitleId.chronBell, '종루의 친구', '숨은 칭호'),
+    TitleInfo(TitleId.chronLedger, '장부를 읽은 자', '숨은 칭호'),
+    TitleInfo(TitleId.chronForge, '잿불의 벗', '숨은 칭호'),
     TitleInfo(TitleId.basiliskSlayer, '뱀의 왕을 쓰러뜨린 자', '숨은 칭호'),
     TitleInfo(TitleId.wayfarers, '길동무를 모은 자', '숨은 칭호'),
     TitleInfo(TitleId.firstHello, '첫 인사', '숨은 칭호'),

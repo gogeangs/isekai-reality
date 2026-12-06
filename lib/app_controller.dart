@@ -23,6 +23,7 @@ import 'core/models/party_state.dart';
 import 'core/models/act3_state.dart';
 import 'core/models/act4_state.dart';
 import 'core/models/act5_state.dart';
+import 'core/models/chronicle_state.dart';
 import 'core/models/gather_state.dart';
 import 'core/models/drive_state.dart';
 import 'core/models/harvest_state.dart';
@@ -60,6 +61,7 @@ part 'controller/act3_region.dart';
 part 'controller/act3_regions.dart';
 part 'controller/act4.dart';
 part 'controller/act5.dart';
+part 'controller/chronicle.dart';
 part 'controller/ads.dart';
 part 'controller/alchemy.dart';
 part 'controller/bag_hold.dart';
@@ -515,7 +517,7 @@ class AppController extends ChangeNotifier {
   List<String> revivedVillage = const [];
   static const Set<String> _lateKeys = {
     _masteryKey, _act2Key, _villageKey, _npcKey, _trainingKey, _gardenKey, _highlandKey,
-    _tavernKey, _act3Key, _act4Key, _act5Key, _buildingsKey, _partyKey, _auraKey,
+    _tavernKey, _act3Key, _act4Key, _act5Key, _chronKey, _buildingsKey, _partyKey, _auraKey,
     _titlesKey, 'bagView', 'talkTurns',
   };
 
@@ -856,6 +858,10 @@ class AppController extends ChangeNotifier {
     _buildings = await _load(_buildingsKey, BuildingState.fromJson, const BuildingState());
     // 묶음 69 #279: 정기 공성전 일정 (서버가 알려 준 것)
     await _loadSiegeSchedule();
+    // 묶음 102 #531: 에르바르드 연대기 · 운영자 스위치
+    _chron = await _load(_chronKey, ChronicleState.fromJson, const ChronicleState());
+    await _loadChronOpen();
+    _chronRoll();
     // 묶음 56: 파티 (발자국 표 · 깃발 · 함께 잡은 몬스터)
     _partyLocal = await _load(_partyKey, PartyLocal.fromJson, const PartyLocal());
     // 묶음 32 #189: 기운(속성 점수) — 처음이면 남은 기록으로 한 번 세고, 대사 없이
@@ -1110,6 +1116,11 @@ class AppController extends ChangeNotifier {
   static const _act4Key = 'act4';
   static const _act5Key = 'act5';
   Act5State _act5 = const Act5State();
+  // 묶음 102 #531: 에르바르드 연대기
+  static const _chronKey = 'chron';
+  ChronicleState _chron = const ChronicleState();
+  Set<int> _chronOpen = {...ChronicleRules.defaultOpen};
+  _ChronFight? _chronFight;
   ErbardView? _erbardView;
   String? _erbardError;
   bool _erbardBusy = false;

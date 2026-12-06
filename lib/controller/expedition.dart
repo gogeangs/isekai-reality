@@ -632,7 +632,6 @@ extension ExpeditionOps on AppController {
     await _saveVitals();
     _notify();
   }
-  int get lastExpeditionExp => _lastExpeditionExp;
 
   /// 돌아온 정령의 전투 결과를 정한다. 묶음 82 #381: 주인공도 따라가 지금 HP · 직업 MP로 싸우고
   /// 줄어든 만큼 그대로. 지면 기력을 쓰고 지쳐서 돌아온다 (몬스터는 그대로 남는다).
@@ -804,10 +803,9 @@ extension ExpeditionOps on AppController {
     if (pet != null && pet.uid == _pets.firstPet) {
       await _npcTally(NpcTally.petExpedition);
     }
-    _lastExpeditionExp = cleared
-        ? await _recordFieldPurify(ex.spawnId, monster, GeoPoint(ex.lat, ex.lng),
-            mods: mods, count: battle.floors.length)
-        : 0;
+    if (cleared) {
+      await _recordFieldPurify(ex.spawnId, monster, GeoPoint(ex.lat, ex.lng), mods: mods, count: battle.floors.length);
+    }
     var r = _lastReward;
     final base = r; // 광고 두 배는 기본 보상만 (펫이 더 가져온 것 제외)
     if (cleared && pet != null) {

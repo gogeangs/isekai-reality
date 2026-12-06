@@ -133,7 +133,7 @@ extension SmithyOps on AppController {
       }
     }
     // 묶음 30: 룬 대장장이 → 가끔 속성이 붙음 (숨김)
-    final rune = _jobRoll(JobId.runesmith, JobRules.runesmithElement)
+    final rune = _pairRoll('runesmith', JobRules.runesmithElement)
         ? Element.values[_random.nextInt(Element.values.length)]
         : null;
     final item = EquipItem(
@@ -158,10 +158,6 @@ extension SmithyOps on AppController {
   });
 
   // ───────────── 보스 장비 만들기 (11-11 #82)
-
-  /// 예전(11-11 #82) 대장장이 직업 규칙(보스 장비 비용·실패 절반). 묶음 30 직업 각성의
-  /// 대장장이 고유 기술과는 따로라 지금은 끔
-  bool get blacksmith => false;
 
   /// 묶음 75 #322: 보스 장비를 만들 수 있는지 — 대장장이가 주 직업이거나 보조 직업일 때만 (한 곳에서 판단)
   bool get bossSmith => mainJob == JobId.blacksmith || subJobs.contains(JobId.blacksmith);
@@ -188,7 +184,7 @@ extension SmithyOps on AppController {
       return CraftCheck.materials;
     }
     if (!bossSmith) return CraftCheck.notSmith;
-    final c = BossGearRules.partCost(base, blacksmith: blacksmith);
+    final c = BossGearRules.partCost(base);
     final p = player;
     for (final e in c.mats.entries) {
       if (p.materialCount(e.key) < e.value) return CraftCheck.materials;
@@ -205,11 +201,11 @@ extension SmithyOps on AppController {
     if (canCraftBoss(base) != CraftCheck.ok) return null;
     final set = BossGearRules.info(BossGearRules.setOf(base)!);
     final slot = EquipmentRules.info(base).slot;
-    final c = BossGearRules.partCost(base, blacksmith: blacksmith);
-    final failed = _random.nextDouble() < BossGearRules.failChance(blacksmith: blacksmith);
+    final c = BossGearRules.partCost(base);
+    final failed = _random.nextDouble() < BossGearRules.failChance();
     final today = await _todayRecord();
     if (failed) {
-      final loss = BossGearRules.failLossOf(base, blacksmith: blacksmith);
+      final loss = BossGearRules.failLossOf(base);
       await _save(today.copyWith(
         spends: DailyRecord.addCounts(today.spends, {
           BossGearRules.shardOf(base).name: loss.shards,
@@ -384,7 +380,7 @@ extension SmithyOps on AppController {
     }
     final extra = special && act == SmithAction.upgrade ? extraSpecialty : null;
     final failed = _random.nextDouble() <
-        SmithRules.failChance(act, level: item.elementLevel, blacksmith: blacksmith) * (extra != null ? 0.5 : 1);
+        SmithRules.failChance(act, level: item.elementLevel) * (extra != null ? 0.5 : 1);
     final today = await _todayRecord();
     await _save(today.copyWith(
       spends: DailyRecord.addCounts(today.spends, {

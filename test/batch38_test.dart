@@ -80,8 +80,6 @@ void main() {
 
   group('#215 게시판 쪽지', () {
     test('줄 사이는 핀이 튀어나온 높이 + 6 이상, 좌우 여백은 보이는 종이 기준', () {
-      // 쪽지 위아래 여백(위 10 · 아래 4) + 줄 사이
-      expect(4 + NoteGrid.rowGap + 10, greaterThanOrEqualTo(ParchmentNote.pinRise + 6));
       expect(ParchmentNote.smallSide, inInclusiveRange(22, 24));
     });
 

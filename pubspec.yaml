@@ -21,7 +21,6 @@ dependencies:
   # 묶음 15 #103 보상형 광고 (AdMob)
   google_mobile_ads: ^9.0.0
   app_tracking_transparency: ^2.0.6
-  path_provider: ^2.1.0
   # 11-11 #75 전투 효과음 (Oculus Audio Pack 01, CC BY 4.0)
   audioplayers: ^6.1.0
   # 묶음 102 #532 배경음악: 다른 앱 음악이 나오는지만 봄 (세션 설정은 audioplayers)

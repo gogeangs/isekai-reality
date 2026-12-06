@@ -208,8 +208,6 @@ class _SetCard extends StatelessWidget {
   }
 }
 
-/// 묶음 75 #322: 대장장이가 아닌 사람이 보스 장비 만들기를 눌렀을 때
-const String bossSmithOnly = '보스 장비는 대장장이만 만들 수 있어요 · 조합에서 대장장이를 두면 돼요';
 
 /// 「잿빛 왕의 유품」 (묶음 34): 만들기 버튼 없이 얻은 부위만 밝게
 class _RelicCard extends StatelessWidget {
@@ -316,7 +314,7 @@ class _PartRow extends StatelessWidget {
     final c = controller;
     final p = c.player;
     final has = c.hasBossPart(base);
-    final cost = BossGearRules.partCost(base, blacksmith: c.blacksmith);
+    final cost = BossGearRules.partCost(base);
     final check = c.canCraftBoss(base);
     return _PartCell(
       key: Key('bossPart_${base.name}'),

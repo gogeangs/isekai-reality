@@ -301,19 +301,18 @@ class BossGearRules {
   static const List<BossSetInfo> allSets = [...sets, relicSet, skySet, partySet];
 
   /// 부위 하나를 만드는 데 드는 재료와 금화 (하이랜드 세트는 부위마다 결정이 다르다)
-  static ({Map<MaterialId, int> mats, int gold}) partCost(EquipBase base,
-      {bool blacksmith = false}) {
+  static ({Map<MaterialId, int> mats, int gold}) partCost(EquipBase base) {
     final slot = EquipmentRules.info(base).slot;
     if (setOf(base) == BossSet.sky) {
       final c = HighlandRules.partCost(slot);
-      return (mats: c.mats, gold: blacksmith ? (c.gold * 0.7).round() : c.gold);
+      return (mats: c.mats, gold: c.gold);
     }
     if (setOf(base) == BossSet.party) {
       final i = _slots.indexOf(slot);
       return (mats: PartyRules.partCost(i), gold: PartyRules.partGold(i));
     }
     final set = info(setOf(base) ?? BossSet.warden);
-    final c = cost(slot, blacksmith: blacksmith);
+    final c = cost(slot);
     return (
       mats: {MaterialId.bossShard: c.shards, set.material: c.mats},
       gold: c.gold,
@@ -384,9 +383,8 @@ class BossGearRules {
   // ───────────── 만들기 (대장간 NPC, 숫자는 제안값)
 
   /// 보스 장비 조각 · 전용 재료 · 금화. 무기가 가장 많이 든다.
-  static ({int shards, int mats, int gold}) cost(EquipSlot s,
-      {bool blacksmith = false}) {
-    final c = switch (s) {
+  static ({int shards, int mats, int gold}) cost(EquipSlot s) {
+    return switch (s) {
       EquipSlot.weapon => (shards: 6, mats: 2, gold: 800),
       EquipSlot.body => (shards: 5, mats: 2, gold: 600),
       EquipSlot.head => (shards: 3, mats: 1, gold: 400),
@@ -394,25 +392,22 @@ class BossGearRules {
       EquipSlot.hands => (shards: 2, mats: 1, gold: 300),
       EquipSlot.feet => (shards: 2, mats: 1, gold: 300),
     };
-    if (!blacksmith) return c;
-    // 대장장이 직업 (#55 각성 뒤): 금화 30% 싸게
-    return (shards: c.shards, mats: c.mats, gold: (c.gold * 0.7).round());
   }
 
-  /// 실패 확률 (숨김). 대장장이 직업은 절반.
-  static double failChance({bool blacksmith = false}) => blacksmith ? 0.10 : 0.20;
+  /// 실패 확률 (숨김)
+  static double failChance() => 0.20;
 
   /// 실패하면 잃는 것: 금화 절반, 조각 3분의 1 (적어도 1개). 전용 재료는 돌려받는다.
-  static ({int shards, int gold}) failLoss(EquipSlot s, {bool blacksmith = false}) {
-    final c = cost(s, blacksmith: blacksmith);
+  static ({int shards, int gold}) failLoss(EquipSlot s) {
+    final c = cost(s);
     return (shards: math.max(1, c.shards ~/ 3), gold: c.gold ~/ 2);
   }
 
   /// 묶음 85 #405: 부위마다 실패 손실 — 하이랜드 세트는 그 부위 하늘 돌 값의 1/3
   /// (무기 4 · 몸 3 · 머리 2 · 장신구 2 · 손 1 · 발 1), 그 밖은 [failLoss]
-  static ({int shards, int gold}) failLossOf(EquipBase base, {bool blacksmith = false}) {
+  static ({int shards, int gold}) failLossOf(EquipBase base) {
     final slot = EquipmentRules.info(base).slot;
-    final l = failLoss(slot, blacksmith: blacksmith);
+    final l = failLoss(slot);
     if (setOf(base) != BossSet.sky) return l;
     final stones = HighlandRules.partCost(slot).mats[MaterialId.skyStone] ?? 3;
     return (shards: math.max(1, stones ~/ 3), gold: l.gold);

@@ -158,11 +158,6 @@ class Act3Rules {
 
   /// 단서 ① 이야기 (중간 보스) · ② 탐색 (필드 「낡은 이정표」) · ③ 마차 탐색
   static const int clueStory = 1, clueSearch = 2, clueCart = 3;
-  static String clueName(int n) => switch (n) {
-        clueStory => '이야기의 단서',
-        clueSearch => '낡은 이정표',
-        _ => '마차가 찾은 길',
-      };
 
   /// ② 필드에서 이기면 (같은 날 같은 장소 한 번만 굴림)
   static const double clueSearchChance = 0.15;

@@ -288,14 +288,10 @@ class AppController extends ChangeNotifier {
 
   bool _locationGranted = false;
   LocationFix? _lastFix;
-  GamePlace? _lastDiscovery;
   StreamSubscription<LocationFix>? _locationSub;
 
-  bool get locationGranted => _locationGranted;
   LocationFix? get lastFix => _lastFix;
 
-  /// 처음 방문해서 새로 발견한 장소 (화면에서 알림을 띄우고 [clearDiscovery])
-  GamePlace? get lastDiscovery => _lastDiscovery;
 
   /// 지금까지 한 번이라도 방문한 장소 id
   Set<String> get everVisitedPlaceIds =>
@@ -1246,8 +1242,6 @@ class AppController extends ChangeNotifier {
   int _bagSoldN = 0;
   int _bagSoldGold = 0;
 
-  /// 묶음 92 #459: 방금 진화의 돌을 얻음 (결과 화면 한 줄)
-  bool _evoStoneGot = false;
 
   /// 묶음 91 #454: 가방 칸이 줄어 우편함에 넣은 것 수 · 마지막으로 본 가방 · 맞추는 중
   int _bagShrunk = 0;
@@ -1434,8 +1428,6 @@ class AppController extends ChangeNotifier {
   final _routes = <String, ExpeditionRoute>{};
   final _routeJobs = <String, Future<ExpeditionRoute>>{};
 
-  /// 원정 경험치 (결과 카드에 보여 준다)
-  int _lastExpeditionExp = 0;
 
   @override
   void dispose() {

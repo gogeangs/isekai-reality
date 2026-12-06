@@ -19,8 +19,6 @@ extension BattleOps on AppController {
         .any((p) => p.kind == PlaceKind.labyrinthGate);
   }
 
-  /// 묶음 70 #296: 던전 하루 상한 없음 — 들어갈 때마다 경험치 · 보상
-  bool get dungeonExpLeftToday => true;
 
   /// 던전을 연다. 열쇠가 없거나 이동 중이면 null.
   /// 열쇠는 전투가 끝날 때([finishDungeon]) 쓴다. 중간에 나가면 쓰지 않는다.
@@ -293,13 +291,6 @@ extension BattleOps on AppController {
           modifiers: ModifierRules.roll(id, mon, player.level.level,
               bonus: modLuckBonus)));
     }
-    // 묶음 31: 사냥꾼 → 주변에 사냥감이 더 (그날 기준 자리 둘레)
-    final hunt = (4 * JobRules.hunterSpawns * jobTrait(JobId.hunter)).round();
-    final day = DailyRecord.dayKeyOf(_clock());
-    final anchor = _nearAnchor;
-    if (hunt > 0 && anchor != null && _nearDay == day) {
-      out.addAll(around(anchor, '$day-hunt', hunt));
-    }
     // 묶음 49 #235: 녹턴(밤 몬스터) · 엠버(잿빛 몬스터)
     out.addAll(_heroSpawns(around));
     return out;
@@ -341,7 +332,7 @@ extension BattleOps on AppController {
     }
     final center = _lastFix?.point ?? fallbackCenter;
     if (center == null) return const [];
-    return _withFarSight(FieldMonsterRules.spawnsFor(area, _clock(),
+    return FieldMonsterRules.spawnsFor(area, _clock(),
             center: center,
             roads: roads,
             exclusions: exclusions,
@@ -358,7 +349,7 @@ extension BattleOps on AppController {
         .followedBy(_nearSpawns())
         .followedBy(_moonSpawns())
         .where((s) => !done.contains(s.id))
-        .toList());
+        .toList();
   }
 
   /// 도감 펫 탭이 열렸는지 (묶음 15 #116): 정령과 이별한 뒤(알 부화가 가능해진 뒤)에만.
@@ -529,8 +520,6 @@ extension BattleOps on AppController {
   /// 지친 상태인지 (패배 뒤 1시간, 여관에 들르면 풀림). 경험치·마석이 줄어드는 정도는 숨김.
   bool get tired => _tiredUntil != null && _clock().isBefore(_tiredUntil!);
 
-  /// 지친 상태가 풀리는 때
-  DateTime? get tiredUntil => tired ? _tiredUntil : null;
 
   int _tiredCut(int v) => (v * RuleConstants.tiredRewardMultiplier).round();
 

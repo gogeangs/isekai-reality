@@ -16,8 +16,6 @@ extension ChronicleOps on AppController {
 
   Future<void> _saveChron() => _saveJson(AppController._chronKey, _chron.toJson());
 
-  /// 운영자 스위치로 열린 편 (서버 /notices 에서 받아 남겨 둠)
-  Set<int> get chronOpenParts => _chronOpen;
   bool chronPartOpen(int n) => _chronOpen.contains(n);
 
   Future<void> _loadChronOpen() async {

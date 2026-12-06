@@ -244,8 +244,6 @@ extension PetsOps on AppController {
     return g;
   }
 
-  /// 결과 창이 보여 줄 알 (비우지 않음)
-  EggGrade? get battleEgg => _battleEgg;
 
   /// 가방이 가득해 의뢰 알을 우편함에 넣었는지 (띠 한 번)
   bool takeEggMailed() {

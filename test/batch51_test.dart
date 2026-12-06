@@ -113,7 +113,6 @@ void main() {
         '물건은 돌고 돌아야 값이 나지. 쌓아 두면 먼지만 앉아.',
         '셈은 정확히, 인심은 넉넉히. 그게 우리 상단 규칙일세.',
       ]);
-      expect(VillageRules.marketGuide, '장부를 정리하는 중일세. 각성자들이 더 모이면 장을 열겠네.');
       expect(VillageRules.minaBarkan, '바르칸 할아버지가… 할머니 수레를 끌고 왔어요!');
       expect(VillageRules.facilityName('tavern'), '주점');
     });

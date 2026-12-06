@@ -150,7 +150,6 @@ void main() {
       expect(again.companionPet?.uid, pet.uid);
       expect(again.voicePet?.uid, pet.uid);
       expect(again.companionName, '호문쿨루스');
-      expect(again.masteryVoice, '호문쿨루스');
       expect(again.farewellDone, isTrue);
       expect(again.farewellPending, isFalse);
       expect(again.pets.eggs, hasLength(1));

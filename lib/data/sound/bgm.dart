@@ -131,12 +131,8 @@ class Bgm with WidgetsBindingObserver {
     _apply(fade: false);
   }
 
-  /// 다른 앱 음악이 나오고 있는지 (마지막으로 본 값)
-  bool get otherAudio => _otherAudio;
   bool _otherAudio = false;
 
-  /// 지금 소리 내는 곡 (없으면 null)
-  BgmTrack? get playing => _playing;
   BgmTrack? _playing;
 
   // ───────────── 소리

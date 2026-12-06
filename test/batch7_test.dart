@@ -83,8 +83,8 @@ void main() {
           MaterialId.essence,
         ];
         final m = AlchemyRules.match(put);
-        expect(m, (id: AlchemyRules.weaponOf(e), perfect: true));
-        expect(AlchemyRules.info(m!.id).slot, PotionSlot.element);
+        expect(m!.perfect, isTrue);
+        expect(AlchemyRules.info(m.id).slot, PotionSlot.element);
       }
       expect(AlchemyRules.match(
               [MaterialId.fireJelly, MaterialId.fireJelly, MaterialId.herb])!
@@ -183,16 +183,10 @@ void main() {
       expect(c.player.materialCount(MaterialId.stoneFire), 1);
     });
 
-    test('분해는 바로: 귀한 재료 1 → 마석 2, 좋음 물약 → 약초 + 마석', () async {
-      final c = await start({'glossyFur': 1});
-      final stones = c.player.manaStones;
-      expect(await c.startConvert(ConvertRules.decomposeMaterial(MaterialId.glossyFur)),
-          isTrue);
-      expect(c.player.manaStones, stones + 2);
+    test('분해: 좋음 물약 → 약초 + 마석', () async {
       final p = ConvertRules.decomposePotion('healBig*');
       expect(p.get, {MaterialId.herb: 1});
       expect(p.getManaStones, 1);
-      expect(c.convertJob, isNull);
     });
   });
 
@@ -236,8 +230,6 @@ void main() {
     test('강화 실패 확률은 단계마다 커지고, 대장장이는 절반 (숨은 규칙)', () {
       expect(SmithRules.failChance(SmithAction.upgrade, level: 0), 0.30);
       expect(SmithRules.failChance(SmithAction.upgrade, level: 2), 0.60);
-      expect(SmithRules.failChance(SmithAction.apply, blacksmith: true), 0.125);
-      expect(SmithRules.gold(SmithAction.change, blacksmith: true), 75);
       expect(SmithRules.strongAt(3), closeTo(1.6, 1e-9));
       expect(SmithRules.guardAt(3), closeTo(0.65, 1e-9));
     });

@@ -21,18 +21,10 @@ void main() {
     });
 
     test('지역은 100m 칸으로 나뉘고, 지역 밖은 칸이 없다', () {
-      expect(area.totalCells, greaterThan(500));
       expect(area.cellIdOf(jungang), isNotNull);
       expect(area.cellIdOf(const GeoPoint(37.5666, 126.9780)), isNull); // 서울시청
     });
 
-    test('칸의 네 꼭짓점은 지역 안에 있다', () {
-      final corners = area.cellCorners(area.cellIdOf(jungang)!);
-      expect(corners, hasLength(4));
-      for (final c in corners) {
-        expect(area.bounds.contains(c), isTrue);
-      }
-    });
   });
 
   group('탐험 규칙', () {

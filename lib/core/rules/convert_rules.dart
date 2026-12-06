@@ -63,10 +63,6 @@ class ConvertRules {
   static const int refineGold = 20;
   static const int refineMinutes = 20;
 
-  /// 분해: 물약 1 → 약초 1 (좋음·최상은 마석 1 더), 귀한 재료 1 → 마석 2,
-  /// 일반 재료 5 → 마석 1. 금화 없이 바로.
-  static const int decomposeCommonCount = 5;
-  static const int decomposeRareStones = 2;
 
   static const double alchemistTime = 0.5;
 
@@ -148,16 +144,6 @@ class ConvertRules {
         minutes: refineMinutes,
       );
 
-  /// 재료 분해 (일반은 5개, 귀한 것은 1개씩)
-  static ConvertPlan decomposeMaterial(MaterialId m) {
-    final rare = isRare(m);
-    return ConvertPlan(
-      kind: ConvertKind.decompose,
-      give: {m: rare ? 1 : decomposeCommonCount},
-      get: const {},
-      getManaStones: rare ? decomposeRareStones : 1,
-    );
-  }
 
   /// 공방 물약 분해 (수상한 물약도 약초 1)
   static ConvertPlan decomposePotion(String key) {

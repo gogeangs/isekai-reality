@@ -75,7 +75,6 @@ class ExploreArea {
 
   int get rows => ((bounds.north - bounds.south) / _cellLat).ceil();
   int get cols => ((bounds.east - bounds.west) / _cellLng).ceil();
-  int get totalCells => rows * cols;
 
   /// 이 점이 속한 칸의 id ('행_열'). 지역 밖이면 null.
   String? cellIdOf(GeoPoint p) {
@@ -85,15 +84,6 @@ class ExploreArea {
     return '${r}_$c';
   }
 
-  /// 칸의 네 꼭짓점 (남서 → 남동 → 북동 → 북서)
-  List<GeoPoint> cellCorners(String cellId) {
-    final parts = cellId.split('_').map(int.parse).toList();
-    final s = bounds.south + parts[0] * _cellLat;
-    final w = bounds.west + parts[1] * _cellLng;
-    final n = math.min(s + _cellLat, bounds.north);
-    final e = math.min(w + _cellLng, bounds.east);
-    return [GeoPoint(s, w), GeoPoint(s, e), GeoPoint(n, e), GeoPoint(n, w)];
-  }
 
   bool isExcluded(GeoPoint p) => exclusionZones.any((z) => z.contains(p));
 }

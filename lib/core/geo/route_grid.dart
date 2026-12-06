@@ -20,8 +20,6 @@ class RouteTiles {
   static const double cellLng = tileLng / cells;
 
   static const int walk = 1;
-  static const int bigRoad = 2;
-  static const int rail = 4;
 
   /// 전국 칸 좌표 (행, 열)
   static (int, int) cellOf(GeoPoint p) => (

@@ -180,12 +180,6 @@ extension Job57Ops on AppController {
         return JobChange.ok;
       });
 
-  /// 보조 직업 빼기 (레벨 × 250, 그 직업에 쓴 포인트는 주머니로)
-  Future<JobChange> removeSubJob() async {
-    final m = mainJob;
-    if (m == null || subJob == null) return JobChange.cannot;
-    return changeJobs(m, null);
-  }
 
   /// 처음 맞춘 특별 짝: 「새 짝을 찾았어요」 + 칭호
   Future<void> _checkPair() async {

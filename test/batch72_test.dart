@@ -65,15 +65,6 @@ void main() {
       expect(c.bagUsed, lessThanOrEqualTo(c.bagCapacity));
     });
 
-    test('칸이 줄어 넘친 까닭: 어제 큰 짐 보따리 → 「늘어났던 칸이 끝나서」', () async {
-      final y = DateTime(2026, 11, 15);
-      final c = await startVillage(12, more: {
-        'jobs': {
-          'marks': {'bigPackDay': int.parse(DailyRecord_key(y))},
-        },
-      });
-      expect(c.bigPackEnded, isTrue);
-    });
   });
 
   test('#304 하늘길: 가운데가 직선 거리의 10% 안팎 비켜남 · 늘 같은 쪽', () {

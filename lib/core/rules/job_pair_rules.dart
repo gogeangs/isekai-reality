@@ -28,7 +28,7 @@ class JobImprint {
 /// 숨은 특별 짝 (주 + 보조) — 처음 맞추면 「새 짝을 찾았어요」 + 칭호
 class SpecialPair {
   const SpecialPair(this.id, this.name, this.main, this.sub, this.text,
-      {this.legacy, this.skill});
+      {this.trait = false, this.skill});
 
   final String id;
   final String name;
@@ -38,8 +38,8 @@ class SpecialPair {
   /// 더해지는 효과 한 줄
   final String text;
 
-  /// 옛 직업의 고유 기술을 되살림 (그 직업 효과가 주 직업처럼 켜짐)
-  final JobId? legacy;
+  /// 옛 직업의 고유 기술을 이 짝이 이어받음 (주 직업처럼 켜짐 — [AppController.pairTrait])
+  final bool trait;
 
   /// 이 짝일 때만 열리는 옛 공격 스킬 (전투 스킬 5개 제한 밖)
   final JobSkill? skill;
@@ -106,13 +106,13 @@ abstract final class JobPairRules {
 
   static const List<SpecialPair> specials = [
     SpecialPair('weaponsmith', '무기 장인', JobId.blacksmith, JobId.warrior, '강화한 무기일수록 더 세게 싸워요',
-        legacy: JobId.weaponsmith, skill: JobSkill.masterSlash),
+        trait: true, skill: JobSkill.masterSlash),
     SpecialPair('runesmith', '룬 대장장이', JobId.blacksmith, JobId.alchemist, '장비를 만들 때 가끔 속성이 붙어요',
-        legacy: JobId.runesmith),
+        trait: true),
     SpecialPair('potionMerchant', '물약 상인', JobId.alchemist, JobId.merchant, '잡화상에서 물약을 싸게 사요',
-        legacy: JobId.potionMerchant, skill: JobSkill.poisonFlask),
+        trait: true, skill: JobSkill.poisonFlask),
     SpecialPair('beastKnight', '마수 기사', JobId.knight, JobId.tamer, '펫과 함께 싸우면 더 세져요',
-        legacy: JobId.beastKnight, skill: JobSkill.jointAttack),
+        trait: true, skill: JobSkill.jointAttack),
     SpecialPair('paladin', '성기사', JobId.knight, JobId.priest,
         '대신 맞을 때 HP가 조금 차고, 잿빛 몬스터에게 빛 피해를 줘요'),
     SpecialPair('nightThief', '밤의 도둑', JobId.rogue, JobId.nightWalker, '밤에는 훔치기가 꼭 되고 한 번 더 베어요'),
@@ -134,6 +134,8 @@ abstract final class JobPairRules {
   /// 묶음 102 #530: 지운 직업 · 짝 (저장에 남아 있으면 읽을 때 각성 전으로 되돌림)
   static const Set<String> removedJobs = {
     'explorer', 'appraiser', 'archaeologist', 'pilgrim', 'jeweler', 'peddler', 'pathfinder',
+    // 묶음 103 #535: 묶음 57 전 은퇴 직업 (같은 이름의 숨은 짝은 그대로)
+    'weaponsmith', 'runesmith', 'healer', 'hunter', 'beastKnight', 'potionMerchant',
   };
   static const Set<String> removedPairs = {'jeweler', 'peddler', 'pathfinder', 'ranger', 'sage'};
 

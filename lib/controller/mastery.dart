@@ -22,9 +22,6 @@ extension MasteryOps on AppController {
   double _detailFrac(String key) =>
       MasteryRules.fraction(masteryDetail(key), detail: true);
 
-  /// 숙련도 대사를 말하는 쪽 (한 곳에서 고른다).
-  /// 지금은 함께 다니는 동료(정령, Lv.11 이별 뒤엔 첫 펫) — 배지 그림도 같은 동료다.
-  String get masteryVoice => companionName;
 
   /// 첫 펫이 말할 때 떠난 정령 이름 (정령술 대사만 첫 펫용 문구로, 묶음 29 #182)
   String? get _departed => _pets.firstPet != null ? firstSpiritName : null; // 묶음 85 #409: 첫 펫을 보내도 정령은 떠난 그대로

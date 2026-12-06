@@ -75,9 +75,6 @@ void main() {
         if (i.id == Building.market) continue;
         expect(i.text2.contains(RegExp(r'\d')), isFalse);
         expect(i.text3.contains(RegExp(r'\d')), isFalse);
-        for (final s in [2, 3]) {
-          expect(File(i.assetFor(s)).existsSync(), isTrue, reason: i.assetFor(s));
-        }
       }
       expect(BuildingRules.fixTime(2), const Duration(hours: 1));
       expect(BuildingRules.fixTime(3), const Duration(hours: 4));
@@ -240,11 +237,6 @@ void main() {
       expect(c.innBoostOn, isFalse);
     });
 
-    test('조합 ★2 힌트: 숙련도마다 얼마나 왔는지 문장으로 (숫자 없음)', () {
-      final line = JobRules.detailLine(JobRules.jobs.first.id, (_) => 0);
-      expect(line, contains('아직 갈 길이 멀어요'));
-      expect(line.contains(RegExp(r'\d')), isFalse);
-    });
   });
 
   group('백업 위치', () {

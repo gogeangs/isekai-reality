@@ -186,12 +186,12 @@ void main() {
       expect(await c.donateGuild(gold: 100), 2);
       expect(c.lanternSeals, 32);
       final gold = c.player.gold;
-      final s = GuildRules.shopInfo(GuildShopItem.gold);
+      final s = GuildRules.shop.firstWhere((x) => x.item == GuildShopItem.gold);
       expect(c.guildShopBlock(s), isNull);
       expect(await c.buyGuildShop(s), isNull);
       expect(c.player.gold, gold + 500);
       expect(c.lanternSeals, 32 - s.seals);
-      final deco = GuildRules.shopInfo(GuildShopItem.decoFountain);
+      final deco = GuildRules.shop.firstWhere((x) => x.item == GuildShopItem.decoFountain);
       expect(c.guildShopBlock(deco), '등불 인장이 모자라요');
     });
 

@@ -183,7 +183,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
               : 'assets/images/map_unknown.webp'),
           size: const Size(46, 46),
           caption: NOverlayCaption(
-            text: visited.contains(place.id) || c.placeRevealed(place) ? place.name : '???',
+            text: visited.contains(place.id) ? place.name : '???',
           ),
         ),
       // 시내 전체에 몬스터가 많아 이름은 빼고 그림만. 수식어 몬스터만 수식어를

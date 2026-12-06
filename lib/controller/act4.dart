@@ -248,12 +248,6 @@ extension Act4Ops on AppController {
 
   bool get act4Open => act4Available && _act4.opened;
 
-  Future<void> openAct4() => _serial(() async {
-        if (!act4Available || _act4.opened) return;
-        _act4 = _act4.copyWith(opened: true, chapter: 1, chapterSteps: _totalSteps);
-        await _saveAct4();
-        _notify();
-      });
 
   int get act4Chapter => _act4.chapter;
   bool get act4Done => _act4.done;

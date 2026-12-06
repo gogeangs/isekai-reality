@@ -667,7 +667,6 @@ class Battle {
   bool spellblade = false;
   static const double spellbladeWeak = 0.2;
   bool sage = false;
-  static const double sageWeak = 0.15;
 
   /// 다음 보통 공격이 꼭 치명타
   bool nextCrit = false;

@@ -342,7 +342,6 @@ abstract final class GuildRules {
     GuildShopInfo(GuildShopItem.recruit, '모집권', 40, perWeek: 2),
   ];
 
-  static GuildShopInfo shopInfo(GuildShopItem i) => shop.firstWhere((x) => x.item == i);
 
   // ───────────── 「등불 수호단」 세트 (숨은 값)
 

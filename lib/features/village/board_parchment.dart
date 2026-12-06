@@ -309,8 +309,6 @@ class ParchmentNote extends StatelessWidget {
   /// 두 칸 쪽지 안 글·진행 줄의 좌우 여백 (보이는 종이 기준, 묶음 38 #215)
   static const double smallSide = 22;
 
-  /// 핀이 쪽지 위로 튀어나온 높이 (줄 사이는 이보다 넉넉히)
-  static const double pinRise = 17;
 
   /// 이 쪽지의 기울기 (도)
   static double tiltOf(int seed) => ((seed * 37 + 11) % 9 - 4) * 0.45;

@@ -105,6 +105,12 @@ part 'controller/walk_rewards.dart';
 part 'controller/estate_dev.dart';
 part 'controller/chat.dart';
 part 'controller/avatar.dart';
+part 'controller/jobs_skills.dart';
+part 'controller/jobs_battle.dart';
+part 'controller/act3_allies.dart';
+part 'controller/act3_fights.dart';
+part 'controller/startup.dart';
+part 'controller/results.dart';
 
 /// 저장소 · 건강 앱 · 화면을 잇는 앱의 중심.
 ///
@@ -169,7 +175,6 @@ class AppController extends ChangeNotifier {
 
   /// 위치 (없으면 지도 탐험 없이 동작)
   final LocationSource? location;
-
 
   /// 휴대폰 알림 (없으면 앱 안에서만 알려 준다)
   final Notifier? notifier;
@@ -291,7 +296,6 @@ class AppController extends ChangeNotifier {
   StreamSubscription<LocationFix>? _locationSub;
 
   LocationFix? get lastFix => _lastFix;
-
 
   /// 지금까지 한 번이라도 방문한 장소 id
   Set<String> get everVisitedPlaceIds =>
@@ -578,421 +582,9 @@ class AppController extends ChangeNotifier {
     await _startPlaying();
   }
 
-  /// 각성 화면에서 '깨어나기'를 눌렀을 때
-  Future<void> awaken({
-    required String name,
-    required HeroLook look,
-    SpiritKind spirit = SpiritKind.fire,
-    String? spiritName,
-  }) async {
-    final sn = spiritName?.trim();
-    _profile = PlayerProfile(
-      name: name.trim(),
-      look: look,
-      lastSeenLevel: 1,
-      spiritKind: spirit,
-      spiritName: sn == null || sn.isEmpty ? spirit.defaultName : sn,
-    );
-    _vitals = const Vitals(); // 처음 각성은 HP·기력 가득
-    await store.saveProfile(_profile);
-    // 묶음 15 #104: 새로 시작하는 사람만 Lv.1~2 튜토리얼 (기존 사용자는 그대로)
-    if (player.level.level < 2 && player.history.every((d) => d.fieldMonstersPurified == 0)) {
-      // 묶음 16 #140: 지도가 이세계로 물드는 연출부터
-      await _setTutorial(TutorialStep.intro);
-      _justAwakened = true;
-      // 묶음 16 #141~#144: 새로 시작하는 사람만 레벨에 따라 기능이 열린다
-      await _saveJson(_gatesKey, {'legacy': false, 'seen': <String>[]});
-    }
-    _needsAwakening = false;
-    await _startPlaying();
-  }
-
-  /// 레벨 업하면 HP·정령(펫) MP를 가득 채우고 지친 상태를 푼다 (묶음 14 #102).
-  /// 레벨 업 창을 띄울 때 한 번 부른다(여러 레벨이 한꺼번에 올라도 한 번).
-  /// 전투 중에는 부르지 않는다: 창은 전투·결과 화면을 닫은 뒤에 뜬다.
-  /// 채우기 전 값을 돌려준다 (막대가 차오르는 연출용).
-  Future<({int hp, int maxHp, int mp, int mpMax})> levelUpHeal() async {
-    final before = (hp: hp, maxHp: maxHp, mp: mp, mpMax: mpMax);
-    // 묶음 100 #520: 새로 만들지 않고 HP · 기력만 바꿈 (원정 · 잿빛 틈 · 여관 진행 · 나침반 등은 그대로)
-    _vitals = _vitals.copyWith(hp: maxHp, lastMaxHp: maxHp, mp: mpMax, mpAt: _clock());
-    await _saveVitals();
-    await _fillJobMp(); // 묶음 30: 새 MP도 가득
-    if (_tiredUntil != null) await _setTired(null);
-    notifyListeners();
-    return before;
-  }
-
   /// 묶음 100 #520: 기력 · HP 저장은 차례로 — 늘 「지금」 _vitals 를 씀 (늦게 끝난 옛 저장이 새 것을 덮지 않게)
   /// (끝난 Future 에 잇지 않음 — 다른 Zone 에서 만든 컨트롤러도 멈추지 않게)
   Future<void>? _vitalsSaving;
-  Future<void> _saveVitals() async {
-    while (_vitalsSaving != null) {
-      try {
-        await _vitalsSaving;
-      } catch (_) {}
-    }
-    final f = store.saveVitals(_vitals);
-    _vitalsSaving = f;
-    try {
-      await f;
-    } finally {
-      if (identical(_vitalsSaving, f)) _vitalsSaving = null;
-    }
-  }
-
-  /// 레벨업 연출을 닫았을 때
-  Future<void> acknowledgeLevelUp() async {
-    final from = _profile.lastSeenLevel ?? player.level.level;
-    await updateProfile(_profile.copyWith(lastSeenLevel: player.level.level));
-    // 묶음 57: Lv.20 보조 각인 2단계 (한 번 알림)
-    if (from < JobPairRules.imprintDeepLevel &&
-        player.level.level >= JobPairRules.imprintDeepLevel &&
-        _jobs.awakened) {
-      await _saveJobs(_jobs.copyWith(newJobs: [..._jobs.newJobs, 'deep']));
-    }
-    // 묶음 34: 새 분신의 잿빛 틈이 열렸으면 첫 펫 한마디
-    _checkAct2();
-  }
-
-  Future<void> _startPlaying() async {
-    _starting = true;
-    _startLoaded.clear();
-    try {
-      await _startPlayingInner();
-    } finally {
-      _starting = false;
-    }
-  }
-
-  Future<void> _startPlayingInner() async {
-    // 건강 데이터 권한·위치는 늦으면 기다리지 않는다 (화면 먼저, 뒤에서 채운다)
-    final perm = health.requestPermission().catchError((_) => false);
-    _healthGranted =
-        await perm.timeout(const Duration(seconds: 8), onTimeout: () {
-      // 늦게 허용되면 그때 걸음을 채운다
-      unawaited(perm.then((granted) async {
-        if (granted && !_healthGranted && _ready) {
-          _healthGranted = true;
-          try {
-            await sync();
-          } catch (_) {}
-        }
-      }));
-      return false;
-    });
-    try {
-      _vitals = await store.loadVitals();
-    } catch (_) {
-      _loadIssues.add('vitals');
-      _vitals = const Vitals();
-    }
-    _alloc = await _load(_statsKey, StatAlloc.fromJson, const StatAlloc());
-    _armory = await _load(_armoryKey, Armory.fromJson, const Armory());
-    final feel = await _load(_feelKey, (j) => j, const <String, dynamic>{});
-    _vibrate = feel['vibrate'] != false;
-    _shake = feel['shake'] != false;
-    _sound = feel['sound'] != false;
-    // 묶음 102 #532: 배경음악 (처음 켬 · 60%) · 효과음 크기
-    _bgm = feel['bgm'] != false;
-    _bgmVol = ((feel['bgmVol'] as num?)?.toDouble() ?? Bgm.defaultVolume).clamp(0.0, 1.0).toDouble();
-    _sfxVol = ((feel['sfxVol'] as num?)?.toDouble() ?? 1.0).clamp(0.0, 1.0).toDouble();
-    _syncAudio();
-    _fastBattle = feel['fast'] == true;
-    _poisonTipSeen = feel['poisonTip'] == true;
-    _petCodexSeen = feel['petCodex'] == true;
-    _petCodexAnnounced = feel['petCodexNotice'] == true;
-    _codexSeen = feel['codexSeen'] is List ? {for (final v in feel['codexSeen'] as List) '$v'} : null;
-    _codexAnnounced =
-        feel['codexNoticed'] is List ? {for (final v in feel['codexNoticed'] as List) '$v'} : null;
-    _adPersonal = feel['adPersonal'] is bool ? feel['adPersonal'] as bool : null;
-    _tutorial = await _load(
-        _tutorialKey, (j) => (j['step'] as num?)?.toInt() ?? 0, 0);
-    // 묶음 18 #150: 연출 단계에서 앱을 껐다 켜면 첫 전투부터 이어서
-    if (_tutorial == TutorialStep.intro.index && !_justAwakened) {
-      _tutorial = TutorialStep.hunt.index;
-      await _saveJson(_tutorialKey, {'step': _tutorial});
-    }
-    _tiredUntil = await _load(_tiredKey,
-        (j) => DateTime.tryParse('${j['until'] ?? ''}'), null);
-    _board = await _load(_boardKey, BoardState.fromJson, const BoardState());
-    _bag = await _load(_bagKey, BagState.fromJson, const BagState());
-    _pets = await _load(_petsKey, PetState.fromJson, const PetState());
-    _jobs = await _load(_jobsKey, JobState.fromJson, const JobState());
-    _alc = await _load(_alchemyKey, AlchemyState.fromJson, const AlchemyState());
-    _gather = await _load(_gatherKey, GatherState.fromJson, const GatherState());
-    _harvest =
-        await _load(_harvestKey, HarvestState.fromJson, const HarvestState());
-    _drive = await _load(_driveKey, DriveState.fromJson, const DriveState());
-    // 오래전에 막힌 화면은 풀어 둔다 (위치가 꺼져 있으면 끝을 알 수 없다)
-    if (_drive.mode != DriveMode.none &&
-        (_drive.askedAt == null ||
-            _clock().difference(_drive.askedAt!) > const Duration(minutes: 30))) {
-      _drive = _drive.copyWith(mode: DriveMode.none);
-    }
-    _mail = await _load(_mailKey, MailState.fromJson, const MailState());
-    final gates = await _load(_gatesKey, (j) => j, null);
-    if (gates == null) {
-      // 이번 묶음 전부터 하던 사람: 기능을 잠그지 않는다
-      _legacyGates = true;
-      _introsSeen = {for (final f in Feature.values) f.name};
-      _hpTipShown = true;
-      await _saveGates();
-    } else {
-      _legacyGates = gates['legacy'] != false;
-      _introsSeen = {
-        for (final x in (gates['seen'] as List?) ?? const []) '$x'
-      };
-      _hpTipShown = gates['hpTip'] == true || _legacyGates;
-      _gates28 = gates['v28'] == true;
-      _harvestAll = gates['harvestAll'] == true;
-      _alchemyKept = gates['alchemyKept'] == true;
-    }
-    final prophecy = await _load(_prophecyKey, (j) => j, null);
-    _prophecy = ((prophecy?['got'] as num?) ?? 0).toInt().clamp(0, 3);
-    // 묶음 23: 한 번만 주는 선물은 안내 기록과 따로. 예전 기록은 받은 것으로 옮긴다
-    final gifts = await _load(_giftsKey, (j) => j, null);
-    if (gifts == null) {
-      _gifts = {
-        if (_introsSeen.contains('freeWeapon')) Gift.firstWeapon,
-        if (_harvest.granted) Gift.firstTools,
-      };
-      await _saveGifts();
-    } else {
-      _gifts = {for (final x in (gifts['got'] as List?) ?? const []) '$x'};
-    }
-    // 묶음 25 #171: 초반 내 둘레 몬스터의 그날 기준 자리
-    final near = await _load(_nearKey, (j) => j, null);
-    if (near != null &&
-        near['day'] is String &&
-        near['lat'] is num &&
-        near['lng'] is num) {
-      _nearDay = near['day'] as String;
-      _nearAnchor = GeoPoint(
-          (near['lat'] as num).toDouble(), (near['lng'] as num).toDouble());
-    }
-    // 묶음 26 #179: 안내·튜토리얼 몬스터·꽃 자리 (그날 한 번 정하면 고정)
-    final pins = await _load(_pinsKey, (j) => j, null);
-    if (pins != null && pins['day'] is String && pins['spots'] is Map) {
-      _pinsDay = pins['day'] as String;
-      _pins = {
-        for (final e in (pins['spots'] as Map).entries)
-          if (e.value is List && (e.value as List).length == 2)
-            '${e.key}': GeoPoint(((e.value as List)[0] as num).toDouble(),
-                ((e.value as List)[1] as num).toDouble()),
-      };
-    }
-    await sync();
-    // 묶음 97 #486: 레벨 곡선을 바꾸기 전 계정은 레벨 · 진행 비율을 지키고 한 번만 새 표로
-    await _migrateLevel97();
-    await _migrateLevel98();
-    // 묶음 28 #181: 이미 넘은 레벨의 기능은 안내 없이 그대로 연다
-    if (!_legacyGates && !_gates28) await _migrateGates28();
-    // 묶음 27 #176: 숨은 숙련도 (없으면 지금까지 한 횟수로 시작 값을 채운다)
-    await _loadMastery();
-    // 묶음 31: 스킬 두 갈래·스킬 페이지 (예전 기록 옮기기)
-    await _migrateSkills31();
-    await _migrateJobs57(); // 묶음 57 #249 직업 개편
-    await _cleanRemoved102(); // 묶음 102 #530 지운 직업 · 물건 정리
-    await _fitSkillPool(); // 묶음 86 #431 한 주머니
-    // 묶음 34 2막: 진행 (없으면 처음부터. Lv.12 이상 예전 계정은 분노의 잿빛 틈부터)
-    _act2 = await _load(_act2Key, Act2State.fromJson, const Act2State());
-    // 묶음 35: 마을 (없으면 처음부터: 소개·마을 사람 첫 한마디를 한 번씩)
-    final village = await _load(_villageKey, (j) => j, null);
-    // 묶음 36: 마을 사람 이름 바꿈(토비→미나 · 브론→도르군 · 엘라→엘리엘) — 만난 기록은 그대로 이어 감
-    String renamed(String k) => VillageRules.renamed[k] ?? k;
-    _village = {
-      for (final x in (village?['seen'] as List?) ?? const [])
-        '$x'.startsWith('met:') ? 'met:${renamed('$x'.substring(4))}' : '$x'
-    };
-    _npcVisits = {
-      for (final e in ((village?['visits'] as Map?) ?? const {}).entries)
-        if (e.value is num) renamed('${e.key}'): (e.value as num).toInt(),
-    };
-    // 묶음 82 #396: 읽기 전에 모아 둔 마을 표시를 합쳐 저장
-    if (_villagePending.isNotEmpty) {
-      final pend = [..._villagePending];
-      _villagePending.clear();
-      await _markVillage(pend);
-    }
-    await _markFirstWeaponGift(); // 묶음 59: 예전 공짜 첫 무기에 「받은 선물」 표시 (82: 마을 기록을 읽은 뒤로)
-    _act2Ready = true;
-    // 묶음 44 #225: 이미 열린 건물은 완공 그림 그대로 (연출 없음)
-    await _migrateBuilt44();
-    await _migrateBuilt43();
-    _checkAct2();
-    // 묶음 42 #226: 마을 사람 친해지기 (없으면 지금까지 기록으로 시작 점수를 어림)
-    await _loadNpc();
-    // 묶음 43 #228: 훈련장 (하루 훈련 · 펫 훈련 · 시련)
-    _training = await _load(_trainingKey, TrainingState.fromJson, const TrainingState());
-    // 묶음 48 #230: 약초밭 (예전 Lv.9 이상은 완공 그림 그대로)
-    _garden = await _load(_gardenKey, GardenState.fromJson, const GardenState());
-    await _migrateBuilt48();
-    // 묶음 50 #146: 하이랜드 (없으면 처음부터. 예전 Lv.17 이상은 첫 섬이 뜰 때 첫 장면 한 번)
-    _highland = await _load(_highlandKey, HighlandState.fromJson, const HighlandState());
-    // 묶음 51 #242: 주점 (없으면 처음부터. 만남·거래소는 마을 기록 'meet'·'market')
-    _tavern = await _load(_tavernKey, TavernState.fromJson, const TavernState());
-    // 묶음 52 #243: 3막 (없으면 처음부터, 3막이 열리기 전 걸음은 셈하지 않음)
-    _act3 = await _load(_act3Key, Act3State.fromJson, const Act3State());
-    _act4 = await _load(_act4Key, Act4State.fromJson, const Act4State());
-    // 묶음 99 #518: 길의 단서로 (지금 계정 한 번 — 중간 보스를 쓰러뜨렸으면 ①, 걸음은 0부터)
-    if (_act3.opened && !_act3.has('clue99')) {
-      _clueStart();
-      await _saveJson(_act3Key, _act3.toJson());
-    }
-    // 묶음 59: 이미 3막을 끝낸 계정은 4막이 열림 (4막 기록이 없어도 그대로, #124)
-    if (_act3.has('act3End') && !_act4.opened) {
-      _act4 = _act4.copyWith(opened: true, chapter: 1, chapterSteps: _history.fold<int>(0, (t, r) => t + r.steps));
-      await _saveJson(_act4Key, _act4.toJson());
-    }
-    // 묶음 60: 5막 (4막을 끝낸 계정은 열림, 기록이 없어도 그대로 #124)
-    _act5 = await _load(_act5Key, Act5State.fromJson, const Act5State());
-    if (_act4.done && !_act5.opened) {
-      _act5 = _act5.copyWith(opened: true, chapter: 1, chapterSteps: _history.fold<int>(0, (t, r) => t + r.steps));
-      await _saveJson(_act5Key, _act5.toJson());
-    }
-    // 묶음 54: 건물 레벨업 (없으면 모두 ★1)
-    _buildings = await _load(_buildingsKey, BuildingState.fromJson, const BuildingState());
-    // 묶음 69 #279: 정기 공성전 일정 (서버가 알려 준 것)
-    await _loadSiegeSchedule();
-    // 묶음 102 #531: 에르바르드 연대기 · 운영자 스위치
-    _chron = await _load(_chronKey, ChronicleState.fromJson, const ChronicleState());
-    await _loadChronOpen();
-    _chronRoll();
-    // 묶음 56: 파티 (발자국 표 · 깃발 · 함께 잡은 몬스터)
-    _partyLocal = await _load(_partyKey, PartyLocal.fromJson, const PartyLocal());
-    // 묶음 32 #189: 기운(속성 점수) — 처음이면 남은 기록으로 한 번 세고, 대사 없이
-    final aura = await _load(_auraKey, (j) => j, null);
-    if (aura == null || aura['v32'] != true) {
-      await _seedAura();
-    } else {
-      _auraAnnounced = aura['main'] as String?;
-      _elementSeed = {
-        for (final e in ((aura['seed'] as Map?) ?? const {}).entries)
-          if (ElementRules.parse('${e.key}') case final el?)
-            el: (e.value as num).toDouble(),
-      };
-    }
-    // 묶음 81 #378: 가방 — 새로 얻은 것 · 최근 얻은 차례 · 정렬
-    _bagView = await _loadRaw('bagView');
-    // 묶음 75 #320: 정령 · 마을 사람 대사 차례 번호
-    final turns = await _loadRaw('talkTurns');
-    _talkTurns = {
-      for (final e in (turns ?? const {}).entries)
-        if (e.value is num) e.key: (e.value as num).toInt(),
-    };
-    final titles = await _loadRaw(_titlesKey);
-    _seenTitles = titles == null
-        ? {...player.titles}
-        : {
-            for (final n in (titles['seen'] as List? ?? const []))
-              if (TitleRules.parse(n as String) case final t?) t,
-          };
-    // 묶음 26 #177: 예전 기록은 지금 가진 칭호를 이미 보여 준 것으로 (빛나지 않게)
-    final listed = titles?['listed'] as List?;
-    _listedTitles = listed == null
-        ? {...player.titles}
-        : {
-            for (final n in listed)
-              if (TitleRules.parse(n as String) case final t?) t,
-          };
-    if (titles == null || listed == null) await _saveSeenTitles();
-    if (_alloc.seenLife == null) {
-      // 예전 저장본·처음 각성: 지금 생활 보너스까지는 이미 알려 준 것으로 친다
-      _alloc = _alloc.copyWith(seenLife: StatRules.lifeBonus(_history));
-      await _saveJson(_statsKey, _alloc.toJson());
-    }
-    // 위치 권한은 오래 기다리지 않는다 (늦으면 화면 먼저, 뒤에서 마저 채운다)
-    try {
-      await _startExploring()
-          .catchError((_) {})
-          .timeout(const Duration(seconds: 6));
-    } catch (_) {}
-    // 예전 저장본처럼 확인한 레벨이 없으면 지금 레벨부터 센다 (연출 없이)
-    if (_profile.lastSeenLevel == null) {
-      _profile = _profile.copyWith(lastSeenLevel: player.level.level);
-      await store.saveProfile(_profile);
-    }
-    // 묶음 82 #396: 지워진 마을 기록 되살리기 (한 번) · #383 지난 기능 안내는 봤음으로
-    await _reviveVillage82();
-    await _seenUsedFeatures82();
-    _ready = true;
-    // 묶음 91 #454: 켤 때 한 번 — 칸보다 많으면 최근 것부터 · 예전 창에 맡긴 것도 우편함으로
-    await _serial(() async {});
-    // 묶음 56: 기록을 다 읽은 뒤 한 번 더 (걸음으로 쌓이는 것들 — 켜는 중에는 건너뜀)
-    await refreshVitals();
-    await checkLegalNotices();
-    notifyListeners();
-  }
-
-  Future<void> sync() async {
-    final now = _clock();
-    final today = DateTime(now.year, now.month, now.day);
-    final yesterday = today.subtract(const Duration(days: 1));
-    _history = await store.loadHistory();
-
-    // 묶음 23 #167: 건강 앱은 잠금 밖에서 기다리고, 받은 걸음만 최신 기록에 합친다.
-    // (기다리는 사이 원정 보상 등이 저장돼도 덮어쓰지 않게)
-    final y = _find(yesterday);
-    DailyRecord? yHealth;
-    if (_healthGranted && y != null) {
-      yHealth = await _withHealth(y, yesterday, today)
-          .then<DailyRecord?>((r) => r)
-          .catchError((_) => null)
-          .timeout(const Duration(seconds: 8), onTimeout: () => null);
-    }
-    final base = _find(today) ?? DailyRecord(date: today, stepGoal: stepGoal);
-    DailyRecord? tHealth;
-    if (_healthGranted) {
-      tHealth = await _withHealth(base, today, now)
-          .then<DailyRecord?>((r) => r)
-          .catchError((_) => null)
-          .timeout(const Duration(seconds: 8), onTimeout: () => null);
-    }
-
-    await _serial(() async {
-      _history = await store.loadHistory();
-      final yNow = _find(yesterday);
-      if (yNow != null && yHealth != null) {
-        await store.upsert(_withQuests(_healthOnto(yNow, yHealth)));
-      }
-      final tNow =
-          _find(today) ?? DailyRecord(date: today, stepGoal: stepGoal);
-      final merged = tHealth == null ? tNow : _healthOnto(tNow, tHealth);
-      await store.upsert(_withQuests(merged.copyWith(openedApp: true)));
-      _history = await store.loadHistory();
-      // 묶음 27 #176: 걷기·탐험 숙련도 (열쇠 게이지 보너스·단계 대사)
-      await _checkWalkMastery();
-      await refreshVitals();
-    });
-    // 묶음 70 #293: 처음 셀 때는 지금까지 발견한 것을 모두 본 것으로
-    if (_codexSeen == null || _codexAnnounced == null) {
-      _codexSeen ??= codexEntries.keys.toSet();
-      _codexAnnounced ??= codexEntries.keys.toSet();
-      await _saveFeel();
-    }
-    notifyListeners();
-  }
-
-  /// 건강 앱에서 읽은 칸(걸음·밤 걸음·아침 걸음·걸음 물약 게이지)만 [latest] 에 합친다
-  DailyRecord _healthOnto(DailyRecord latest, DailyRecord health) {
-    var out = latest.copyWith(
-        steps: health.steps,
-        stepsAfter8pm: health.stepsAfter8pm,
-        stepsMorning: health.stepsMorning,
-        stepsNight: health.stepsNight,
-        stepsDawn: health.stepsDawn);
-    final bonus = health.counters['gaugeBonus'];
-    if (bonus != null && bonus > (out.counters['gaugeBonus'] ?? 0)) {
-      out = out.copyWith(counters: {...out.counters, 'gaugeBonus': bonus});
-    }
-    // 묶음 61: 손으로 입력한 걸음 (건강 앱 값 그대로)
-    final manual = health.counters[manualStepsKey];
-    if (manual != null && manual != out.counters[manualStepsKey]) {
-      out = out.copyWith(counters: {...out.counters, manualStepsKey: manual});
-    }
-    return out;
-  }
-
   // ───────────── 오늘 기록 쓰기 줄 세우기 (묶음 23 #167)
   // 읽고-고치고-저장하는 일은 한 번에 하나씩. 안에서 다시 부르면 그대로 이어서 한다.
   static final Object _lockZoneKey = Object();
@@ -1242,7 +834,6 @@ class AppController extends ChangeNotifier {
   int _bagSoldN = 0;
   int _bagSoldGold = 0;
 
-
   /// 묶음 91 #454: 가방 칸이 줄어 우편함에 넣은 것 수 · 마지막으로 본 가방 · 맞추는 중
   int _bagShrunk = 0;
   Map<String, int>? _bagSnap;
@@ -1263,7 +854,6 @@ class AppController extends ChangeNotifier {
   };
 
   String? _shownLifeLine;
-
 
   // ───────────────────────────────────────────── 정령 이별 · 펫 (11-11 #37·#38)
 
@@ -1291,7 +881,6 @@ class AppController extends ChangeNotifier {
 
   LetterInfo? _newLetter;
 
-
   // ───────────────────────────────────────────── 연금술 공방 (11-11 #57·#58)
 
   static const _alchemyKey = 'alchemy';
@@ -1305,7 +894,6 @@ class AppController extends ChangeNotifier {
   /// 마시면 새 물약으로 바뀐다. 회복·마나는 바로 듣는다.
   /// 마신 뒤 덧붙여 알려 줄 말 (예: 유인 물약을 같은 날 또 마셨을 때)
   String? drinkNote;
-
 
   // ───────────────────────────────────────────── 걸음 주머니 · 길가 · 상인 (11-11 #59)
 
@@ -1428,7 +1016,6 @@ class AppController extends ChangeNotifier {
   final _routes = <String, ExpeditionRoute>{};
   final _routeJobs = <String, Future<ExpeditionRoute>>{};
 
-
   @override
   void dispose() {
     _locationSub?.cancel();
@@ -1436,6 +1023,9 @@ class AppController extends ChangeNotifier {
   }
 
   /// 나눈 파일(lib/controller)에서 화면에 알릴 때
+  /// 가방 맞춤 없이 바로 알림 (켜는 중 · 레벨업 회복)
+  void _notifyRaw() => notifyListeners();
+
   void _notify() {
     // 묶음 91 #454: 잠금 밖에서 가방이 칸을 넘었으면 곧 맞춘다 (잠금 안이면 일이 끝날 때 맞춤)
     if (_ready && !_bagSettleQueued && !_settlingBag && Zone.current[_lockZoneKey] != this) {
@@ -1448,137 +1038,4 @@ class AppController extends ChangeNotifier {
     }
     notifyListeners();
   }
-}
-
-/// 대장간 속성 작업 결과 (11-11 #74)
-enum SmithResult { ok, failed, cannot }
-
-/// 대장간에서 만들거나 강화할 수 있는지
-/// 묶음 75 #322: [notSmith] 보스 장비는 대장장이(주 · 보조 직업)만 만듦
-enum CraftCheck { ok, materials, manaStones, gold, maxed, bagFull, notSmith }
-
-/// 보스 장비 만들기 결과 (실패면 item 이 null 이고 line 이 대장장이의 말)
-class BossCraftResult {
-  const BossCraftResult({this.item, this.line});
-  final EquipItem? item;
-  final String? line;
-  bool get ok => item != null;
-}
-
-/// 가마솥에서 꺼낸 것
-class BrewResult {
-  const BrewResult(
-      {this.potion,
-      this.perfect = false,
-      this.quality = PotionQuality.normal,
-      this.suspicious,
-      this.count = 1,
-      this.discovered = false});
-
-  final PotionId? potion;
-  final bool perfect;
-
-  /// 품질 (11-11 #74)
-  final PotionQuality quality;
-
-  /// 수상한 물약 키 (맞지 않는 조합)
-  final String? suspicious;
-  final int count;
-
-  /// 이번에 처음 만든 물약 (레시피 책에 올랐다)
-  final bool discovered;
-}
-
-/// 정령 원정을 보낼 수 있는지
-/// 묶음 35: tired = 원정에서 져서 쉬는 중인 펫
-enum ExpeditionCheck { ok, needsLocation, notEnoughMp, busy, tired, training, noHp }
-
-/// Lv.1~2 튜토리얼 단계 (묶음 15 #104). 저장 값 순서이므로 바꾸지 않는다.
-/// done: 끝났거나 기존 사용자 · hunt: 바로 옆 몬스터와 첫 전투 ·
-/// bag: 결과·가방 보기 · expedition: 정령 원정으로 두 번째 몬스터
-/// 저장값은 순서 번호라 새 단계는 끝에 붙인다
-enum TutorialStep { done, hunt, bag, expedition, intro }
-
-/// 레벨에 따라 여는 기능 (묶음 16)
-/// 레벨로 열리는 기능과 그 안내. stats 는 Lv.2 능력치 나누기 안내 (묶음 25 #165)
-enum Feature {
-  stats,
-  smithy,
-  board,
-  harvest,
-  // 묶음 102 #530: 돋보기(lens) 지움 — 저장된 이름은 읽을 때 무시
-  // 묶음 28 #181: Lv.7 약초 덤불·연금술 공방 · Lv.8 광석 · Lv.9 나무·물가 · Lv.10 고대 유물
-  alchemy,
-  ore,
-  wood,
-  relic,
-}
-
-class ExpeditionPlan {
-  const ExpeditionPlan(
-    this.check, {
-    this.distanceM = 0,
-    this.mpCost = 0,
-    this.oneWay = Duration.zero,
-    this.followsRoads = false,
-    this.routeReady = true,
-    this.petUid,
-  });
-
-  /// 보낼 펫 (정령이면 null)
-  final String? petUid;
-
-  final ExpeditionCheck check;
-
-  /// 길을 따라가는지 (아니면 직선으로 날아간다)
-  final bool followsRoads;
-
-  /// 길찾기가 끝났는지 (끝나기 전에는 직선 거리로 미리 보여 준다)
-  final bool routeReady;
-  final double distanceM;
-  final int mpCost;
-
-  /// 한쪽 길 시간 (돌아오기까지는 두 배)
-  final Duration oneWay;
-}
-
-/// 원정 MP를 채울 마나 물약 하나 (11-11 #64)
-class ManaOption {
-  const ManaOption({
-    required this.name,
-    required this.count,
-    required this.perBottle,
-    required this.bottles,
-    this.item,
-    this.key,
-  });
-
-  final String name;
-
-  /// 가방에 있는 수
-  final int count;
-
-  /// 한 병에 차는 MP
-  final int perBottle;
-
-  /// 모자란 MP를 채우려면 마셔야 하는 병 수
-  final int bottles;
-
-  /// 잡화상 물약 (또는 공방 물약 [key])
-  final ShopItem? item;
-  final String? key;
-}
-
-/// 채집할 수 있는지 (11-11 #56)
-enum HarvestCheck { ok, far, empty, moving, noTool, passenger }
-
-/// 한 번만 주는 선물 (묶음 23). 저장 이름이라 바꾸지 않는다
-class Gift {
-  Gift._();
-
-  /// 대장간 첫 무기 무료 (Lv.3)
-  static const firstWeapon = 'firstWeapon';
-
-  /// 채집 도구 한 벌 (대장간 무료 칸 · 기존 사용자 우편, 둘 중 하나만)
-  static const firstTools = 'firstTools';
 }

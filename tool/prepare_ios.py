@@ -13,7 +13,9 @@ ios = root / "ios"
 runner = ios / "Runner"
 
 # 1. Info.plist: 앱 이름, 권한 설명, 수출 규정(암호화 없음)
-# 묶음 102 #530: 마법 돋보기를 지워 카메라 · 사진 · 마이크 설명을 뺌
+# 묶음 102 #530: 렌즈 기능을 지움. #538: 그래도 image_picker(설정 › 문의 사진 첨부)가 있어
+# 애플이 사진 · 카메라 · 마이크 · 사진 저장 설명을 요구한다 (없으면 업로드 뒤 처리에서 빌드가 빠진다,
+# ITMS-90683). image_picker 를 빼기 전엔 지우지 말 것 — test/permissions_test.dart 가 막는다
 info_path = runner / "Info.plist"
 info = plistlib.loads(info_path.read_bytes())
 info.update({
@@ -23,6 +25,10 @@ info.update({
     "NSHealthUpdateUsageDescription": "건강 앱에 기록을 쓰지 않아요. 읽기만 해요.",
     "NSLocationWhenInUseUsageDescription":
         "동네의 잿빛 안개를 걷고 가까운 이세계 장소를 찾을 때 위치를 써요. 앱을 보고 있을 때만 사용해요.",
+    "NSPhotoLibraryUsageDescription": "문의에 사진을 붙일 때만 앨범에서 골라요.",
+    "NSCameraUsageDescription": "문의에 붙일 사진을 찍을 때만 써요.",
+    "NSMicrophoneUsageDescription": "소리는 쓰지 않아요. 사진 기능에 함께 들어 있는 항목이라 설명만 적어 둬요.",
+    "NSPhotoLibraryAddUsageDescription": "앨범에 사진을 저장하지 않아요.",
     "ITSAppUsesNonExemptEncryption": False,
 })
 # AR 필터 다시 할 때 여기: 묶음 80 #370에서 Snap Camera Kit(SCCameraKitClientID · SCCameraKitAPIToken ·

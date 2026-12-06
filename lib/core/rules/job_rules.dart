@@ -60,8 +60,6 @@ class AlchemistRules {
   static const int convertPoints = 1;
   static const int bestBonusPoints = 2;
 
-  static const int homunculusChangeStones = 3;
-
   static const List<AlchemistAbilityInfo> abilities = [
     AlchemistAbilityInfo(AlchemistAbility.recipeSave, '순서 기록·레시피 저장', 15,
         AlchemistRank.apprentice),
@@ -75,20 +73,7 @@ class AlchemistRules {
         '대가 물약 (부활 물약 · 경험의 영약)', 40, AlchemistRank.master),
   ];
 
-  static AlchemistRank rankOf(int points) {
-    var r = AlchemistRank.apprentice;
-    for (final x in AlchemistRank.values) {
-      if (points >= x.need) r = x;
-    }
-    return r;
-  }
 
-  /// 호문쿨루스에게 속성 마석을 먹였을 때 생기는 속성 (바꾸려면 3개)
-  static Element? homunculusElement(Element? now, Element fed, int count) {
-    if (now == null) return count >= 1 ? fed : null;
-    if (now == fed) return now;
-    return count >= homunculusChangeStones ? fed : now;
-  }
 }
 
 /// 대장간 장비 속성 작업 (11-11 #74, 확정본)
@@ -181,7 +166,7 @@ enum JobId {
   knight,
 }
 
-enum JobKind { basic, complex, hidden }
+enum JobKind { basic, hidden }
 
 /// 직업 스킬을 쓰는 곳
 enum SkillPlace {
@@ -485,7 +470,8 @@ class JobRules {
     JobInfo(JobId.merchant, '상인', JobKind.basic, [Mastery.trade],
         '오늘의 의뢰가 하나 더 붙어요',
         [JobSkill.coinToss, JobSkill.scaleWeight, JobSkill.bargain, JobSkill.knack, JobSkill.regular, JobSkill.bigPack]),
-    JobInfo(JobId.adventurer, '모험가', JobKind.complex,
+    // 숨은 직업 가운데 모험가만 숙련 두 가지(전투 · 거래)를 함께 봄 — 「곧 열릴 것 같은 직업」에 나옴
+    JobInfo(JobId.adventurer, '모험가', JobKind.hidden,
         [Mastery.combat, Mastery.trade], '조합·긴급 의뢰와 던전 보상이 늘어요',
         [JobSkill.counterSlash, JobSkill.negotiate]),
     JobInfo(JobId.nightWalker, '밤의 산책자', JobKind.hidden, [],
@@ -953,28 +939,6 @@ class JobRules {
         _ => parseSkill(name),
       };
 
-  /// 열린 직업 (숨은 직업 조건은 [hidden] 으로 받는다)
-  static Set<JobId> unlocked(MasteryStage Function(Mastery) stage,
-      {Set<JobId> hidden = const {}}) {
-    final out = <JobId>{...hidden};
-    for (final j in jobs) {
-      switch (j.kind) {
-        case JobKind.basic:
-          if (stage(j.masteries.single).index >= MasteryStage.skilled.index) {
-            out.add(j.id);
-          }
-        case JobKind.complex:
-          if (j.masteries.every(
-              (m) => stage(m).index >= MasteryStage.expert.index)) {
-            out.add(j.id);
-          }
-        case JobKind.hidden:
-          break;
-      }
-    }
-    return out;
-  }
-
   /// 묶음 90 #450: 그 직업이 열리기까지 얼마나 왔는지 (0~1, 「곧 열릴 것 같은 직업」과 같은 기준)
   static double progressOf(double Function(Mastery) value, JobId id) {
     final j = info(id);
@@ -989,7 +953,7 @@ class JobRules {
     return (1 - left / j.masteries.length).clamp(0.0, 1.0);
   }
 
-  /// 길드 「곧 열릴 것 같은 직업」 (#192): 아직 없는 기본·복합 직업 중 조건에
+  /// 길드 「곧 열릴 것 같은 직업」 (#192): 아직 없는 직업 중 숙련 조건이 있는 것(기본 직업 · 모험가)에서
   /// 가장 가까운 것 2~3개. [value] 는 큰 숙련도 값 (화면엔 숫자 없음)
   static List<JobId> nearJobs(double Function(Mastery) value,
       Set<JobId> owned) {
@@ -1006,7 +970,7 @@ class JobRules {
 
     final list = [
       for (final j in jobs)
-        if (j.kind != JobKind.hidden && !owned.contains(j.id) ) j,
+        if (j.masteries.isNotEmpty && !owned.contains(j.id)) j,
     ]..sort((a, b) => need(a).compareTo(need(b)));
     return [for (final j in list.take(3)) j.id];
   }
@@ -1067,16 +1031,6 @@ class JobRules {
   static MasterySkillInfo masteryActive(Mastery m) =>
       masterySkill(m, MasteryStage.expert);
 
-  /// 지금 단계에서 가진 숙련 스킬: 가장 높은 패시브 하나(앞 단계는 새 것으로 바뀜) +
-  /// 숙련된 이상이면 액티브
-  static List<MasterySkillInfo> masterySkillsAt(Mastery m, MasteryStage st) {
-    if (st == MasteryStage.clumsy) return const [];
-    final passive = st == MasteryStage.expert ? MasteryStage.skilled : st;
-    return [
-      masterySkill(m, passive),
-      if (st.index >= MasteryStage.expert.index) masteryActive(m),
-    ];
-  }
 }
 
 /// 조사 붙이기 (규칙 파일에서 쓰는 작은 도움)

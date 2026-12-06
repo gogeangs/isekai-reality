@@ -255,24 +255,6 @@ void main() {
     });
   });
 
-  group('걸음 목표', () {
-    test('첫 3일 평균으로 제안, 500보 단위 내림', () {
-      final days = [day(0, steps: 4100), day(1, steps: 4600), day(2, steps: 4300)];
-      expect(StepGoalRules.suggestInitialGoal(days), 4000);
-    });
-
-    test('아무리 낮아도 3,000보', () {
-      final days = List.generate(3, (i) => day(i, steps: 1200));
-      expect(StepGoalRules.suggestInitialGoal(days), 3000);
-    });
-
-    test('3일 연속 달성하면 1,000보 올리기를 제안', () {
-      final days = List.generate(3, (i) => day(i, steps: 5500));
-      expect(StepGoalRules.suggestRaise(days, 5000), 6000);
-      expect(StepGoalRules.suggestRaise(days.sublist(0, 2), 5000), isNull);
-    });
-  });
-
   group('일일 퀘스트 전체 완료 (11-10)', () {
     DailyRecord d(int day, int done) => DailyRecord(
         date: DateTime(2026, 11, day), stepGoal: 3000, questsCompleted: done);

@@ -244,14 +244,8 @@ void main() {
       expect(goal.goalBonusKey, isFalse);
     });
 
-    test('숙련도 단계와 열리는 능력', () {
-      expect(AlchemistRules.rankOf(0), AlchemistRank.apprentice);
-      expect(AlchemistRules.rankOf(400), AlchemistRank.artisan);
-      expect(AlchemistRules.rankOf(1000), AlchemistRank.master);
+    test('열리는 능력', () {
       expect(AlchemistRules.abilities.first.level, 15);
-      expect(AlchemistRules.homunculusElement(null, Element.fire, 1), Element.fire);
-      expect(AlchemistRules.homunculusElement(Element.fire, Element.ice, 2), Element.fire);
-      expect(AlchemistRules.homunculusElement(Element.fire, Element.ice, 3), Element.ice);
     });
   });
 }

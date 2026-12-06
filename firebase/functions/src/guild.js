@@ -42,6 +42,8 @@ const G = {
   RAID_WIN_LV7: 15,
   BOARD_LINE_MAX: 40,
   DECOS: ['plaque', 'lights', 'flowerbed', 'fountain', 'statue', 'campfire', 'spring', 'summer', 'autumn', 'winter', 'goldLights', 'goldFountain'],
+  // #537: 계절 꾸미기는 그 계절(한국 시간 달)에만 들일 수 있음 (앱 GuildRules.decoSeasons 와 같게)
+  DECO_SEASONS: { spring: [3, 4, 5], summer: [6, 7, 8], autumn: [9, 10, 11], winter: [12, 1, 2] },
   /** 금고 쓰기 기록은 최근 50줄만 */
   TLOG_MAX: 50,
   DECO_SLOTS: 4,
@@ -534,6 +536,9 @@ class GuildService {
     if (!G.DECOS.includes(id) || String(id).startsWith('gold')) fail('bad_deco');
     const decos = new Set((g.hall || {}).decos || []);
     if (decos.has(id)) fail('owned');
+    const season = G.DECO_SEASONS[id];
+    const month = new Date(this.now() + 9 * 3600000).getUTCMonth() + 1;
+    if (season && !season.includes(month)) fail('out_of_season');
     decos.add(id);
     g.hall = { ...(g.hall || {}), decos: [...decos] };
     await this.db.doc(`guilds/${gid}`).set(g);

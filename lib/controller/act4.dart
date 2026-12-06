@@ -730,6 +730,12 @@ extension Act4Ops on AppController {
   int _shopBought(GuildShopItem i) => _act4.shopWeek == _week ? _act4.shopBuys[i.name] ?? 0 : 0;
 
   /// 살 수 있는지 (null 이면 됨, 아니면 까닭)
+  /// #537: 길드 상점에 보이는 상품 (철 지난 계절 꾸미기는 숨김)
+  List<GuildShopInfo> get guildShopShown => [
+        for (final s in GuildRules.shop)
+          if (s.deco == null || GuildRules.decoInSeason(s.deco!, _clock())) s,
+      ];
+
   String? guildShopBlock(GuildShopInfo s) {
     final g = guild;
     if (g == null || !g.inGuild) return '길드에 들어가면 열려요';
@@ -739,6 +745,7 @@ extension Act4Ops on AppController {
       if (g.lian) return '내 길드 회관에 놓는 꾸미기예요';
       if (!g.staff) return '길드장 · 부길드장이 회관에 들여요';
       if (g.decos.contains(s.deco)) return '회관에 이미 있어요';
+      if (!GuildRules.decoInSeason(s.deco!, _clock())) return '이 계절이 지나 팔지 않아요';
     }
     if (_act4.seals < s.seals) return '등불 인장이 모자라요';
     for (final e in s.mats.entries) {

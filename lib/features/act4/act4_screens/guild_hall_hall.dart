@@ -564,7 +564,7 @@ extension _GuildHallHall on _GuildHallScreenState {
           const Text('등불 인장으로 사요 · 「등불 수호단」 장비는 레이드 재료도 들어요',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
           const SizedBox(height: 6),
-          for (final s in GuildRules.shop) _shopRow(s),
+          for (final s in c.guildShopShown) _shopRow(s),
         ]),
       );
 
@@ -590,6 +590,10 @@ extension _GuildHallHall on _GuildHallScreenState {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(s.name, style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w800)),
+            if (s.deco != null && GuildRules.seasonalDeco(s.deco!))
+              Text('이 계절에만',
+                  key: Key('guildSeason_${s.item.name}'),
+                  style: const TextStyle(color: AppColors.goldBright, fontSize: 11.5, fontWeight: FontWeight.w700)),
             if (s.mats.isNotEmpty)
               Text(s.mats.entries.map((e) => '${Materials.info(e.key).name} ${e.value}').join(' · '),
                   style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),

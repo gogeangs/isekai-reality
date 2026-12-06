@@ -76,13 +76,6 @@ class ExploreArea {
   int get rows => ((bounds.north - bounds.south) / _cellLat).ceil();
   int get cols => ((bounds.east - bounds.west) / _cellLng).ceil();
 
-  /// 이 점이 속한 칸의 id ('행_열'). 지역 밖이면 null.
-  String? cellIdOf(GeoPoint p) {
-    if (!bounds.contains(p)) return null;
-    final r = ((p.lat - bounds.south) / _cellLat).floor().clamp(0, rows - 1);
-    final c = ((p.lng - bounds.west) / _cellLng).floor().clamp(0, cols - 1);
-    return '${r}_$c';
-  }
 
 
   bool isExcluded(GeoPoint p) => exclusionZones.any((z) => z.contains(p));

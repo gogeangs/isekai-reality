@@ -297,7 +297,6 @@ void main() {
       final d = DailyRecord(date: DateTime(2026, 11, 16), steps: 5500, newPlacesVisited: 3, placesRevisited: 2);
       expect(MasteryRules.walkFrom([d]), 5);
       expect(ExpRules.forDay(d).total, 0);
-      expect(MasteryRules.howUp(Mastery.walk), '걷기');
     });
 
     test('마을 사람 부탁에 「새 장소」 · 「안 가 본 곳」 없음', () {

@@ -14,15 +14,6 @@ class RuleConstants {
 
   // ---------------------------------------------------------------- 걸음 목표
   static const int defaultStepGoal = 3000; // 모두 같은 목표 (2026-11-09: 적게 걷는 사람도 충분히 즐기도록)
-  static const int minStepGoal = 3000;
-  static const int maxStepGoal = 10000;
-
-  /// 맞춤 목표를 제안하기 전에 지켜보는 날 수
-  static const int adaptiveObserveDays = 3;
-
-  /// 이 날 수만큼 연속 달성하면 한 단계 올리기를 권한다
-  static const int raiseSuggestStreak = 3;
-  static const int raiseSuggestAmount = 1000;
 
   // ---------------------------------------------------------------- 던전 게이지
   static const int stepsPerKey = 2500;

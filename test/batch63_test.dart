@@ -16,7 +16,7 @@ void main() {
   setUp(() => b56.now = b52.t0);
 
   test('4판은 알림만: 3판에 동의했으면 적용 뒤에도 다시 묻지 않음 · 처음이면 4판에 동의', () {
-    final v4 = LegalRules.history.last;
+    final v4 = LegalRules.history.firstWhere((v) => v.kind == LegalKind.privacy && v.version == 4);
     expect((v4.kind, v4.version, v4.noticeOnly), (LegalKind.privacy, 4, true));
     expect(v4.effective, DateTime(2026, 11, 25), reason: '빌드 날 11-18 + 7일');
     expect(v4.noticeFrom, DateTime(2026, 11, 18));
@@ -42,7 +42,7 @@ void main() {
       '앱 · 기기 확인 값(계정 정보 · 위치 · 걸음은 보내지 않음) — 미국 등',
       '국외 이전은 로그인 · 진짜 앱 확인 · 광고를 이용할 때',
       '거래 시각, 거래 지갑 금화 — 회사 서버(서울)',
-      '2026년 11월 25일부터 적용',
+      '2026년 12월 15일부터 적용', // 묶음 106: 글은 5판
     ]) {
       expect(p, contains(w), reason: w);
     }

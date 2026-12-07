@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import '../../theme/game_sheet.dart';
 
 import 'package:flutter/material.dart' hide Element;
@@ -123,6 +124,10 @@ class _AllyTabState extends State<AllyTab> {
 
   /// 카드를 누르면: 데려가는 중이면 뺌, 아니면 고른 자리(없으면 빈 자리)에 끼움
   Future<void> _tapCard(AllyData a) async {
+    if (c.allyTrainingLeft(a.id) case final left?) {
+      showTopNotice(context, '훈련장에서 훈련 중이에요 · ${trainLeftLabel(left)} 남음', icon: Icons.info_outline_rounded);
+      return;
+    }
     final p = [...c.act3.party];
     if (p.contains(a.id)) {
       p.remove(a.id);
@@ -437,6 +442,7 @@ class _AllyCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
+                    AllyStars(star: c.allyStar(ally), size: 11),
                     Text('Lv.${ally.level} · ${c.allyJobName(ally)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -452,7 +458,13 @@ class _AllyCard extends StatelessWidget {
               const SizedBox(height: 4),
               Row(children: [
                 Expanded(
-                  child: inParty
+                  child: c.allyTrainingLeft(ally.id) != null
+                      ? Text('훈련 중 · ${trainLeftLabel(c.allyTrainingLeft(ally.id)!)}',
+                          key: Key('allyTrainingTag_${ally.id}'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AppColors.goldBright, fontSize: 10.5, fontWeight: FontWeight.w800))
+                      : inParty
                       ? const Text('함께 가는 중',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -478,9 +490,9 @@ class _AllyCard extends StatelessWidget {
                             color: inParty ? const Color(0xFF3B3F7A) : AppColors.goldBright,
                             width: inParty ? 1.2 : 1.6),
                       ),
-                      child: Text(inParty ? '빼기' : '데려가기',
+                      child: Text(c.allyInTraining(ally.id) ? '훈련 중' : inParty ? '빼기' : '데려가기',
                           style: TextStyle(
-                              color: inParty ? AppColors.textMuted : AppColors.goldBright,
+                              color: inParty || c.allyInTraining(ally.id) ? AppColors.textMuted : AppColors.goldBright,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w800)),
                     ),
@@ -520,7 +532,7 @@ class _Stats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        [for (var i = 0; i < 4; i++) '${_statNames[i]} ${ally.stats[i]}'].join(' · '),
+        [for (var i = 0; i < 4; i++) '${_statNames[i]} ${ally.statsNow[i]}'].join(' · '),
         style: const TextStyle(color: AppColors.goldBright, fontSize: 13),
       );
 }
@@ -549,4 +561,132 @@ class _Traits extends StatelessWidget {
         ),
     ]);
   }
+}
+
+/// 훈련 남은 시간 (시간 단위, 1시간 아래면 분)
+String trainLeftLabel(Duration d) => d.inHours >= 1 ? '${d.inHours + (d.inMinutes % 60 > 0 ? 1 : 0)}시간' : '${d.inMinutes < 1 ? 1 : d.inMinutes}분';
+
+/// #556 별 색: ★1~★3 금빛 · ★4 주황 · ★5 무지개빛 분홍
+Color allyStarColor(int star) => switch (star) {
+      >= 5 => const Color(0xFFFF7BD5),
+      4 => const Color(0xFFFFA244),
+      _ => AppColors.goldBright,
+    };
+
+/// 동료 별 한 줄 (★ 개수, 이야기 동료는 그리지 않음)
+class AllyStars extends StatelessWidget {
+  const AllyStars({super.key, required this.star, this.size = 12});
+
+  final int? star;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = star;
+    if (n == null || n <= 0) return const SizedBox.shrink();
+    final color = allyStarColor(n);
+    return Text('★' * n,
+        key: Key('allyStars_$n'),
+        style: TextStyle(
+          color: color,
+          fontSize: size,
+          height: 1.1,
+          letterSpacing: -0.5,
+          shadows: n >= 4 ? [Shadow(color: color.withValues(alpha: 0.8), blurRadius: n >= 5 ? 10 : 6)] : null,
+        ));
+  }
+}
+
+/// 뽑기 결과 ★4 · ★5 빛 (★5는 더 크게 · 빛살이 돎)
+class StarBurst extends StatefulWidget {
+  const StarBurst({super.key, required this.star, required this.child});
+
+  final int star;
+  final Widget child;
+
+  @override
+  State<StarBurst> createState() => _StarBurstState();
+}
+
+class _StarBurstState extends State<StarBurst> with SingleTickerProviderStateMixin {
+  late final AnimationController _a =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+
+  @override
+  void initState() {
+    super.initState();
+    // 세 바퀴 돌고 멈춤 (창을 연 동안 계속 돌지 않게)
+    if (widget.star >= 4) _a.repeat(count: 3);
+  }
+
+  @override
+  void dispose() {
+    _a.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.star < 4) return widget.child;
+    final big = widget.star >= 5;
+    final color = allyStarColor(widget.star);
+    final box = big ? 150.0 : 112.0;
+    return SizedBox(
+      key: Key('starBurst_${widget.star}'),
+      width: box,
+      height: box,
+      child: AnimatedBuilder(
+        animation: _a,
+        builder: (_, child) {
+          final t = _a.value;
+          final pulse = 0.5 + 0.5 * (1 - (2 * t - 1).abs());
+          return Stack(alignment: Alignment.center, children: [
+            Transform.rotate(
+              angle: t * 6.2832 * (big ? 1 : 0.5),
+              child: CustomPaint(size: Size(box, box), painter: _RaysPainter(color: color, rays: big ? 16 : 10, alpha: 0.25 + 0.25 * pulse)),
+            ),
+            Container(
+              width: box * 0.62,
+              height: box * 0.62,
+              decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: [
+                BoxShadow(color: color.withValues(alpha: 0.35 + 0.35 * pulse), blurRadius: big ? 34 : 22, spreadRadius: big ? 6 : 2),
+              ]),
+            ),
+            child!,
+          ]);
+        },
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+class _RaysPainter extends CustomPainter {
+  _RaysPainter({required this.color, required this.rays, required this.alpha});
+
+  final Color color;
+  final int rays;
+  final double alpha;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width / 2;
+    final paint = Paint()..color = color.withValues(alpha: alpha);
+    for (var i = 0; i < rays; i++) {
+      final a = i * 6.2832 / rays;
+      final path = Path()
+        ..moveTo(c.dx, c.dy)
+        ..lineTo(c.dx + r * cosA(a - 0.08), c.dy + r * sinA(a - 0.08))
+        ..lineTo(c.dx + r * cosA(a + 0.08), c.dy + r * sinA(a + 0.08))
+        ..close();
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  static double cosA(double a) => math.cos(a);
+  static double sinA(double a) => math.sin(a);
+
+  @override
+  bool shouldRepaint(covariant _RaysPainter o) => o.alpha != alpha || o.color != color;
 }

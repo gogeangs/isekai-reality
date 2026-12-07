@@ -449,7 +449,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           StatusScreen(
             player: controller.player,
             hp: controller.hp,
-            mp: controller.mp,
+            mp: controller.mpShown,
             maxHp: controller.maxHp,
             mpMax: controller.mpMax,
             // 각성 뒤 HP | MP · 아래 기력

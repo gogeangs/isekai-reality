@@ -72,6 +72,8 @@ class BoardRules {
 
   /// 주간 의뢰 하나당 경험치와 금화 (11-10: 레벨 속도를 맞추려고 60 → 30)
   static const int weeklyExp = 30;
+  static int weeklyExpAt(int lv) => QuestRules.expAt(weeklyExp, lv);
+  static int weeklyGoldAt(int lv) => QuestRules.goldAt(weeklyGold, lv);
   static const int weeklyGold = 80;
 
   /// 주간 의뢰를 시작한 주 (이보다 앞선 주에는 보상을 주지 않는다)

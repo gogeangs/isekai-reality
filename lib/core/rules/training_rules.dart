@@ -206,7 +206,32 @@ class TrainingRules {
         0 => '허수아비는 얼마든지 때려도 된다! 다치지도 닳지도 않으니 마음껏 연습해라!',
         1 => '하루 한 번, 세 판이다! 마지막은 내가 직접 고른 시험이다!',
         2 => '펫도 몸을 단련해야 한다! 여덟 시간 뒤에 데려가라!',
+        4 => '동료도 맡겨라! 여덟 시간이면 제 몫을 하게 만들어 주지!',
         _ => '시련은 끝이 없다! 쓰러질 때까지 버텨 봐라! 기록은 월요일에 새로 센다!',
       };
 
+
+  // ───────────── #557 동료 훈련 (3막 · 하루 한 번 · 8시간)
+
+  static const Duration allyTime = Duration(hours: 8);
+
+  /// 금화: 30 + 동료 레벨 × 5 (Lv.20 130 · Lv.40 230 · Lv.60 330)
+  static int allyGold(int allyLevel) => 30 + allyLevel * 5;
+
+  /// 경험치: 다음 레벨까지의 절반 × 뒤처진 동료 배수(×1~×4) (훈련장 ★3 ×1.3)
+  static const double allyExpShare = 0.5;
+
+  /// 끝낼 때: 5% 능력치 +1 (그중 1/5은 +2) · 2% 다음 스킬 칸 · 동료 하나 훈련 능력치 합계 +6까지
+  static const double allyStatChance = 0.05;
+  static const double allyStatTwo = 0.2;
+  static const double allySkillChance = 0.02;
+  static const int allyPlusMax = 6;
+
+  /// 맡길 때 가렌 한 줄
+  static const List<String> allyStartLines = [
+    '맡겨 둬라! 해 질 녘엔 몰라보게 달라져 있을 거다!',
+    '좋은 눈빛이군. 여덟 시간 동안 한시도 쉬지 않게 하겠다!',
+    '동료가 강해야 너도 산다. 내가 제대로 굴려 주지!',
+  ];
 }
+

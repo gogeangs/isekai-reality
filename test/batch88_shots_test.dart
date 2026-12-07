@@ -223,13 +223,9 @@ void main() {
         await c.raiseSkill(JobSkill.bookHaggle);
       });
       await town('02_셀레니아가게_흥정Lv3');
-      final item = c.regionShopItems(r).first;
-      await tester.tap(find.byKey(Key('stall_${item.name}')));
+      // 묶음 107 #555: 하루 진열 — 칸을 누르면 사기 창
+      await tester.tap(find.byKey(const Key('stockBuy_0')), warnIfMissed: false);
       await _settle(tester, 4);
-      if (find.byKey(const Key('buyPlus')).evaluate().isNotEmpty) {
-        await tester.tap(find.byKey(const Key('buyPlus')));
-        await _settle(tester, 2);
-      }
       await _shot(tester, '${n}_03_셀레니아가게_여러개_합계');
       await _done(tester);
     });

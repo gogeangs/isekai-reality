@@ -32,6 +32,7 @@ extension Act3RegionsOps on AppController {
   bool get canEnterNext {
     final r = road;
     return r.next != null &&
+        !inPastRegion &&
         r.levelOk &&
         (cluesFound >= Act3Rules.clueCount || r.steps >= r.need) &&
         regionLit(currentRegion.id) &&
@@ -44,6 +45,7 @@ extension Act3RegionsOps on AppController {
         final next = road.next!;
         _act3 = _act3.copyWith(
           region: next.id.index,
+          clearFar: true,
           roadSteps: 0,
           flags: {..._act3.flags, 'reach:${next.id.name}'},
         );
@@ -53,13 +55,26 @@ extension Act3RegionsOps on AppController {
         return RegionRules.of(next.id);
       });
 
-  /// 3막이 끝난 뒤 가 본 지역끼리 자유롭게 오감
-  bool canTravelTo(Region r) =>
-      act3Done && regionReached(r) && r.index != _act3.region;
+  /// 3막이 끝난 뒤 가 본 지역끼리 자유롭게 오감.
+  /// #554 끝나기 전에도 등불을 켠 지난 지역에는 바로 다녀옴 (비용 없음 · 그동안 여정 기력이 차지 않음),
+  /// 가장 먼 지역(지금 지역)으로는 「돌아가기」
+  bool canTravelTo(Region r) {
+    if (r.index == _act3.region) return false;
+    if (act3Done) return regionReached(r);
+    if (r.index == _act3.farIndex) return true; // 돌아가기
+    return r.index < _act3.farIndex && _pastLit(r);
+  }
+
+  /// 지난 지역의 등불을 켰는지 (발드린은 따로 셈)
+  bool _pastLit(Region r) => r == Region.baldrin ? baldrinLit : regionLit(r);
+
+  /// 지금 지역 카드가 「돌아가기」인지
+  bool get canReturnFront => !act3Done && inPastRegion;
 
   Future<bool> travelTo(Region r) => _serial(() async {
         if (!canTravelTo(r)) return false;
-        _act3 = _act3.copyWith(region: r.index);
+        final far = _act3.farIndex;
+        _act3 = _act3.copyWith(region: r.index, far: act3Done ? null : far, clearFar: act3Done || r.index == far);
         _ember(r);
         await _saveAct3();
         _notify();
@@ -327,6 +342,75 @@ extension Act3RegionsOps on AppController {
     }
     return (bought, last);
   }
+
+  // ───────────── #555 하루 진열 (피피 노점 · 지역 마을 가게)
+
+  int _stockNo(RegionContent? r) => r == null ? 0 : r.region.index;
+
+  /// 오늘의 진열 (발드린이면 [r]가 null). 진열대(피피) · 등불(지역)이면 장비 칸 하나 더
+  List<StockSlot> stockOf(RegionContent? r) => StockRules.build(
+        regionNo: _stockNo(r),
+        day: _a3Day,
+        salt: player.name,
+        more: r == null ? _act3.has('stall') : _rh(r, 'lamp'),
+      );
+
+  bool stockSold(RegionContent? r, StockSlot s) =>
+      _act3.shopDay == _a3Day && _act3.shopSold.contains('${_stockNo(r)}:${s.slot}');
+
+  /// 실제로 내는 값 (흑등 상회 웃돈 · 흥정)
+  int stockPrice(RegionContent? r, StockSlot s) {
+    var p = s.price;
+    if (r != null && regionShopDark(r)) p = (p * RegionRules.darkPrice).round();
+    final hg = haggleLevel;
+    if (hg <= 0 || p <= 0) return p;
+    return math.max(1, (p * (1 - JobRules.haggleCut(hg))).floor());
+  }
+
+  /// 살 수 있는지: 다 팔림 · 금화 · 가방
+  PurchaseCheck stockCanBuy(RegionContent? r, StockSlot s) {
+    if (stockSold(r, s)) return PurchaseCheck.limitReached;
+    if (player.gold < stockPrice(r, s)) return PurchaseCheck.notEnoughCrystals;
+    if (s.kind == StockKind.equip) {
+      if (bagFree <= 0) return PurchaseCheck.bagFull;
+    } else {
+      // 재료 칸마다 자리 (이미 가진 묶음에 들어가거나 빈 칸)
+      var need = 0;
+      for (final e in s.mats.entries) {
+        final have = player.materialExact(e.key);
+        final room = have > 0 && have % BagRules.stackMax != 0 ? BagRules.stackMax - have % BagRules.stackMax : 0;
+        if (e.value > room) need += ((e.value - room) / BagRules.stackMax).ceil();
+      }
+      if (need > bagFree) return PurchaseCheck.bagFull;
+    }
+    return PurchaseCheck.ok;
+  }
+
+  /// 진열 칸 하나를 산다 (칸마다 하루 한 번)
+  Future<PurchaseCheck> stockBuy(RegionContent? r, StockSlot s) => _serial(() async {
+        final check = stockCanBuy(r, s);
+        if (check != PurchaseCheck.ok) return check;
+        final pay = stockPrice(r, s);
+        final today = await _todayRecord();
+        await _save(today.copyWith(
+          spends: DailyRecord.addCounts(today.spends, {Wallet.gold: pay}),
+          gains: s.kind == StockKind.mat
+              ? DailyRecord.addCounts(today.gains, {for (final e in s.mats.entries) e.key.name: e.value})
+              : today.gains,
+        ));
+        if (s.kind == StockKind.equip) {
+          final a = _armory;
+          final v = s.item!;
+          final item = EquipItem(uid: 'eq${a.nextId}', base: v.base, grade: v.grade, extras: v.extras, element: v.element);
+          await _saveArmory(a.copyWith(nextId: a.nextId + 1));
+          await _giveEquipOrMail(item, title: '저쪽 세계 상점');
+        }
+        final sold = _act3.shopDay == _a3Day ? _act3.shopSold : const <String>{};
+        _act3 = _act3.copyWith(shopDay: _a3Day, shopSold: {...sold, '${_stockNo(r)}:${s.slot}'});
+        await _saveAct3();
+        _notify();
+        return PurchaseCheck.ok;
+      });
 
   int get _dayNo {
     final d = _clock();

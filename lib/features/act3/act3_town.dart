@@ -7,8 +7,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../../theme/top_notice.dart';
 import '../smithy/equipment_view.dart';
-import '../town/shop_screen.dart' show ShopItemCard, shopDim, shopTapItem;
-import '../village/board_parchment.dart' show EqualHeightRow;
+import 'stock_list.dart';
 import 'act3_screen.dart';
 import 'region_screens.dart';
 
@@ -415,10 +414,15 @@ class _TownScreenState extends State<TownScreen> {
           // 하루 한 번 여정 기력만 — 받았으면 흐리게
           GoldButton(
             key: const Key('innRest'),
-            label: c.innEnergyToday ? '쉬기 · 여정 기력 +${BaldrinRules.innEnergy}' : '오늘은 쉬었어요 · 내일 또',
+            // #554 지난 지역에서는 쉴 수 없음
+            label: c.inPastRegion
+                ? '지난 지역에서는 쉴 수 없어요'
+                : c.innEnergyToday
+                    ? '쉬기 · 여정 기력 +${BaldrinRules.innEnergy}'
+                    : '오늘은 쉬었어요 · 내일 또',
             height: 44,
             fontSize: 17,
-            onPressed: c.innEnergyToday
+            onPressed: c.innEnergyToday && !c.inPastRegion
                 ? () async {
                     final got = await c.restAtTent();
                     if (!context.mounted) return;
@@ -447,43 +451,12 @@ class _TownScreenState extends State<TownScreen> {
                 style: const TextStyle(color: AppColors.goldBright, fontSize: 12)),
           ]),
           const SizedBox(height: 2),
-          const KText('아르카 잡화상과 같은 값 · 하루 개수도 함께 세요.',
-              style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-          const SizedBox(height: 8),
-          // 잡화상과 같은 2열 격자 (못 사는 것은 흐리게 · 뒤로)
-          ...() {
-            final infos = [for (final item in c.stallItems) TownRules.info(item)];
-            final checks = {for (final i in infos) i.item: c.canBuy(i.item)};
-            final sorted = [
-              for (final i in infos)
-                if (!shopDim(checks[i.item]!)) i,
-              for (final i in infos)
-                if (shopDim(checks[i.item]!)) i,
-            ];
-            if (sorted.isEmpty) {
-              return const <Widget>[
-                KText('오늘은 펼쳐 둔 물건이 없어요.',
-                    key: Key('stallEmpty'), style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-              ];
-            }
-            return <Widget>[
-              for (var k = 0; k < sorted.length; k += 2) ...[
-                if (k > 0) const SizedBox(height: 10),
-                EqualHeightRow(gap: 10, children: [
-                  for (final i in sorted.skip(k).take(2))
-                    ShopItemCard(
-                      key: Key('stall_${i.item.name}'),
-                      controller: c,
-                      info: i,
-                      check: checks[i.item]!,
-                      dim: shopDim(checks[i.item]!),
-                      onTap: () => shopTapItem(context, c, i, checks[i.item]!),
-                    ),
-                  if (sorted.length - k == 1) const SizedBox.shrink(),
-                ]),
-              ],
-            ];
-          }(),
+          KText(
+              c.act3.has('stall')
+                  ? '오늘 펼친 물건이에요 · 칸마다 하루 한 번 · 진열대 덕분에 장비가 한 칸 더 있어요.'
+                  : '오늘 펼친 물건이에요 · 칸마다 하루 한 번 · 내일은 다른 물건이 나와요.',
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+          StockList(controller: c),
         ],
       ),
     );

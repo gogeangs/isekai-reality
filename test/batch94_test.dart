@@ -15,7 +15,6 @@ import 'package:isekai_reality/features/jobs/skill_screen.dart';
 import 'package:isekai_reality/features/map/expedition_sheet.dart';
 import 'package:isekai_reality/features/town/sell_sheet.dart' show SellGroup;
 import 'package:isekai_reality/features/town/shop_screen.dart';
-import 'package:isekai_reality/features/village/board_parchment.dart' show EqualHeightRow;
 import 'package:isekai_reality/theme/top_notice.dart';
 
 import 'batch52_test.dart' as b52;
@@ -230,7 +229,7 @@ void main() {
   });
 
   group('#470 피피의 노점', () {
-    testWidgets('잡화상과 같은 2열 칸 · 누르면 개수 고르는 창', (tester) async {
+    testWidgets('하루 진열 칸 · 누르면 사기 창 (#555)', (tester) async {
       _phone(tester);
       late AppController c;
       await tester.runAsync(() async {
@@ -240,16 +239,14 @@ void main() {
       });
       await tester.pumpWidget(_app(TownScreen(controller: c)));
       await tester.pump(const Duration(milliseconds: 300));
-      final item = c.stallItems.first;
-      final card = find.byKey(Key('stall_${item.name}'));
-      await tester.scrollUntilVisible(card, 300, scrollable: find.byType(Scrollable).first);
-      expect(tester.widget(card), isA<ShopItemCard>());
-      expect(find.descendant(of: find.byKey(const Key('townStall')), matching: find.byType(EqualHeightRow)), findsWidgets);
-      expect(find.descendant(of: find.byKey(const Key('townStall')), matching: find.byKey(Key('price_${item.name}'))),
+      // 묶음 107 #555: 하루 진열 (장비 2 + 가공 재료 2) · 누르면 사기 창
+      final row = find.byKey(const Key('stockBuy_0'));
+      await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
+      expect(find.descendant(of: find.byKey(const Key('townStall')), matching: find.byKey(const Key('stockList'))),
           findsOneWidget);
-      await tester.tap(card);
+      await tester.tap(row);
       await tester.pump(const Duration(milliseconds: 500));
-      expect(find.byKey(const Key('buyCancel')), findsOneWidget);
+      expect(find.byKey(const Key('stockBuyYes')), findsOneWidget);
       await tester.pump(const Duration(seconds: 3));
     });
   });

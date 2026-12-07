@@ -206,7 +206,7 @@ void main() {
       await _mid(tester, ex2, 0.75);
       await tester.tap(ex2);
       await _settle(tester, 3);
-      await _startShots(tester, find.byKey(const Key('convPick_slimeJelly')), '${n}_08_교환_재료날아감', '${n}_09_교환_변환대카드반짝');
+      await _startShots(tester, find.byKey(const Key('convPick_springPetal')), '${n}_08_교환_재료날아감', '${n}_09_교환_변환대카드반짝');
       ConvertPanel.lastTab = 0;
       await _done(tester);
 

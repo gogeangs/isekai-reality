@@ -40,10 +40,13 @@ class NotifyId {
   /// 잿빛 틈 · 섬에 펫이 닿음 (#375)
   static const int trip = 11;
 
+  /// #557 동료 훈련이 끝남 (두 칸: 12 · 13)
+  static const int allyTraining = 12;
+
   /// 알림을 누르면 갈 곳
   static NotifyTarget targetOf(int id) => switch (id) {
         expedition || >= 100 && < 200 => NotifyTarget.expedition,
-        rest || petTraining => NotifyTarget.status,
+        rest || petTraining || allyTraining || 13 => NotifyTarget.status,
         hatch => NotifyTarget.bag,
         letter => NotifyTarget.mail,
         quest => NotifyTarget.board,

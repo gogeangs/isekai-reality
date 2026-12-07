@@ -37,6 +37,31 @@ class TrialResult {
   final bool title;
 }
 
+/// #557 동료 훈련 결과 (결과 창)
+class AllyTrainResult {
+  const AllyTrainResult({
+    required this.id,
+    required this.name,
+    required this.levelUp,
+    this.stat,
+    this.statPlus = 0,
+    this.skill,
+  });
+
+  final String id;
+  final String name;
+
+  /// 레벨이 올랐는지 (숫자는 안 보임)
+  final bool levelUp;
+
+  /// 오른 능력치 칸 (0 힘 · 1 체력 · 2 민첩 · 3 지능) · 오른 양
+  final int? stat;
+  final int statPlus;
+
+  /// 거저 배운 스킬 이름
+  final String? skill;
+}
+
 /// 마을 새 건물 「훈련장」: 연습 · 하루 훈련 · 펫 훈련 · 시련.
 /// 경험치는 주지 않는다. 훈련 전투는 HP가 가득 찬 채 시작하고, 끝나도 지금 HP·장비 내구도는 그대로
 /// (시련에서 마신 물약만 쓴다)
@@ -256,6 +281,160 @@ extension TrainingOps on AppController {
     _petTrainedNotice = null;
     return n;
   }
+
+  // ───────────── ⑤ 동료 훈련 (#557 · 3막 · 하루 한 번 · 8시간 · 훈련장 ★2 두 명)
+
+  /// 동료 훈련 칸이 보이는지 (3막이 열린 뒤)
+  bool get allyTrainingOpen => trainingOpen && act3Open;
+
+  int get allyTrainPerDay => BuildingRules.allyTrainPerDay(buildingsOpen ? buildingStar(Building.training) : 1);
+
+  /// 오늘 더 맡길 수 있는 수
+  int get allyTrainLeftToday =>
+      math.max(0, allyTrainPerDay - (_training.allyDay == _today ? _training.allyStarts : 0));
+
+  /// 훈련이 끝날 때까지 남은 시간 (훈련 중이 아니면 null)
+  Duration? allyTrainingLeft(String id) {
+    final end = _training.allyEnds[id];
+    if (end == null) return null;
+    final left = end.difference(_clock());
+    return left > Duration.zero ? left : null;
+  }
+
+  bool allyInTraining(String id) => allyTrainingLeft(id) != null;
+
+  /// 훈련을 마치고 아직 받지 않은 동료
+  bool allyTrainReady(String id) => _training.allyEnds.containsKey(id) && !allyInTraining(id);
+
+  /// 훈련 중이거나 받기를 기다리는 동료 id
+  List<String> get allyTrainIds => _training.allyEnds.keys.toList();
+
+  int allyTrainGold(AllyData a) => TrainingRules.allyGold(a.level);
+
+  /// 맡길 수 없는 이유 (맡길 수 있으면 null)
+  String? allyTrainBlock(AllyData a) {
+    if (allyInTraining(a.id)) return '훈련 중';
+    if (allyTrainReady(a.id)) return '훈련을 마쳤어요';
+    if (cartAllies.contains(a.id)) return '마차 임무 중';
+    if (allyTrainLeftToday <= 0) return '오늘 훈련은 다 했어요';
+    if (player.gold < allyTrainGold(a)) return '금화가 모자라요';
+    return null;
+  }
+
+  /// 동료 하나를 맡긴다 (파티에 있으면 빼고)
+  Future<bool> startAllyTraining(String id) => _serial(() async {
+        final a = _act3.ally(id);
+        if (!allyTrainingOpen || a == null || allyTrainBlock(a) != null) return false;
+        final gold = allyTrainGold(a);
+        final today = await _todayRecord();
+        await _save(today.copyWith(spends: DailyRecord.addCounts(today.spends, {Wallet.gold: gold})));
+        final end = _clock().add(TrainingRules.allyTime);
+        final starts = (_training.allyDay == _today ? _training.allyStarts : 0) + 1;
+        await _saveTraining(_training.copyWith(
+          allyEnds: {..._training.allyEnds, id: end},
+          allyDay: _today,
+          allyStarts: starts,
+        ));
+        if (_act3.party.contains(id)) {
+          _act3 = _act3.copyWith(party: [
+            for (final p in _act3.party)
+              if (p != id) p
+          ]);
+          await _saveAct3();
+        }
+        unawaited(notifier?.schedule(NotifyId.allyTraining + (starts - 1).clamp(0, 1), end, '동료 훈련',
+            '${josa(a.name, '이/가')} 훈련을 마쳤어요 · 훈련장에서 데려가요'));
+        await _npcUse(Npc.garen);
+        _notify();
+        return true;
+      });
+
+  /// 경험치를 더함: 내 레벨까지 오르고, 막히면 [keep] 이면 쌓아 둠 (예전에 쌓아 둔 건 늘 이어서 씀)
+  AllyData _allyGrow(AllyData a, int gain, {bool keep = false}) {
+    final cap = player.level.level;
+    var lv = a.level, xp = a.exp + a.bank + gain;
+    while (lv < cap && xp >= Act3Rules.allyExpToNext(lv)) {
+      xp -= Act3Rules.allyExpToNext(lv);
+      lv++;
+    }
+    var bank = 0;
+    if (lv >= cap) {
+      bank = keep ? xp : math.min(xp, a.bank);
+      xp = 0;
+    }
+    return a.copyWith(level: math.max(a.level, lv), exp: xp, bank: bank);
+  }
+
+  /// 방금 훈련을 마친 동료 이름 (동료마다 한 번만)
+  List<String> takeAllyTrainedNotice() => [
+        for (final id in _training.allyEnds.keys)
+          if (allyTrainReady(id) && _allyTrainNoticed.add(id))
+            if (_act3.ally(id) case final a?) a.name,
+      ];
+
+  /// 다음에 거저 열 수 있는 스킬 칸 (앞 칸이 열린 것 · 이야기로 잠긴 칸은 빼고). 없으면 null
+  int? _nextFreeSkill(AllyData a) {
+    for (final slot in const [0, 1, 2, 3]) {
+      if (a.skills.contains(slot)) continue;
+      if (a.isStory &&
+          Act3Rules.lockedByQuest(StoryAlly.values.byName(a.story!), slot) &&
+          !allyQuestDone(StoryAlly.values.byName(a.story!))) {
+        continue;
+      }
+      final pre = switch (slot) {
+        1 || 2 => a.skills.contains(0),
+        3 => a.skills.contains(1) && a.skills.contains(2),
+        _ => true,
+      };
+      if (pre) return slot;
+    }
+    return null;
+  }
+
+  /// 훈련을 마친 동료를 데려온다 (결과 창). [rng] 는 시험용
+  Future<AllyTrainResult?> claimAllyTraining(String id, {math.Random? rng}) => _serial(() async {
+        if (!allyTrainReady(id)) return null;
+        final r = rng ?? _random;
+        final ends = {..._training.allyEnds}..remove(id);
+        await _saveTraining(_training.copyWith(allyEnds: ends));
+        final a = _act3.ally(id);
+        if (a == null) return null;
+        final share = TrainingRules.allyExpShare *
+            (buildingsOpen && _star(Building.training, 3) ? BuildingRules.allyTraining : 1);
+        final gain = (Act3Rules.allyExpToNext(a.level) * share * Act3Rules.allyCatchUp(a.level, player.level.level)).round();
+        var b = _allyGrow(a, gain, keep: true);
+        int? stat;
+        var plusN = 0;
+        String? skill;
+        final room = TrainingRules.allyPlusMax - b.plusTotal;
+        void addStat() {
+          if (room <= 0) return;
+          stat = r.nextInt(4);
+          plusN = math.min(room, r.nextDouble() < TrainingRules.allyStatTwo ? 2 : 1);
+          final p = [...b.plus];
+          p[stat!] += plusN;
+          b = b.copyWith(plus: p);
+        }
+
+        if (r.nextDouble() < TrainingRules.allySkillChance) {
+          final slot = _nextFreeSkill(b);
+          if (slot != null) {
+            b = b.copyWith(skills: [...b.skills, slot]..sort(), freeSkills: [...b.freeSkills, slot]);
+            final list = allySkills(b);
+            skill = slot < list.length ? list[slot].name : null;
+          } else {
+            addStat();
+          }
+        } else if (r.nextDouble() < TrainingRules.allyStatChance) {
+          addStat();
+        }
+        _act3 = _act3.replaceAlly(b);
+        await _saveAct3();
+        await _npcUse(Npc.garen);
+        _notify();
+        return AllyTrainResult(
+            id: id, name: b.name, levelUp: b.level > a.level, stat: stat, statPlus: plusN, skill: skill);
+      });
 
   // ───────────── ④ 시련 (매주 월요일 새로 · 하루 1번)
 

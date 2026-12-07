@@ -64,6 +64,13 @@ extension LegalOps on AppController {
   /// 곧 바뀌는 문서를 우편으로 한 번 알린다 (앱을 켤 때 · 돌아올 때)
   Future<void> checkLegalNotices() async {
     if (!_ready || _needsAwakening) return;
+    // #548: 지난 빌드가 보낸 약관 알림 우편은 지움 (출시 전이라 알림 없이 바로 적용)
+    if (_mail.mails.any((m) => LegalRules.v12MailIds.contains(m.id))) {
+      await _saveMail(_mail.copyWith(mails: [
+        for (final m in _mail.mails)
+          if (!LegalRules.v12MailIds.contains(m.id)) m,
+      ]));
+    }
     final todo = [
       for (final v in LegalRules.notices(_clock()))
         if (!_consent.noticed.contains(v.key)) v,

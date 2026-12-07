@@ -12,6 +12,7 @@ import '../battle/element_view.dart';
 import '../battle/hero_rig.dart';
 import '../pets/pet_art.dart';
 import '../town/shop_screen.dart' show ShopTabButton;
+import 'ally_training.dart';
 import 'npc_header.dart';
 import '../../data/sound/bgm.dart';
 import 'village_screen.dart' show SoftDot;
@@ -47,6 +48,11 @@ class _TrainingScreenState extends State<TrainingScreen> {
 
   static const _tabs = ['연습', '하루 훈련', '펫 훈련', '시련'];
 
+  /// 3막 뒤: 「동료 훈련」(4)이 펫 훈련과 시련 사이에 · 다섯 칸이라 짧은 이름
+  List<(int, String)> get _tabOrder => c.allyTrainingOpen
+      ? const [(0, '연습'), (1, '하루'), (2, '펫'), (4, '동료'), (3, '시련')]
+      : [for (final (i, l) in _tabs.indexed) (i, l)];
+
   @override
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
@@ -79,7 +85,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                     ),
                     const SizedBox(height: 8),
                     Row(children: [
-                      for (final (i, label) in _tabs.indexed) ...[
+                      for (final (k, (i, label)) in _tabOrder.indexed) ...[
                         Expanded(
                           child: Stack(clipBehavior: Clip.none, children: [
                             ShopTabButton(
@@ -96,7 +102,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                                   right: 4, top: 4, child: SoftDot(size: 7)),
                           ]),
                         ),
-                        if (i < _tabs.length - 1) const SizedBox(width: 5),
+                        if (k < _tabOrder.length - 1) const SizedBox(width: 5),
                       ],
                     ]),
                     const SizedBox(height: 6),
@@ -113,6 +119,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                         0 => _practiceTab(),
                         1 => _dailyTab(),
                         2 => _petTab(),
+                        4 when c.allyTrainingOpen => [AllyTrainingTab(controller: c)],
                         _ => _trialTab(),
                       },
                     ),

@@ -388,8 +388,32 @@ class Act3Rules {
   static const double rollHigh = 1.10;
   static const double highChance = 0.03;
 
-  /// 특성 2개가 붙을 확률 (나머지는 1개)
+  /// 특성 2개가 붙을 확률 (나머지는 1개) — ★5는 늘 2개
   static const double twoTraits = 0.30;
+
+  /// #556 별 등급 뽑기: ★1~★5 확률(%) · 능력치 폭(힘 · 체력 · 민첩 · 지능 각각, 종족 +10%는 그 위에)
+  static const List<double> starChances = [45, 30, 17, 7, 1];
+  static const List<(int, int)> starRange = [(6, 10), (8, 12), (10, 14), (12, 16), (14, 18)];
+
+  /// 별 하나 뽑기 (1~5)
+  static int rollStar(math.Random r) {
+    var u = r.nextDouble() * 100;
+    for (var i = 0; i < starChances.length; i++) {
+      if (u < starChances[i]) return i + 1;
+      u -= starChances[i];
+    }
+    return 1;
+  }
+
+  /// 별을 모르는 예전 동료: 능력치 평균으로 (10 미만 ★1 · 11 미만 ★2 · 12 미만 ★3 · 그 이상 ★4)
+  static int starOfStats(List<int> stats) {
+    if (stats.isEmpty) return 1;
+    final avg = stats.fold<int>(0, (s, v) => s + v) / stats.length;
+    if (avg < 10) return 1;
+    if (avg < 11) return 2;
+    if (avg < 12) return 3;
+    return 4;
+  }
 
   /// 동료 공격·체력 (그 레벨 기준 각성자 대비, 능력치 12일 때)
   static const double allyAttack = 0.45;
@@ -768,8 +792,9 @@ class Act3Rules {
   static List<String> odds() => [
         '종족 8가지는 모두 같은 확률이에요 (각 12.5%).',
         '직업 6가지도 모두 같은 확률이에요 (각 약 16.7%).',
-        '능력치는 이야기 동료의 70~100% 사이에서 정해져요. 3% 확률로 100~110%까지 나와요.',
-        '특성은 1개(70%) 또는 2개(30%)가 붙어요. 특성 10가지는 모두 같은 확률이에요.',
+        '별 등급: ★1 45% · ★2 30% · ★3 17% · ★4 7% · ★5 1%.',
+        '능력치(힘 · 체력 · 민첩 · 지능)는 별마다 ★1 6~10 · ★2 8~12 · ★3 10~14 · ★4 12~16 · ★5 14~18 사이에서 하나씩 정해져요. 종족이 잘하는 능력치는 10% 더 높아요.',
+        '특성은 1개(70%) 또는 2개(30%)가 붙어요. ★5는 늘 2개예요. 특성 10가지는 모두 같은 확률이에요.',
         '이름은 무작위로 붙고, 언제든 바꿀 수 있어요.',
       ];
 }

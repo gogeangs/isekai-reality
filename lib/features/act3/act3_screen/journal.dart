@@ -243,8 +243,26 @@ class _WorldMap extends StatelessWidget {
             child: InkWell(
               onTap: c.canTravelTo(r.id)
                   ? () async {
+                      // #554 지난 지역으로 갈 때는 한 번 묻고, 지금 지역으로 돌아갈 때는 바로
+                      final back = c.canReturnFront && i == c.act3.farIndex;
+                      if (!c.act3Done && !back) {
+                        final ok = await showDialog<bool>(
+                              context: context,
+                              builder: (d) => GameAlert(
+                                title: Text('${josa(r.name, '으로/로')} 갈까요?'),
+                                content: const KText('지난 지역에서는 여정 기력이 차지 않아요'),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('그만둘래요')),
+                                  TextButton(
+                                      key: const Key('travelYes'), onPressed: () => Navigator.pop(d, true), child: const Text('가기')),
+                                ],
+                              ),
+                            ) ??
+                            false;
+                        if (!ok || !context.mounted) return;
+                      }
                       if (await c.travelTo(r.id) && context.mounted) {
-                        showTopNotice(context, '「${r.name}」으로 왔어요');
+                        showTopNotice(context, back ? '「${r.name}」으로 돌아왔어요' : '「${r.name}」으로 왔어요');
                       }
                     }
                   : null,
@@ -272,7 +290,7 @@ class _WorldMap extends StatelessWidget {
                 if (i == cur)
                   const Text('지금 여기', style: TextStyle(color: AppColors.goldBright, fontSize: 12))
                 else if (c.canTravelTo(r.id))
-                  Text('가기',
+                  Text(c.canReturnFront && i == c.act3.farIndex ? '돌아가기' : '가기',
                       key: Key('travel_${r.id.name}'),
                       style: const TextStyle(color: AppColors.goldBright, fontSize: 12)),
               ]),

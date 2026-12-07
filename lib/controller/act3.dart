@@ -149,8 +149,10 @@ extension Act3Ops on AppController {
     final before = _act3;
     var s = _act3;
     if (delta > 0) {
-      final rem = s.energyRem + delta;
-      var add = rem ~/ Act3Rules.energyStepUnit * Act3Rules.energyPerStep;
+      // #554 지난 지역에 있는 동안 걸은 걸음은 여정 기력으로 쌓지 않음 (돌아와도 안 참)
+      final past = inPastRegion;
+      final rem = past ? s.energyRem : s.energyRem + delta;
+      var add = past ? 0 : rem ~/ Act3Rules.energyStepUnit * Act3Rules.energyPerStep;
       // 아스트라(페가수스)와 걸으면 여정 기력이 조금 더 (숨김)
       if (add > 0 && _heroWith(PetSpecies.pegasus)) add += (add * PetRules.pegasusEnergy).ceil();
       // 길드 Lv.5 → 함께 걸으면 조금 더 (숨김)
@@ -195,7 +197,7 @@ extension Act3Ops on AppController {
 
   /// 다음 지역 길 (「또는 걸어서」 걸음 · 필요한 걸음 · 다음 지역 · 레벨이 되는지)
   ({int steps, int need, RegionInfo? next, bool levelOk}) get road {
-    final i = _act3.region + 1;
+    final i = _act3.farIndex + 1;
     final next = i < Act3Rules.regions.length ? Act3Rules.regions[i] : null;
     return (
       steps: _act3.roadSteps,
@@ -207,19 +209,26 @@ extension Act3Ops on AppController {
 
   RegionInfo get currentRegion => Act3Rules.regions[_act3.region.clamp(0, 4)];
 
+  /// 가장 멀리 간 지역 (길 · 단서 · 마차는 이 지역 것)
+  RegionInfo get frontRegion => Act3Rules.regions[_act3.farIndex.clamp(0, 4)];
+
+  /// #554 지난 지역에 다녀오는 중 (3막을 끝내기 전만 — 끝난 뒤엔 모든 지역을 자유롭게)
+  bool get inPastRegion => !act3Done && _act3.region < _act3.farIndex;
+
   // ───────────── 길의 단서 3개 (또는 걸어서 2만 보) · 마차 임무
 
   /// 다음 지역 길이 남아 있는지 (마지막 지역이면 길이 없음)
   bool get _roadOpen => _act3.opened && road.next != null;
 
   /// 지금 지역에서 찾은 단서 (1 이야기 · 2 탐색 · 3 마차)
-  String _clueKey(int n, [Region? r]) => 'clue:${(r ?? currentRegion.id).name}:$n';
+  String _clueKey(int n, [Region? r]) => 'clue:${(r ?? frontRegion.id).name}:$n';
   bool clueFound(int n, [Region? r]) => _act3.has(_clueKey(n, r));
   int get cluesFound => [for (var n = 1; n <= Act3Rules.clueCount; n++) if (clueFound(n)) n].length;
 
   /// 단서 하나를 찾음 — 셋 다 모이면 큰 알림 한 번
   void _findClue(int n) {
-    if (!_roadOpen || clueFound(n)) return;
+    // #554 지난 지역에서 한 일은 지금 지역 길을 채우지 않음
+    if (!_roadOpen || clueFound(n) || inPastRegion) return;
     _act3 = _act3.flag(_clueKey(n));
     if (cluesFound >= Act3Rules.clueCount) _roadFound = '${road.next!.name} 가는 길을 찾았어요!';
   }
@@ -237,6 +246,8 @@ extension Act3Ops on AppController {
   /// 「또는 걸어서」 막대에 [n]걸음을 더함 (저장은 부르는 쪽에서)
   void _addRoad(String src, int n) {
     if (n <= 0) return;
+    // #554 지난 지역 싸움은 「또는 걸어서」를 채우지 않음 (걸음 · 마차는 그대로)
+    if (inPastRegion && src == Act3Rules.srcFight) return;
     final log = _act3.roadDay == _a3Day ? {..._act3.roadLog} : <String, int>{};
     log[src] = (log[src] ?? 0) + n;
     _act3 = _act3.copyWith(roadSteps: _act3.roadSteps + n, roadDay: _a3Day, roadLog: log);
@@ -245,17 +256,17 @@ extension Act3Ops on AppController {
   /// 지금 계정: 처음 한 번 — 이미 쓰러뜨린 중간 보스면 단서 ①, 걸음은 0부터
   void _clueStart() {
     if (_act3.has('clue99') || !_act3.opened) return;
-    final reg = RegionRules.of(currentRegion.id);
+    final reg = RegionRules.of(frontRegion.id);
     final midDone = reg == null
         ? _act3.floorBest > 3 || baldrinLit
-        : regionFloorNow(reg) > 3 || regionLit(currentRegion.id);
+        : regionFloorNow(reg) > 3 || regionLit(frontRegion.id);
     _act3 = _act3.copyWith(roadSteps: 0).flag('clue99');
     if (midDone && road.next != null) _act3 = _act3.flag(_clueKey(Act3Rules.clueStory));
   }
 
   // ───────────── 마차 임무 (탐색 · 호위)
 
-  int get cartGold => Act3Rules.cartGold(_act3.region);
+  int get cartGold => Act3Rules.cartGold(_act3.farIndex);
   int get cartRunsToday => _act3.cartDay == _a3Day ? _act3.cartRuns : 0;
   Map<String, Object?>? get cartJob => _act3.cartJob;
   bool get cartAway => _act3.cartJob != null;
@@ -291,7 +302,7 @@ extension Act3Ops on AppController {
           cartJob: {
             'kind': kind,
             'allies': allies,
-            'region': _act3.region,
+            'region': _act3.farIndex,
             'readyAt': back.toIso8601String(),
           },
         );
@@ -320,7 +331,7 @@ extension Act3Ops on AppController {
         final job = _act3.cartJob;
         if (job == null || !cartReady) return null;
         final kind = job['kind'] as String? ?? 'explore';
-        final ri = ((job['region'] as num?) ?? _act3.region).toInt();
+        final ri = ((job['region'] as num?) ?? _act3.farIndex).toInt();
         final lines = <String>[];
         var gold = 0;
         final mats = <MaterialId, int>{};
@@ -329,7 +340,7 @@ extension Act3Ops on AppController {
         _act3 = _act3.copyWith(clearCartJob: true);
         if (kind == 'explore') {
           // 단서 ③ (아직 없으면 높은 확률)
-          if (ri == _act3.region && _roadOpen && !clueFound(Act3Rules.clueCart) &&
+          if (ri == _act3.farIndex && _roadOpen && !clueFound(Act3Rules.clueCart) &&
               _random.nextDouble() < Act3Rules.clueCartChance) {
             _findClue(Act3Rules.clueCart);
             clue = true;

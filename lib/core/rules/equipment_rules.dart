@@ -405,6 +405,9 @@ class EquipmentRules {
 
   static EquipBaseInfo info(EquipBase id) => _byId[id]!;
 
+  /// 모든 장비 기본 정보 (대장간 · 보스 · 마을 사람 · 3막 · 길드 · 몬스터 · 단계)
+  static Iterable<EquipBaseInfo> get allInfos => _byId.values;
+
   /// 활은 Lv.15부터 대장간에 보임
   static const int bowLevel = 15;
   static bool shownAt(EquipBase b, int level) => b != EquipBase.bow || level >= bowLevel;

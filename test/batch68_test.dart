@@ -60,12 +60,13 @@ void main() {
     });
   });
 
-  test('문서: 대화 · 친구 문안 자리만 (화면 · 웹에는 안 보이는 줄)', () {
+  test('문서: 대화 · 친구 문안 (자리표시 없음)', () {
     // 묶음 106 #545: 처리방침 자리는 문안으로 채움
     expect(File('assets/legal/privacy.txt').readAsStringSync(), isNot(contains('<!--')));
+    // 묶음 107 #548: 이용약관 · 운영정책 자리도 문안으로 채움
     for (final f in ['terms', 'operation']) {
       final t = File('assets/legal/$f.txt').readAsStringSync();
-      expect(t, contains('<!-- 자리(묶음 68 대화 · 친구)'), reason: f);
+      expect(t, isNot(contains('<!--')), reason: f);
     }
   });
 

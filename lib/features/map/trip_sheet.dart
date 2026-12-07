@@ -152,7 +152,7 @@ class _TripSheetState extends State<TripSheet> {
             if (pet != null && plan.check != ExpeditionCheck.needsLocation) ...[
               const SizedBox(height: 6),
               _row('거리', _dist(plan.distanceM)),
-              _row('기력', '${plan.mpCost} 사용 (지금 ${c.mp} / ${c.mpMax})'),
+              _row('기력', '${plan.mpCost} 사용 (지금 ${c.mpShown} / ${c.mpMax})'),
               _row('시간', '가는 데 ${petPickMinutes(plan.oneWay)}'),
             ],
             const SizedBox(height: 6),

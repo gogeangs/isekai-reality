@@ -129,20 +129,15 @@ void main() {
         await c0.store.saveJson('jobs', awakened()['jobs'] as Map<String, dynamic>);
         c = (await b52.start(c0.store as InMemoryRecordStore)).$1;
       });
-      final item = c.stallItems.first;
+      // 묶음 107 #555: 하루 진열 — 칸을 누르면 사기 창 (흥정 값)
       Future<void> sheet(String name) async {
         await _page(tester, TownScreen(key: UniqueKey(), controller: c));
-        await tester.scrollUntilVisible(find.byKey(Key('stall_${item.name}')), 300, scrollable: find.byType(Scrollable).first);
-        await _mid(tester, find.byKey(Key('stall_${item.name}')));
+        await tester.scrollUntilVisible(find.byKey(const Key('stockBuy_0')), 300, scrollable: find.byType(Scrollable).first);
+        await _mid(tester, find.byKey(const Key('townStall')));
         await _shot(tester, '${n}_${name}_노점');
-        await tester.tap(find.byKey(Key('stall_${item.name}')));
+        await tester.tap(find.byKey(const Key('stockBuy_0')), warnIfMissed: false);
         await _settle(tester, 4);
-        if (find.byKey(const Key('buyPlus')).evaluate().isNotEmpty) {
-          await tester.tap(find.byKey(const Key('buyPlus')));
-          await _settle(tester, 2);
-        }
-        await _shot(tester, '${n}_${name}_몇개창');
-        await tester.tap(find.byKey(const Key('buyCancel')));
+        await _shot(tester, '${n}_${name}_사기창');
         await _settle(tester, 3);
       }
 

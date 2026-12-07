@@ -280,7 +280,8 @@ void main() {
       expect(c.act3EndPending, isFalse);
       await c.chooseRegion(r, r.choice.b);
       expect(c.act3EndPending, isTrue);
-      expect(c.canTravelTo(Region.baldrin), isFalse);
+      // 묶음 107 #554: 끝나기 전에도 등불 켠 지난 지역으로 다녀올 수 있음
+      expect(c.canTravelTo(Region.baldrin), isTrue);
       await c.finishAct3Story();
       expect(c.act3Done, isTrue);
       expect(c.canTravelTo(Region.baldrin), isTrue);

@@ -141,7 +141,8 @@ extension Act3RegionOps on AppController {
 
   /// 마르타의 도시락: 여정 기력 +40
   Future<bool> eatLunch() => _serial(() async {
-        if (_act3.lunch <= 0 || _act3.energy >= Act3Rules.energyMax) return false;
+        // #554 지난 지역에서는 쓸 수 없음
+        if (inPastRegion || _act3.lunch <= 0 || _act3.energy >= Act3Rules.energyMax) return false;
         _act3 = _act3.copyWith(
           lunch: _act3.lunch - 1,
           energy: math.min(Act3Rules.energyMax, _act3.energy + BaldrinRules.lunchEnergy),
@@ -265,7 +266,8 @@ extension Act3RegionOps on AppController {
   bool get innEnergyToday => _act3.innDay != _a3Day;
 
   Future<int> restAtTent() async {
-    if (!innEnergyToday) return 0;
+    // #554 지난 지역에서는 쉴 수 없음
+    if (!innEnergyToday || inPastRegion) return 0;
     final before = _act3.energy;
     _act3 = _act3.copyWith(
       innDay: _a3Day,

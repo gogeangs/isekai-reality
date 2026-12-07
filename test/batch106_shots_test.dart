@@ -8,10 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isekai_reality/app_controller.dart';
 import 'package:isekai_reality/core/rules/rules.dart';
-import 'package:isekai_reality/features/legal/consent_screen.dart';
 import 'package:isekai_reality/features/legal/legal_screen.dart';
-import 'package:isekai_reality/features/mail/mail_screen.dart';
-import 'package:isekai_reality/theme/app_colors.dart';
 import 'package:isekai_reality/theme/top_notice.dart';
 
 import 'batch52_test.dart' as b52;
@@ -116,33 +113,14 @@ void main() {
   for (final d in _devices) {
     final n = d.$1;
 
-    testWidgets('b106 $n: 약관 바뀜 알림 (배너 · 우편 · 처리방침 새 줄)', (tester) async {
+    testWidgets('b106 $n: 처리방침 새 줄 (#548 알림은 뺌)', (tester) async {
       _device(tester, d);
       late AppController c;
       await tester.runAsync(() async {
         (c, _) = await b56.start(store: b52.account(level: 20), login: false);
         await c.checkLegalNotices();
       });
-      expect(c.legalBanner?.notice, LegalRules.v12Notice);
-      await _page(
-          tester,
-          Scaffold(
-            backgroundColor: AppColors.deepNight,
-            body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(children: [LegalChangeBanner(controller: c), const Spacer()]),
-              ),
-            ),
-          ));
-      expect(find.byKey(const Key('legalBanner')), findsOneWidget);
-      await _shot(tester, '${n}_01_약관알림_배너');
-      await _done(tester);
-      await _page(tester, MailScreen(key: ObjectKey('m$n'), controller: c));
-      await tester.tap(find.text('약관이 바뀌어요'));
-      await _settle(tester, 4);
-      await _shot(tester, '${n}_02_약관알림_우편');
-      await _done(tester);
+      expect(c.legalBanner, isNull, reason: '#548 알림 없음');
       // 글 파일을 먼저 읽어 두면 화면의 FutureBuilder 가 캐시에서 바로 받음
       await tester.runAsync(() => rootBundle.loadString('assets/legal/privacy.txt'));
       await _page(tester, LegalScreen(doc: LegalDoc.of(LegalKind.privacy)));

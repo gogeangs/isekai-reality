@@ -75,7 +75,7 @@ extension SpotTripOps on AppController {
       check = ExpeditionCheck.tired;
     } else if (petInTraining(pet.uid)) {
       check = ExpeditionCheck.training;
-    } else if (mp < cost) {
+    } else if (mpShown < cost) {
       check = ExpeditionCheck.notEnoughMp;
     } else {
       check = ExpeditionCheck.ok;
@@ -97,6 +97,9 @@ extension SpotTripOps on AppController {
 
   /// 펫을 보낸다. 기력은 보내는 순간 쓴다
   Future<ExpeditionCheck> sendTrip(String kind, String petUid) => _serial(() async {
+        // #549: 보내기 전에 지금까지 찬 기력(여관 · 자연 회복)을 먼저 반영 — 안 하면 보낸 뒤에 더해져 기력이 되돌아감
+        await refreshVitals();
+        await _settleMpBeforeSpend();
         final plan = planTrip(kind, petUid: petUid);
         if (!plan.ok) return plan.tooLate ? ExpeditionCheck.busy : plan.check;
         final key = _tripKey(kind);

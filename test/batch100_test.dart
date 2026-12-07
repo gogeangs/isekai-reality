@@ -166,12 +166,15 @@ void main() {
       }
     });
 
-    test('버섯 2 → 젤리 1 · 일반은 일반끼리', () {
-      final p = ConvertRules.exchange(MaterialId.shadeMushroom, MaterialId.slimeJelly)!;
+    // 묶음 107 #550: 같은 종류끼리만 (버섯은 식물끼리 · 귀한 버섯은 귀한 식물끼리)
+    test('버섯 2 → 꽃잎 1 · 같은 종류끼리', () {
+      final p = ConvertRules.exchange(MaterialId.shadeMushroom, MaterialId.springPetal)!;
       expect(p.give, {MaterialId.shadeMushroom: 2});
-      expect(p.get, {MaterialId.slimeJelly: 1});
+      expect(p.get, {MaterialId.springPetal: 1});
+      expect(ConvertRules.exchange(MaterialId.shadeMushroom, MaterialId.slimeJelly), isNull);
       expect(ConvertRules.exchange(MaterialId.shadeMushroom, MaterialId.moonMushroom), isNull);
-      expect(ConvertRules.exchange(MaterialId.moonMushroom, MaterialId.slimeCore), isNotNull);
+      expect(ConvertRules.exchange(MaterialId.moonMushroom, MaterialId.slimeCore), isNull);
+      expect(ConvertRules.exchange(MaterialId.moonMushroom, MaterialId.mandragora), isNotNull);
       // 철 조각 상위 변환은 그대로
       expect(ConvertRules.upgrade(MaterialId.ironShard), isNotNull);
     });

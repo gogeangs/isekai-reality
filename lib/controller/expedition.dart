@@ -526,7 +526,7 @@ extension ExpeditionOps on AppController {
     } else if (hp <= 0) {
       // 주인공도 따라가 싸우므로 HP가 없으면 못 보냄
       check = ExpeditionCheck.noHp;
-    } else if (mp < cost) {
+    } else if (mpShown < cost) {
       // 안개 대신 MP로만 거리를 막는다 (11-10, 최대 MP 60 = 약 3km)
       check = ExpeditionCheck.notEnoughMp;
     } else {
@@ -553,6 +553,7 @@ extension ExpeditionOps on AppController {
         : await prepareRoute(spawn);
     return _serial(() async {
     await refreshVitals();
+    await _settleMpBeforeSpend();
     final plan = planExpedition(spawn, petUid: petUid);
     if (plan.check != ExpeditionCheck.ok) return plan.check;
     final pet = plan.petUid == null ? null : _pets.byUid(plan.petUid!);
@@ -988,8 +989,28 @@ extension ExpeditionOps on AppController {
     return null;
   }
 
-  DailyRecord _withQuests(DailyRecord r) =>
-      r.copyWith(questsCompleted: QuestRules.completedCount(r));
+  /// 의뢰 완료 수를 맞추고, 새로 마친 의뢰(일일 · 주간)가 있으면 그때 레벨을 그날 기록에 남김 (#552)
+  DailyRecord _withQuests(DailyRecord r) {
+    final n = QuestRules.completedCount(r);
+    var out = r.copyWith(questsCompleted: n);
+    if (r.date.isBefore(BoardRules.weeklyStart) && n <= r.questsCompleted) return out;
+    var newDone = n > r.questsCompleted;
+    if (!newDone) {
+      // 주간 의뢰가 이 저장으로 새로 끝나는지
+      try {
+        final i = _history.indexWhere((x) => x.dayKey == r.dayKey);
+        final before = BoardRules.thisWeek(_history).where((q) => q.completed).length;
+        final after = BoardRules.thisWeek([
+          if (i < 0) ...[..._history, out] else for (var k = 0; k < _history.length; k++) k == i ? out : _history[k],
+        ]).where((q) => q.completed).length;
+        newDone = after > before;
+      } catch (_) {}
+    }
+    if (newDone) {
+      out = out.copyWith(counters: {...out.counters, QuestRules.boardLvKey: player.level.level});
+    }
+    return out;
+  }
 
   Future<DailyRecord> _withHealth(
     DailyRecord record,

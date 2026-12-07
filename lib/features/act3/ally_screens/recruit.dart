@@ -128,8 +128,13 @@ class _RecruitResultDialogState extends State<RecruitResultDialog> {
     final List<Widget> buttons;
     if (gone == null) {
       body = Column(mainAxisSize: MainAxisSize.min, children: [
-        AllyFace(look: c.allyLook(a), size: 64),
+        StarBurst(
+          key: ValueKey('burst_${a.id}'),
+          star: c.allyStar(a) ?? 1,
+          child: AllyFace(look: c.allyLook(a), size: (c.allyStar(a) ?? 1) >= 5 ? 76 : 64),
+        ),
         const SizedBox(height: 8),
+        AllyStars(star: c.allyStar(a), size: (c.allyStar(a) ?? 1) >= 5 ? 26 : 20),
         Text(a.name, style: AppText.title(20)),
         Text(c.allyJobName(a), style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
         const SizedBox(height: 6),
@@ -191,7 +196,15 @@ class _RecruitResultDialogState extends State<RecruitResultDialog> {
     }
     return GameAlert(
       key: const Key('recruitResult'),
-      title: Text(gone == null ? '새 동료' : '내보냈어요', style: AppText.title(18)),
+      title: Text(
+          gone == null
+              ? switch (c.allyStar(a) ?? 1) {
+                  5 => '전설의 모험가!',
+                  4 => '뛰어난 모험가!',
+                  _ => '새 동료',
+                }
+              : '내보냈어요',
+          style: AppText.title(18, color: gone == null && (c.allyStar(a) ?? 1) >= 4 ? allyStarColor(c.allyStar(a)!) : AppColors.goldBright)),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         body,
         const SizedBox(height: 14),

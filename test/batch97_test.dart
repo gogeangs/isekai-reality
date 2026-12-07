@@ -56,7 +56,7 @@ void main() {
       expect(LevelRules.expRequiredFor(60, curve: 97), 4755);
     });
 
-    test('예전 표 계정: 켤 때 한 번만 — 레벨 · 진행 비율 그대로, 두 번 돌지 않음', () async {
+    test('예전 표 계정: 새 표로 다시 셈 (#553) · 두 번 돌지 않음', () async {
       final oldTotal = LevelRules.totalExpToReach(52, legacy: true) + LevelRules.expRequiredFor(52, legacy: true) ~/ 2;
       final store = InMemoryRecordStore(
         legacyLevel: true,
@@ -70,12 +70,12 @@ void main() {
         },
       );
       final (c, _) = await b52.start(store);
-      expect(c.player.level.level, 52);
-      expect(c.player.level.ratio, closeTo(0.5, 0.01));
+      // 묶음 107 #553: 옮기기 경험치 없이 새 표로 다시 셈
+      expect(c.player.level.level, LevelRules.fromTotalExp(oldTotal).level);
       final total = c.player.totalExp;
       final (c2, _) = await b52.start(store);
       expect(c2.player.totalExp, total, reason: '두 번 돌지 않음');
-      expect(c2.player.level.level, 52);
+      expect(c2.player.level.level, c.player.level.level);
     });
 
     test('새 계정은 옮기지 않음', () async {

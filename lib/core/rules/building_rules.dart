@@ -123,8 +123,8 @@ class BuildingRules {
           MaterialId.hardWood: 6,
           MaterialId.manaOre: 1,
         }),
-        text2: '하루 훈련을 한 번 더 할 수 있어요',
-        text3: '펫 훈련 효과가 조금 커지고, 시련 보상이 한 단계 더 생겨요'),
+        text2: '하루 훈련을 한 번 더 할 수 있고, 동료 훈련에 하루 두 명을 함께 맡길 수 있어요',
+        text3: '펫 훈련 · 동료 훈련 효과가 조금 커지고, 시련 보상이 한 단계 더 생겨요'),
     BuildingInfo(Building.garden, '약초밭', Npc.popo,
         to2: BuildingNeed(400, {MaterialId.herb: 8, MaterialId.herbSeed: 3}),
         to3: BuildingNeed(900, {
@@ -210,6 +210,10 @@ class BuildingRules {
 
   /// 훈련장 ★3: 펫 훈련 경험치 · 더 생기는 시련 보상 판
   static const double petTraining = 1.3;
+
+  /// #557 훈련장 ★2: 동료 훈련 하루 두 명(함께) · ★3: 동료 훈련 경험치
+  static int allyTrainPerDay(int star) => star >= 2 ? 2 : 1;
+  static const double allyTraining = 1.3;
   static const int trialExtraMark = 20;
 
   /// 주점: 단계마다 모험가 보유 +2 · ★3 한 끼 효과가 다음 날 이 시각까지

@@ -74,8 +74,10 @@ extension NpcSmallOps on AppController {
   }
 
   /// 경험치 조금 (걷기가 중심이라 작게)
+  /// 마을 사람 부탁 · 쪽지 경험치 (#552: 받는 때 레벨 따라 조금 더)
   Future<void> _npcExp(int exp) async {
     if (exp <= 0) return;
+    exp = QuestRules.expAt(exp, player.level.level);
     final today = await _todayRecord();
     await _save(today.copyWith(gains: DailyRecord.addCounts(today.gains, {'exp': exp})));
   }

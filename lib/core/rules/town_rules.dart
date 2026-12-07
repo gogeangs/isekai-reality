@@ -1,5 +1,6 @@
 import '../models/daily_record.dart';
 import 'board_rules.dart';
+import 'quest_rules.dart';
 import 'materials.dart';
 import 'rule_constants.dart';
 
@@ -450,7 +451,7 @@ class TownRules {
       g += (r.gains[Wallet.gold] ?? 0) -
           goldSpentOnShop(r) -
           (r.spends[Wallet.gold] ?? 0) +
-          BoardRules.weeklyCompletedOn(history, i) * BoardRules.weeklyGold;
+          BoardRules.weeklyCompletedOn(history, i) * BoardRules.weeklyGoldAt(QuestRules.boardLvOf(r));
     }
     return g < 0 ? 0 : g;
   }

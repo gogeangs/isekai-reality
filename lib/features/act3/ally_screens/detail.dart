@@ -258,6 +258,7 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(a.name, style: AppText.title(20)),
+                              AllyStars(star: c.allyStar(a), size: 15),
                               Text(c.allyJobName(a), style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
                               if (c.allyElement(a) case final e?)
                                 Text('${e.label} 속성 마법',
@@ -287,6 +288,11 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
                     label: inParty ? '데려가는 동료에서 빼기' : '데려가기',
                     height: 44,
                     onPressed: () async {
+                      if (c.allyTrainingLeft(a.id) case final left?) {
+                        showTopNotice(context, '훈련장에서 훈련 중이에요 · ${trainLeftLabel(left)} 남음',
+                            icon: Icons.info_outline_rounded);
+                        return;
+                      }
                       final p = [...c.act3.party];
                       if (inParty) {
                         p.remove(a.id);

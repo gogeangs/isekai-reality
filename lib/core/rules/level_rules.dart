@@ -23,17 +23,19 @@ class LevelRules {
   LevelRules._();
 
   /// Lv.20부터 점점 가파르게 — 지금 값 × (1 + 계수 × (레벨 − 20)) (#486)
-  /// 계수 0.04 → 0.06 (#502)
+  /// 계수 0.04 → 0.06 (#502) → 0.08 (#553)
   static const int steepFrom = 20;
-  static const double steepStep = 0.06;
+  static const double steepStep = 0.08;
 
-  /// 레벨 표 차례: 96 = 첫 표 (곡선 없음) · 97 = 0.04 · 98 = 0.06 (지금)
-  static const int current = 98;
-  static double stepOf(int curve) => curve >= 98
+  /// 레벨 표 차례: 96 = 첫 표 (곡선 없음) · 97 = 0.04 · 98 = 0.06 · 99 = 0.08 (지금)
+  static const int current = 99;
+  static double stepOf(int curve) => curve >= 99
       ? steepStep
-      : curve == 97
-          ? 0.04
-          : 0;
+      : curve == 98
+          ? 0.06
+          : curve == 97
+              ? 0.04
+              : 0;
 
   /// 예전 표에서 옮길 때 그날 기록에 더하는 경험치 (배율 없이 그대로 더함)
   static const String fixKey = 'expFix97';
@@ -41,9 +43,11 @@ class LevelRules {
   /// 0.04 표에서 0.06 표로 옮길 때 더하는 경험치
   static const String fixKey98 = 'expFix98';
 
-  /// [curve] 표에서 그날 더할 옮기기 경험치
-  static int fixOf(Map<String, int> counters, int curve) =>
-      (curve >= 97 ? counters[fixKey] ?? 0 : 0) + (curve >= 98 ? counters[fixKey98] ?? 0 : 0);
+  /// [curve] 표에서 그날 더할 옮기기 경험치.
+  /// 99 표(#553)부터는 옮기기 경험치를 더하지 않고 새 표로 다시 셈 (출시 전 시험 계정은 레벨이 조금 내려감)
+  static int fixOf(Map<String, int> counters, int curve) => curve >= 99
+      ? 0
+      : (curve >= 97 ? counters[fixKey] ?? 0 : 0) + (curve >= 98 ? counters[fixKey98] ?? 0 : 0);
 
   static int _curve(bool legacy, int? curve) => legacy ? 96 : curve ?? current;
 

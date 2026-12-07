@@ -184,6 +184,35 @@ extension VitalsOps on AppController {
       player.today?.steps ?? 0,
       _vitals.stepsDay == player.today?.dayKey ? _vitals.stepsCounted : 0);
 
+  /// 기력 자연 회복만 반영한 값 (저장하지 않음)
+  Vitals _mpRegen(Vitals v, DateTime now) {
+    final (newMp, newAt) = VitalRules.regenMp(v.mp ?? mpMax, v.mpAt ?? now, now, max: mpMax, perHour: mpRegenPerHour);
+    return (newMp != v.mp || newAt != v.mpAt) ? v.copyWith(mp: newMp, mpAt: newAt) : v;
+  }
+
+  /// 기력을 쓰기 직전: 지금까지 찬 기력(자연 회복 · 여관)을 먼저 반영한다.
+  /// 새로 고침이 다른 일과 겹쳐 건너뛰어져도(잠금 15초) 쓰기 전 몫이 쓴 뒤에 더해지지 않게 (#549)
+  Future<void> _settleMpBeforeSpend() async {
+    final now = _clock();
+    var v = _mpRegen(_vitals, now);
+    int? job;
+    if (v.restStartedAt != null) {
+      final (nv, j) = _innGain(v, now, hp);
+      v = nv;
+      job = j;
+    }
+    _vitals = v;
+    if (job != null) await _setJobMp(job);
+  }
+
+  /// 화면에 보이는 기력: 지금 시각까지 찬 몫까지 (상태 · 원정 창 · 위 줄 · 펫 · 여관 화면이 늘 같은 값)
+  int get mpShown {
+    final now = _clock();
+    var v = _mpRegen(_vitals, now);
+    if (v.restStartedAt != null) v = _innGain(v, now, hp).$1;
+    return math.min(mpMax, v.mp ?? mpMax);
+  }
+
   /// 시간·걸음에 따라 HP·MP를 채우고, 끝난 휴식과 원정을 마무리한다.
   /// 앱을 열 때, 화면을 볼 때 부른다.
   Future<void> refreshVitals() =>
@@ -265,11 +294,9 @@ extension VitalsOps on AppController {
     }
 
     // MP 자연 회복
-    final (newMp, newAt) =
-        VitalRules.regenMp(v.mp ?? mpMax, v.mpAt ?? now, now,
-            max: mpMax, perHour: mpRegenPerHour);
-    if (newMp != v.mp || newAt != v.mpAt) {
-      v = v.copyWith(mp: newMp, mpAt: newAt);
+    final regen = _mpRegen(v, now);
+    if (regen.mp != v.mp || regen.mpAt != v.mpAt) {
+      v = regen;
       changed = true;
     }
 

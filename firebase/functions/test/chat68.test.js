@@ -162,7 +162,9 @@ test('계정 지우기: 내 대화 · 친구 · 신청 · 코드', async () => {
 
 test('문서 자리 줄은 웹 페이지에 보이지 않음', () => {
   const L = require('../src/legal_pages.js');
-  for (const k of ['privacy', 'terms', 'policy']) {
+  // 묶음 106 #545: 처리방침 자리는 문안으로 채움
+  assert.ok(!L.TEXTS.privacy.includes('<!--'));
+  for (const k of ['terms', 'policy']) {
     assert.ok(L.TEXTS[k].includes('<!-- 자리(묶음 68'), k);
     assert.ok(!JSON.stringify(L.render(L.TEXTS[k])).includes('자리(묶음 68'), k);
   }

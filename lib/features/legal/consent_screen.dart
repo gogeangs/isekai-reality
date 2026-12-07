@@ -294,7 +294,7 @@ class LegalChangeBanner extends StatelessWidget {
             const Icon(Icons.description_outlined, color: AppColors.goldBright, size: 20),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(keepAll('${LegalRules.dateLabel(v.effective)}부터 ${v.kind.title}이 바뀌어요. 눌러서 보기'),
+              child: Text(keepAll(v.notice.isNotEmpty ? v.notice : '${LegalRules.dateLabel(v.effective)}부터 ${v.kind.title}이 바뀌어요. 눌러서 보기'),
                   style: const TextStyle(color: AppColors.text, fontSize: 13, height: 1.35)),
             ),
             IconButton(

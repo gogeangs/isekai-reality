@@ -30,7 +30,10 @@ enum LegalKind {
 /// 문서 한 판
 class LegalVersion {
   const LegalVersion(this.kind, this.version, this.effective,
-      {this.unfavorable = false, this.summary = '', this.noticeOnly = false});
+      {this.unfavorable = false, this.summary = '', this.noticeOnly = false, this.notice = ''});
+
+  /// 여러 문서를 한 번에 알리는 글 (같은 글의 판은 배너 · 우편이 하나)
+  final String notice;
 
   /// 다시 동의 없이 알림만 하는 판 (예전 판에 동의했으면 그대로 이어서)
   final bool noticeOnly;
@@ -69,7 +72,19 @@ abstract final class LegalRules {
     LegalVersion(LegalKind.privacy, 4, v4Date,
         noticeOnly: true,
         summary: '처리 위탁에 진짜 앱 확인(Google Play Integrity · Apple DeviceCheck · App Attest)을 더하고, 서버 기능 목록에 공성전 · 부정 이용 막기를 적었어요'),
+    // 처리방침 5판 · 위치 약관 3판 — 알림만 (책임자 직위 · 대화 · 위치 확인자료 · 금화 기록 보관 기간). 이용약관 · 운영정책은 직위만 바뀌어 판 그대로
+    LegalVersion(LegalKind.privacy, 5, v12Date, noticeOnly: true, notice: v12Notice,
+        summary: '책임자 직위 · 대화 기록 보관 기간 · 금화 기록 보관 기간 · 백업 보관을 적었어요'),
+    LegalVersion(LegalKind.location, 3, v12Date, noticeOnly: true, notice: v12Notice,
+        summary: '책임자 직위 · 위치 확인자료 보존 기간(6개월)을 적었어요'),
   ];
+
+  /// 판의 적용일 (빌드 날 12-08 + 7일)
+  static final DateTime v12Date = DateTime(2026, 12, 15);
+
+  /// 처리방침 5판 · 위치 약관 3판을 함께 알리는 글
+  static const v12Notice =
+      '개인정보처리방침 · 위치정보 이용약관이 12월 15일부터 바뀌어요(책임자 직위 · 대화 기록 보관 기간 · 위치 확인자료 보존 기간 · 금화 기록 보관 기간을 적었어요)';
 
   /// 판의 적용일 (빌드 날 11-18 + 7일)
   static final DateTime v4Date = DateTime(2026, 11, 25);
@@ -140,7 +155,7 @@ abstract final class LegalRules {
     '상호 주식회사 프로젝트서티즈 · 대표 고경민',
     '사업자등록번호 156-81-03105',
     '경기도 안산시 상록구 한양대학로 55 창업보육센터 524호',
-    'biz@project30s.co.kr · 개인정보 보호책임자 김지원',
+    'biz@project30s.co.kr · 개인정보 보호책임자 김지원(매니저)',
   ];
 
   /// 파티 「함께 있어요」 위치 안내 (처음 파티 화면에서 한 번)

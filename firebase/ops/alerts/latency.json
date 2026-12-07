@@ -1,0 +1,18 @@
+{
+  "displayName": "아르카 서버 느린 응답 (95%가 3초 넘게 5분)",
+  "documentation": { "content": "서버(api) 응답의 95%가 5분 동안 3초를 넘었어요. 사람이 갑자기 늘었거나 Firestore가 느릴 수 있어요.", "mimeType": "text/markdown" },
+  "combiner": "OR",
+  "conditions": [{
+    "displayName": "응답 시간 95%",
+    "conditionThreshold": {
+      "filter": "resource.type = \"cloud_run_revision\" AND resource.labels.service_name = \"api\" AND metric.type = \"run.googleapis.com/request_latencies\"",
+      "aggregations": [{ "alignmentPeriod": "300s", "perSeriesAligner": "ALIGN_PERCENTILE_95", "crossSeriesReducer": "REDUCE_MAX" }],
+      "comparison": "COMPARISON_GT",
+      "thresholdValue": 3000,
+      "duration": "300s",
+      "trigger": { "count": 1 }
+    }
+  }],
+  "alertStrategy": { "autoClose": "3600s" },
+  "enabled": true
+}

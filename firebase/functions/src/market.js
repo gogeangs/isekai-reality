@@ -14,6 +14,10 @@ const FRESH_MS = 15 * 60000;
 const PAIR_PER_DAY = 3;
 /** 경매가 끝나기 직전 입찰은 끝나는 시간을 조금 미룸 (막판 가로채기 막기) */
 const SNIPE_MS = 3 * 60000;
+/** 한 사람 하루 한도: 올리기 · 사기(입찰 포함) · 금화(올린 값 + 산 값 · 부른 값) — 정상 플레이는 닿지 않는 값 */
+const DAY_LIMITS = { lists: 20, buys: 30, gold: 100000 };
+/** 큰 거래: 한 번에 이 금화 넘게, 또는 귀한 물건 */
+const BIG_GOLD = 20000;
 /** 주간 의뢰 금화 (서버가 금화 위쪽 한도를 셀 때 한 주에 더해 줌) */
 const WEEKLY_GOLD = 240;
 
@@ -310,6 +314,7 @@ class MarketService {
       mode: l.mode,
       price,
       fee,
+      big: bigOf(l, price),
       at: this.now(),
       expireAt: new Date(this.now() + LOG_KEEP_MS),
     });
@@ -329,6 +334,34 @@ class MarketService {
     if (n >= PAIR_PER_DAY) return false;
     await ref.set({ n: n + 1, expireAt: new Date(this.now() + 2 * 24 * HOUR) });
     return true;
+  }
+
+  // ───────────── 한 사람 하루 한도 (#542)
+
+  _dayRef(uid) {
+    return this.db.doc(`marketDay/${uid}_${R.dayKey(this.now())}`);
+  }
+
+  /** 하루 한도를 넘으면 막고 의심 목록에 적음 (같은 날 한 번) */
+  async _dayCheck(uid, what, gold) {
+    const s = await this._dayRef(uid).get();
+    const d = s.exists ? s.data() : {};
+    const code = (d[what] || 0) + 1 > DAY_LIMITS[what] ? `day_${what === 'lists' ? 'list' : 'buy'}` : (d.gold || 0) + gold > DAY_LIMITS.gold ? 'day_gold' : null;
+    if (!code) return;
+    if (this.suspect) await this.suspect.hit(uid, 'limit', { what: code, n: d[what] || 0, gold: d.gold || 0 });
+    fail(code, 429);
+  }
+
+  async _dayAdd(uid, what, gold) {
+    const ref = this._dayRef(uid);
+    await this.db.runTransaction(async (t) => {
+      const s = await t.get(ref);
+      const d = s.exists ? s.data() : { lists: 0, buys: 0, gold: 0 };
+      d[what] = (d[what] || 0) + 1;
+      d.gold = (d.gold || 0) + Math.max(0, gold);
+      d.expireAt = new Date(this.now() + 3 * 24 * HOUR);
+      t.set(ref, d);
+    });
   }
 
   // ───────────── 올리기
@@ -378,6 +411,7 @@ class MarketService {
       if (buyNow <= price || buyNow > b.max) fail('bad_price');
     }
     const fee = listFee(price, !!body.seal);
+    await this._dayCheck(uid, 'lists', price);
     // 묶음 61: 올리는 금화는 거래 지갑에서
     if ((await this.purse(uid)) < fee) fail('no_wallet_gold', 409);
     const at = this.now();
@@ -415,6 +449,7 @@ class MarketService {
       t.set(ref, l);
       this._saveHold(uid, hold, t);
     });
+    await this._dayAdd(uid, 'lists', price);
     return { ok: true, listing: view(l, uid), fee, wallet: await this.purse(uid) };
   }
 
@@ -535,6 +570,7 @@ class MarketService {
     if (l0.mode !== 'fixed') fail('bad_mode');
     await this._buyerCheck(uid, l0);
     if ((await this.purse(uid)) < l0.price) fail('no_wallet_gold', 409);
+    await this._dayCheck(uid, 'buys', l0.price);
     if (!(await this._pairOk(uid, l0.seller))) fail('pair_limit', 429);
     let l = null;
     await this.db.runTransaction(async (t) => {
@@ -549,6 +585,7 @@ class MarketService {
       l = x;
     });
     if (!l) fail('gone', 409);
+    await this._dayAdd(uid, 'buys', l.price);
     await this._paySeller(l, l.price);
     await this._sendGoods(uid, l, `「${l.name}」을 샀어요`, '좋은 물건을 골랐군. 우편으로 보내 두었네.');
     return { ok: true, charged: l.price, wallet: await this.purse(uid) };
@@ -564,6 +601,9 @@ class MarketService {
     let want = Math.floor(Number(amount) || 0);
     if (l0.buyNow && want >= l0.buyNow) want = l0.buyNow;
     if ((await this.purse(uid)) < want) fail('no_wallet_gold', 409);
+    // 내가 이미 부른 값은 돌려받으니 더 부른 만큼만 셈
+    const more = want - (l0.bidder === uid ? Number(l0.bid) || 0 : 0);
+    await this._dayCheck(uid, 'buys', more);
     if (l0.bidder !== uid && !(await this._pairOk(uid, l0.seller))) fail('pair_limit', 429);
     let res = null;
     let prev = null;
@@ -596,6 +636,7 @@ class MarketService {
     });
     if (res === 'gone') fail('gone', 409);
     if (res === 'outbid') fail('outbid', 409);
+    await this._dayAdd(uid, 'buys', more);
     if (prev) {
       // 묶음 61: 돌려받는 입찰 금화는 거래 지갑으로
       await this._purseAdd(prev.uid, prev.bid);
@@ -633,6 +674,80 @@ class MarketService {
 
   // ───────────── 운영자
 
+  /** 한국 시간 그날 0시 */
+  _dayStart(ms) {
+    return Date.parse(R.dayKey(ms) + 'T00:00:00+09:00');
+  }
+
+  /** 오늘 거래 수 · 금화 (숫자판) */
+  async today() {
+    const q = await this.db.collection('marketLog').where('at', '>=', this._dayStart(this.now())).get();
+    let gold = 0;
+    let big = 0;
+    for (const d of q.docs) {
+      gold += Number(d.data().price || 0);
+      if (d.data().big) big++;
+    }
+    return { trades: q.size, gold, big };
+  }
+
+  /** 큰 거래 (최근 [days]일) */
+  async bigTrades({ days = 7 } = {}) {
+    const since = this.now() - Math.min(30, Math.max(1, Number(days) || 7)) * 24 * HOUR;
+    const q = await this.db.collection('marketLog').where('at', '>=', since).get();
+    return {
+      items: q.docs
+        .map((d) => ({ id: d.id, ...d.data(), expireAt: undefined }))
+        .filter((t) => t.big)
+        .sort((a, b) => b.at - a.at)
+        .slice(0, 100),
+      bigGold: BIG_GOLD,
+    };
+  }
+
+  /** 하루 시세 모음 (새벽 예약 작업이 어제 것을 marketDaily/{day} 에 한 번 적음) */
+  async dailyPrices(day) {
+    const from = Date.parse(day + 'T00:00:00+09:00');
+    const q = await this.db.collection('marketLog').where('at', '>=', from).get();
+    const items = {};
+    for (const d of q.docs) {
+      const t = d.data();
+      if (t.at >= from + 24 * HOUR) continue;
+      const k = `${t.kind}_${t.key}`;
+      const unit = Math.round(Number(t.price || 0) / Math.max(1, Number(t.qty) || 1));
+      const x = items[k] || (items[k] = { name: t.name, n: 0, sum: 0, min: unit, max: unit });
+      x.n++;
+      x.sum += unit;
+      x.min = Math.min(x.min, unit);
+      x.max = Math.max(x.max, unit);
+    }
+    for (const x of Object.values(items)) {
+      x.avg = Math.round(x.sum / x.n);
+      delete x.sum;
+    }
+    return items;
+  }
+
+  async saveDaily(day) {
+    const items = await this.dailyPrices(day);
+    await this.db.doc(`marketDaily/${day}`).set({ day, items, at: this.now(), expireAt: new Date(this.now() + 400 * 24 * HOUR) });
+    return Object.keys(items).length;
+  }
+
+  /** 물건별 시세 흐름 (최근 7 · 30일, 오늘은 바로 셈) */
+  async trend({ days = 7 } = {}) {
+    const n = Math.min(30, Math.max(1, Number(days) || 7));
+    const out = [];
+    for (let i = n - 1; i >= 1; i--) {
+      const day = R.dayKey(this.now() - i * 24 * HOUR);
+      const s = await this.db.doc(`marketDaily/${day}`).get();
+      out.push({ day, items: s.exists ? s.data().items || {} : {} });
+    }
+    const today = R.dayKey(this.now());
+    out.push({ day: today, items: await this.dailyPrices(today) });
+    return { days: out };
+  }
+
   async trades({ uid } = {}) {
     if (typeof uid !== 'string' || !/^[A-Za-z0-9]{6,128}$/.test(uid)) return { found: false };
     const a = await this.db.collection('marketLog').where('seller', '==', uid).get();
@@ -649,6 +764,15 @@ class MarketService {
       open: o.docs.map((d) => d.data()).filter((l) => l.status === 'open').map((l) => view(l, null)),
     };
   }
+}
+
+/** 큰 거래 까닭 (아니면 null): 한 번에 금화 20,000 넘게 · 주황 등급 · 보스 세트 높은 값 장비 · 영웅 · 전설 알 · 귀한 재료 */
+function bigOf(l, price) {
+  if (price >= BIG_GOLD) return 'gold';
+  if (l.kind === 'equip' && l.equip && (l.equip.grade === 'orange' || Number((CAT.equipValue || {})[l.equip.base] || 0) >= 1500)) return 'rare';
+  if (l.kind === 'egg' && (l.eggGrade === 'hero' || l.eggGrade === 'legend')) return 'rare';
+  if (l.kind === 'mat' && Number(CAT.mats[l.key] || 0) >= 1000) return 'rare';
+  return null;
 }
 
 function unitOf(l) {
@@ -681,4 +805,7 @@ function view(l, uid) {
 }
 
 module.exports = {
+  DAY_LIMITS,
+  BIG_GOLD,
+  bigOf,
   marketStar, MarketService, MarketError, countSnapshot, baseOf, bounds, listFee, saleFee, CAT };

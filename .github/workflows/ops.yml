@@ -1,0 +1,46 @@
+# 묶음 105 #541: 운영 설정 — Firestore 시점 복구 · 매일 백업 · TTL · 장애 알림(운영자 메일) · 예산 알림.
+# 여러 번 돌려도 같은 결과. 권한이 모자라면 「대표가 할 일」을 찍고 실패로 끝남 (조용히 지나가지 않음).
+# 필요한 저장소 비밀값: FIREBASE_SERVICE_ACCOUNT · ADMIN_EMAILS
+name: 운영 설정 (백업 · 알림 · 예산)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "firebase/ops/**"
+      - ".github/workflows/ops.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-apply
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
+      P: arca-d0cab
+    steps:
+      - uses: actions/checkout@v5
+      - name: 서비스 계정
+        run: |
+          if [ -z "$SA" ]; then echo "FIREBASE_SERVICE_ACCOUNT 가 없어요"; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          gcloud auth activate-service-account --key-file="$RUNNER_TEMP/sa.json" --quiet
+          echo "SA_EMAIL=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/sa.json"))["client_email"])')" >> "$GITHUB_ENV"
+          gcloud components install alpha --quiet >/dev/null 2>&1 || true
+      - name: 필요한 API 켜기
+        run: |
+          gcloud services enable monitoring.googleapis.com logging.googleapis.com firestore.googleapis.com \
+            cloudbilling.googleapis.com billingbudgets.googleapis.com --project $P --quiet
+      - name: 백업 · 시점 복구 · TTL · 알림 · 예산
+        run: python3 firebase/ops/apply.py
+      - name: 서비스 계정 파일 지우기
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

@@ -2,7 +2,10 @@
 const { PartyService } = require('./party');
 const { InquiryService } = require('./inquiry');
 const { AccountService } = require('./account');
-const { MarketService } = require('./market');
+const { MarketService, countSnapshot } = require('./market');
+const { EconService } = require('./econ');
+const { OpsService, ServerStats } = require('./ops');
+const R = require('./rules');
 const { DeepService } = require('./deep');
 const { GuildService } = require('./guild');
 const { AdminService } = require('./admin');
@@ -41,6 +44,9 @@ function realDeps() {
     chat,
     market,
     deep: new DeepService(db),
+    // 묶음 105: 금화 급증 · 경제 보기 · 숫자판 · 사람 찾기
+    econ: new EconService(db, { suspect, countSnapshot }),
+    ops: new OpsService(db, { market }),
     guild,
     siege: new SiegeService(db, { guild, suspect, chat }),
     suspect,
@@ -133,7 +139,53 @@ async function siegeGuildNames(deps, S) {
   return out;
 }
 
+/** 요청 수 · 오류 · 느린 요청 (숫자판) */
+const stats = new ServerStats();
+
 async function handle(req, res) {
+  const t0 = Date.now();
+  try {
+    await route(req, res);
+  } finally {
+    try {
+      stats.note(Number(res.statusCode) || 200, Date.now() - t0);
+      if (_deps && _deps.db) await stats.flush(_deps.db);
+    } catch (e) {
+      // 숫자판용이라 이어서
+    }
+  }
+}
+
+/** 새벽 예약 작업: 하나가 실패해도 나머지는 하고, 실패가 있으면 500 (장애 알림) */
+async function cronDaily(deps) {
+  const out = {};
+  const errors = [];
+  const step = async (name, fn) => {
+    try {
+      out[name] = await fn();
+    } catch (e) {
+      console.error(`cron ${name}`, e);
+      errors.push(name);
+    }
+  };
+  await step('schedule', async () => (deps.db && (await SCH.load(deps.db)), true));
+  await step('account', () => deps.account.sweep());
+  await step('market', () => (deps.market ? deps.market.settleDue() : null));
+  await step('deep', () => (deps.deep ? deps.deep.payLastWeek() : null));
+  await step('siege', () => (deps.siege ? deps.siege.settleDue() : null));
+  await step('prices', () => (deps.market && deps.market.saveDaily ? deps.market.saveDaily(R.dayKey(Date.now() - 86400000)) : null));
+  await step('gold', () => (deps.econ ? deps.econ.sweep() : null));
+  await step('stats', () => (deps.ops ? deps.ops.daily() : null));
+  const ok = errors.length === 0;
+  try {
+    if (deps.ops) await deps.ops.cronResult({ ok, errors, gold: out.gold || null, prices: out.prices ?? null });
+  } catch (e) {
+    console.error('cron result', e);
+  }
+  return { ok, errors, out };
+}
+
+async function route(req, res) {
   res.set('Access-Control-Allow-Origin', '*');
   res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type, X-Cron-Key, X-Firebase-AppCheck');
   if (req.method === 'OPTIONS') return res.status(204).send('');
@@ -346,6 +398,14 @@ async function handle(req, res) {
     if (path === '/inbox') {
       const tok = await caller(req, deps, false);
       const box = await deps.inquiry.inbox(tok && tok.uid, body);
+      // 묶음 105 #542: 건넨 우편 금화를 날마다 적음 (금화 급증에서 뺌)
+      if (tok && deps.econ) {
+        try {
+          await deps.econ.noteMail(tok.uid, box.msgs);
+        } catch (e) {
+          // 기록이 안 돼도 우편은 그대로
+        }
+      }
       // 묶음 59: 모두에게 보상 우편 (앱이 우편 번호로 한 번만 받음)
       const bc = deps.admin ? await deps.admin.activeBroadcasts() : [];
       return res.json({ msgs: [...box.msgs, ...bc] });
@@ -381,6 +441,13 @@ async function handle(req, res) {
         '/admin/broadcast': () => deps.admin.broadcast(tok.email, body),
         '/admin/log': () => deps.admin.logs(body),
         '/admin/suspects': () => deps.suspect.list(body),
+        // 묶음 105 #543: 숫자판 · 한 사람 우편 · 사람 찾기 · 경제 보기
+        '/admin/dashboard': () => deps.ops.dashboard(),
+        '/admin/mail': () => deps.admin.mail(tok.email, body),
+        '/admin/find': () => deps.ops.find(body),
+        '/admin/econ/top': () => deps.econ.top(body),
+        '/admin/econ/trend': () => deps.market.trend(body),
+        '/admin/econ/big': () => deps.market.bigTrades(body),
         // 묶음 68: 대화 신고
         '/admin/chat/reports': () => deps.chat.reports(body),
         // 묶음 69 #279: 공성전 열기 스위치 · 테스트 공성전
@@ -446,12 +513,8 @@ async function handle(req, res) {
     if (path === '/cron/daily') {
       const key = req.get ? req.get('X-Cron-Key') : (req.headers || {})['x-cron-key'];
       if (!deps.env.CRON_KEY || key !== deps.env.CRON_KEY) return res.status(403).json({ error: 'forbidden' });
-      (deps.db && (await SCH.load(deps.db)));
-      const swept = await deps.account.sweep();
-      const market = deps.market ? await deps.market.settleDue() : null;
-      const deep = deps.deep ? await deps.deep.payLastWeek() : null;
-      const siege = deps.siege ? await deps.siege.settleDue() : null;
-      return res.json({ ...swept, market, deep, siege });
+      const r = await cronDaily(deps);
+      return res.status(r.ok ? 200 : 500).json({ ...r.out.account, market: r.out.market ?? null, deep: r.out.deep ?? null, siege: r.out.siege ?? null, gold: r.out.gold ?? null, errors: r.errors });
     }
     return res.status(404).json({ error: 'not_found' });
   } catch (e) {
@@ -461,4 +524,4 @@ async function handle(req, res) {
   }
 }
 
-module.exports = { handle, setDeps, isAdmin };
+module.exports = { handle, setDeps, isAdmin, cronDaily, stats };

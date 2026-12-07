@@ -86,16 +86,29 @@ class EconService {
     this.countSnapshot = countSnapshot;
   }
 
-  /** 그날 서버가 우편으로 보낸 금화 (거래 지갑 꺼내기 · 운영자 보상 · 모두에게 보상 등) — 앱은 우편 금화도 번 금화로 적음 */
+  /** 우편을 앱에 건넬 때 그 안의 금화를 날마다 적어 둠 (받으면 지워지는 우편이라) */
+  async noteMail(uid, msgs) {
+    if (!uid) return;
+    const gold = (msgs || []).reduce((a, m) => a + Math.max(0, Math.floor(Number((m.reward || {}).gold) || 0)), 0);
+    if (gold <= 0) return;
+    const ref = this.db.doc(`mailGold/${uid}_${R.dayKey(this.now())}`);
+    await this.db.runTransaction(async (t) => {
+      const s = await t.get(ref);
+      const g = s.exists ? Number(s.data().gold || 0) : 0;
+      t.set(ref, { uid, gold: g + gold, at: this.now(), expireAt: new Date(this.now() + KEEP) });
+    });
+  }
+
+  /** 그날 · 전날 서버가 우편으로 건넨 금화 (거래 지갑 꺼내기 · 운영자 보상 등) + 최근 7일 모두에게 보상 — 앱은 우편 금화도 번 금화로 적음 */
   async _mailGold(uid, day) {
+    const prev = R.dayKey(Date.parse(day + 'T12:00:00+09:00') - DAY);
+    let n = 0;
+    for (const d of [day, prev]) {
+      const s = await this.db.doc(`mailGold/${uid}_${d}`).get();
+      if (s.exists) n += Math.max(0, Number(s.data().gold) || 0);
+    }
     const from = Date.parse(day + 'T00:00:00+09:00') - 7 * DAY;
     const to = Date.parse(day + 'T00:00:00+09:00') + DAY;
-    let n = 0;
-    const q = await this.db.collection(`inbox/u_${uid}/msgs`).where('at', '>=', from).get();
-    for (const d of q.docs) {
-      const m = d.data();
-      if (m.at < to) n += Math.max(0, Number((m.reward || {}).gold) || 0);
-    }
     const bc = await this.db.collection('broadcasts').where('at', '>=', from).get();
     for (const d of bc.docs) {
       const b = d.data();

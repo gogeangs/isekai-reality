@@ -52,6 +52,14 @@ class MemDb {
       doc(id) {
         return db.doc(`${path}/${id}`);
       },
+      count() {
+        return {
+          async get() {
+            const r = await api.get();
+            return { data: () => ({ count: r.size }) };
+          },
+        };
+      },
       async add(data) {
         const id = Math.random().toString(36).slice(2, 12);
         await db.doc(`${path}/${id}`).set(data);

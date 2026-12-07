@@ -3,7 +3,8 @@
 const zlib = require('zlib');
 const admin = require('firebase-admin');
 const R = require('../src/rules');
-const { goldDays } = require('../src/econ');
+const { goldDays, norms, limitOf, bandLabel } = require('../src/econ');
+const { DAY_LIMITS, BIG_GOLD } = require('../src/market');
 
 const DAY = 86400000;
 
@@ -82,21 +83,36 @@ async function main() {
       const snap = JSON.parse(zlib.gunzipSync(Buffer.from(text, 'base64')).toString('utf8'));
       parsed++;
       const lv = Number(meta.level) || 1;
+      const b = Math.min(10, Math.floor((lv - 1) / 5));
+      const mine = [];
       for (const g of goldDays(snap, 30)) {
         if (g.gold <= 0) continue;
-        const b = Math.min(10, Math.floor((lv - 1) / 5));
         if (!band.has(b)) band.set(b, []);
         band.get(b).push(g.gold);
-        rows.push({ b, gold: g.gold });
+        mine.push(g.gold);
       }
+      rows.push({ b, days: mine });
     } catch (e) {
       // 읽지 못한 백업은 건너뜀
     }
   }
   console.log(`## 하루 금화 증가 (백업 ${parsed}/${users.size}명 · 최근 30일)`);
   for (const [b, a] of [...band.entries()].sort((x, y) => x[0] - y[0])) {
-    console.log(`  Lv.${b * 5 + 1}~${b * 5 + 5}${b === 10 ? '+' : ''}: ${dist(a)}`);
+    console.log(`  ${bandLabel(b)}: ${dist(a)}`);
   }
+  // #542 기준으로 걸리는 사람 (우편 금화를 빼기 전이라 위쪽 값)
+  const nm = norms(rows.flatMap((r) => r.days.map((gold) => ({ band: r.b, gold }))));
+  let people = 0;
+  let days = 0;
+  for (const r of rows) {
+    const lim = limitOf(nm.bands[r.b].norm);
+    const over = r.days.filter((g) => g > lim).length;
+    days += over;
+    if (over) people++;
+  }
+  console.log(`## #542 금화 급증 기준(보통 × 3, 최소 3,000)으로 걸리는 사람: ${people}/${rows.length}명 · ${days}일 (우편 금화 빼기 전)`);
+  for (const [b, v] of Object.entries(nm.bands)) if (v.n) console.log(`  ${bandLabel(Number(b))}: 보통 ${v.norm} (${v.own ? '그 구간' : '전체'} 값) → 기준 ${limitOf(v.norm)}`);
+  console.log(`## #542 거래소 하루 한도: 올리기 ${DAY_LIMITS.lists} · 사기 ${DAY_LIMITS.buys} · 금화 ${DAY_LIMITS.gold} · 큰 거래 ${BIG_GOLD}`);
 }
 
 main().then(

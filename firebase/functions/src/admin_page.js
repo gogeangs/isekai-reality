@@ -30,8 +30,8 @@ img.shot{max-width:100%;max-height:420px;border-radius:8px;margin-top:8px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .tile{background:#15132e;border:1px solid var(--line);border-radius:8px;padding:8px 10px}.tile b{display:block;font-size:22px;color:var(--gold)}.tile.warn b{color:var(--red)}
-.big{background:#7a5a1f}.scroll{overflow-x:auto}
-@media (max-width:800px){main{grid-template-columns:1fr;padding:10px}header{flex-wrap:wrap}header .muted{display:none}.tile b{font-size:18px}}
+.panel{min-width:0}.big{background:#7a5a1f}.scroll{overflow-x:auto}.scroll table{min-width:560px}.scroll td:first-child{white-space:nowrap}
+@media (max-width:800px){main{grid-template-columns:minmax(0,1fr);padding:10px}header{flex-wrap:wrap}header .muted{display:none}.tile b{font-size:18px}}
 </style></head><body>
 <header><h1>아르카 운영</h1><span class="muted">숫자판 · 사람 찾기 · 우편 · 경제 · 문의 · 계정 보기 · 거래 기록 · 제재 · 공지 · 의심 목록 · 대화 신고 · 공성전</span><span id="who"></span><button id="login" class="ghost">Google 로그인</button></header>
 <div id="msg" style="padding:8px 18px;color:var(--red)"></div>

@@ -101,8 +101,8 @@ void main() {
         var c = await _open(s, t);
         await c.restAtInn();
         t.now = t.now.add(const Duration(hours: 2));
-        // 새로 고치지 않고 바로 보냄 (그동안 찬 여관 기력이 먼저 들어가야 함)
-        final far = _near(c).reversed.toList();
+        // 새로 고치지 않고 바로 보냄 (그동안 찬 여관 기력이 먼저 들어가야 함) · 기력이 모자라지 않게 가까운 곳부터
+        final far = _near(c).skip(1).toList();
         final pets = ['p1', 'p2', 'p3'].take(n).toList();
         var sent = 0;
         for (final (i, p) in pets.indexed) {

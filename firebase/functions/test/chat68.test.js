@@ -164,8 +164,9 @@ test('문서 자리 줄은 웹 페이지에 보이지 않음', () => {
   const L = require('../src/legal_pages.js');
   // 묶음 106 #545: 처리방침 자리는 문안으로 채움
   assert.ok(!L.TEXTS.privacy.includes('<!--'));
+  // 묶음 107 #548: 이용약관 · 운영정책 자리도 문안으로 채움
   for (const k of ['terms', 'policy']) {
-    assert.ok(L.TEXTS[k].includes('<!-- 자리(묶음 68'), k);
-    assert.ok(!JSON.stringify(L.render(L.TEXTS[k])).includes('자리(묶음 68'), k);
+    assert.ok(!L.TEXTS[k].includes('<!--'), k);
+    assert.ok(!JSON.stringify(L.render(L.TEXTS[k])).includes('자리('), k);
   }
 });

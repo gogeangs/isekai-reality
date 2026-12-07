@@ -44,9 +44,11 @@ test('#545 서버 약관 페이지 글 = 앱 문서 · 빈칸 채움 · 시행�
   }
   assert.ok(!j.privacy.includes('<!--'), '자리표시 없음');
   assert.ok(j.privacy.includes('책임자: 김지원 (매니저)'));
-  assert.ok(j.privacy.includes('2026년 12월 15일부터 적용'));
+  // 묶음 107 #548: 네 문서 모두 빌드 날 바로 적용
+  assert.ok(j.privacy.includes('2026년 12월 8일부터 적용'));
   assert.ok(j.location.includes('확인자료는 기록한 날부터 6개월 보존한 뒤 파기합니다.'));
-  assert.ok(j.location.includes('2026년 12월 15일부터 적용'));
+  assert.ok(j.location.includes('2026년 12월 8일부터 적용'));
   assert.ok(j.terms.includes('개인정보 보호책임자 김지원(매니저)'));
-  assert.ok(j.terms.includes('2026년 11월 18일부터 적용'), '이용약관 날짜 그대로');
+  assert.ok(j.terms.includes('2026년 12월 8일부터 적용'));
+  assert.ok(j.policy.includes('2026년 12월 8일부터 적용'));
 });

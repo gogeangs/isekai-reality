@@ -67,7 +67,7 @@ def firestore():
     print("## TTL (스스로 지우기)")
     groups = ["presence", "dayclaims", "inquiryDays", "inquiries", "inquiryPhotos", "msgs", "chatReport",
               "suspects", "stepLog", "appCheckStats", "marketLog", "marketPair", "marketDay", "mailGold", "econ",
-              "status", "adminLog", "serverStats", "marketDaily"]
+              "status", "adminLog", "serverStats", "marketDaily", "locLog"]
     bad = 0
     for g in groups:
         ok, _ = gc("firestore", "fields", "ttls", "update", "expireAt", f"--collection-group={g}", "--enable-ttl", "--async")

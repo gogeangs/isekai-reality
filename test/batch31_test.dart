@@ -199,16 +199,5 @@ void main() {
       expect(MasteryRules.expeditionWin, 2);
       expect(MasteryRules.expeditionLoss, 1);
     });
-
-    test('곧 열릴 것 같은 직업: 숨은 직업 없이 2~3개, 숫자 없는 문구', () {
-      final near = JobRules.nearJobs(
-          (m) => m == Mastery.smith ? 35 : (m == Mastery.combat ? 30 : 0),
-          const {JobId.warrior});
-      expect(near.length, inInclusiveRange(2, 3));
-      expect(near.first, JobId.blacksmith);
-      for (final j in near) {
-        expect(JobRules.info(j).kind, isNot(JobKind.hidden));
-      }
-    });
   });
 }

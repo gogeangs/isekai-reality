@@ -52,8 +52,13 @@ extension LegalOps on AppController {
     return null;
   }
 
+  /// 닫기: 같은 알림 글로 묶인 판은 함께 닫음
   Future<void> dismissLegalBanner(LegalVersion v) async {
-    await _saveConsent(_consent.copyWith(dismissed: {..._consent.dismissed, v.key}));
+    final same = [
+      for (final x in LegalRules.notices(_clock()))
+        if (x.key == v.key || (v.notice.isNotEmpty && x.notice == v.notice)) x.key,
+    ];
+    await _saveConsent(_consent.copyWith(dismissed: {..._consent.dismissed, v.key, ...same}));
   }
 
   /// 곧 바뀌는 문서를 우편으로 한 번 알린다 (앱을 켤 때 · 돌아올 때)
@@ -64,7 +69,21 @@ extension LegalOps on AppController {
         if (!_consent.noticed.contains(v.key)) v,
     ];
     if (todo.isEmpty) return;
+    final grouped = <String>{};
     for (final v in todo) {
+      // 같은 알림 글로 묶인 판은 우편 하나
+      if (v.notice.isNotEmpty) {
+        if (!grouped.add(v.notice)) continue;
+        await _sendMail(MailItem(
+          id: 'legal_${v.key}',
+          kind: MailKind.notice,
+          from: '여명의 탑 운영실',
+          title: '약관이 바뀌어요',
+          body: [v.notice, '바뀐 내용은 설정 → 약관 · 정책에서 볼 수 있어요.'].join('\n'),
+          sentAt: _clock(),
+        ));
+        continue;
+      }
       await _sendMail(MailItem(
         id: 'legal_${v.key}',
         kind: MailKind.notice,

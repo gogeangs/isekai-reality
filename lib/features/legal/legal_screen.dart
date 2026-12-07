@@ -41,6 +41,14 @@ class LegalScreen extends StatelessWidget {
 
   static Future<void> openKind(BuildContext context, LegalKind k) => open(context, LegalDoc.of(k));
 
+  /// 판 줄: 바뀌기 전 알림 기간에는 글(새 판)과 맞게 새 판 적용일을 보여 줌
+  static String versionLabel(LegalKind k, DateTime now) {
+    final up = LegalRules.upcoming(k, now);
+    if (up != null) return '${LegalRules.dateLabel(up.effective)}부터 적용 · ${up.version}판 (바뀌기 전 알림 중)';
+    final cur = LegalRules.current(k, now);
+    return '${LegalRules.dateLabel(cur.effective)}부터 적용 · ${cur.version}판';
+  }
+
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
@@ -60,9 +68,7 @@ class LegalScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 if (doc.kind case final k?)
-                  Text(
-                      '${LegalRules.dateLabel(LegalRules.current(k, DateTime.now()).effective)}부터 적용 · '
-                      '${LegalRules.current(k, DateTime.now()).version}판',
+                  Text(versionLabel(k, DateTime.now()),
                       key: const Key('legalVersion'),
                       style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
                 // 「<!-- 자리 … -->」 줄은 문안 자리 표시 (보이지 않음)

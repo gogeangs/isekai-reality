@@ -4,21 +4,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isekai_reality/app_controller.dart';
-import 'package:isekai_reality/core/rules/rules.dart';
 
 void main() {
   group('#540', () {
-    test('모험가(숨은 직업)는 「곧 열릴 것 같은 직업」에 나오지 않음 · 열리는 조건은 그대로', () {
-      // 전투 · 거래 숙련이 가득해도 기본 직업만
-      final near = JobRules.nearJobs((m) => 999, const {});
-      expect(near, isNotEmpty);
-      expect(near, isNot(contains(JobId.adventurer)));
-      for (final j in near) {
-        expect(JobRules.info(j).kind, JobKind.basic);
-      }
-      expect(JobRules.info(JobId.adventurer).masteries, [Mastery.combat, Mastery.trade]);
-    });
-
     test('시험에서만 부르던 잿빛 싸움 시작 함수(startAshBattle)를 지움 · 화면이 쓰는 턴제는 그대로', () {
       final src = File('lib/controller/act2.dart').readAsStringSync();
       expect(src, isNot(contains('startAshBattle')));

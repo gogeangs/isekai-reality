@@ -80,9 +80,6 @@ extension JobOps on AppController {
     return out;
   }
 
-  /// 길드 「곧 열릴 것 같은 직업」: 아직 없는 기본 직업 중 가까운 2~3개 (숨은 직업은 넣지 않음)
-  List<JobId> get nearJobs => JobRules.nearJobs(masteryOf, _jobs.ownedJobs);
-
   /// 아직 없는 직업이 열리기까지 (0~1)
   double jobProgress(JobId j) => JobRules.progressOf(masteryOf, j);
 

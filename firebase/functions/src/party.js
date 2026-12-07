@@ -488,6 +488,22 @@ class PartyService {
 
   // ───────────── 함께 있어요 (100m 칸만 비교, 위치는 돌려주지 않음)
 
+  /** 위치정보 이용사실 확인자료: 하루 한 줄 (처음 · 마지막 때 · 횟수), 기록한 날부터 6개월(183일) 뒤 TTL 로 파기 */
+  async _locLog(uid, now) {
+    try {
+      const day = R.dayKey(now);
+      const ref = this.db.doc(`locLog/${uid}_${day}`);
+      await this.db.runTransaction(async (t) => {
+        const s = await t.get(ref);
+        const d = s.exists ? s.data() : { uid, day, service: '함께 있어요', first: now, n: 0, expireAt: new Date(now + 183 * 86400000) };
+        t.set(ref, { ...d, last: now, n: (d.n || 0) + 1 });
+      });
+    } catch (e) {
+      // 기록이 안 돼도 함께 있어요는 그대로
+      console.error('locLog', e.code || e.message);
+    }
+  }
+
   async near(uid, { r, c, mock } = {}, suspect = null) {
     // 묶음 61 #250: 가짜 위치가 잡힌 동안은 칸을 받지 않음 (의심 목록에만 남김)
     if (mock) {
@@ -503,6 +519,8 @@ class PartyService {
     if (!Number.isFinite(cell.r) || !Number.isFinite(cell.c)) fail('bad_cell');
     // 마지막 칸 하나만 덮어쓰고, 10분 뒤엔 TTL 로 지워짐 (기록으로 남기지 않음)
     await this.db.doc(`presence/${uid}`).set({ ...cell, at: now, expireAt: new Date(now + R.NEAR_MS) });
+    // 위치정보 이용사실 확인자료 (위치정보법 제16조 제2항): 누가 · 언제 · 어느 서비스 — 칸 번호 · 좌표는 넣지 않음. 하루 한 줄 · 6개월 보존
+    await this._locLog(uid, now);
     for (const other of Object.keys(p.members || {})) {
       if (other === uid) continue;
       const s = await this.db.doc(`presence/${other}`).get();

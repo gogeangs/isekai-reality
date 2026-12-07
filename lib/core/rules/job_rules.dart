@@ -952,28 +952,6 @@ class JobRules {
     return (1 - left / j.masteries.length).clamp(0.0, 1.0);
   }
 
-  /// 길드 「곧 열릴 것 같은 직업」: 아직 없는 기본 직업에서 가장 가까운 것 2~3개.
-  /// 숨은 직업(모험가 포함)은 조건을 채우면 깜짝 열리므로 넣지 않음. [value] 는 큰 숙련도 값 (화면엔 숫자 없음)
-  static List<JobId> nearJobs(double Function(Mastery) value,
-      Set<JobId> owned) {
-    double need(JobInfo j) {
-      final goal = MasteryRules.bigSteps[MasteryStage.skilled.index];
-      var left = 0.0;
-      for (final m in j.masteries) {
-        left += (goal - value(m)).clamp(0, goal) / goal;
-      }
-      return left / j.masteries.length;
-    }
-
-    final list = [
-      for (final j in jobs)
-        if (j.kind == JobKind.basic && j.masteries.isNotEmpty && !owned.contains(j.id)) j,
-    ]..sort((a, b) => need(a).compareTo(need(b)));
-    return [for (final j in list.take(3)) j.id];
-  }
-
-
-
   /// 첫 펫 한마디
   static const String awakenLine = '이제 너만의 길을 찾을 때야. 조합에 가 보자!';
   static String newJobLine(String job) => '새 길이 열렸어! $job, 조합에서 확인해 봐.';

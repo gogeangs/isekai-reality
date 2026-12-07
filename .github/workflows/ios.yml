@@ -171,6 +171,7 @@ jobs:
             grep -q 'upToNextMinor(from: "3.23.0")' "$f" || sed -i '' 's#from: "3.23.0"#.upToNextMinor(from: "3.23.0")#' "$f"
             grep -n "SPM-NMapsMap" "$f" || true
           done
+          ADS_REAL=${{ inputs.real_ads == true && '1' || '0' }} python3 tool/ad_ids.py
           flutter build ios --release --no-codesign \
             --build-number=${{ github.run_number }} \
             --dart-define=APP_BUILD=${{ github.run_number }} \

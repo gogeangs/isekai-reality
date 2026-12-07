@@ -6,6 +6,7 @@
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -23,7 +24,11 @@ def gc(*args, quiet_out=False):
     if r.returncode != 0:
         msg = (r.stderr or "").strip().splitlines()
         msg = [m for m in msg if "@" not in m or "iam.gserviceaccount.com" in m]
-        print("  실패:", (msg[-1] if msg else "알 수 없음")[:300])
+        line = msg[-1] if msg else "알 수 없음"
+        # 결제 계정 번호(XXXXXX-XXXXXX-XXXXXX) · 긴 숫자는 가림
+        line = re.sub(r"[0-9A-F]{6}-[0-9A-F]{6}-[0-9A-F]{6}", "(결제 계정)", line)
+        line = re.sub(r"\d{8,}", "(번호)", line)
+        print("  실패:", line[:300])
     return r.returncode == 0, (r.stdout or "")
 
 

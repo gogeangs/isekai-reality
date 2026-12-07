@@ -58,7 +58,7 @@ class StockList extends StatelessWidget {
             style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w700));
     final sub = item != null
         ? '${EquipmentRules.gradeLabel(item.grade)} · ${EquipmentRules.slotLabel(item.slot)}'
-        : '대장간에서 ${Materials.info(s.recipe!.output).name}${s.recipe!.count > 1 ? ' ${s.recipe!.count}개' : ''}로 가공하는 한 번 몫';
+        : '가공 한 번 몫 → ${Materials.info(s.recipe!.output).name}${s.recipe!.count > 1 ? ' ${s.recipe!.count}개' : ''}';
     final row = Row(children: [
       SizedBox(width: 44, height: 44, child: icon),
       const SizedBox(width: 8),

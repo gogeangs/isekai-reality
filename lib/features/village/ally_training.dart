@@ -85,12 +85,12 @@ class AllyTrainingTab extends StatelessWidget {
         ),
         if (left == null)
           SizedBox(
-            width: 84,
+            width: 104,
             child: GoldButton(
               key: Key('allyTrainClaim_${a.id}'),
               label: '데려오기',
-              height: 40,
-              fontSize: 15,
+              height: 42,
+              fontSize: 16,
               onPressed: () async {
                 final r = await c.claimAllyTraining(a.id);
                 if (r == null || !context.mounted) return;

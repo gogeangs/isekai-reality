@@ -141,7 +141,7 @@ class _ConvertPanelState extends State<ConvertPanel> {
           '몬스터 재료를 모으면 여기에 보여요.'
         ),
       1 => (
-          '남는 재료 ${ConvertRules.exchangeCount}개 → 고른 재료 1개 (일반은 일반끼리, 귀한 것은 귀한 것끼리)',
+          '남는 재료 ${ConvertRules.exchangeCount}개 → 고른 재료 1개 · 같은 종류끼리 바꿀 수 있어요',
           readyFirst([
             for (final m in [...commons, ...rares])
               if ((owned[m] ?? 0) >= ConvertRules.exchangeCount)

@@ -490,9 +490,9 @@ class _AllyCard extends StatelessWidget {
                             color: inParty ? const Color(0xFF3B3F7A) : AppColors.goldBright,
                             width: inParty ? 1.2 : 1.6),
                       ),
-                      child: Text(inParty ? '빼기' : '데려가기',
+                      child: Text(c.allyInTraining(ally.id) ? '훈련 중' : inParty ? '빼기' : '데려가기',
                           style: TextStyle(
-                              color: inParty ? AppColors.textMuted : AppColors.goldBright,
+                              color: inParty || c.allyInTraining(ally.id) ? AppColors.textMuted : AppColors.goldBright,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w800)),
                     ),

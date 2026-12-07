@@ -179,9 +179,9 @@ void main() {
       ConvertPanel.lastTab = 1;
       await _page(tester, _panel(ConvertPanel(key: UniqueKey(), controller: c)));
       await _settle(tester, 3);
-      expect(find.byKey(const Key('convSameKind')), findsOneWidget);
       await _shot(tester, '${n}_01_교환_같은종류');
       await _tapIf(tester, find.descendant(of: find.byKey(const Key('convEx_slimeJelly')), matching: find.byType(GestureDetector)).first);
+      expect(find.byKey(const Key('convSameKind')), findsOneWidget);
       await _shot(tester, '${n}_02_교환_젤리끼리');
       await _done(tester);
       ConvertPanel.lastTab = 0;
@@ -197,11 +197,13 @@ void main() {
           await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
           await tester.pump();
         }
-        final f = find.textContaining(target, findRichText: true);
-        if (f.evaluate().isEmpty) {
-          await tester.scrollUntilVisible(f, 400, scrollable: find.byType(Scrollable).first, maxScrolls: 80);
+        final all = find.textContaining(target, findRichText: true);
+        for (var k = 0; k < 80 && all.evaluate().isEmpty; k++) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, -300), warnIfMissed: false);
+          await tester.pump(const Duration(milliseconds: 100));
         }
-        await _mid(tester, f, 0.3);
+        expect(all, findsWidgets, reason: target);
+        await _mid(tester, all.first, 0.3);
         await _shot(tester, '${n}_$name');
         await _done(tester);
       }
@@ -213,7 +215,7 @@ void main() {
       await tester.runAsync(() async => c = await _a3(
           edit: (s) => s.copyWith(
                 region: Region.elowin.index,
-                flags: {...s.flags, 'lamp', 'stall', 'selenia:lamp', 'reach:selenia', 'reach:elowin'},
+                flags: {...s.flags, 'lamp', 'stall', 'selenia:lamp', 'reach:selenia', 'reach:elowin', 'selenia:arrive', 'elowin:arrive'},
               )));
       await _page(tester, Act3Screen(key: UniqueKey(), controller: c));
       await _tapIf(tester, find.byKey(const Key('act3Tab_2')));

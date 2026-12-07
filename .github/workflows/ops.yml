@@ -38,7 +38,7 @@ jobs:
       - name: 필요한 API 켜기
         run: |
           gcloud services enable monitoring.googleapis.com logging.googleapis.com firestore.googleapis.com \
-            cloudbilling.googleapis.com billingbudgets.googleapis.com --project $P --quiet
+            --project $P --quiet
       - name: 백업 · 시점 복구 · TTL · 알림 · 예산
         run: python3 firebase/ops/apply.py
       - name: 서비스 계정 파일 지우기

@@ -225,13 +225,9 @@ void main() {
       await tester.scrollUntilVisible(find.byKey(const Key('townStall')), 300, scrollable: find.byType(Scrollable).first);
       await _mid(tester, find.byKey(const Key('townStall')));
       await _shot(tester, '${n}_08_피피노점_격자');
-      final item = c.stallItems.first;
-      await tester.tap(find.byKey(Key('stall_${item.name}')));
+      // 묶음 107 #555: 하루 진열 — 칸을 누르면 사기 창
+      await tester.tap(find.byKey(const Key('stockBuy_0')), warnIfMissed: false);
       await _settle(tester, 4);
-      if (find.byKey(const Key('buyPlus')).evaluate().isNotEmpty) {
-        await tester.tap(find.byKey(const Key('buyPlus')));
-        await _settle(tester, 2);
-      }
       await _shot(tester, '${n}_09_피피노점_개수창');
       await _done(tester);
     });

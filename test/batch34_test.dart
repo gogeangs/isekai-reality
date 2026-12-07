@@ -47,16 +47,6 @@ void main() {
     return c;
   }
 
-  Battle win(AppController c, Battle b) {
-    // 테스트: 몬스터 체력을 1로 두고 끝까지
-    b.foeHp = 1;
-    for (var i = 0; i < 200 && !b.isOver; i++) {
-      b.foeHp = math.min(b.foeHp, 1);
-      b.tick();
-    }
-    return b;
-  }
-
   group('2막 흐름', () {
     test('Lv.12부터 2레벨마다, 순서대로만', () {
       expect(Act2Rules.nextAvatar(beaten: 0, level: 11), isNull);
@@ -230,11 +220,10 @@ void main() {
       expect(rift, isNotNull);
       expect(rift!.distanceTo(home), inInclusiveRange(290, 810));
 
-      final b = c.startAshBattle()!;
-      expect(b.floors.single.monster, MonsterId.ashRage);
-      win(c, b);
-      expect(b.phase, BattlePhase.cleared);
-      final r = await c.finishAshBattle(b);
+      final t = c.startAshTurn()!;
+      expect(t.avatar, AshAvatar.rage);
+      t.foeHp = 0;
+      final r = await c.finishAshTurn(t);
       expect(r.won, isTrue);
       expect(r.firstKill, isTrue);
       expect(r.item?.base, EquipBase.ashWeapon);
@@ -257,13 +246,12 @@ void main() {
       final c = await start(store);
       for (var i = 0; i < 3; i++) {
         await c.levelUpHeal();
-        final b = c.startAshBattle()!;
-        b.playerHp = 0;
-        b.phase = BattlePhase.failed;
-        await c.finishAshBattle(b);
+        final t = c.startAshTurn()!;
+        t.hp = 0;
+        await c.finishAshTurn(t);
       }
       expect(c.riftClosedToday, isTrue);
-      expect(c.startAshBattle(), isNull);
+      expect(c.startAshTurn(), isNull);
       expect(c.act2.beaten, 0);
     });
 

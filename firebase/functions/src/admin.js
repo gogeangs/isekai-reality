@@ -261,15 +261,24 @@ class AdminService {
     return { ok: true };
   }
 
+  /** 한 사람에게 우편 · 보상 (#543): 모두에게 보상과 같은 상한 */
+  async mail(by, { uid, title, body, reward = {} } = {}) {
+    if (!okUid(uid)) fail('bad_uid');
+    const t = text(title, 60);
+    if (!t) fail('bad_text');
+    const known = (await this.db.doc(`users/${uid}`).get()).exists || (await this.db.doc(`chatUser/${uid}`).get()).exists;
+    if (!known) fail('no_user', 404);
+    const clean = cleanReward(reward);
+    await this._mail(uid, { title: t, body: text(body, 1000), reward: clean });
+    await this.log(by, 'mail', uid, { title: t, reward: clean });
+    return { ok: true };
+  }
+
   /** 모두에게 보상 우편 (점검 · 장애 보상): 기간 안에 앱을 연 사람이 한 번 받음 */
   async broadcast(by, { title, body, reward = {}, days = 7 } = {}) {
     const t = text(title, 60);
     if (!t) fail('bad_text');
-    const clean = {};
-    for (const k of ['gold', 'manaStone', 'footTicket', 'recruit']) {
-      const v = Math.floor(Number(reward[k]) || 0);
-      if (v > 0) clean[k] = Math.min(v, k === 'gold' ? 100000 : 1000);
-    }
+    const clean = cleanReward(reward);
     const at = this.now();
     const r = await this.db.collection('broadcasts').add({
       title: t,
@@ -293,6 +302,16 @@ class AdminService {
       .filter((b) => b.from <= now && b.to > now)
       .map((b) => ({ id: 'bc_' + b.id, from: '여명의 탑 운영실', title: b.title, body: b.body, reward: b.reward, equips: [], at: b.at }));
   }
+}
+
+/** 보상 상한: 금화 100,000 · 마석 · 걸음권 · 모집권 1,000 */
+function cleanReward(reward) {
+  const clean = {};
+  for (const k of ['gold', 'manaStone', 'footTicket', 'recruit']) {
+    const v = Math.floor(Number((reward || {})[k]) || 0);
+    if (v > 0) clean[k] = Math.min(v, k === 'gold' ? 100000 : 1000);
+  }
+  return clean;
 }
 
 /** 되돌릴 물건 (판 사람에게 돌려줄 것 · 산 사람에게서 거둘 것) */
@@ -320,6 +339,7 @@ function goodsOf(t, l) {
 }
 
 module.exports = {
+  cleanReward,
   keepUntil,
   AdminService,
   AdminError,

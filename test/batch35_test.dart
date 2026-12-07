@@ -86,11 +86,9 @@ void main() {
       final c = await start(account(12));
       final before = LevelRules.totalExpToReach(c.player.level.level) +
           c.player.level.expIntoLevel;
-      final b = c.startAshBattle()!;
-      b.floor = 0;
-      b.foeHp = 1;
-      b.phase = BattlePhase.cleared;
-      final r = await c.finishAshBattle(b);
+      final t = c.startAshTurn()!;
+      t.foeHp = 0;
+      final r = await c.finishAshTurn(t);
       expect(r.exp, Act2Rules.avatarExp);
       final after = LevelRules.totalExpToReach(c.player.level.level) +
           c.player.level.expIntoLevel;

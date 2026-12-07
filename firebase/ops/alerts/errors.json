@@ -1,0 +1,18 @@
+{
+  "displayName": "아르카 서버 오류 (5분에 5번 넘게)",
+  "documentation": { "content": "서버(api)가 5분 동안 오류(5xx)를 5번 넘게 냈어요. 운영 페이지 숫자판 · Cloud Run 로그를 확인해 주세요.", "mimeType": "text/markdown" },
+  "combiner": "OR",
+  "conditions": [{
+    "displayName": "5xx 응답",
+    "conditionThreshold": {
+      "filter": "resource.type = \"cloud_run_revision\" AND resource.labels.service_name = \"api\" AND metric.type = \"run.googleapis.com/request_count\" AND metric.labels.response_code_class = \"5xx\"",
+      "aggregations": [{ "alignmentPeriod": "300s", "perSeriesAligner": "ALIGN_SUM", "crossSeriesReducer": "REDUCE_SUM" }],
+      "comparison": "COMPARISON_GT",
+      "thresholdValue": 5,
+      "duration": "0s",
+      "trigger": { "count": 1 }
+    }
+  }],
+  "alertStrategy": { "autoClose": "3600s" },
+  "enabled": true
+}

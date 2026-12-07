@@ -470,7 +470,7 @@ class JobRules {
     JobInfo(JobId.merchant, '상인', JobKind.basic, [Mastery.trade],
         '오늘의 의뢰가 하나 더 붙어요',
         [JobSkill.coinToss, JobSkill.scaleWeight, JobSkill.bargain, JobSkill.knack, JobSkill.regular, JobSkill.bigPack]),
-    // 숨은 직업 가운데 모험가만 숙련 두 가지(전투 · 거래)를 함께 봄 — 「곧 열릴 것 같은 직업」에 나옴
+    // 숨은 직업 가운데 모험가만 숙련 두 가지(전투 · 거래)를 함께 봄 — 다른 숨은 직업처럼 조건을 채우면 깜짝 열림
     JobInfo(JobId.adventurer, '모험가', JobKind.hidden,
         [Mastery.combat, Mastery.trade], '조합·긴급 의뢰와 던전 보상이 늘어요',
         [JobSkill.counterSlash, JobSkill.negotiate]),
@@ -952,14 +952,12 @@ class JobRules {
     return (1 - left / j.masteries.length).clamp(0.0, 1.0);
   }
 
-  /// 길드 「곧 열릴 것 같은 직업」: 아직 없는 직업 중 숙련 조건이 있는 것(기본 직업 · 모험가)에서
-  /// 가장 가까운 것 2~3개. [value] 는 큰 숙련도 값 (화면엔 숫자 없음)
+  /// 길드 「곧 열릴 것 같은 직업」: 아직 없는 기본 직업에서 가장 가까운 것 2~3개.
+  /// 숨은 직업(모험가 포함)은 조건을 채우면 깜짝 열리므로 넣지 않음. [value] 는 큰 숙련도 값 (화면엔 숫자 없음)
   static List<JobId> nearJobs(double Function(Mastery) value,
       Set<JobId> owned) {
     double need(JobInfo j) {
-      final goal = j.kind == JobKind.basic
-          ? MasteryRules.bigSteps[MasteryStage.skilled.index]
-          : MasteryRules.bigSteps[MasteryStage.expert.index];
+      final goal = MasteryRules.bigSteps[MasteryStage.skilled.index];
       var left = 0.0;
       for (final m in j.masteries) {
         left += (goal - value(m)).clamp(0, goal) / goal;
@@ -969,7 +967,7 @@ class JobRules {
 
     final list = [
       for (final j in jobs)
-        if (j.masteries.isNotEmpty && !owned.contains(j.id)) j,
+        if (j.kind == JobKind.basic && j.masteries.isNotEmpty && !owned.contains(j.id)) j,
     ]..sort((a, b) => need(a).compareTo(need(b)));
     return [for (final j in list.take(3)) j.id];
   }

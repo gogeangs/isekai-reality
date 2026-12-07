@@ -1,0 +1,13 @@
+{
+  "displayName": "아르카 서버 함수 재시작 (비정상 종료)",
+  "documentation": { "content": "서버(api) 컨테이너가 비정상으로 끝나 다시 켜졌어요 (메모리 초과 · 잡히지 않은 오류 등). Cloud Run 로그를 확인해 주세요.", "mimeType": "text/markdown" },
+  "combiner": "OR",
+  "conditions": [{
+    "displayName": "비정상 종료 로그",
+    "conditionMatchedLog": {
+      "filter": "resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"api\" AND (textPayload:\"Container called exit\" OR textPayload:\"Memory limit of\" OR textPayload:\"Uncaught exception\" OR textPayload:\"unhandledRejection\")"
+    }
+  }],
+  "alertStrategy": { "notificationRateLimit": { "period": "3600s" }, "autoClose": "86400s" },
+  "enabled": true
+}

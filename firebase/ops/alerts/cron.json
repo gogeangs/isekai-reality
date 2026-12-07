@@ -1,0 +1,13 @@
+{
+  "displayName": "아르카 새벽 4시 예약 작업 실패",
+  "documentation": { "content": "새벽 4시 예약 작업(계정 삭제 정리 · 거래 정리 · 순위 보상 · 공성전 정리 · 시세 · 금화 살피기)이 실패했어요. 운영 페이지 숫자판 「새벽 예약 작업」에서 실패한 단계를 볼 수 있어요.", "mimeType": "text/markdown" },
+  "combiner": "OR",
+  "conditions": [{
+    "displayName": "예약 작업 오류 로그",
+    "conditionMatchedLog": {
+      "filter": "resource.type=\"cloud_scheduler_job\" AND resource.labels.job_id=\"arca-daily\" AND severity>=ERROR"
+    }
+  }],
+  "alertStrategy": { "notificationRateLimit": { "period": "3600s" }, "autoClose": "86400s" },
+  "enabled": true
+}

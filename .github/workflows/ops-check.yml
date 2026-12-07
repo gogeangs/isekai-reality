@@ -1,0 +1,61 @@
+# 묶음 105 #541: 운영 점검 (읽기만) — 서버 설정 · 권한 · 진짜 앱 확인 통과율 · 거래 · 금화 분포
+# 공개 기록이라 계정 번호 · 이름 · 이메일 · 결제 계정 번호는 찍지 않는다
+name: 운영 점검 (읽기만)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["wip/batch105"]
+    paths:
+      - ".github/workflows/ops-check.yml"
+      - "firebase/functions/scripts/ops_check.js"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      P: arca-d0cab
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 서비스 계정 파일
+        run: |
+          if [ -z "$SA" ]; then echo "FIREBASE_SERVICE_ACCOUNT 가 없어요"; exit 1; fi
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+          gcloud auth activate-service-account --key-file="$RUNNER_TEMP/sa.json" --quiet
+      - name: 서비스 계정 역할
+        run: |
+          EMAIL=$(python3 -c 'import json,os;print(json.load(open(os.environ["RUNNER_TEMP"]+"/sa.json"))["client_email"])')
+          gcloud projects get-iam-policy $P --flatten="bindings[].members" --filter="bindings.members:serviceAccount:$EMAIL" --format="value(bindings.role)" || echo "역할을 읽지 못함"
+      - name: 함수 설정
+        run: |
+          gcloud functions describe api --gen2 --region asia-northeast3 --project $P \
+            --format="table(serviceConfig.minInstanceCount,serviceConfig.maxInstanceCount,serviceConfig.maxInstanceRequestConcurrency,serviceConfig.availableCpu,serviceConfig.availableMemory,serviceConfig.timeoutSeconds)" || true
+          gcloud functions describe api --gen2 --region asia-northeast3 --project $P --format=json | python3 -c 'import json,sys;e=json.load(sys.stdin).get("serviceConfig",{}).get("environmentVariables",{});print("APPCHECK_MODE =",e.get("APPCHECK_MODE","(없음: 기록만)"))' || true
+      - name: Firestore 백업 · 시점 복구
+        run: |
+          gcloud firestore databases describe --database="(default)" --project $P --format="value(pointInTimeRecoveryEnablement,locationId,type,deleteProtectionState)" || echo "데이터베이스를 읽지 못함"
+          gcloud firestore backups schedules list --database="(default)" --project $P --format="table(name.basename(),dailyRecurrence,retention)" || echo "백업 일정을 읽지 못함"
+      - name: 알림 · 예산
+        run: |
+          gcloud services list --enabled --project $P --format="value(config.name)" | grep -E "monitoring|logging|billingbudgets|cloudbilling|firestore|appcheck" || true
+          gcloud alpha monitoring policies list --project $P --format="value(displayName,enabled)" 2>&1 | tail -20 || echo "알림 정책을 읽지 못함"
+          gcloud alpha monitoring channels list --project $P --format="value(type,enabled)" 2>&1 | tail -10 || echo "알림 채널을 읽지 못함"
+          gcloud billing projects describe $P --format="value(billingEnabled)" 2>&1 | tail -2 || echo "결제 정보를 읽지 못함"
+          gcloud scheduler jobs describe arca-daily --location asia-northeast3 --project $P --format="value(state,schedule,status.code,lastAttemptTime)" 2>&1 | tail -2 || true
+      - name: 데이터 점검 (합계 · 분포만)
+        working-directory: firebase/functions
+        run: |
+          npm ci || npm install
+          node scripts/ops_check.js
+      - name: 서비스 계정 파일 지우기
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"

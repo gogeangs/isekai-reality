@@ -105,12 +105,9 @@ void main() {
       expect(c.tripWaiting('rift'), isTrue);
       expect(c.tripArrivedUnseen, isNotNull);
       // 들어가 싸움 (지면 하루 3번에 셈)
-      final b = c.startAshBattle()!;
-      b.playerHp = 0;
-      while (!b.isOver) {
-        b.tick();
-      }
-      await c.finishAshBattle(b);
+      final t = c.startAshTurn()!;
+      t.hp = 0;
+      await c.finishAshTurn(t);
       expect(c.tripWaiting('rift'), isFalse);
       expect(c.isAway('p2'), isTrue); // 돌아오는 길
       now = now.add(plan.oneWay + const Duration(seconds: 2));

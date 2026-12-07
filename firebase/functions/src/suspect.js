@@ -11,6 +11,8 @@ const KINDS = {
   wallet: '거래 지갑 맞지 않음',
   fight: '싸움 결과 맞지 않음',
   invite: '초대 보상',
+  limit: '거래소 하루 한도',
+  gold: '금화 급증',
 };
 
 class SuspectService {
@@ -94,6 +96,7 @@ class SuspectService {
         uid: r.uid,
         counts: r.counts || {},
         last: Object.fromEntries(Object.entries(r.last || {}).map(([k, v]) => [k, v.at])),
+        detail: Object.fromEntries(Object.entries(r.last || {}).map(([k, v]) => [k, v.detail || {}])),
         total: r.total || 0,
         days,
       });

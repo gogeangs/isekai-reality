@@ -1,5 +1,7 @@
-# 묶음 56: Cloud Functions 배포 (firebase/functions 가 바뀔 때). 서비스 계정으로 firebase-tools.
+# 묶음 56: Cloud Functions 배포 (firebase/functions 가 바뀔 때). 서비스 계정으로 gcloud.
 # 필요한 저장소 비밀값: FIREBASE_SERVICE_ACCOUNT
+# 묶음 105 #541: 실제 서버(arca-d0cab)에는 main 만 배포. wip/** 는 시험용 Firebase 프로젝트가 준비되면
+#   (저장소 변수 FIREBASE_TEST_PROJECT + 비밀값 FIREBASE_TEST_SERVICE_ACCOUNT) 그쪽으로, 아니면 배포하지 않음
 name: 서버 함수 배포
 
 on:
@@ -20,10 +22,14 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref_name == 'main' || vars.FIREBASE_TEST_PROJECT != ''
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      SA: ${{ github.ref_name == 'main' && secrets.FIREBASE_SERVICE_ACCOUNT || secrets.FIREBASE_TEST_SERVICE_ACCOUNT }}
+      P: ${{ github.ref_name == 'main' && 'arca-d0cab' || vars.FIREBASE_TEST_PROJECT }}
+      # 묶음 105 #541: 진짜 앱 확인 — 실제 서버는 막기(최근 14일 100% 통과), 저장소 변수 APPCHECK_MODE=log 로 되돌림. 시험 서버는 기록만
+      APPCHECK_MODE: ${{ github.ref_name == 'main' && (vars.APPCHECK_MODE || 'block') || 'log' }}
       ADMIN_EMAILS: ${{ secrets.ADMIN_EMAILS }}
       # 묶음 57: 파티 초대 링크 (iOS Universal Links · Android App Links). 공개 값
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
@@ -37,7 +43,7 @@ jobs:
 
       - name: 서비스 계정 파일
         run: |
-          if [ -z "$SA" ]; then echo "FIREBASE_SERVICE_ACCOUNT 가 없어요"; exit 1; fi
+          if [ -z "$SA" ]; then echo "서비스 계정 비밀값이 없어요 ($P)"; exit 1; fi
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
           echo "GOOGLE_APPLICATION_CREDENTIALS=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
           python3 -c 'import json,os;print("서비스 계정:", json.load(open(os.environ["RUNNER_TEMP"]+"/sa.json"))["client_email"])'
@@ -48,7 +54,7 @@ jobs:
           gcloud services enable firebaseextensions.googleapis.com cloudfunctions.googleapis.com \
             cloudbuild.googleapis.com artifactregistry.googleapis.com run.googleapis.com \
             eventarc.googleapis.com pubsub.googleapis.com cloudscheduler.googleapis.com \
-            --project arca-d0cab --quiet
+            --project "$P" --quiet
 
       - name: 함수 시험
         working-directory: firebase/functions
@@ -60,7 +66,7 @@ jobs:
         continue-on-error: true
         run: |
           TOKEN=$(gcloud auth print-access-token)
-          API=https://firebase.googleapis.com/v1beta1/projects/arca-d0cab
+          API=https://firebase.googleapis.com/v1beta1/projects/$P
           APP=$(curl -sS "$API/webApps" -H "Authorization: Bearer $TOKEN" | python3 -c 'import json,sys;a=json.load(sys.stdin).get("apps",[]);print(a[0]["appId"] if a else "")')
           if [ -z "$APP" ]; then
             curl -sS -X POST "$API/webApps" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"displayName":"arca admin"}' | head -c 300; echo
@@ -76,25 +82,28 @@ jobs:
         run: |
           CRON_KEY=$(python3 -c 'import secrets;print(secrets.token_hex(24))')
           echo "::add-mask::$CRON_KEY"
-          printf 'CRON_KEY: "%s"\nADMIN_EMAILS: "%s"\nWEB_CONFIG: %s\nAPPLE_TEAM_ID: "%s"\nANDROID_CERT_SHA256: "%s"\n' "$CRON_KEY" "$ADMIN_EMAILS" "$(python3 -c 'import json,os;print(json.dumps(os.environ.get("WEB_CONFIG","{}")))')" "$APPLE_TEAM_ID" "$ANDROID_CERT_SHA256" > "$RUNNER_TEMP/env.yaml"
+          printf 'CRON_KEY: "%s"\nADMIN_EMAILS: "%s"\nWEB_CONFIG: %s\nAPPLE_TEAM_ID: "%s"\nANDROID_CERT_SHA256: "%s"\nAPPCHECK_MODE: "%s"\n' "$CRON_KEY" "$ADMIN_EMAILS" "$(python3 -c 'import json,os;print(json.dumps(os.environ.get("WEB_CONFIG","{}")))')" "$APPLE_TEAM_ID" "$ANDROID_CERT_SHA256" "$APPCHECK_MODE" > "$RUNNER_TEMP/env.yaml"
+          echo "진짜 앱 확인: $APPCHECK_MODE"
+          # 묶음 105 #541: 출시 대비 — 1 vCPU 에 동시 20요청 · 최대 30대(동시 600요청) · 늘 1대 켜 둠(첫 요청 느림 막기) · 새벽 예약 작업 9분
           gcloud functions deploy api --gen2 --runtime nodejs22 --region asia-northeast3 \
             --source firebase/functions --entry-point api --trigger-http --allow-unauthenticated \
-            --memory 512Mi --max-instances 10 --env-vars-file "$RUNNER_TEMP/env.yaml" --project arca-d0cab --quiet
+            --memory 512Mi --cpu 1 --concurrency 20 --min-instances 1 --max-instances 30 --timeout 540 \
+            --env-vars-file "$RUNNER_TEMP/env.yaml" --project "$P" --quiet
           rm -f "$RUNNER_TEMP/env.yaml"
-          URL=$(gcloud functions describe api --gen2 --region asia-northeast3 --project arca-d0cab --format='value(serviceConfig.uri)')
+          URL=$(gcloud functions describe api --gen2 --region asia-northeast3 --project "$P" --format='value(serviceConfig.uri)')
           echo "함수 주소: $URL"
           echo "API_URL=$URL" >> "$GITHUB_ENV"
           echo "CRON_KEY=$CRON_KEY" >> "$GITHUB_ENV"
           curl -sS "$URL/ping"; echo
 
-      - name: 매일 계정 삭제 정리 (Cloud Scheduler, 새벽 4시)
-        continue-on-error: true
+      # 묶음 105 #541: 실패하면 배포도 실패 (예약 작업 열쇠가 서버와 어긋난 채로 지나가지 않게)
+      - name: 매일 예약 작업 (Cloud Scheduler, 새벽 4시)
         run: |
-          ARGS=(--location asia-northeast3 --schedule "0 4 * * *" --time-zone "Asia/Seoul" --uri "$API_URL/cron/daily" --http-method POST --update-headers "X-Cron-Key=$CRON_KEY" --project arca-d0cab --quiet)
-          if gcloud scheduler jobs describe arca-daily --location asia-northeast3 --project arca-d0cab >/dev/null 2>&1; then
+          ARGS=(--location asia-northeast3 --schedule "0 4 * * *" --time-zone "Asia/Seoul" --uri "$API_URL/cron/daily" --http-method POST --update-headers "X-Cron-Key=$CRON_KEY" --attempt-deadline 540s --project "$P" --quiet)
+          if gcloud scheduler jobs describe arca-daily --location asia-northeast3 --project "$P" >/dev/null 2>&1; then
             gcloud scheduler jobs update http arca-daily "${ARGS[@]}"
           else
-            gcloud scheduler jobs create http arca-daily --location asia-northeast3 --schedule "0 4 * * *" --time-zone "Asia/Seoul" --uri "$API_URL/cron/daily" --http-method POST --headers "X-Cron-Key=$CRON_KEY" --project arca-d0cab --quiet
+            gcloud scheduler jobs create http arca-daily --location asia-northeast3 --schedule "0 4 * * *" --time-zone "Asia/Seoul" --uri "$API_URL/cron/daily" --http-method POST --headers "X-Cron-Key=$CRON_KEY" --attempt-deadline 540s --project "$P" --quiet
           fi
 
       - name: 운영 페이지 로그인 허용 주소
@@ -102,10 +111,10 @@ jobs:
         run: |
           TOKEN=$(gcloud auth print-access-token)
           HOST=$(python3 -c 'import os,urllib.parse;print(urllib.parse.urlparse(os.environ["API_URL"]).hostname)')
-          CFG=https://identitytoolkit.googleapis.com/admin/v2/projects/arca-d0cab/config
+          CFG=https://identitytoolkit.googleapis.com/admin/v2/projects/$P/config
           # 응답(인증 설정)은 공개 기록에 남지 않게 출력하지 않는다
-          NEW=$(curl -sS "$CFG" -H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: arca-d0cab" | HOST="$HOST" python3 -c 'import json,sys,os;d=json.load(sys.stdin).get("authorizedDomains",[]);h=os.environ["HOST"];d=d+([h] if h not in d else []);print(json.dumps({"authorizedDomains":d}))')
-          curl -sS -X PATCH "$CFG?updateMask=authorizedDomains" -H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: arca-d0cab" -H "Content-Type: application/json" -d "$NEW" -o /dev/null -w "로그인 허용 주소 반영: HTTP %{http_code}\n"
+          NEW=$(curl -sS "$CFG" -H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: $P" | HOST="$HOST" python3 -c 'import json,sys,os;d=json.load(sys.stdin).get("authorizedDomains",[]);h=os.environ["HOST"];d=d+([h] if h not in d else []);print(json.dumps({"authorizedDomains":d}))')
+          curl -sS -X PATCH "$CFG?updateMask=authorizedDomains" -H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: $P" -H "Content-Type: application/json" -d "$NEW" -o /dev/null -w "로그인 허용 주소 반영: HTTP %{http_code}\n"
 
       - name: TTL 자리 문서 (콘솔에서 msgs · chatReport 를 고를 수 있게)
         continue-on-error: true
@@ -117,10 +126,10 @@ jobs:
         run: |
           # 묶음 72: 대화 줄(msgs, 30일) · 신고(chatReport, 처리 뒤 90일) — 우편 msgs 엔 expireAt 이 없어 지워지지 않음
           for g in presence dayclaims inquiryDays inquiries inquiryPhotos msgs chatReport; do
-            gcloud firestore fields ttls update expireAt --collection-group=$g --enable-ttl --project=arca-d0cab --async --quiet || echo "::warning::TTL($g) 실패"
+            gcloud firestore fields ttls update expireAt --collection-group=$g --enable-ttl --project="$P" --async --quiet || echo "::warning::TTL($g) 실패"
           done
           # 지금 TTL 상태 (컬렉션 그룹 · 상태만)
-          gcloud firestore fields ttls list --project=arca-d0cab --format="value(name,ttlConfig.state)" 2>/dev/null | sed -E 's#.*collectionGroups/([^/]+)/fields/([^ \t]+)#\1 \2#' || true
+          gcloud firestore fields ttls list --project="$P" --format="value(name,ttlConfig.state)" 2>/dev/null | sed -E 's#.*collectionGroups/([^/]+)/fields/([^ \t]+)#\1 \2#' || true
 
       - name: 서비스 계정 파일 지우기
         if: always()

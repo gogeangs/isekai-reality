@@ -71,13 +71,13 @@ void main() {
   });
 
   group('#536 정리', () {
-    test('복합 직업 → 숨은 직업으로 합침 · 모험가는 「곧 열릴 직업」에 그대로', () {
+    test('복합 직업 → 숨은 직업으로 합침 (#540: 모험가는 「곧 열릴 직업」에서 빠짐)', () {
       expect(JobKind.values, [JobKind.basic, JobKind.hidden]);
       expect(JobRules.info(JobId.adventurer).kind, JobKind.hidden);
       expect(JobRules.info(JobId.adventurer).masteries, [Mastery.combat, Mastery.trade]);
       final near = JobRules.nearJobs(
           (m) => m == Mastery.combat || m == Mastery.trade ? 60 : 0, {for (final j in JobRules.jobs) if (j.kind == JobKind.basic) j.id});
-      expect(near, [JobId.adventurer], reason: '기본 직업을 다 가지면 모험가만 남음 (숨은 직업 가운데 숙련 조건이 있는 하나)');
+      expect(near, isEmpty, reason: '기본 직업을 다 가지면 남는 것이 없음 (숨은 직업은 깜짝 열림)');
     });
 
     test('큰 파일: lib 에 1,300줄 넘는 파일 없음', () {

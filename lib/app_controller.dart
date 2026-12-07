@@ -743,6 +743,9 @@ class AppController extends ChangeNotifier {
   /// 방금 훈련을 마친 펫 이름 (위쪽 띠 한 번)
   String? _petTrainedNotice;
 
+  /// #557 훈련을 마쳤다고 이미 알린 동료 (앱을 켠 동안)
+  final Set<String> _allyTrainNoticed = {};
+
   /// 전용 퀘스트 다음 단계 한마디 (위쪽 띠 한 번)
   (Npc, String)? _relicStageNotice;
 

@@ -200,7 +200,7 @@ class _InnScreenState extends State<InnScreen> {
                             icon: 'mp',
                             label: mpLabel(context),
                             color: AppColors.mana,
-                            value: c.mp,
+                            value: c.mpShown,
                             max: c.mpMax),
                         if (paused) ...[
                           const SizedBox(height: 4),

@@ -31,7 +31,7 @@ class _SpiritCornerState extends State<_SpiritCorner> {
           gauge: p.gauge,
           now: c.now,
           hpRatio: c.maxHp == 0 ? 1 : c.hp / c.maxHp,
-          mpRatio: c.mpMax == 0 ? 1 : c.mp / c.mpMax,
+          mpRatio: c.mpMax == 0 ? 1 : c.mpShown / c.mpMax,
           resting: c.resting,
           spiritAway: false,
         );
@@ -97,11 +97,11 @@ class _JobMapButton extends StatelessWidget {
                     const SizedBox(width: 6),
                     Text('기력', style: AppText.title(18)),
                     const Spacer(),
-                    Text('${c.mp} / ${c.mpMax}',
+                    Text('${c.mpShown} / ${c.mpMax}',
                         style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w700)),
                   ]),
                   const SizedBox(height: 6),
-                  GlowBar(ratio: c.mpMax <= 0 ? 0 : c.mp / c.mpMax, colors: BarColors.mana, height: 10),
+                  GlowBar(ratio: c.mpMax <= 0 ? 0 : c.mpShown / c.mpMax, colors: BarColors.mana, height: 10),
                   const SizedBox(height: 6),
                   const KText('걸으면 조금씩 차고, 여관에서 쉬거나 레벨이 오르면 가득 차요. 원정을 보낼 때 써요.',
                       style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
@@ -138,7 +138,7 @@ class _JobMapButton extends StatelessWidget {
           ],
           const GameIcon('mp', size: 18),
           const SizedBox(width: 3),
-          Text('기력 ${c.mp} / ${c.mpMax}',
+          Text('기력 ${c.mpShown} / ${c.mpMax}',
               style: const TextStyle(
                   color: AppColors.text,
                   fontSize: 12,
@@ -486,7 +486,7 @@ class _ExpeditionList extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            KText('${c.farewellDone ? '펫' : '정령'} 원정 · 기력 ${c.mp} / ${c.mpMax}',
+            KText('${c.farewellDone ? '펫' : '정령'} 원정 · 기력 ${c.mpShown} / ${c.mpMax}',
                 style: AppText.title(16)),
             const SizedBox(height: 4),
             Text(

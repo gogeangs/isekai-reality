@@ -69,7 +69,7 @@ class _PetScreenState extends State<PetScreen> {
                 OrnatePanel(
                   child: KText(
                     '펫 ${pets.length} / ${PetRules.maxPets} · '
-                    '기력 ${c.mp} / ${c.mpMax} (시간당 +${c.mpRegenPerHour.round()})'
+                    '기력 ${c.mpShown} / ${c.mpMax} (시간당 +${c.mpRegenPerHour.round()})'
                     '${c.bagEggs.isEmpty ? '' : ' · 가방에 알 ${c.bagEggs.length}개'}',
                     style: const TextStyle(color: AppColors.text, fontSize: 14),
                   ),

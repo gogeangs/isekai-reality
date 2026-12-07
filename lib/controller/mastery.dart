@@ -94,6 +94,8 @@ extension MasteryOps on AppController {
 
   /// 의뢰 보상 금화 (장사·의뢰)
   int errandGold(int gold) {
+    // #552 수시 · 긴급 · 지역 의뢰 금화: 받는 때 레벨 따라 조금 더
+    gold = QuestRules.goldAt(gold, player.level.level);
     // 게시판 ★3 → 의뢰 보상 조금 더 (숨김)
     if (_star(Building.board, 3)) gold = (gold * BuildingRules.boardGold).round();
     final f = _bigFrac(Mastery.trade);

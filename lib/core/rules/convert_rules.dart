@@ -104,10 +104,52 @@ class ConvertRules {
           for (final m in upgradeMap.values)
             if (!noExchange.contains(m)) m,
           ...gatherRares,
+          MaterialId.gemDark, MaterialId.stardust, // #550 보석 묶음
         },
       ];
 
   static bool isRare(MaterialId m) => Materials.info(m).rare;
+
+  /// 교환 묶음 (#550): 같은 묶음끼리만 바꿈. 일반 ①~④ · 귀한 ⑤~⑧
+  static const Map<String, List<MaterialId>> exchangeGroups = {
+    '젤리': [
+      MaterialId.slimeJelly, MaterialId.fireJelly, MaterialId.waterJelly, MaterialId.windJelly, MaterialId.mudJelly,
+      MaterialId.lightJelly, MaterialId.darkJelly, MaterialId.iceJelly, MaterialId.thunderJelly, MaterialId.metalJelly,
+      MaterialId.poisonJelly,
+    ],
+    '가죽 · 고기 · 뿔': [MaterialId.ratHide, MaterialId.toughHide, MaterialId.rabbitMeat, MaterialId.boarMeat, MaterialId.smallHorn],
+    '날개 · 가루 · 조각': [MaterialId.batWing, MaterialId.butterflyDust, MaterialId.wardenShard],
+    '식물': [
+      MaterialId.twig, MaterialId.herb, MaterialId.gortRoot, MaterialId.silvaFern, MaterialId.mireaGrass, MaterialId.zephiraLeaf,
+      MaterialId.noctiGrass, MaterialId.shadeMushroom, MaterialId.poisonMushroom,
+      MaterialId.springPetal, MaterialId.summerPetal, MaterialId.autumnPetal, MaterialId.winterPetal,
+    ],
+    '코어': [
+      MaterialId.slimeCore, MaterialId.fireCore, MaterialId.waterCore, MaterialId.windCore, MaterialId.earthCore,
+      MaterialId.lightCore, MaterialId.shadowCore, MaterialId.iceCore, MaterialId.thunderCore, MaterialId.metalCore,
+      MaterialId.poisonCore, MaterialId.labyrinthCore,
+    ],
+    '보석': [MaterialId.gemEarth, MaterialId.gemDark, MaterialId.stardust, MaterialId.riverPearl],
+    '짐승': [MaterialId.glossyFur, MaterialId.goldenRabbitFur, MaterialId.smallTusk, MaterialId.batFang, MaterialId.sleepPowder],
+    '귀한 식물': [
+      MaterialId.moonMushroom, MaterialId.sunPollen, MaterialId.breezeBloom, MaterialId.dewHerb, MaterialId.mandragora,
+      MaterialId.sturdyKnot,
+    ],
+  };
+
+  /// 그 재료가 든 교환 묶음 (없으면 교환 안 됨)
+  static List<MaterialId>? groupOf(MaterialId m) {
+    for (final g in exchangeGroups.values) {
+      if (g.contains(m)) return g;
+    }
+    return null;
+  }
+
+  /// 「무엇으로?」 목록: 같은 묶음에서 자기 빼고
+  static List<MaterialId> exchangeTargets(MaterialId from) => [
+        for (final m in groupOf(from) ?? const <MaterialId>[])
+          if (m != from) m,
+      ];
 
   static ConvertPlan? upgrade(MaterialId from) {
     final to = upgradeMap[from];
@@ -123,9 +165,9 @@ class ConvertRules {
 
   static ConvertPlan? exchange(MaterialId from, MaterialId to) {
     if (from == to) return null;
+    final g = groupOf(from);
+    if (g == null || !g.contains(to)) return null;
     final rare = rares.contains(from);
-    final ok = rare ? rares.contains(to) : commons.contains(from) && commons.contains(to);
-    if (!ok) return null;
     return ConvertPlan(
       kind: ConvertKind.exchange,
       give: {from: exchangeCount},

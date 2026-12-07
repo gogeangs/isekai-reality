@@ -41,10 +41,8 @@ class LegalScreen extends StatelessWidget {
 
   static Future<void> openKind(BuildContext context, LegalKind k) => open(context, LegalDoc.of(k));
 
-  /// 판 줄: 바뀌기 전 알림 기간에는 글(새 판)과 맞게 새 판 적용일을 보여 줌
+  /// 판 줄: 지금 적용 중인 판
   static String versionLabel(LegalKind k, DateTime now) {
-    final up = LegalRules.upcoming(k, now);
-    if (up != null) return '${LegalRules.dateLabel(up.effective)}부터 적용 · ${up.version}판 (바뀌기 전 알림 중)';
     final cur = LegalRules.current(k, now);
     return '${LegalRules.dateLabel(cur.effective)}부터 적용 · ${cur.version}판';
   }

@@ -179,7 +179,7 @@ class _ErrandDetailState extends State<_ErrandDetail> {
             progress: s.accepted
                 ? '${comma(progress)} / ${comma(t.target)}${t.unit}'
                 : null,
-            rewards: ErrandRewards(t: t),
+            rewards: ErrandRewards(t: t, level: c.player.level.level),
             timeLeft: '자정까지 ${_untilMidnight(c.now)}',
             actions: [
               // 「포기」는 왼쪽에 붉은 테두리 작은 버튼, 누르면 확인 창
@@ -240,22 +240,25 @@ Npc? _npcOf(ErrandTemplate t) =>
     Npc.values.where((n) => n.name == t.npc).firstOrNull;
 
 class ErrandRewards extends StatelessWidget {
-  const ErrandRewards({super.key, required this.t});
+  const ErrandRewards({super.key, required this.t, this.level = 1});
 
   final ErrandTemplate t;
+
+  /// #552 받는 때 레벨 따라 오른 값을 보여 줌
+  final int level;
 
   @override
   Widget build(BuildContext context) => NoteRewards(items: [
         if (t.exp > 0)
           (
             const Icon(Icons.auto_awesome_rounded, size: 15, color: kInkSoft),
-            '경험치 ${t.exp}'
+            '경험치 ${QuestRules.expAt(t.exp, level)}'
           ),
         if (t.gold > 0)
           (
             const GameIcon('gold',
                 size: 15, fallback: Icons.monetization_on_rounded),
-            '금화 ${t.gold}'
+            '금화 ${QuestRules.goldAt(t.gold, level)}'
           ),
         if (t.manaStones > 0)
           (

@@ -263,11 +263,8 @@ class _ConvertPanelState extends State<ConvertPanel> {
   }
 
   Future<void> _pickExchange(BuildContext context, MaterialId from) async {
-    final rare = ConvertRules.isRare(from);
-    final targets = [
-      for (final m in rare ? ConvertRules.rares : ConvertRules.commons)
-        if (m != from) m,
-    ];
+    // #550 같은 종류끼리만
+    final targets = ConvertRules.exchangeTargets(from);
     await showGameSheet<void>(
       context: context,
       scroll: false,
@@ -280,6 +277,9 @@ class _ConvertPanelState extends State<ConvertPanel> {
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
             children: [
               Text('${Materials.info(from).name} ${ConvertRules.exchangeCount}개를 무엇으로?', style: AppText.title(19)),
+              const SizedBox(height: 4),
+              const Text('같은 종류끼리 바꿀 수 있어요',
+                  key: Key('convSameKind'), style: TextStyle(color: AppColors.textMuted, fontSize: 13)),
               const SizedBox(height: 10),
               // 「무엇으로?」도 3열 격자
               CraftGrid(cells: [

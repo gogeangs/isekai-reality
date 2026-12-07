@@ -200,7 +200,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.descendant(of: cell, matching: find.byType(GoldButton)));
       await _frames(tester);
-      await tester.tap(find.byKey(const Key('convPick_slimeJelly')));
+      await tester.tap(find.byKey(const Key('convPick_springPetal'))); // #550 같은 종류끼리
       var glowed = false;
       for (var i = 0; i < 40; i++) {
         await tester.pump(const Duration(milliseconds: 50));

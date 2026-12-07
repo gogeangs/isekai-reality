@@ -166,8 +166,10 @@ void main() {
       for (final l in [1, 10, 20]) {
         expect(LevelRules.expRequiredFor(l), LevelRules.expRequiredFor(l, legacy: true));
       }
-      expect(LevelRules.expRequiredFor(30), (LevelRules.expRequiredFor(30, legacy: true) * 1.6).round());
-      expect(LevelRules.expRequiredFor(50), (LevelRules.expRequiredFor(50, legacy: true) * 2.8).round());
+      // 묶음 107 #553: 0.06 표는 curve: 98 (지금은 0.08)
+      expect(LevelRules.expRequiredFor(30, curve: 98), (LevelRules.expRequiredFor(30, legacy: true) * 1.6).round());
+      expect(LevelRules.expRequiredFor(50, curve: 98), (LevelRules.expRequiredFor(50, legacy: true) * 2.8).round());
+      expect(LevelRules.expRequiredFor(50), (LevelRules.expRequiredFor(50, legacy: true) * 3.4).round());
       expect(LevelRules.expRequiredFor(50, curve: 97), (LevelRules.expRequiredFor(50, legacy: true) * 2.2).round());
     });
 
@@ -180,7 +182,7 @@ void main() {
       expect(r.exp, (Act3Rules.fieldExp * 2 * 0.6 * WalkRewardRules.huntMult(lv)).round()); // 두 마리
     });
 
-    test('0.04 표 계정: 켤 때 한 번만 0.06 표로 — 레벨 · 진행 비율 그대로', () async {
+    test('0.04 표 계정: 새 표로 다시 셈 (#553) · 두 번 돌지 않음', () async {
       final total = LevelRules.totalExpToReach(45, curve: 97) + LevelRules.expRequiredFor(45, curve: 97) * 3 ~/ 10;
       final store = InMemoryRecordStore(
         level97Account: true,
@@ -194,15 +196,16 @@ void main() {
         },
       );
       final (c, _) = await b52.start(store);
-      expect(c.player.level.level, 45);
-      expect(c.player.level.ratio, closeTo(0.3, 0.01));
+      // 묶음 107 #553: 옮기기 경험치를 더하지 않고 새 표(0.08)로 다시 셈 → 레벨이 조금 내려감
+      expect(c.player.level.level, LevelRules.fromTotalExp(total).level);
+      expect(c.player.level.level, lessThan(45));
       final t = c.player.totalExp;
       final (c2, _) = await b52.start(store);
       expect(c2.player.totalExp, t, reason: '두 번 돌지 않음');
       expect(await store.loadJson('level98'), isNotNull);
     });
 
-    test('묶음 96 표 계정은 두 번 옮겨도 레벨 · 비율 그대로', () async {
+    test('묶음 96 표 계정도 새 표로 다시 셈 (#553)', () async {
       final total = LevelRules.totalExpToReach(52, legacy: true) + LevelRules.expRequiredFor(52, legacy: true) ~/ 2;
       final store = InMemoryRecordStore(
         legacyLevel: true,
@@ -216,8 +219,10 @@ void main() {
         },
       );
       final (c, _) = await b52.start(store);
-      expect(c.player.level.level, 52);
-      expect(c.player.level.ratio, closeTo(0.5, 0.01));
+      // 묶음 107 #553: 새 표로 다시 셈
+      expect(c.player.level.level, LevelRules.fromTotalExp(total).level);
+      final (c2, _) = await b52.start(store);
+      expect(c2.player.totalExp, c.player.totalExp, reason: '두 번 돌지 않음');
     });
   });
 

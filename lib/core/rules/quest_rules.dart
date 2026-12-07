@@ -73,6 +73,23 @@ class QuestRules {
   /// 3개를 모두 마치면 더 받는 경험치
   static int get allDoneBonusExp => RuleConstants.questAllBonusExp;
 
+  // ───────────── #552 레벨 따라 조금씩 (Lv.10까지 그대로)
+
+  /// 경험치 배수: 1 + 0.04 × (Lv − 10)
+  static double expMult(int lv) => lv <= 10 ? 1 : 1 + 0.04 * (lv - 10);
+
+  /// 금화 배수: 1 + 0.02 × (Lv − 10)
+  static double goldMult(int lv) => lv <= 10 ? 1 : 1 + 0.02 * (lv - 10);
+  static int expAt(int base, int lv) => (base * expMult(lv)).round();
+  static int goldAt(int base, int lv) => (base * goldMult(lv)).round();
+
+  /// 그날 의뢰 보상을 받은 때의 레벨 (지난 기록엔 없음 → 배수 1)
+  static const boardLvKey = 'boardLv';
+  static int boardLvOf(DailyRecord r) => r.counters[boardLvKey] ?? 1;
+
+  static int rewardExpAt(int lv) => expAt(rewardExp, lv);
+  static int allDoneBonusExpAt(int lv) => expAt(allDoneBonusExp, lv);
+
   static bool allDone(DailyRecord r) => r.questsCompleted >= perDay(r);
 
   /// 3개를 모두 마친 날이 며칠째 이어지는지 (보상 없이 표시만, 11-10 결정).

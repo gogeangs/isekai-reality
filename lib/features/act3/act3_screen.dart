@@ -228,6 +228,13 @@ class _Act3ScreenState extends State<Act3Screen> {
                   const SizedBox(height: 3),
                   GlowBar(
                       ratio: e / Act3Rules.energyMax, colors: const [Color(0xFF7FD6FF), Color(0xFF3B8DD6)], height: 8),
+                  // #554 지난 지역에서는 여정 기력이 차지 않음
+                  if (c.inPastRegion)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 3),
+                      child: Text('지난 지역 · 기력이 차지 않아요',
+                          key: Key('act3PastRegion'), style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                    ),
                 ],
               ),
             ),
@@ -239,6 +246,10 @@ class _Act3ScreenState extends State<Act3Screen> {
         GestureDetector(
           key: const Key('eatLunch'),
           onTap: () async {
+            if (c.inPastRegion) {
+              showTopNotice(context, '지난 지역에서는 쓸 수 없어요');
+              return;
+            }
             final ok = await c.eatLunch();
             if (!mounted) return;
             showTopNotice(context, ok ? '마르타의 도시락을 먹었어요 · 여정 기력 +${BaldrinRules.lunchEnergy}' : '여정 기력이 가득해요');

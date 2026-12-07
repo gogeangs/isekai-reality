@@ -318,16 +318,11 @@ extension Act3FightOps on AppController {
     for (final id in s.party) {
       final a = s.ally(id);
       if (a == null || cartAllies.contains(id)) continue;
-      // 뒤처진 동료는 배수 (보스 3배와 곱함)
-      var lv = a.level,
-          xp = a.exp + Act3Rules.allyExpField * (boss ? 3 : 1) * Act3Rules.allyCatchUp(a.level, player.level.level);
-      while (lv < player.level.level && xp >= Act3Rules.allyExpToNext(lv)) {
-        xp -= Act3Rules.allyExpToNext(lv);
-        lv++;
-      }
-      if (lv >= player.level.level) xp = 0;
-      if (lv != a.level) ups[a.name] = lv;
-      s = s.replaceAlly(a.copyWith(level: lv, exp: xp));
+      // 뒤처진 동료는 배수 (보스 3배와 곱함) · 훈련으로 쌓아 둔 경험치도 이어서 씀 (#557)
+      final grown = _allyGrow(
+          a, Act3Rules.allyExpField * (boss ? 3 : 1) * Act3Rules.allyCatchUp(a.level, player.level.level));
+      if (grown.level != a.level) ups[a.name] = grown.level;
+      s = s.replaceAlly(grown);
       // 마을 사람 동료는 함께 싸우면 친해지기 점수 (하루 쓰기 한도 안)
       if (a.story == StoryAlly.lian.name) await _npcUse(Npc.lian);
       if (a.story == StoryAlly.garen.name) await _npcUse(Npc.garen);

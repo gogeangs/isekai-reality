@@ -1,0 +1,105 @@
+# #547 Android 출시용 앱 묶음(AAB)을 만든다 (손으로만 실행).
+# - 실제 광고 단위 (ADS_REAL=1) · 업로드 키(upload.jks)로 서명 · 버전은 pubspec.yaml (1.0.0)
+# - 결과: 이 실행의 「Artifacts」에서 isekai-reality-aab 를 내려받아 Play Console 에 대표가 직접 올림 (7일 보관)
+# - 서명 키 · 비밀값 · 서버 응답은 기록에 찍지 않는다 (업로드 키 지문 SHA-1 · SHA-256 만)
+name: Android 출시 빌드 (AAB)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "버전 코드 (비우면 1000 + 실행 번호 · 올릴 때마다 커져야 함)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+jobs:
+  aab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: android 폴더 만들기
+        run: flutter create --platforms android --org kr.itso --project-name isekai_reality .
+
+      - name: 게임에 필요한 설정 넣기 (서명 키 · Firebase)
+        env:
+          ADMOB_APP_ID_ANDROID: ${{ vars.ADMOB_APP_ID_ANDROID }}
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          FIREBASE_ANDROID_JSON: ${{ secrets.FIREBASE_ANDROID_JSON }}
+          FIREBASE_IOS_PLIST: ${{ secrets.FIREBASE_IOS_PLIST }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_B64" ]; then echo "업로드 키(ANDROID_KEYSTORE_B64)가 없어요"; exit 1; fi
+          python3 -m pip install --quiet pillow
+          python3 tool/optimize_images.py
+          python3 tool/prepare_android.py
+          python3 tool/firebase_setup.py android
+          test -f android/app/upload.jks
+          echo "업로드 키 지문 (Play Console 「앱 무결성」 업로드 키와 같아야 함):"
+          keytool -list -v -keystore android/app/upload.jks -alias upload \
+            -storepass "$ANDROID_KEYSTORE_PASSWORD" | grep -E "SHA1:|SHA256:"
+
+      - name: AAB 만들기 (실제 광고)
+        env:
+          NAVER_MAP_CLIENT_ID: ${{ secrets.NAVER_MAP_CLIENT_ID }}
+          ADMOB_APP_ID_IOS: ${{ vars.ADMOB_APP_ID_IOS }}
+          ADMOB_APP_ID_ANDROID: ${{ vars.ADMOB_APP_ID_ANDROID }}
+          ADMOB_REWARDED_IOS: ${{ vars.ADMOB_REWARDED_IOS }}
+          ADMOB_REWARDED_ANDROID: ${{ vars.ADMOB_REWARDED_ANDROID }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        shell: bash
+        run: |
+          if [ -z "$ADMOB_REWARDED_ANDROID" ] || [ -z "$ADMOB_APP_ID_ANDROID" ]; then
+            echo "실제 광고 단위(저장소 변수 ADMOB_APP_ID_ANDROID · ADMOB_REWARDED_ANDROID)가 없어요"; exit 1
+          fi
+          CODE="${{ inputs.version_code }}"
+          [ -z "$CODE" ] && CODE=$((1000 + ${{ github.run_number }}))
+          echo "버전 $(grep -E '^version:' pubspec.yaml | cut -d' ' -f2 | cut -d+ -f1) · 버전 코드 $CODE"
+          echo "build-number=$CODE"
+          ADS_REAL=1 python3 tool/ad_ids.py
+          flutter build appbundle --release \
+            --build-number=$CODE \
+            --dart-define=APP_BUILD=$CODE \
+            --dart-define=APP_COMMIT=${{ github.sha }} \
+            --dart-define=NAVER_MAP_CLIENT_ID="${NAVER_MAP_CLIENT_ID}" \
+            --dart-define=ADS_ON=1 \
+            --dart-define=ADS_REAL=1 \
+            --dart-define=ADMOB_REWARDED_IOS="${ADMOB_REWARDED_IOS}" \
+            --dart-define=ADMOB_REWARDED_ANDROID="${ADMOB_REWARDED_ANDROID}" \
+            $(cat build/firebase_defines.txt 2>/dev/null) 2>&1 | grep -viE "password|secret|token" | tail -40
+          status=${PIPESTATUS[0]}
+          [ $status -eq 0 ] || exit $status
+          AAB=build/app/outputs/bundle/release/app-release.aab
+          test -f "$AAB"
+          # 업로드 키로 서명됐는지 (디버그 키면 멈춤)
+          jarsigner -verify -verbose:summary -certs "$AAB" 2>/dev/null | grep -qiE "debug" && { echo "디버그 키로 서명됨 — 멈춤"; exit 1; }
+          echo "서명 인증서 지문:"
+          keytool -printcert -jarfile "$AAB" | grep -E "SHA1:|SHA256:" | head -2
+          mkdir -p out && cp "$AAB" "out/isekai-reality-1.0.0-$CODE.aab"
+          ls -l out
+
+      - name: 결과물로 올리기
+        uses: actions/upload-artifact@v4
+        with:
+          name: isekai-reality-aab
+          path: out/*.aab
+          retention-days: 7
+          if-no-files-found: error

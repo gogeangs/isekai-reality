@@ -353,6 +353,16 @@ extension _ShellPopups on _HomeShellState {
         }
       });
     }
+    // #557 동료 훈련이 끝나면 위쪽 띠 한 번 (훈련장에서 데려옴)
+    final allyDone = c.takeAllyTrainedNotice();
+    if (allyDone.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        for (final n in allyDone) {
+          showTopNoticeQueued(context, '${josa(n, '이/가')} 훈련을 마쳤어요 · 훈련장에서 데려가요');
+        }
+      });
+    }
     // 마을 사람 작은 부탁 · 특별한 부탁 다음 단계 (위쪽 띠 한 번)
     final stage = c.takeRelicStageNotice();
     final small = c.takeSmallNotice();

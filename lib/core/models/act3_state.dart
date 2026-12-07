@@ -16,7 +16,28 @@ class AllyData {
     this.gear = const [],
     this.skills = const [0],
     this.slot = 0,
+    this.star = 0,
+    this.plus = const [0, 0, 0, 0],
+    this.bank = 0,
+    this.freeSkills = const [],
   });
+
+  /// #557 내 레벨에 막혀 쌓아 둔 훈련 경험치 (내 레벨이 오르면 이어서 씀)
+  final int bank;
+
+  /// #557 훈련으로 거저 연 스킬 칸 (포인트를 쓰지 않음)
+  final List<int> freeSkills;
+
+  /// #556 별 등급 (1~5). 0이면 예전 동료 → 능력치 평균으로 [starNow]
+  final int star;
+
+  /// #557 훈련으로 오른 능력치 (힘 · 체력 · 민첩 · 지능)
+  final List<int> plus;
+
+  /// 싸움에 쓰는 능력치 (뽑힌 능력치 + 훈련)
+  List<int> get statsNow => [for (var i = 0; i < 4; i++) stats[i] + (i < plus.length ? plus[i] : 0)];
+
+  int get plusTotal => plus.fold(0, (s, v) => s + v);
 
   /// 'lian' · 'garen' · 'a3' (이름 없는 동료)
   final String id;
@@ -56,6 +77,10 @@ class AllyData {
     List<EquipItem>? gear,
     List<int>? skills,
     int? slot,
+    int? star,
+    List<int>? plus,
+    int? bank,
+    List<int>? freeSkills,
   }) =>
       AllyData(
         id: id,
@@ -71,6 +96,10 @@ class AllyData {
         gear: gear ?? this.gear,
         skills: skills ?? this.skills,
         slot: slot ?? this.slot,
+        star: star ?? this.star,
+        plus: plus ?? this.plus,
+        bank: bank ?? this.bank,
+        freeSkills: freeSkills ?? this.freeSkills,
       );
 
   Map<String, dynamic> toJson() => {
@@ -87,6 +116,10 @@ class AllyData {
         if (gear.isNotEmpty) 'gear': [for (final g in gear) g.toJson()],
         'skills': skills,
         if (slot != 0) 'slot': slot,
+        if (star > 0) 'star': star,
+        if (plus.any((v) => v != 0)) 'plus': plus,
+        if (bank > 0) 'bank': bank,
+        if (freeSkills.isNotEmpty) 'free': freeSkills,
       };
 
   static AllyData? fromJson(Object? raw) {
@@ -113,6 +146,16 @@ class AllyData {
           if (x is num && x >= 0 && x < 4) x.toInt(),
       ],
       slot: ((raw['slot'] as num?) ?? 0).toInt().clamp(0, 3),
+      star: ((raw['star'] as num?) ?? 0).toInt().clamp(0, 5),
+      plus: switch ([for (final x in (raw['plus'] as List?) ?? const []) if (x is num) x.toInt()]) {
+        final p when p.length == 4 => p,
+        _ => const [0, 0, 0, 0],
+      },
+      bank: ((raw['bank'] as num?) ?? 0).toInt(),
+      freeSkills: [
+        for (final x in (raw['free'] as List?) ?? const [])
+          if (x is num && x >= 0 && x < 4) x.toInt(),
+      ],
     );
   }
 }
@@ -141,6 +184,7 @@ class Act3State {
     this.party = const [],
     this.nextId = 1,
     this.region = 0,
+    this.far,
     this.firstFight = false,
     this.wins = 0,
     this.flags = const {},
@@ -153,6 +197,8 @@ class Act3State {
     this.innDay,
     this.lunchDay,
     this.found = const {},
+    this.shopDay,
+    this.shopSold = const {},
   });
 
   /// 지역 1: 이야기 표시 ('volk' ② · 'letter' ③ · 'lamp' ⑤ · 'fur' 은빛 털 · 'den' 굴 열림
@@ -183,6 +229,10 @@ class Act3State {
 
   /// 한 번이라도 얻은 이름 있는 장비 (모음)
   final Set<String> found;
+
+  /// #555 하루 진열: 진열을 센 날 · 그날 다 팔린 칸 ('지역번호:칸번호')
+  final String? shopDay;
+  final Set<String> shopSold;
 
   bool has(String f) => flags.contains(f);
 
@@ -226,8 +276,12 @@ class Act3State {
   final List<String> party;
   final int nextId;
 
-  /// 지금 지역 (Region 순서)
+  /// 지금 있는 지역 (Region 순서)
   final int region;
+
+  /// 가장 멀리 간 지역 (#554: 지난 지역에 다녀오는 동안만 [region] 과 다름, null 이면 [region])
+  final int? far;
+  int get farIndex => far ?? region;
 
   /// 메인 ① 잿빛 들판 첫 싸움을 끝냈는지 · 이긴 판 수
   final bool firstFight;
@@ -263,6 +317,8 @@ class Act3State {
     List<String>? party,
     int? nextId,
     int? region,
+    int? far,
+    bool clearFar = false,
     bool? firstFight,
     int? wins,
     Set<String>? flags,
@@ -275,6 +331,8 @@ class Act3State {
     String? innDay,
     String? lunchDay,
     Set<String>? found,
+    String? shopDay,
+    Set<String>? shopSold,
   }) =>
       Act3State(
         opened: opened ?? this.opened,
@@ -298,6 +356,7 @@ class Act3State {
         party: party ?? this.party,
         nextId: nextId ?? this.nextId,
         region: region ?? this.region,
+        far: clearFar ? null : (far ?? this.far),
         firstFight: firstFight ?? this.firstFight,
         wins: wins ?? this.wins,
         flags: flags ?? this.flags,
@@ -310,6 +369,8 @@ class Act3State {
         innDay: innDay ?? this.innDay,
         lunchDay: lunchDay ?? this.lunchDay,
         found: found ?? this.found,
+        shopDay: shopDay ?? this.shopDay,
+        shopSold: shopSold ?? this.shopSold,
       );
 
   Act3State flag(String f) => copyWith(flags: {...flags, f});
@@ -340,6 +401,7 @@ class Act3State {
         'party': party,
         'nextId': nextId,
         if (region > 0) 'region': region,
+        if (far != null) 'far': far,
         if (firstFight) 'firstFight': true,
         if (wins > 0) 'wins': wins,
         if (flags.isNotEmpty) 'flags': flags.toList(),
@@ -352,6 +414,8 @@ class Act3State {
         if (innDay != null) 'innDay': innDay,
         if (lunchDay != null) 'lunchDay': lunchDay,
         if (found.isNotEmpty) 'found': found.toList(),
+        if (shopDay != null) 'shopDay': shopDay,
+        if (shopSold.isNotEmpty) 'shopSold': shopSold.toList(),
       };
 
   static Act3State fromJson(Map<String, dynamic> j) => Act3State(
@@ -382,6 +446,7 @@ class Act3State {
         party: [for (final p in (j['party'] as List?) ?? const []) '$p'],
         nextId: ((j['nextId'] as num?) ?? 1).toInt(),
         region: ((j['region'] as num?) ?? 0).toInt(),
+        far: (j['far'] as num?)?.toInt(),
         firstFight: j['firstFight'] == true,
         wins: ((j['wins'] as num?) ?? 0).toInt(),
         flags: {for (final f in (j['flags'] as List?) ?? const []) '$f'},
@@ -394,6 +459,8 @@ class Act3State {
         innDay: j['innDay'] as String?,
         lunchDay: j['lunchDay'] as String?,
         found: {for (final f in (j['found'] as List?) ?? const []) '$f'},
+        shopDay: j['shopDay'] as String?,
+        shopSold: {for (final f in (j['shopSold'] as List?) ?? const []) '$f'},
       );
 
   static Map<String, int> _ints(Object? raw) => {

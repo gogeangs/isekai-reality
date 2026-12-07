@@ -330,7 +330,7 @@ class _SpawnSheetState extends State<SpawnSheet> {
                                     '${chosenPet != null && chosenPet.info.flies ? '' : !plan.routeReady ? ' (길 찾는 중…)' : plan.followsRoads ? ' (길 따라)' : ''}'),
                         _InfoRow(
                             label: '기력',
-                            value: '${plan.mpCost} 사용 (지금 ${c.mp} / '
+                            value: '${plan.mpCost} 사용 (지금 ${c.mpShown} / '
                                 '${c.mpMax})'),
                         _InfoRow(
                             label: '시간',
@@ -354,7 +354,7 @@ class _SpawnSheetState extends State<SpawnSheet> {
                                 color: AppColors.goldBright, fontSize: 14, fontWeight: FontWeight.w700)),
                       ],
                       // 가방에 마나 물약이 있으면 그 자리에서 마시기
-                      if (plan.check == ExpeditionCheck.notEnoughMp) ..._manaButtons(c, plan.mpCost - c.mp),
+                      if (plan.check == ExpeditionCheck.notEnoughMp) ..._manaButtons(c, plan.mpCost - c.mpShown),
                     ],
                   ),
                 ),

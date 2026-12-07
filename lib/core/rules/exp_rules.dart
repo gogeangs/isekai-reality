@@ -77,6 +77,8 @@ class ExpRules {
     final monsters = RuleConstants.fieldUnits(record.fieldMonstersPurified);
 
     final perDay = QuestRules.perDay(record);
+    // #552 그날 보상을 받은 때의 레벨
+    final lv = QuestRules.boardLvOf(record);
     final quests = record.questsCompleted > perDay
         ? perDay
         : record.questsCompleted;
@@ -91,11 +93,11 @@ class ExpRules {
               .round() +
           (record.gains['exp'] ?? 0) -
           (record.counters[TownRules.tiredExpKey] ?? 0),
-      quest: quests * RuleConstants.questExp,
+      quest: quests * QuestRules.rewardExpAt(lv),
       questAll: quests >= perDay
-          ? RuleConstants.questAllBonusExp
+          ? QuestRules.allDoneBonusExpAt(lv)
           : 0,
-      weekly: weeklyDone * BoardRules.weeklyExp,
+      weekly: weeklyDone * BoardRules.weeklyExpAt(lv),
       footprint: WalkRewardRules.footprintExpOn(record.steps, record.date),
     );
   }

@@ -7,9 +7,9 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../../theme/top_notice.dart';
 import '../awakening/awakening_screen.dart' show IllustratedScene, SceneWho;
-import '../town/shop_screen.dart' show HaggleTag, ShopItemIcon, ShopScreen, showBuySheet;
 import '../smithy/equipment_view.dart';
 import 'act3_town.dart';
+import 'stock_list.dart';
 
 /// 「니아: …」 처럼 앞에 붙은 이름을 뗀다
 String _strip(String s) => s.replaceFirst(RegExp(r'^[^:：]{1,6}: '), '');
@@ -356,10 +356,15 @@ class _RegionTownScreenState extends State<RegionTownScreen> {
           // 하루 한 번 여정 기력만 — 받았으면 흐리게
           GoldButton(
             key: const Key('innRest'),
-            label: c.innEnergyToday ? '쉬기 · 여정 기력 +${BaldrinRules.innEnergy}' : '오늘은 쉬었어요 · 내일 또',
+            // #554 지난 지역에서는 쉴 수 없음
+            label: c.inPastRegion
+                ? '지난 지역에서는 쉴 수 없어요'
+                : c.innEnergyToday
+                    ? '쉬기 · 여정 기력 +${BaldrinRules.innEnergy}'
+                    : '오늘은 쉬었어요 · 내일 또',
             height: 44,
             fontSize: 17,
-            onPressed: c.innEnergyToday
+            onPressed: c.innEnergyToday && !c.inPastRegion
                 ? () async {
                     final got = await c.restAtTent();
                     if (!context.mounted) return;
@@ -392,71 +397,10 @@ class _RegionTownScreenState extends State<RegionTownScreen> {
           const SizedBox(height: 2),
           KText(
               dark
-                  ? '장터의 가게는 모두 문을 닫았어요. 흑등 상회만 빛을 팔아요 · 값이 아주 비싸요.'
-                  : '아르카 잡화상과 같은 값 · 하루 개수도 함께 세요.',
+                  ? '장터의 가게는 모두 문을 닫았어요. 흑등 상회만 물건을 펼쳐요 · 값이 아주 비싸요.'
+                  : '오늘 펼친 물건이에요 · 칸마다 하루 한 번 · 내일은 다른 물건이 나와요.',
               style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-          for (final item in c.regionShopItems(r))
-            Builder(builder: (context) {
-              final info = TownRules.info(item);
-              final price = c.regionPrice(r, item);
-              final list = c.regionListPrice(r, item);
-              final check = c.regionCanBuy(r, item);
-              return Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Row(children: [
-                  SizedBox(width: 44, height: 44, child: ShopItemIcon(c: c, info: info)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(info.name,
-                            style: const TextStyle(
-                                color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w700)),
-                        KText(info.description,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
-                      ],
-                    ),
-                  ),
-                  // 흥정이면 원래 값 줄 그음 + 「흥정」
-                  if (price < list) ...[
-                    Text('$list',
-                        key: Key('stallWas_${item.name}'),
-                        style: const TextStyle(
-                            color: AppColors.textMuted,
-                            fontSize: 12,
-                            decoration: TextDecoration.lineThrough,
-                            decorationColor: AppColors.textMuted)),
-                    const SizedBox(width: 4),
-                    const HaggleTag(),
-                    const SizedBox(width: 4),
-                  ],
-                  TextButton(
-                    key: Key('stall_${item.name}'),
-                    style: gameButtonStyle(gold: check == PurchaseCheck.ok),
-                    onPressed: () async {
-                      if (check != PurchaseCheck.ok) {
-                        showTopNotice(context, ShopScreen.reason(check, info, c.player.gold, price: price));
-                        return;
-                      }
-                      final n = await showBuySheet(context, c, info,
-                          price: price, listPrice: list, max: c.regionMaxBuy(r, item));
-                      if (n == null || n <= 0 || !context.mounted) return;
-                      final (bought, res) = await c.regionBuyMany(r, item, n);
-                      if (!context.mounted) return;
-                      showTopNotice(
-                          context,
-                          bought > 0
-                              ? '${info.name}을(를) 샀어요${bought > 1 ? ' ×$bought' : ''}'
-                              : ShopScreen.reason(res, info, c.player.gold, price: price));
-                    },
-                    child: Text('금화 $price'),
-                  ),
-                ]),
-              );
-            }),
+          StockList(controller: c, region: r),
         ],
       ),
     );

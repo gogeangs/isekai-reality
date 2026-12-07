@@ -16,7 +16,7 @@ extension Act3AllyOps on AppController {
   /// 싸움에 데려가는 동료 (마차 임무에 나간 동료는 빠짐)
   List<AllyData> get fightAllies => [
         for (final a in partyAllies)
-          if (!cartAllies.contains(a.id)) a,
+          if (!cartAllies.contains(a.id) && !allyInTraining(a.id)) a,
       ];
 
   /// 이름 없는 동료 보유 한도: 처음 4 · 리안과 친해질 때마다 +1 (최대 +3)
@@ -28,24 +28,27 @@ extension Act3AllyOps on AppController {
 
   bool get rosterFull => nameless.length >= rosterLimit;
 
+  /// #556 동료 별 (이야기 동료는 null). 별을 모르는 예전 동료는 능력치 평균으로
+  int? allyStar(AllyData a) => a.isStory ? null : (a.star > 0 ? a.star : Act3Rules.starOfStats(a.stats));
+
   /// 모험가 한 명을 뽑는다 (모집권 1장). 못 뽑으면 null
   Future<AllyData?> recruit() => _serial(() async {
         if (!act3Open || _act3.tickets < 1 || rosterFull) return null;
         final r = _random;
         final race = AllyRace.values[r.nextInt(AllyRace.values.length)];
         final job = AllyJob.values[r.nextInt(AllyJob.values.length)];
-        final high = r.nextDouble() < Act3Rules.highChance;
+        // #556 별 등급 뽑기 → 그 별의 폭에서 능력치 넷 (종족 +10%)
+        final star = Act3Rules.rollStar(r);
+        final (lo, hi) = Act3Rules.starRange[star - 1];
         int stat(int i) {
-          final lo = high ? 1.0 : Act3Rules.rollMin;
-          final hi = high ? Act3Rules.rollHigh : 1.0;
-          var v = Act3Rules.baseStat * (lo + r.nextDouble() * (hi - lo));
+          var v = (lo + r.nextInt(hi - lo + 1)).toDouble();
           if (Act3Rules.raceStat[race] == i) v *= 1.1;
           return math.max(1, v.round());
         }
 
         final pool = [...Act3Rules.traits]..shuffle(r);
         final traits = [
-          for (final t in pool.take(r.nextDouble() < Act3Rules.twoTraits ? 2 : 1)) t.id,
+          for (final t in pool.take(star == 5 || r.nextDouble() < Act3Rules.twoTraits ? 2 : 1)) t.id,
         ];
         final lv = math.max(1, player.level.level - 2);
         final a = AllyData(
@@ -57,6 +60,7 @@ extension Act3AllyOps on AppController {
           traits: traits,
           level: lv,
           joinLevel: lv,
+          star: star,
         );
         _act3 = _act3.copyWith(
           tickets: _act3.tickets - 1,
@@ -105,6 +109,10 @@ extension Act3AllyOps on AppController {
           },
         );
         await _saveAct3();
+        // 훈련 중이던 동료면 훈련 칸도 비움
+        if (_training.allyEnds.containsKey(id)) {
+          await _saveTraining(_training.copyWith(allyEnds: {..._training.allyEnds}..remove(id)));
+        }
         await _grant(Act3Rules.releaseGold, 0, const {});
         _notify();
         return true;
@@ -114,7 +122,7 @@ extension Act3AllyOps on AppController {
   Future<void> setParty(List<String> ids) => _serial(() async {
         final ok = [
           for (final id in ids.toSet())
-            if (_act3.ally(id) != null) id,
+            if (_act3.ally(id) != null && !allyInTraining(id)) id,
         ].take(2).toList();
         _act3 = _act3.copyWith(party: ok);
         await _saveAct3();
@@ -289,7 +297,8 @@ extension Act3AllyOps on AppController {
 
   int allyPoints(AllyData a) {
     final total = math.max(0, a.level - a.joinLevel) ~/ Act3Rules.levelsPerPoint;
-    final spent = a.skills.fold<int>(0, (t, s) => t + Act3Rules.skillCost(s));
+    // 훈련으로 거저 연 칸은 포인트를 쓰지 않음
+    final spent = a.skills.fold<int>(0, (t, s) => t + (a.freeSkills.contains(s) ? 0 : Act3Rules.skillCost(s)));
     return total - spent;
   }
 
@@ -384,8 +393,8 @@ extension Act3AllyOps on AppController {
     double sum(double Function(AllyTraitInfo) f) => traits.fold(0.0, (t, x) => t + f(x));
     final job = a.isStory ? null : AllyJob.values.byName(a.job!);
     final magic = job == AllyJob.mage || job == AllyJob.priest;
-    final atkStat = (magic ? a.stats[3] : a.stats[0]) / Act3Rules.baseStat;
-    final hpStat = a.stats[1] / Act3Rules.baseStat;
+    final atkStat = (magic ? a.statsNow[3] : a.statsNow[0]) / Act3Rules.baseStat;
+    final hpStat = a.statsNow[1] / Act3Rules.baseStat;
     final skills = allySkills(a);
     final skill = a.skills.contains(a.slot) ? skills[a.slot] : skills[a.skills.first];
     Element? bonus;
@@ -406,7 +415,7 @@ extension Act3AllyOps on AppController {
               .round()),
       skill: skill,
       chargeTicks: math.max(3, Act3Rules.allyCharge - sum((t) => t.charge.toDouble()).round()),
-      crit: (0.05 + (a.stats[2] - Act3Rules.baseStat) * 0.01 + sum((t) => t.crit)).clamp(0.0, 0.5),
+      crit: (0.05 + (a.statsNow[2] - Act3Rules.baseStat) * 0.01 + sum((t) => t.crit)).clamp(0.0, 0.5),
       element: allyElement(a),
       heal: sum((t) => t.heal),
       ash: sum((t) => t.ash),

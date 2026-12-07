@@ -72,19 +72,21 @@ abstract final class LegalRules {
     LegalVersion(LegalKind.privacy, 4, v4Date,
         noticeOnly: true,
         summary: '처리 위탁에 진짜 앱 확인(Google Play Integrity · Apple DeviceCheck · App Attest)을 더하고, 서버 기능 목록에 공성전 · 부정 이용 막기를 적었어요'),
-    // 처리방침 5판 · 위치 약관 3판 — 알림만 (책임자 직위 · 대화 · 위치 확인자료 · 금화 기록 보관 기간). 이용약관 · 운영정책은 직위만 바뀌어 판 그대로
-    LegalVersion(LegalKind.privacy, 5, v12Date, noticeOnly: true, notice: v12Notice,
+    // 출시 전 정리 (#545 · #548): 네 문서 모두 빌드 날 바로 적용 · 다시 동의 없음 · 알림 없음
+    // (적용일이 지난 판은 알림 기간이 없음. 출시 뒤 약관이 바뀔 때는 위 알림 기능을 그대로 씀)
+    LegalVersion(LegalKind.privacy, 5, v12Date, noticeOnly: true,
         summary: '책임자 직위 · 대화 기록 보관 기간 · 금화 기록 보관 기간 · 백업 보관을 적었어요'),
-    LegalVersion(LegalKind.location, 3, v12Date, noticeOnly: true, notice: v12Notice,
+    LegalVersion(LegalKind.location, 3, v12Date, noticeOnly: true,
         summary: '책임자 직위 · 위치 확인자료 보존 기간(6개월)을 적었어요'),
+    LegalVersion(LegalKind.terms, 3, v12Date, noticeOnly: true, summary: '책임자 직위 · 대화와 친구를 적었어요'),
+    LegalVersion(LegalKind.operation, 3, v12Date, noticeOnly: true, summary: '대화 제재 · 대화 예절을 적었어요'),
   ];
 
-  /// 판의 적용일 (빌드 날 12-08 + 7일)
-  static final DateTime v12Date = DateTime(2026, 12, 15);
+  /// 판의 적용일 = 이 빌드가 나오는 날 (#548: 정식 출시 전이라 알릴 이용자가 없어 알림 없이 바로 적용)
+  static final DateTime v12Date = DateTime(2026, 12, 8);
 
-  /// 처리방침 5판 · 위치 약관 3판을 함께 알리는 글
-  static const v12Notice =
-      '개인정보처리방침 · 위치정보 이용약관이 12월 15일부터 바뀌어요(책임자 직위 · 대화 기록 보관 기간 · 위치 확인자료 보존 기간 · 금화 기록 보관 기간을 적었어요)';
+  /// 지난 빌드(#545)에서 보냈던 알림 우편 (시험 계정에서 지움)
+  static const v12MailIds = ['legal_privacy@5', 'legal_location@3'];
 
   /// 판의 적용일 (빌드 날 11-18 + 7일)
   static final DateTime v4Date = DateTime(2026, 11, 25);

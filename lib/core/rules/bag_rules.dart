@@ -75,15 +75,54 @@ class BagRules {
   /// 물약은 만든 재료 값보다 조금 더 (산 값보다는 낮게)
   static int itemPrice(ShopItem i) => PotionPriceRules.itemSell(i);
 
+  /// 등급 값 × (1 + 0.1 × 강화) × 기본 능력 배수(#551: 첫 장비 1배 ~ 가장 센 장비 3배).
+  /// 만드는 값(만들 때 금화 + 재료를 잡화상에 판 값)을 넘지 않게 자름 — 다만 예전 값(배수 1)보다 낮아지지는 않음
   static int equipPrice(EquipItem e) {
-    final base = switch (e.grade) {
-      EquipGrade.white => 30,
-      EquipGrade.green => 60,
-      EquipGrade.blue => 120,
-      EquipGrade.purple => 250,
-      EquipGrade.orange => 500,
-    };
-    return (base * (1 + 0.1 * e.enhance)).round();
+    final old = (gradeBase(e.grade) * (1 + 0.1 * e.enhance)).round();
+    final raw = (old * powerMult(e.base)).round();
+    if (raw <= old) return old;
+    final make = craftValue(e.base);
+    if (make == null) return raw;
+    return math.max(old, math.min(raw, make - 1));
+  }
+
+  static int gradeBase(EquipGrade g) => switch (g) {
+        EquipGrade.white => 30,
+        EquipGrade.green => 60,
+        EquipGrade.blue => 120,
+        EquipGrade.purple => 250,
+        EquipGrade.orange => 500,
+      };
+
+  /// 기본 능력 세기 (흰색 +0): 공격 + 받는 피해 + 최대 HP + 치명 + 회피 (비율 합)
+  static double basePower(EquipBaseInfo i) => i.attack + i.reduce + i.maxHp + math.max(0, i.crit) + i.evade;
+
+  /// 부위마다 가장 약한 장비 1배 → 가장 센 장비 3배 (같은 단계면 부위가 달라도 비슷하게)
+  static double powerMult(EquipBase b) {
+    final info = EquipmentRules.info(b);
+    final (lo, hi) = _slotRange[info.slot] ?? (0.0, 0.0);
+    if (hi <= lo) return 1;
+    return 1 + 2 * ((basePower(info) - lo) / (hi - lo)).clamp(0.0, 1.0);
+  }
+
+  static final Map<EquipSlot, (double, double)> _slotRange = () {
+    final m = <EquipSlot, (double, double)>{};
+    for (final i in EquipmentRules.allInfos) {
+      final p = basePower(i);
+      if (p <= 0) continue;
+      final (lo, hi) = m[i.slot] ?? (p, p);
+      m[i.slot] = (math.min(lo, p), math.max(hi, p));
+    }
+    return m;
+  }();
+
+  /// 만드는 값: 만들 때 금화 + 재료를 잡화상에 판 값 (만들 수 없는 장비는 null)
+  static int? craftValue(EquipBase b) {
+    final i = EquipmentRules.info(b);
+    if (i.recipe.isEmpty) return null;
+    var v = i.gold;
+    i.recipe.forEach((m, n) => v += materialPrice(m) * n);
+    return v;
   }
 
   /// 새로 얻은 재료가 가방에 들어갈 만큼만 넣고, 나머지는 금화로 바꾼다.

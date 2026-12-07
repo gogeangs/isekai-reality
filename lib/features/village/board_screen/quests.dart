@@ -18,13 +18,14 @@ class _DailyPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lv = controller?.player.level.level ?? 1;
     final total =
-        quests.length * QuestRules.rewardExp + QuestRules.allDoneBonusExp;
+        quests.length * QuestRules.rewardExpAt(lv) + QuestRules.allDoneBonusExpAt(lv);
     final done = quests.where((q) => q.completed).length;
     final notes = [
       // 긴급 의뢰가 있는 날은 「오늘」 맨 앞 쪽지 (일일 개수에는 안 셈)
       if (controller case final c? when c.boardFull && c.urgent != null && !c.board.urgentDone) _UrgentNote(controller: c),
-      ..._questNotes(quests, 'd$day', 0, rewardExp: QuestRules.rewardExp, controller: controller),
+      ..._questNotes(quests, 'd$day', 0, rewardExp: QuestRules.rewardExpAt(lv), controller: controller),
     ];
     // 보너스 쪽지 대신 이름판 바로 아래 금빛 띠 한 줄
     // (보상은 지금처럼 다 끝내는 순간 저절로 들어온다)
@@ -39,7 +40,7 @@ class _DailyPanel extends StatelessWidget {
           done: allDone,
           text: allDone
               ? '오늘 모두 완료 · 연속 $streak일째 · EXP +$total'
-              : '${quests.length}개 모두 하면 EXP +${QuestRules.allDoneBonusExp}'
+              : '${quests.length}개 모두 하면 EXP +${QuestRules.allDoneBonusExpAt(lv)}'
                   '${streak > 0 ? ' · 연속 $streak일째' : ''}',
         ),
         const SizedBox(height: 4),
@@ -116,12 +117,13 @@ class _WeeklyPanel extends StatelessWidget {
     final now = controller.now;
     final monday = DateTime(now.year, now.month, now.day - (now.weekday - 1));
     final week = DailyRecord.dayKeyOf(monday);
+    final lv = controller.player.level.level;
     final notes = _questNotes(quests, 'w$week', 3,
-        rewardExp: BoardRules.weeklyExp, gold: BoardRules.weeklyGold, controller: controller);
+        rewardExp: BoardRules.weeklyExpAt(lv), gold: BoardRules.weeklyGoldAt(lv), controller: controller);
     return FoldingQuestPanel(
       done: done == n && notes.isEmpty,
-      foldedText: '주간 의뢰 모두 완료 · EXP +${n * BoardRules.weeklyExp} · '
-          '금화 +${n * BoardRules.weeklyGold}',
+      foldedText: '주간 의뢰 모두 완료 · EXP +${n * BoardRules.weeklyExpAt(lv)} · '
+          '금화 +${n * BoardRules.weeklyGoldAt(lv)}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -287,7 +289,7 @@ class _UrgentNote extends StatelessWidget {
       progress: b.urgentAccepted
           ? '${comma(progress)} / ${comma(u.quest.target)}${u.quest.unit}'
           : '자정까지 ${_untilMidnight(c.now)}',
-      reward: '${u.prize == UrgentPrize.key ? '던전 열쇠 1' : Materials.info(u.rare).name} · 금화 ${u.quest.gold}',
+      reward: '${u.prize == UrgentPrize.key ? '던전 열쇠 1' : Materials.info(u.rare).name} · 금화 ${QuestRules.goldAt(u.quest.gold, c.player.level.level)}',
       glow: ready,
       button: ready ? '받기' : (b.urgentAccepted ? null : '수락'),
       buttonGold: ready,
@@ -336,7 +338,7 @@ Future<void> _showUrgentDetail(BuildContext context, AppController c) =>
               (
                 const GameIcon('gold',
                     size: 15, fallback: Icons.monetization_on_rounded),
-                '금화 ${u.quest.gold}'
+                '금화 ${QuestRules.goldAt(u.quest.gold, c.player.level.level)}'
               ),
             ]),
             timeLeft: '자정까지 ${_untilMidnight(c.now)}',

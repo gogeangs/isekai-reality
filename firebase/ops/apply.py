@@ -138,29 +138,10 @@ def policies(chans):
 
 
 def budget(chans):
-    print("## 예산 알림 (월 5만 · 10만 · 20만 원)")
-    gc("services", "enable", "cloudbilling.googleapis.com", "billingbudgets.googleapis.com")
-    ok, out = gc("billing", "projects", "describe", P, "--format=value(billingAccountName)")
-    acct = out.strip().split("/")[-1] if ok else ""
-    if not acct:
-        TODO.append("예산: 결제 계정을 읽지 못함 → 대표가 콘솔에서 예산을 만들거나, 결제 계정에서 서비스 계정에 「결제 계정 비용 관리자(roles/billing.costsManager)」 추가")
-        return
-    ok, out = gc("billing", "budgets", "list", f"--billing-account={acct}", "--format=value(displayName)")
-    if ok and "아르카 월 예산" in out:
-        print("  이미 있음")
-        DONE.append("예산 알림 있음 (이미)")
-        return
-    args = ["billing", "budgets", "create", f"--billing-account={acct}", "--display-name=아르카 월 예산",
-            "--budget-amount=200000KRW", "--filter-projects=projects/" + P,
-            "--threshold-rule=percent=0.25", "--threshold-rule=percent=0.5", "--threshold-rule=percent=1.0",
-            "--format=value(name)"]
-    if chans:
-        args.append("--notifications-rule-monitoring-notification-channels=" + ",".join(chans[:5]))
-    ok, _ = gc(*args)
-    if ok:
-        DONE.append("예산 알림 만듦 (20만 원의 25% · 50% · 100% = 5만 · 10만 · 20만 원)")
-    else:
-        TODO.append("예산 만들기 실패 → 대표가 콘솔(결제 → 예산 및 알림)에서 만들기 (결제 계정 통화가 원화가 아니면 금액을 그 통화로)")
+    """예산은 대표가 콘솔에서 관리 (예산 「Firebase Project arca-d0cab」 월 200,000원 · 25 · 50 · 100%). 여기서는 건드리지 않음"""
+    print("## 예산 알림")
+    print("  대표가 콘솔에서 관리 (월 200,000원 · 25 · 50 · 100%) — 건너뜀")
+    DONE.append("예산 알림: 대표가 콘솔에서 설정")
 
 
 def main():

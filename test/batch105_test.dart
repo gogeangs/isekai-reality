@@ -60,8 +60,7 @@ void main() {
       final apply = File('firebase/ops/apply.py').readAsStringSync();
       expect(apply, contains('--enable-pitr'));
       expect(apply, contains('--retention=7d'));
-      expect(apply, contains('--budget-amount=200000KRW'));
-      expect(apply, contains('percent=0.25'));
+      expect(apply, contains('대표가 콘솔에서 관리'), reason: '예산은 대표가 콘솔에서 설정 (월 200,000원 · 25 · 50 · 100%)');
       expect(File('docs/backup_restore.md').readAsStringSync(), contains('gcloud firestore databases clone'));
       final alerts = Directory('firebase/ops/alerts').listSync().map((f) => f.uri.pathSegments.last).toSet();
       expect(alerts, {'errors.json', 'latency.json', 'crash.json', 'cron.json'});

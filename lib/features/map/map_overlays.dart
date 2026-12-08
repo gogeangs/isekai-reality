@@ -562,11 +562,17 @@ class _JourneyButton extends StatelessWidget {
                     ]
                   : null,
             ),
-            child: const Column(
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.explore_rounded, size: 22, color: AppColors.goldBright),
-                Text('여정',
+                // #558 우편 · 대화 버튼처럼 그림 26 (없으면 글꼴 아이콘)
+                Image.asset('assets/images/icon_journey.webp',
+                    key: const Key('mapJourneyIcon'),
+                    width: 26,
+                    height: 26,
+                    errorBuilder: (_, __, ___) =>
+                        const Icon(Icons.explore_rounded, size: 22, color: AppColors.goldBright)),
+                const Text('여정',
                     style: TextStyle(
                         color: AppColors.text, fontSize: 10, fontWeight: FontWeight.w800)),
               ],

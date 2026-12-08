@@ -512,7 +512,7 @@ void main() {
   // ───────────── #547
   group('#547 출시 준비', () {
     test('버전 1.0.0 · 출시용 AAB 손 실행 · 결과물', () {
-      expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.0.0+'));
+      expect(File('pubspec.yaml').readAsStringSync(), matches(RegExp(r'version: 1\.0\.\d+\+'))); // 묶음 109: 1.0.1
       final wf = File('.github/workflows/android-release.yml').readAsStringSync();
       expect(wf, contains('workflow_dispatch'));
       expect(wf, contains('appbundle'));

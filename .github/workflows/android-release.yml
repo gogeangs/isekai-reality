@@ -1,5 +1,5 @@
 # #547 Android 출시용 앱 묶음(AAB)을 만든다 (손으로만 실행).
-# - 실제 광고 단위 (ADS_REAL=1) · 업로드 키(upload.jks)로 서명 · 버전은 pubspec.yaml (1.0.0)
+# - 실제 광고 단위 (ADS_REAL=1) · 업로드 키(upload.jks)로 서명 · 버전은 pubspec.yaml
 # - 결과: 이 실행의 「Artifacts」에서 isekai-reality-aab 를 내려받아 Play Console 에 대표가 직접 올림 (7일 보관)
 # - 서명 키 · 비밀값 · 서버 응답은 기록에 찍지 않는다 (업로드 키 지문 SHA-1 · SHA-256 만)
 name: Android 출시 빌드 (AAB)
@@ -72,7 +72,8 @@ jobs:
           fi
           CODE="${{ inputs.version_code }}"
           [ -z "$CODE" ] && CODE=$((1000 + ${{ github.run_number }}))
-          echo "버전 $(grep -E '^version:' pubspec.yaml | cut -d' ' -f2 | cut -d+ -f1) · 버전 코드 $CODE"
+          VER=$(grep -E '^version:' pubspec.yaml | cut -d' ' -f2 | cut -d+ -f1)
+          echo "버전 $VER · 버전 코드 $CODE"
           echo "build-number=$CODE"
           ADS_REAL=1 python3 tool/ad_ids.py
           flutter build appbundle --release \
@@ -94,7 +95,7 @@ jobs:
           GOT=$(keytool -printcert -jarfile "$AAB" | grep -m1 "SHA256:" | awk '{print $2}')
           echo "서명 인증서 SHA-256: $GOT"
           [ -n "$KEY" ] && [ "$KEY" = "$GOT" ] || { echo "업로드 키로 서명되지 않음 — 멈춤"; exit 1; }
-          mkdir -p out && cp "$AAB" "out/isekai-reality-1.0.0-$CODE.aab"
+          mkdir -p out && cp "$AAB" "out/isekai-reality-$VER-$CODE.aab"
           ls -l out
 
       - name: 결과물로 올리기

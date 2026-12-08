@@ -493,7 +493,7 @@ Future<void> _showFeed(BuildContext context, AppController c, Pet pet) =>
         builder: (sheet, _) {
           final mats = c.player.materials.entries.toList()
             ..sort((a, b) => a.key.index.compareTo(b.key.index));
-          final snacks = c.bagCount(ShopItem.bulssiPotion);
+          final snacks = c.petSnackCount;
           return SafeArea(
             child: ConstrainedBox(
               constraints: BoxConstraints(
@@ -505,7 +505,7 @@ Future<void> _showFeed(BuildContext context, AppController c, Pet pet) =>
                   Text('${pet.name}에게 먹이 주기', style: AppText.title(19)),
                   const SizedBox(height: 4),
                   const KText(
-                      '펫 간식 경험치 +40·친밀도 +5, 귀한 재료 +15, 보통 재료 +3 (친밀도 +1)',
+                      '펫 간식 경험치 +40(좋은 품질일수록 더)·친밀도 +5, 귀한 재료 +15, 보통 재료 +3 (친밀도 +1)',
                       style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
                   const SizedBox(height: 8),
                   // 줄마다 아이콘 칸 44 고정 · 「주기」는 금빛 알약 버튼 (0개면 흐린 회색)

@@ -571,15 +571,47 @@ extension PetsOps on AppController {
     return true;
   });
 
-  /// 펫 간식을 준다 (동행 펫이 아니어도)
-  Future<bool> feedSnack(String uid) =>
+  /// 가마솥으로 만든 펫 간식 가방 키 (품질 낮은 것부터). 정령과 헤어지기 전에는 없음
+  List<String> get craftedSnackKeys {
+    if (!farewellDone) return const [];
+    final keys = [
+      for (final e in _alc.potions.entries)
+        if (e.value > 0 && AlchemyRules.isSpiritKey(e.key)) e.key,
+    ]..sort((a, b) => AlchemyRules.parseKey(a)!.quality.index
+        .compareTo(AlchemyRules.parseKey(b)!.quality.index));
+    return keys;
+  }
+
+  /// #565 먹이 주기 창 「펫 간식」 개수 = 상점 간식 + 가마솥 간식
+  int get petSnackCount =>
+      bagCount(ShopItem.bulssiPotion) +
+      craftedSnackKeys.fold<int>(0, (n, k) => n + _alc.count(k));
+
+  /// 펫 간식을 준다 (동행 펫이 아니어도). 가마솥 간식(품질 낮은 것)부터
+  Future<bool> feedSnack(String uid) {
+    final keys = craftedSnackKeys;
+    if (keys.isNotEmpty) return feedCraftedSnack(uid, keys.first);
+    return _serial(() async {
+      final pet = _pets.byUid(uid);
+      if (pet == null || bagCount(ShopItem.bulssiPotion) <= 0) return false;
+      final today = await _todayRecord();
+      await _save(today.copyWith(
+          itemsUsed: [...today.itemsUsed, ShopItem.bulssiPotion.name]));
+      await _givePetExp(uid, PetRules.expSnack, bond: PetRules.bondPerSnack);
+      await _npcTally(NpcTally.snack);
+      return true;
+    });
+  }
+
+  /// 가마솥 펫 간식 [key] 하나를 펫에게 준다 (품질이 좋을수록 경험치 더)
+  Future<bool> feedCraftedSnack(String uid, String key) =>
       _serial(() async {
+    if (!farewellDone || !AlchemyRules.isSpiritKey(key)) return false;
     final pet = _pets.byUid(uid);
-    if (pet == null || bagCount(ShopItem.bulssiPotion) <= 0) return false;
-    final today = await _todayRecord();
-    await _save(today.copyWith(
-        itemsUsed: [...today.itemsUsed, ShopItem.bulssiPotion.name]));
-    await _givePetExp(uid, PetRules.expSnack, bond: PetRules.bondPerSnack);
+    if (pet == null || _alc.count(key) <= 0) return false;
+    final q = AlchemyRules.parseKey(key)!.quality;
+    await _saveAlc(_alc.add(key, -1));
+    await _givePetExp(uid, AlchemyRules.petSnackExp(q), bond: PetRules.bondPerSnack);
     await _npcTally(NpcTally.snack);
     return true;
   });

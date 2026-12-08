@@ -179,29 +179,33 @@ class _CodexScreenState extends State<CodexScreen> {
                   Padding(
                     key: const Key('codexTierMats'),
                     padding: const EdgeInsets.symmetric(vertical: 3),
-                    child: Row(children: [
-                      const SizedBox(
-                        width: 72,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text('떨어뜨리는 것',
-                              maxLines: 1,
-                              style: TextStyle(color: AppColors.goldBright, fontSize: 14, fontWeight: FontWeight.w700)),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Padding(
+                        padding: EdgeInsets.only(top: 5),
+                        child: SizedBox(
+                          width: 72,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text('떨어뜨리는 것',
+                                maxLines: 1,
+                                style: TextStyle(color: AppColors.goldBright, fontSize: 14, fontWeight: FontWeight.w700)),
+                          ),
                         ),
                       ),
-                      for (final x in tm) ...[
-                        MaterialIcon(x, size: 28),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(Materials.info(x).name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: AppColors.text, fontSize: 13)),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      const Text('(가끔)', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                      // 이름이 길면 다음 줄로
+                      Expanded(
+                        child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                          for (final x in tm)
+                            Row(mainAxisSize: MainAxisSize.min, children: [
+                              MaterialIcon(x, size: 26),
+                              const SizedBox(width: 3),
+                              Text(Materials.info(x).name,
+                                  style: const TextStyle(color: AppColors.text, fontSize: 13)),
+                            ]),
+                          const Text('(가끔)', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                        ]),
+                      ),
                     ]),
                   ),
                 // 단계 몬스터는 물약 재료도 가끔

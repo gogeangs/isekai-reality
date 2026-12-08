@@ -247,7 +247,7 @@ class PortraitFace extends StatelessWidget {
   /// 그림 속 얼굴 가운데 (그림 폭 · 높이 비율). 새 그림이 오면 여기만 맞추면 됨
   static Offset faceOf(HeroLook look) => look == HeroLook.female
       ? const Offset(445 / 768, 315 / 768)
-      : const Offset(400 / 768, 255 / 768);
+      : const Offset(390 / 768, 300 / 768); // #564 새 그림 (머리 위 여백) — 머리가 잘리지 않게 눈으로 맞춤
 
   /// #564 그림 윗변이 동그라미 안에 보이지 않게: 그림 위쪽 이만큼(비율)은 늘 동그라미 밖
   static const double topHidden = 0.06;

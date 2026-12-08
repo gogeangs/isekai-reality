@@ -140,7 +140,9 @@ class _BoardScreenState extends State<BoardScreen> {
         return '${q.where((x) => x.completed).length}/${q.length} · '
             '${BoardRules.daysLeftInWeek(controller.now)}일';
       case BoardTab.errand:
-        return '${controller.board.doneToday}/${controller.errandsPerDay}';
+        // #560 지금 하는(받은) 의뢰 수 / 칸 수
+        final sl = controller.board.slots;
+        return '${sl.where((x) => x.accepted).length}/${sl.length}';
       case BoardTab.npc:
         return '${controller.activeAsks.length + controller.newAsks.length}';
     }

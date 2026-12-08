@@ -412,7 +412,7 @@ class JobRules {
   static const double warriorLowHp = 0.10; // HP 절반 아래 피해
   static const double tamerGrowth = 0.20; // 펫 성장
   static const double tamerBond = 0.5; // 펫 친밀도 더 (확률로 +1)
-  static const int merchantQuests = 1; // 발 넓은 상인: 오늘의 의뢰 +1
+  static const int merchantQuests = 1; // 발 넓은 상인: 조합 의뢰 칸 +1 (#560)
   static const double weaponsmithPerLevel = 0.015; // 강화 단계마다 피해
   static const double runesmithElement = 0.15;
   static const double healerHeal = 0.25;
@@ -468,7 +468,7 @@ class JobRules {
         '펫이 빨리 자라고 빨리 친해져요',
         [JobSkill.chargeOrder, JobSkill.whistleSignal, JobSkill.cheer, JobSkill.snackPouch, JobSkill.eggWarm]),
     JobInfo(JobId.merchant, '상인', JobKind.basic, [Mastery.trade],
-        '오늘의 의뢰가 하나 더 붙어요',
+        '조합 의뢰 칸이 하나 더 있어요',
         [JobSkill.coinToss, JobSkill.scaleWeight, JobSkill.bargain, JobSkill.knack, JobSkill.regular, JobSkill.bigPack]),
     // 숨은 직업 가운데 모험가만 숙련 두 가지(전투 · 거래)를 함께 봄 — 다른 숨은 직업처럼 조건을 채우면 깜짝 열림
     JobInfo(JobId.adventurer, '모험가', JobKind.hidden,

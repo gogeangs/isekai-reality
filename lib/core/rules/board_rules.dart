@@ -121,10 +121,9 @@ class BoardRules {
   /// 이번 주 남은 날 (오늘 포함)
   static int daysLeftInWeek(DateTime today) => 8 - today.weekday;
 
-  // ───────────────────────── 수시 (수락, 동시에 2개, 하루 4개, 끝내면 2시간 뒤 새로)
+  // ───────────────────────── 조합 의뢰 (수락, 동시에 3개, 하루 한도 없음 #560, 끝내면 그 칸만 2시간 뒤 새로)
 
-  static const int errandSlots = 2;
-  static const int errandsPerDay = 4;
+  static const int errandSlots = 3;
   static const Duration errandCooldown = Duration(hours: 2);
 
   static const List<ErrandTemplate> errands = [
@@ -359,9 +358,8 @@ class BoardRules {
   /// [npcs]: 건물이 열린 마을 사람 (가끔 그 사람 쪽지가 붙는다)
   static BoardState refresh(BoardState s, DateTime now,
       {List<String> npcs = const [], List<String> regions = const [], int extra = 0}) {
-    // 게시판 ★2 → 칸 하나 · 하루 의뢰 하나 더
+    // 게시판 ★2 · 상인 → 칸 하나씩 더 (하루 한도 없음 #560)
     final nSlots = errandSlots + extra;
-    final perDay = errandsPerDay + extra;
     final key = DailyRecord.dayKeyOf(now);
     var state = s.day == key
         ? s
@@ -378,8 +376,7 @@ class BoardRules {
       final slot = slots[i];
       if (!slot.empty) continue;
       final ready = slot.readyAt == null || !now.isBefore(slot.readyAt!);
-      final holding = slots.where((x) => !x.empty).length;
-      if (!ready || state.doneToday + holding >= perDay) continue;
+      if (!ready) continue;
       final taken = {for (final x in slots) x.templateId};
       final pick = _pickNpcNote(key, seq, taken, npcs) ??
           (regions.isNotEmpty ? _pickRegion(key, seq, taken, regions) : null) ??

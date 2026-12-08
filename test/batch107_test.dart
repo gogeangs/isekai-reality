@@ -252,10 +252,11 @@ void main() {
   // ───────────── #553
   group('#553 레벨 표 99 (가팔라짐 0.08)', () {
     test('Lv.20 이하 그대로 · 높은 레벨은 더 많이', () {
-      expect(LevelRules.current, 99);
+      expect(LevelRules.current, 100); // 묶음 108 #553-2: 0.10 (99 = 0.08 표는 그대로 셈)
       expect(LevelRules.expRequiredFor(20, curve: 99), LevelRules.expRequiredFor(20, curve: 98));
       expect(LevelRules.expRequiredFor(50, curve: 99), greaterThan(LevelRules.expRequiredFor(50, curve: 98)));
       expect(LevelRules.fixOf(const {LevelRules.fixKey: 500, LevelRules.fixKey98: 300}, 99), 0);
+      expect(LevelRules.expRequiredFor(30, curve: 99), 1726);
     });
   });
 

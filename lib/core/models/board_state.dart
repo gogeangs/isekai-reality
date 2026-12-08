@@ -55,7 +55,7 @@ class BoardState {
   final String day;
   final List<ErrandSlot> slots;
 
-  /// 오늘 끝낸 수시 의뢰 수 (하루 4개까지)
+  /// 오늘 끝낸 조합 의뢰 수 (#560 하루 한도 없음 · 세기만 함)
   final int doneToday;
 
   /// 오늘 올라온 수시 의뢰 수 (다음 의뢰를 고를 때 쓴다)

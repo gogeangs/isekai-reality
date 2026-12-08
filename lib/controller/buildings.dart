@@ -131,9 +131,13 @@ extension BuildingOps on AppController {
         _buildings.copyWith(innBoostUntil: _clock().add(InnRules.star3For)));
   }
 
-  /// 게시판: 의뢰 칸 · 하루 의뢰 수 +1 (★2)
-  int get boardExtraSlots => _star(Building.board, 2) ? 1 : 0;
-  int get errandsPerDay => BoardRules.errandsPerDay + boardExtraSlots;
+  /// 조합 의뢰 칸 +1: 게시판 ★2 · 상인 「발 넓은 상인」(#560)
+  int get boardExtraSlots =>
+      (_star(Building.board, 2) ? 1 : 0) +
+      (_jobs.awakened && (JobRules.merchantQuests * jobTrait(JobId.merchant)).round() > 0 ? 1 : 0);
+
+  /// 조합 의뢰 칸 수
+  int get errandSlotCount => BoardRules.errandSlots + boardExtraSlots;
 
   /// 조합 ★2: 「곧 열릴 것 같은 직업」 힌트 더 자세히
   bool get guildDetailHint => _star(Building.guild, 2);

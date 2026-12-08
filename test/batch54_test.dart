@@ -164,7 +164,7 @@ void main() {
       expect(c.innSpeed, InnRules.star2Speed); // 묶음 81 #373: 회복 속도
       // 게시판
       expect(c.board.slots.length, base.board.slots.length + 1);
-      expect(c.errandsPerDay, BoardRules.errandsPerDay + 1);
+      expect(c.errandSlotCount, BoardRules.errandSlots + 1); // 묶음 108 #560: 하루 한도 없음 · 칸만
       // 잡화상
       final items = [for (final i in c.shopItems) i.item];
       expect(items, containsAll([ShopItem.hardWood, ShopItem.tannedLeather]));

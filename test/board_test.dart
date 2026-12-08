@@ -48,10 +48,11 @@ void main() {
   });
 
   group('수시 의뢰', () {
-    test('처음엔 두 칸에 서로 다른 의뢰, 수락한 뒤로 센다', () {
+    test('처음엔 세 칸에 서로 다른 의뢰, 수락한 뒤로 센다 (묶음 108 #560)', () {
       final now = DateTime(2026, 11, 10, 9);
       final b = BoardRules.refresh(const BoardState(), now);
-      expect(b.slots, hasLength(2));
+      expect(b.slots, hasLength(3));
+      expect(b.slots[1].templateId, isNot(b.slots[2].templateId));
       expect(b.slots[0].templateId, isNot(b.slots[1].templateId));
       expect(b.slots.every((s) => !s.accepted), isTrue);
 
@@ -62,16 +63,17 @@ void main() {
       expect(BoardRules.progress(rat, today, 0), 3); // 목표에서 멈춤
     });
 
-    test('하루 4개까지만 올라온다', () {
+    test('하루 한도 없음: 많이 끝내도 빈 칸에 새 의뢰 (묶음 108 #560)', () {
       final now = DateTime(2026, 11, 10, 9);
       final b = BoardRules.refresh(
           const BoardState(
               day: '2026-11-10',
-              doneToday: 3,
+              doneToday: 9,
               seq: 5,
               slots: [ErrandSlot(templateId: 'rat3'), ErrandSlot()]),
           now);
-      expect(b.slots[1].empty, isTrue);
+      expect(b.slots, hasLength(3));
+      expect(b.slots[1].empty, isFalse);
     });
 
     test('끝내면 금화와 재료, 2시간 뒤 새 의뢰', () async {

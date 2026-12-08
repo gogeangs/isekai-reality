@@ -148,6 +148,7 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
 
   Widget _book(BuildContext context, [StateSetter? set]) {
     final known = c.knownRecipes;
+    final locked = c.lockedRecipes;
     final groups = [
       RecipeGroup.all,
       for (final g in RecipeGroup.values.skip(1))
@@ -172,7 +173,7 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
               if (!context.mounted) return;
               showTopNotice(context, id == null
                       ? '더 알아낼 레시피가 없어요.'
-                      : '「${AlchemyRules.info(id).name}」의 재료를 알아냈어요!');
+                      : '「${AlchemyRules.displayName(id)}」의 재료를 알아냈어요!');
             },
           ),
           const SizedBox(height: 8),
@@ -218,7 +219,7 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
         const KText('초록 테 = 바로 만들 수 있어요 · 보라 「쪽지」 = 쪽지로 배운 레시피 · 빨간 점 = 모자란 재료',
             key: Key('recipeLegend'), style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
         const SizedBox(height: 8),
-        if (shown.isEmpty)
+        if (shown.isEmpty && locked.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 16),
             child: KText('아직 아는 레시피가 없어요. 가마솥에 재료를 넣어 보거나 쪽지를 읽어 보세요.',
@@ -246,6 +247,16 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
                 id: id,
                 onTap: () => _showRecipe(context, id),
               ),
+            // #563 알아낸 연금술사 물약: 흐리게 「연금술사만」
+            for (final id in locked)
+              if (_group == RecipeGroup.all || RecipeGroup.of(id) == _group)
+                _RecipeTile(
+                  controller: c,
+                  id: id,
+                  locked: true,
+                  onTap: () => showTopNotice(context, '연금술사만 만들 수 있어요 · 연금술사가 되면 다시 써요',
+                      icon: Icons.lock_rounded),
+                ),
           ],
         ),
         const SizedBox(height: 12),
@@ -301,11 +312,14 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
 /// 레시피 한 칸 (A안): 그림 · 이름 · 「⏱ 10분 · ×3」 · 재료 그림 줄(모자란 것은 흐리게 + 빨간 점).
 /// 바로 만들 수 있으면 초록 테 + 「만들 수 있어요」 리본, 쪽지로 배웠으면 보라 「쪽지」 리본
 class _RecipeTile extends StatelessWidget {
-  const _RecipeTile({required this.controller, required this.id, required this.onTap});
+  const _RecipeTile({required this.controller, required this.id, required this.onTap, this.locked = false});
 
   final AppController controller;
   final PotionId id;
   final VoidCallback onTap;
+
+  /// #563 연금술사만 — 흐리게
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -313,7 +327,7 @@ class _RecipeTile extends StatelessWidget {
     final info = AlchemyRules.info(id);
     final best = c.madeBest(id);
     final noted = !c.recipeDiscovered(id);
-    final ready = c.hasRecipeMats(id);
+    final ready = !locked && c.hasRecipeMats(id);
     final need = <MaterialId, int>{};
     for (final m in info.recipe) {
       need[m] = (need[m] ?? 0) + 1;
@@ -364,7 +378,9 @@ class _RecipeTile extends StatelessWidget {
                   : null,
         ),
         child: Stack(fit: StackFit.expand, clipBehavior: Clip.none, children: [
-          Padding(
+          Opacity(
+           opacity: locked ? 0.4 : 1,
+           child: Padding(
             padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.center, children: [
               PotionIcon(potion: id, size: 48),
@@ -408,9 +424,10 @@ class _RecipeTile extends StatelessWidget {
                   const Text('…', style: TextStyle(color: AppColors.textMuted, fontSize: 11)),
               ]),
             ]),
-          ),
+          )),
           if (ready) ribbon('만들 수 있어요', green, const Color(0xFF0D2412), const Key('recipeReadyDot'), left: true),
-          if (noted) ribbon('쪽지', const Color(0xFF9B7CF0), Colors.white, const Key('recipeNoteMark'), left: false),
+          if (noted && !locked) ribbon('쪽지', const Color(0xFF9B7CF0), Colors.white, const Key('recipeNoteMark'), left: false),
+          if (locked) ribbon('연금술사만', AppColors.chipBg, AppColors.textMuted, Key('recipeLocked_${id.name}'), left: true),
         ]),
       ),
     );
@@ -555,7 +572,7 @@ class PotionIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final asset = suspicious || potion == null
         ? 'assets/images/potion_suspicious.webp'
-        : AlchemyRules.info(potion!).asset;
+        : AlchemyRules.displayAsset(potion!);
     final image = Image.asset(asset,
         width: size,
         height: size,
@@ -686,9 +703,9 @@ Future<void> showBrewResult(BuildContext context, AppController c, BrewResult r)
     title = switch (r.quality) {
       PotionQuality.best => '최상 품질!',
       PotionQuality.good => '좋은 품질!',
-      PotionQuality.normal => info.name,
+      PotionQuality.normal => AlchemyRules.displayName(info.id),
     };
-    line = '${info.name} ${r.count}개를 만들었어요. 품질: ${r.quality.label}'
+    line = '${AlchemyRules.displayName(info.id)} ${r.count}개를 만들었어요. 품질: ${r.quality.label}'
         '${r.quality == PotionQuality.normal ? '' : '\n효과가 더 크고 오래가요.'}'
         '${r.discovered ? '\n새 레시피를 레시피 책에 적었어요.' : ''}';
   }
@@ -934,7 +951,7 @@ class _ProcessJobCardState extends State<ProcessJobCard> {
   }
 }
 
-/// 처럼 작은 금색 「바로」 + 마석 · 광고 표시. 둘 다 못 쓰면 흐리게(누르면 창에서 이유)
+/// 원정처럼 작은 금색 「바로」 (#559 마석 · 광고 그림은 창에만). 둘 다 못 쓰면 흐리게(누르면 창에서 이유)
 class _ProcessRushChip extends StatelessWidget {
   const _ProcessRushChip({required this.controller, required this.smithy});
 
@@ -957,14 +974,6 @@ class _ProcessRushChip extends StatelessWidget {
           Text('바로', style: TextStyle(color: AppColors.goldInk, fontSize: 12.5, fontWeight: FontWeight.w900)),
         ]),
       ),
-      const SizedBox(height: 2),
-      Row(mainAxisSize: MainAxisSize.min, children: [
-        const GameIcon('mana_stone', size: 12),
-        if (byAd) ...[
-          const SizedBox(width: 3),
-          const Icon(Icons.play_circle_fill_rounded, size: 12, color: AppColors.textMuted),
-        ],
-      ]),
     ]);
     return GestureDetector(
       key: Key('processRush_${smithy ? 'smithy' : 'workshop'}'),

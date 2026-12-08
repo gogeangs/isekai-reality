@@ -23,14 +23,16 @@ class LevelRules {
   LevelRules._();
 
   /// Lv.20부터 점점 가파르게 — 지금 값 × (1 + 계수 × (레벨 − 20)) (#486)
-  /// 계수 0.04 → 0.06 (#502) → 0.08 (#553)
+  /// 계수 0.04 → 0.06 (#502) → 0.08 (#553) → 0.10 (#553-2)
   static const int steepFrom = 20;
-  static const double steepStep = 0.08;
+  static const double steepStep = 0.10;
 
-  /// 레벨 표 차례: 96 = 첫 표 (곡선 없음) · 97 = 0.04 · 98 = 0.06 · 99 = 0.08 (지금)
-  static const int current = 99;
-  static double stepOf(int curve) => curve >= 99
+  /// 레벨 표 차례: 96 = 첫 표 (곡선 없음) · 97 = 0.04 · 98 = 0.06 · 99 = 0.08 · 100 = 0.10 (지금)
+  static const int current = 100;
+  static double stepOf(int curve) => curve >= 100
       ? steepStep
+      : curve == 99
+          ? 0.08
       : curve == 98
           ? 0.06
           : curve == 97

@@ -436,19 +436,8 @@ extension JobBattleOps on AppController {
     return (price * math.min(0.6, cut)).round();
   }
 
-  /// 오늘 붙는 네 번째 의뢰 (상인 발 넓은 상인) 표시를 오늘 기록에 남긴다
-  Future<void> _jobQuests() async {
-    if (!_jobs.awakened || _history.isEmpty) return;
-    final today = _history.last;
-    if (today.dayKey != DailyRecord.dayKeyOf(_clock())) return;
-    final want =
-        (JobRules.merchantQuests * jobTrait(JobId.merchant)).round() > 0;
-    final has = (today.counters[QuestRules.quest4Key] ?? 0) > 0;
-    if (!want || has) return;
-    final r = today.copyWith(
-        counters: {...today.counters, QuestRules.quest4Key: 1});
-    await _save(r.copyWith(questsCompleted: QuestRules.completedCount(r)));
-  }
+  /// 상인 「발 넓은 상인」은 #560부터 조합 의뢰 칸 하나 더 (boardExtraSlots). 오늘의 의뢰 네 번째는 더 붙이지 않음
+  Future<void> _jobQuests() async {}
 
   /// 잡화상 거래 1번 (네 번째 의뢰)
   Future<void> _shopTraded() async {

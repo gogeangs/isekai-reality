@@ -210,6 +210,26 @@ class _EntrySheet extends StatelessWidget {
             showTopNotice(context, gatherLine(r));
           },
         );
+      case PotionEntry(:final key) when c.farewellDone && AlchemyRules.isSpiritKey(key):
+        // #565 가마솥 펫 간식 → 펫을 골라 준다
+        action = GoldButton(
+          key: const Key('giveSnackToPet'),
+          label: '펫에게 주기',
+          height: 44,
+          onPressed: () async {
+            final uid = await _pickPet(context, c);
+            if (uid == null || !context.mounted) return;
+            final name = c.pets.byUid(uid)?.name ?? '펫';
+            final ok = await c.feedCraftedSnack(uid, key);
+            if (!context.mounted) return;
+            if (!ok) {
+              showTopNotice(context, '지금은 줄 수 없어요');
+            } else {
+              Navigator.of(context).pop();
+              showTopNotice(context, '${josa(name, '이/가')} 펫 간식을 맛있게 먹었어요!');
+            }
+          },
+        );
       case PotionEntry(:final key):
         action = GoldButton(
           label: '마시기',
@@ -476,3 +496,72 @@ class EggSheet extends StatelessWidget {
     );
   }
 }
+
+/// #565 펫 간식을 줄 펫 고르기 (펫 그림 · 이름 · 레벨)
+Future<String?> _pickPet(BuildContext context, AppController c) =>
+    showGameSheet<String>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+          child: Column(
+            key: const Key('snackPetPicker'),
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('누구에게 줄까요?', style: AppText.title(19)),
+              const SizedBox(height: 10),
+              if (c.pets.pets.isEmpty)
+                const KText('함께하는 펫이 없어요.',
+                    style: TextStyle(color: AppColors.textMuted, fontSize: 14))
+              else
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                      maxHeight: MediaQuery.sizeOf(sheet).height * 0.55),
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: [
+                      for (final p in c.pets.pets)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6),
+                          child: InkWell(
+                            key: Key('snackPet_${p.uid}'),
+                            borderRadius: BorderRadius.circular(14),
+                            onTap: () => Navigator.of(sheet).pop(p.uid),
+                            child: Container(
+                              padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
+                              decoration: BoxDecoration(
+                                color: const Color(0x8812153A),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                    color: AppColors.gold.withValues(alpha: 0.35)),
+                              ),
+                              child: Row(children: [
+                                PetArt.of(p, size: 48),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(p.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                          color: AppColors.text,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w800)),
+                                ),
+                                Text('Lv.${p.level}',
+                                    style: const TextStyle(
+                                        color: AppColors.goldBright,
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700)),
+                              ]),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );

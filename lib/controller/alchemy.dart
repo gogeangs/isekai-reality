@@ -342,7 +342,7 @@ extension AlchemyOps on AppController {
     return AlchemyRules.displayName(id);
   }
   String recipeDescription(PotionId id) => id == PotionId.spiritPotion && farewellDone
-      ? '데리고 다니는 펫에게 주면 펫 경험치가 올라요.'
+      ? AlchemyRules.petSnackDescription
       : AlchemyRules.info(id).description;
 
   /// 공방 물약 키 → 이름
@@ -366,6 +366,9 @@ extension AlchemyOps on AppController {
     }
     final k = AlchemyRules.parseKey(key);
     if (k == null) return '';
+    if (k.id == PotionId.spiritPotion && farewellDone) {
+      return '${AlchemyRules.petSnackDescription}. 품질: ${k.quality.label}';
+    }
     return '${AlchemyRules.info(k.id).description} 품질: ${k.quality.label}'
         '${k.quality == PotionQuality.normal ? '' : ' (효과가 더 크고 오래가요)'}';
   }
@@ -546,6 +549,8 @@ extension AlchemyOps on AppController {
     }
     final info = _infoOf(key);
     if (info == null) return '알 수 없는 물약이에요';
+    // #565 정령과 헤어진 뒤 정령 물약은 펫 간식 — 마시지 않고 펫에게 준다
+    if (info.id == PotionId.spiritPotion && farewellDone) return '펫에게 주는 간식이에요';
     final m = _qualityMult(key);
     Duration dur(Duration d) => Duration(seconds: (d.inSeconds * m).round());
     final battles = (info.battles * m).round();

@@ -325,7 +325,7 @@ void main() {
       expect(c.recipeDescription(PotionId.spiritPotion), contains('스킬 게이지가 빨리'));
       final o = await b53.opened();
       expect(o.recipeName(PotionId.spiritPotion), '펫 간식');
-      expect(o.recipeDescription(PotionId.spiritPotion), contains('펫 경험치가 올라요'));
+      expect(o.recipeDescription(PotionId.spiritPotion), contains('경험치와 친밀도가 올라요'));
       for (final p in AlchemyRules.all) {
         expect(p.description, isNot(contains('+5')));
         expect(p.description, isNot(contains('-30%')));

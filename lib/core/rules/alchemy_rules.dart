@@ -200,6 +200,19 @@ class AlchemyRules {
 
   static const String petSnackAsset = 'assets/images/item_pet_snack.webp';
 
+  /// #565 가마솥 펫 간식 품질별 펫 경험치 (보통 40 · 좋음 50 · 최상 60, 친밀도는 같음)
+  static int petSnackExp(PotionQuality q) => switch (q) {
+        PotionQuality.normal => 40,
+        PotionQuality.good => 50,
+        PotionQuality.best => 60,
+      };
+
+  /// 정령과 헤어진 뒤 펫 간식 설명
+  static const String petSnackDescription = '펫에게 주면 경험치와 친밀도가 올라요. 품질이 좋을수록 더';
+
+  /// 가방 키가 가마솥 펫 간식(정령 물약)인지
+  static bool isSpiritKey(String key) => parseKey(key)?.id == PotionId.spiritPotion;
+
   /// 화면에 보이는 물약 이름
   static String displayName(PotionId id) =>
       id == PotionId.spiritPotion && petSnackLook ? '펫 간식' : info(id).name;

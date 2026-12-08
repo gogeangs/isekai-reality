@@ -1030,6 +1030,8 @@ class AppController extends ChangeNotifier {
   void _notifyRaw() => notifyListeners();
 
   void _notify() {
+    // #562 정령 물약 이름 · 그림 (헤어진 뒤 펫 간식)
+    AlchemyRules.petSnackLook = _ready && farewellDone;
     // 잠금 밖에서 가방이 칸을 넘었으면 곧 맞춘다 (잠금 안이면 일이 끝날 때 맞춤)
     if (_ready && !_bagSettleQueued && !_settlingBag && Zone.current[_lockZoneKey] != this) {
       try {

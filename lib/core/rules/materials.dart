@@ -894,16 +894,94 @@ class LootRules {
 
   /// 필드 몬스터 한 마리: 그 몬스터 재료 1 (+귀한 재료). [rareBonus] 는 행운 보너스.
   /// 단계 몬스터는 물약 재료 · 장소 속성 젤리도 가끔 ([land] 는 잡은 자리 장소)
-  static Map<MaterialId, int> field(MonsterId m, math.Random rng,
-      {double rareBonus = 0, bool early = false, LandKind? land, bool rareMod = false}) {
-    final d = dropsOf(m);
-    var common = d.common[rng.nextInt(d.common.length)];
-    // 처음(Lv.5까지)엔 바로 쓰는 재료만. 속성 젤리 → 슬라임 젤리
-    if (early) common = earlyCommon[common] ?? common;
-    final out = <MaterialId, int>{
-      common: 1,
-      if (rng.nextDouble() < d.chance + rareBonus) d.rare: 1,
+  // ───────────── #561 지도 몬스터 단계(FieldMonsterRules.tierOf)마다 재료가 좋아짐 (숨은 값)
+
+  /// 단계마다 귀한 재료 확률에 더하는 몫 (1단계 10% 기준 → 12 · 14 · 17 · 20%)
+  static const List<double> tierRareAdd = [0, 0.02, 0.04, 0.07, 0.10];
+
+  /// 「가끔」 광석 · 「아주 가끔」 빛나는 코어
+  static const double tierOreChance = 0.15;
+  static const double tierGlowChance = 0.03;
+
+  /// 희귀 · 전설 수식어: 그 단계 값에 더함
+  static const double modRareAdd = 0.05, modOreAdd = 0.10;
+
+  /// 단계마다 기본 재료 수 (1 · 1~2 · 1~2 · 2 · 2~3)
+  static int tierCommon(int tier, math.Random rng) => switch (tier) {
+        <= 1 => 1,
+        2 || 3 => 1 + (rng.nextBool() ? 1 : 0),
+        4 => 2,
+        _ => 2 + (rng.nextBool() ? 1 : 0),
+      };
+
+  /// 단계마다 가끔 나오는 광석 (4단계는 은 광석도 · 5단계는 흑철도)
+  static MaterialId? tierOre(int tier, math.Random rng) => switch (tier) {
+        2 => MaterialId.ironShard,
+        3 => MaterialId.silverOre,
+        4 => rng.nextDouble() < 0.3 ? MaterialId.silverOre : MaterialId.darkIronOre,
+        >= 5 => rng.nextDouble() < 0.3 ? MaterialId.darkIronOre : MaterialId.mithrilOre,
+        _ => null,
+      };
+
+  static const List<MaterialId> glowCores = [
+    MaterialId.glowFireCore, MaterialId.glowWaterCore, MaterialId.glowWindCore, MaterialId.glowEarthCore,
+    MaterialId.glowLightCore, MaterialId.glowShadowCore, MaterialId.glowIceCore, MaterialId.glowThunderCore,
+    MaterialId.glowMetalCore, MaterialId.glowPoisonCore,
+  ];
+
+  /// 그 몬스터의 귀한 코어에 맞는 빛나는 코어 (코어가 아니면 아무거나)
+  static MaterialId glowFor(MonsterId m, math.Random rng) => switch (dropsOf(m).rare) {
+        MaterialId.fireCore => MaterialId.glowFireCore,
+        MaterialId.waterCore => MaterialId.glowWaterCore,
+        MaterialId.windCore => MaterialId.glowWindCore,
+        MaterialId.earthCore => MaterialId.glowEarthCore,
+        MaterialId.lightCore => MaterialId.glowLightCore,
+        MaterialId.shadowCore => MaterialId.glowShadowCore,
+        MaterialId.iceCore => MaterialId.glowIceCore,
+        MaterialId.thunderCore => MaterialId.glowThunderCore,
+        MaterialId.metalCore => MaterialId.glowMetalCore,
+        MaterialId.poisonCore => MaterialId.glowPoisonCore,
+        _ => glowCores[rng.nextInt(glowCores.length)],
+      };
+
+  /// 도감 「떨어뜨리는 것」: 지금 단계에서 가끔 나오는 광석 · 빛나는 코어 (지도에 나오는 몬스터만)
+  static List<MaterialId> codexTierMats(MonsterId m, int tier) {
+    if (tier <= 1 || !onMap(m)) return const [];
+    return switch (tier) {
+      2 => const [MaterialId.ironShard],
+      3 => const [MaterialId.silverOre],
+      4 => const [MaterialId.darkIronOre, MaterialId.silverOre],
+      _ => [MaterialId.mithrilOre, MaterialId.darkIronOre, glowFor(m, math.Random(0))],
     };
+  }
+
+  /// 지도(현실)에서 잡을 수 있는 몬스터인지
+  static bool onMap(MonsterId m) =>
+      FieldMonsterRules.isTierMonster(m) ||
+      FieldMonsterRules.commonWeights.any((w) => w.$1 == m) ||
+      FieldMonsterRules.slimeWeights.any((w) => w.$1 == m);
+
+  /// 지도 몬스터 한 마리 재료. [tier] = 지도 몬스터 단계 (1~5, 원정 · 직접 사냥 · 펫 원정 같은 표)
+  static Map<MaterialId, int> field(MonsterId m, math.Random rng,
+      {double rareBonus = 0, bool early = false, LandKind? land, bool rareMod = false, int tier = 1}) {
+    final d = dropsOf(m);
+    final t = early ? 1 : tier.clamp(1, 5);
+    final out = <MaterialId, int>{};
+    for (var i = tierCommon(t, rng); i > 0; i--) {
+      var common = d.common[rng.nextInt(d.common.length)];
+      // 처음(Lv.5까지)엔 바로 쓰는 재료만. 속성 젤리 → 슬라임 젤리
+      if (early) common = earlyCommon[common] ?? common;
+      out[common] = (out[common] ?? 0) + 1;
+    }
+    final rareChance = d.chance + rareBonus + tierRareAdd[t - 1] + (rareMod && t > 1 ? modRareAdd : 0);
+    if (rng.nextDouble() < rareChance) out[d.rare] = (out[d.rare] ?? 0) + 1;
+    if (tierOre(t, rng) case final ore? when rng.nextDouble() < tierOreChance + (rareMod ? modOreAdd : 0)) {
+      out[ore] = (out[ore] ?? 0) + 1;
+    }
+    if (t >= 5 && rng.nextDouble() < tierGlowChance + (rareMod ? tierGlowChance : 0)) {
+      final g = glowFor(m, rng);
+      out[g] = (out[g] ?? 0) + 1;
+    }
     if (FieldMonsterRules.isTierMonster(m)) {
       if (rng.nextDouble() < potionMatChance) {
         final p = potionMatFor(m, land, rng);

@@ -193,6 +193,21 @@ class PotionInfo {
 
 /// 연금술 규칙 (제안서 3 확정 값)
 class AlchemyRules {
+  // ───────────── #562 정령과 헤어진 뒤 정령 물약 = 「펫 간식」 — 이름 · 그림을 한 곳에서
+
+  /// 정령과 헤어졌는지 (앱이 알릴 때마다 맞춤)
+  static bool petSnackLook = false;
+
+  static const String petSnackAsset = 'assets/images/item_pet_snack.webp';
+
+  /// 화면에 보이는 물약 이름
+  static String displayName(PotionId id) =>
+      id == PotionId.spiritPotion && petSnackLook ? '펫 간식' : info(id).name;
+
+  /// 화면에 보이는 물약 그림
+  static String displayAsset(PotionId id) =>
+      id == PotionId.spiritPotion && petSnackLook ? petSnackAsset : info(id).asset;
+
   AlchemyRules._();
 
   /// 가마솥에 넣는 재료 최대 수
@@ -307,9 +322,14 @@ class AlchemyRules {
   /// 공격 속성 물약의 속성
   /// 연금술사(주 · 보조)만 만드는 물약 — 능력 · 저항 · 공격 속성 · 특수.
   /// 누구나: 회복 · 기력 · 직업 마나 · 상태 풀기 · 정령 물약
+  /// #563 40%를 넘게 회복하는 물약은 연금술사만
+  static const double alchemistHealOver = 0.4;
+
   static bool alchemistOnly(PotionId id) {
     if (id == PotionId.spiritPotion) return false;
-    return switch (info(id).kind) {
+    final i = info(id);
+    if (i.hpRatio > alchemistHealOver || i.mpRatio > alchemistHealOver) return true;
+    return switch (i.kind) {
       PotionKind.buff || PotionKind.resist || PotionKind.weapon || PotionKind.special => true,
       _ => false,
     };

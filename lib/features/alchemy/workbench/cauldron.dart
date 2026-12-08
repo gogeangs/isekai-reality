@@ -554,7 +554,7 @@ class _ForecastBand extends StatelessWidget {
       sub = '재료를 넣거나 오른쪽 위 「레시피」에서 채워 보세요';
     } else if (f.exact) {
       icon = PotionIcon(potion: f.id, size: 40);
-      title = AlchemyRules.info(f.id!).name;
+      title = AlchemyRules.displayName(f.id!);
       sub = '품질 ${f.quality!.label == '좋음' ? '상' : f.quality!.label} · ${_CauldronPageState._min(f.minutes!)}';
     } else if (f.partial) {
       icon = Stack(alignment: Alignment.center, children: [

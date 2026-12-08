@@ -244,19 +244,31 @@ class PortraitFace extends StatelessWidget {
 
   static const zoom = 1.7;
 
+  /// 그림 속 얼굴 가운데 (그림 폭 · 높이 비율). 새 그림이 오면 여기만 맞추면 됨
   static Offset faceOf(HeroLook look) => look == HeroLook.female
       ? const Offset(445 / 768, 315 / 768)
       : const Offset(400 / 768, 255 / 768);
+
+  /// #564 그림 윗변이 동그라미 안에 보이지 않게: 그림 위쪽 이만큼(비율)은 늘 동그라미 밖
+  static const double topHidden = 0.06;
+
+  /// 동그라미(한 변 [s]) 안에서 그림의 왼쪽 · 위 자리
+  static Offset placeOf(HeroLook look, double s) {
+    final big = s * zoom;
+    final f = faceOf(look);
+    // 얼굴을 동그라미 가운데에서 조금 위(머리가 위쪽 절반)로, 그림 밖이 보이지 않게
+    final left = (s / 2 - f.dx * big).clamp(s - big, 0.0);
+    final top = (s * 0.42 - f.dy * big).clamp(s - big, -topHidden * big);
+    return Offset(left, top);
+  }
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
         final s =
             box.biggest.shortestSide.isFinite ? box.biggest.shortestSide : 48.0;
         final big = s * zoom;
-        final f = faceOf(look);
-        // 얼굴을 동그라미 가운데에서 조금 위(머리가 위쪽 절반)로, 그림 밖이 보이지 않게
-        final left = (s / 2 - f.dx * big).clamp(s - big, 0.0);
-        final top = (s * 0.42 - f.dy * big).clamp(s - big, 0.0);
+        final at = placeOf(look, s);
+        final left = at.dx, top = at.dy;
         return ClipRect(
           child: SizedBox(
             width: s,

@@ -566,7 +566,7 @@ class ExpeditionCard extends StatelessWidget {
   }
 }
 
-/// 원정 카드 오른쪽 작은 금색 「바로」 + 아래 마석 · 광고 표시. 누르면 「서두를까?」 창.
+/// 원정 카드 오른쪽 작은 금색 「바로」 (#559 마석 · 광고 그림은 「서두를까?」 창에만). 누르면 「서두를까?」 창.
 /// 1분 미만 남았으면 숨김, 마석이 모자라고 오늘 광고도 다 썼으면 흐리게(누르면 창에서 이유).
 class RushChip extends StatelessWidget {
   const RushChip({super.key, required this.controller, required this.ex, required this.onTap});
@@ -596,14 +596,6 @@ class RushChip extends StatelessWidget {
           Text('바로', style: TextStyle(color: AppColors.goldInk, fontSize: 12.5, fontWeight: FontWeight.w900)),
         ]),
       ),
-      const SizedBox(height: 2),
-      Row(mainAxisSize: MainAxisSize.min, children: [
-        const GameIcon('mana_stone', size: 12),
-        if (byAd) ...[
-          const SizedBox(width: 3),
-          const Icon(Icons.play_circle_fill_rounded, size: 12, color: AppColors.textMuted),
-        ],
-      ]),
     ]);
     return GestureDetector(
       key: Key('expRush_${ex.spawnId}'),

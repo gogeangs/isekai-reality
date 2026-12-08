@@ -19,6 +19,7 @@ class CodexScreen extends StatefulWidget {
     this.highlandOpen = false,
     this.huntCounts = const {},
     this.monGearFound = const {},
+    this.fieldTier = 1,
     this.petsSeen = const {},
     this.onOpenPets,
     this.petsOpen = false,
@@ -35,6 +36,9 @@ class CodexScreen extends StatefulWidget {
 
   /// 얻은 적 있는 몬스터 전용 장비 (얻기 전엔 「???」)
   final Set<EquipBase> monGearFound;
+
+  /// #561 지금 지도 몬스터 단계 (1~5) — 「떨어뜨리는 것」에 단계 재료
+  final int fieldTier;
 
   /// 처음 발견하고 아직 도감에서 보지 않은 칸 ('m:<몬스터>' · 'p:<펫>') — 반짝임 + 점
   final Set<String> fresh;
@@ -167,6 +171,37 @@ class _CodexScreenState extends State<CodexScreen> {
                         const Text('???',
                             key: Key('codexDropUnknown'),
                             style: TextStyle(color: AppColors.textMuted, fontSize: 14, fontWeight: FontWeight.w700)),
+                    ]),
+                  ),
+                // #561 지도 몬스터는 단계가 오를수록 광석 · 빛나는 코어도 가끔 (잡아 본 몬스터만)
+                if (LootRules.codexTierMats(m.id, widget.fieldTier) case final tm
+                    when tm.isNotEmpty && ((huntCounts[m.id] ?? 0) > 0 || purifiedMonsters.contains(m.id)))
+                  Padding(
+                    key: const Key('codexTierMats'),
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(children: [
+                      const SizedBox(
+                        width: 72,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text('떨어뜨리는 것',
+                              maxLines: 1,
+                              style: TextStyle(color: AppColors.goldBright, fontSize: 14, fontWeight: FontWeight.w700)),
+                        ),
+                      ),
+                      for (final x in tm) ...[
+                        MaterialIcon(x, size: 28),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(Materials.info(x).name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: AppColors.text, fontSize: 13)),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      const Text('(가끔)', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
                     ]),
                   ),
                 // 단계 몬스터는 물약 재료도 가끔

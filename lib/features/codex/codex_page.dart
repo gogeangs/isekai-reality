@@ -36,6 +36,7 @@ class CodexPage extends StatelessWidget {
             onSeen: controller.markCodexSeen,
             highlandOpen: controller.highlandOpen,
             huntCounts: controller.huntTotals,
+            fieldTier: FieldMonsterRules.tierOf(controller.player.level.level),
             monGearFound: {
               for (final b in MonGearRules.byMonster.values)
                 if (controller.monGearFound(b)) b,

@@ -820,7 +820,7 @@ extension ExpeditionOps on AppController {
       if (extra > 0 && r.exp > 0) {
         final more = <MaterialId, int>{};
         for (var i = 0; i < extra; i++) {
-          LootRules.field(monster, _random, early: earlyLoot)
+          LootRules.field(monster, _random, early: earlyLoot, tier: FieldMonsterRules.tierOf(player.level.level))
               .forEach((k, v) => more[k] = (more[k] ?? 0) + v);
         }
         await _grant(0, 0, more);

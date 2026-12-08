@@ -341,8 +341,10 @@ extension NpcOps on AppController {
         await _saveNpc(_npc.copyWith(whetstones: _npc.whetstones + 1));
       case NpcSpecialKind.dawnLight:
         final a = _alc;
-        await _saveAlc(a
-            .copyWith(discovered: {...a.discovered, PotionId.dawnLight.name}.toList())
+        // #563 연금술사가 아니면 레시피는 주지 않고 물약만 (연금술사만 만드는 물약)
+        await _saveAlc((canBrewKind(PotionId.dawnLight)
+                ? a.copyWith(discovered: {...a.discovered, PotionId.dawnLight.name}.toList())
+                : a)
             .add(AlchemyRules.keyOf(PotionId.dawnLight, PotionQuality.normal), 1));
       case NpcSpecialKind.keys:
         return _applyGifts(const {'item:spareKey': 3}, title: '마을 사람 특별 보상');

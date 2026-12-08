@@ -49,6 +49,15 @@ extension AlchemyOps on AppController {
             p.id,
       ];
 
+  /// #563 알아냈지만 연금술사가 아니라 지금은 못 만드는 레시피 (흐리게 「연금술사만」 · 연금술사가 되면 다시 씀)
+  List<PotionId> get lockedRecipes => [
+        for (final p in AlchemyRules.all)
+          if (!canBrewKind(p.id) &&
+              (p.public || _alc.discovered.contains(p.id.name) || _alc.noted.contains(p.id.name)) &&
+              (jobsOpen || !AlchemyRules.needsJobs(p.id)))
+            p.id,
+      ];
+
   /// 연금술사 물약을 만들 수 있는지 (직업 각성 전이거나 연금술사 주 · 보조)
   bool get alchemistBrews => !_jobs.awakened || mainJob == JobId.alchemist || subJobs.contains(JobId.alchemist);
   bool canBrewKind(PotionId id) => alchemistBrews || !AlchemyRules.alchemistOnly(id);
@@ -56,7 +65,13 @@ extension AlchemyOps on AppController {
   /// 연금술사가 아닐 때 레시피 책 아래 한 줄의 수 (연금술사만 만드는 물약 가짓수)
   int get alchemistOnlyCount => alchemistBrews
       ? 0
-      : [for (final p in AlchemyRules.all) if (AlchemyRules.alchemistOnly(p.id) && !AlchemyRules.rewardOnly(p.id)) p].length;
+      : [
+          for (final p in AlchemyRules.all)
+            if (AlchemyRules.alchemistOnly(p.id) &&
+                !AlchemyRules.rewardOnly(p.id) &&
+                (jobsOpen || !AlchemyRules.needsJobs(p.id)))
+              p
+        ].length;
 
   /// 넣은 재료로 되는 물약 (마나 물약은 직업 각성 뒤에만)
   ({PotionId id, bool perfect})? _brewMatch(List<MaterialId> put) {
@@ -322,8 +337,10 @@ extension AlchemyOps on AppController {
   // ───────────── 물약 이름·효과
 
   /// 레시피 이름 · 설명 (정령과 헤어진 뒤 정령 물약은 「펫 간식」)
-  String recipeName(PotionId id) =>
-      id == PotionId.spiritPotion && farewellDone ? '펫 간식' : AlchemyRules.info(id).name;
+  String recipeName(PotionId id) {
+    AlchemyRules.petSnackLook = farewellDone;
+    return AlchemyRules.displayName(id);
+  }
   String recipeDescription(PotionId id) => id == PotionId.spiritPotion && farewellDone
       ? '데리고 다니는 펫에게 주면 펫 경험치가 올라요.'
       : AlchemyRules.info(id).description;
@@ -334,7 +351,8 @@ extension AlchemyOps on AppController {
     final k = AlchemyRules.parseKey(key);
     if (k == null) return key;
     // 품질: 좋음·최상만 이름에 붙인다
-    return '${AlchemyRules.info(k.id).name}'
+    AlchemyRules.petSnackLook = farewellDone;
+    return '${AlchemyRules.displayName(k.id)}'
         '${k.quality == PotionQuality.normal ? '' : ' (${k.quality.label})'}';
   }
 

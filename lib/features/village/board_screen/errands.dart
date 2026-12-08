@@ -10,13 +10,12 @@ class _ErrandPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final b = controller.board;
     return FoldingQuestPanel(
-      done: b.doneToday >= controller.errandsPerDay,
-      foldedText: '조합 의뢰 오늘 모두 완료 · ${b.doneToday}개',
+      done: false,
+      foldedText: '',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          BoardPlaque('조합 의뢰',
-              note: '오늘 ${b.doneToday} / ${controller.errandsPerDay}'),
+          const BoardPlaque('조합 의뢰'),
           const _BoardNote('수락하면 시작 · 끝내면 2시간 뒤 새 의뢰 · 자정에 모두 바뀌어요'),
           const SizedBox(height: 4),
           // 다 한 의뢰(받기)가 맨 위
@@ -81,14 +80,12 @@ class _ErrandNoteState extends State<_ErrandNote> {
     if (t == null) {
       final ready = s.readyAt;
       final String text;
-      if (b.doneToday >= c.errandsPerDay) {
-        text = '오늘 조합 의뢰는 다 끝냈어요';
-      } else if (ready != null && c.now.isBefore(ready)) {
+      if (ready != null && c.now.isBefore(ready)) {
         final left = ready.difference(c.now);
-        text = '새 의뢰가 ${left.inHours > 0 ? '${left.inHours}시간 ' : ''}'
-            '${left.inMinutes % 60}분 뒤에 붙어요';
+        text = '다음 의뢰 · ${left.inHours > 0 ? '${left.inHours}시간 ' : ''}'
+            '${left.inMinutes % 60 + (left.inHours == 0 && left.inMinutes % 60 == 0 ? 1 : 0)}분';
       } else {
-        text = '오늘은 더 붙지 않아요';
+        text = '곧 새 의뢰가 붙어요';
       }
       // 「새 의뢰가 붙기까지」 빈칸 (흐린 넓은 카드)
       return QuestCard(

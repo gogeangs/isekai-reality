@@ -706,6 +706,7 @@ extension TutorialOps on AppController {
       for (var i = 0; i < count; i++) {
         LootRules.field(monster, _random,
                 early: earlyLoot,
+                tier: FieldMonsterRules.tierOf(player.level.level),
                 land: lands?.kindAt(point),
                 rareMod: ModifierRules.gradeOf(mods).index >= ModGrade.rare.index,
                 rareBonus: StatRules.rareDropBonus(combatStats) +

@@ -466,14 +466,20 @@ Future<void> _showTreasure(
               final title = reg == null ? '숨은 보물 상자' : '${Act3Rules.region(reg.region).name}의 재료';
               final sub = reg == null
                   ? '길 찾기로 찾은 상자예요. 금화와 재료가 들어 있어요'
-                  : '등불이 켜진 저쪽 세계에서 흘러온 재료예요. ${Materials.info(reg.mapMat).name}이(가) 반짝여요';
+                  : '등불이 켜진 저쪽 세계에서 흘러온 재료예요. ${josa(Materials.info(reg.mapMat).name, '이/가')} 반짝여요';
+              // #577 지역 재료면 지도와 같은 재료 그림 (상자는 금화)
+              final art = reg == null ? 'assets/images/icon_gold.webp' : 'assets/images/mat_${reg.mapMat.name}.webp';
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Row(children: [
-                    Image.asset('assets/images/icon_gold.webp',
-                        width: 52, height: 52),
+                    Image.asset(art,
+                        key: const Key('treasureArt'),
+                        width: 52,
+                        height: 52,
+                        errorBuilder: (_, __, ___) =>
+                            Image.asset('assets/images/icon_gold.webp', width: 52, height: 52)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(

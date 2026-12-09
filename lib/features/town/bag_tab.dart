@@ -123,7 +123,7 @@ List<BagEntry> bagEntries(AppController c) {
     // 이별 전 숨은 알은 가방에 안 보임
     for (final e in c.bagEggs)
       if (e.incubatedAt == null) EggEntry(e),
-    for (final n in split(c.gather.pouches)) PouchEntry(n),
+    // 걸음 주머니는 가방에 넣지 않고 우편으로 (#567)
     if (c.chronicle.ledger) const KeepsakeEntry(),
     for (final e in c.alchemy.potions.entries)
       for (final n in split(e.value)) PotionEntry(e.key, n),
@@ -213,49 +213,6 @@ class _BagTabState extends State<BagTab> {
 
   /// 위쪽 띠 펼침 ('tool' · 'treasure' · null)
   String? _open;
-
-  /// 「골라서 버리기」 중 · 고른 칸
-  bool _picking = false;
-  final Set<int> _picked = {};
-
-  Future<void> _discardPicked(List<BagEntry> shown) async {
-    final chosen = [for (final i in _picked) if (i < shown.length) shown[i]];
-    if (chosen.isEmpty) return;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (d) => GameAlert(
-        key: const Key('bagPickConfirm'),
-        title: const Text('골라서 버리기'),
-        content: KText('${chosen.length}칸을 버릴까요? 버리면 되찾을 수 없어요.'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('그만둘래요')),
-          TextButton(key: const Key('bagPickYes'), onPressed: () => Navigator.pop(d, true), child: const Text('버리기')),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
-    var n = 0;
-    for (final e in chosen) {
-      final done = switch (e) {
-        MaterialEntry(:final id, :final count) => await c.discardMaterial(id, count),
-        ItemEntry(:final item, :final count) => await c.discardItem(item, count),
-        EquipEntry(:final item) => await c.discardEquip(item.uid),
-        PotionEntry(:final key, :final count) => await c.discardPotion(key, count),
-        _ => false,
-      };
-      if (done) n++;
-    }
-    if (!mounted) return;
-    setState(() {
-      _picking = false;
-      _picked.clear();
-    });
-    showTopNotice(context, '$n칸을 비웠어요');
-  }
-
-  /// 골라서 버릴 수 있는 칸 (알 · 걸음 주머니는 못 버림)
-  static bool _pickable(BagEntry e) =>
-      e is! EggEntry && e is! PouchEntry && e is! KeepsakeEntry && !(e is MaterialEntry && !BagRules.discardable(e.id));
 
   /// 등급 (정렬 · 테 색)
   static int _gradeOf(BagEntry e, AppController c) => switch (e) {
@@ -400,7 +357,7 @@ class _BagTabState extends State<BagTab> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        // ⑤ 가방 35 / 35칸 + 칸 막대 + 골라서 버리기
+                        // ⑤ 가방 35 / 35칸 + 칸 막대 (#568 골라서 버리기 없앰)
                         Row(children: [
                           // 작은 화면에서는 왼쪽 묶음만 살짝 줄여 한 줄에 둔다
                           Expanded(
@@ -431,15 +388,6 @@ class _BagTabState extends State<BagTab> {
                                     ? AppColors.goldBright
                                     : AppColors.textMuted),
                           ),
-                          _MiniButton(
-                            key: const Key('bagPickToggle'),
-                            label: '골라서 버리기',
-                            on: _picking,
-                            onTap: () => setState(() {
-                              _picking = !_picking;
-                              _picked.clear();
-                            }),
-                          ),
                         ]),
                         const SizedBox(height: 8),
                         // ⑥ 탭 한 줄 + 개수 · 정렬
@@ -458,10 +406,7 @@ class _BagTabState extends State<BagTab> {
                                   on: _filter == f,
                                   tab: true,
                                   onTap: () {
-                                    setState(() {
-                                      _filter = f;
-                                      _picked.clear();
-                                    });
+                                    setState(() => _filter = f);
                                     Scrollable.ensureVisible(tabContext,
                                         alignment: 0.5, duration: const Duration(milliseconds: 200));
                                   },
@@ -472,7 +417,7 @@ class _BagTabState extends State<BagTab> {
                         const SizedBox(height: 4),
                         Row(children: [
                           Expanded(
-                            child: Text(_picking ? '버릴 칸을 골라요' : '칸을 누르면 아래에 자세히',
+                            child: Text('칸을 누르면 아래에 자세히',
                                 style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
                           ),
                           GestureDetector(
@@ -486,29 +431,6 @@ class _BagTabState extends State<BagTab> {
                             ),
                           ),
                         ]),
-                        if (_picking)
-                          Container(
-                            key: const Key('bagPickBar'),
-                            margin: const EdgeInsets.only(bottom: 6),
-                            padding: const EdgeInsets.fromLTRB(10, 4, 6, 4),
-                            decoration: BoxDecoration(
-                              color: const Color(0x1FEF6B62),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: const Color(0x80EF6B62)),
-                            ),
-                            child: Row(children: [
-                              Expanded(
-                                child: Text(_picked.isEmpty ? '버릴 것을 골라요' : '${_picked.length}칸 골랐어요',
-                                    style: const TextStyle(color: AppColors.text, fontSize: 12.5)),
-                              ),
-                              _MiniButton(
-                                key: const Key('bagPickGo'),
-                                label: '버리기',
-                                on: _picked.isNotEmpty,
-                                onTap: _picked.isEmpty ? null : () => _discardPicked(shown),
-                              ),
-                            ]),
-                          ),
                         const SizedBox(height: 4),
                         if (shown.isEmpty && empty == 0)
                           const Padding(
@@ -539,16 +461,10 @@ class _BagTabState extends State<BagTab> {
                                     controller: c,
                                     mark: e is EquipEntry ? c.equipMark(e.item) : null,
                                     isNew: c.bagIsNew(bagKey(e)),
-                                    picked: _picked.contains(i),
-                                    dim: _picking && !_pickable(e),
-                                    onTap: _picking
-                                        ? (_pickable(e)
-                                            ? () => setState(() => _picked.contains(i) ? _picked.remove(i) : _picked.add(i))
-                                            : null)
-                                        : () {
-                                            unawaited(c.markBagSeen(bagKey(e)));
-                                            showBagEntry(context, c, e);
-                                          },
+                                    onTap: () {
+                                      unawaited(c.markBagSeen(bagKey(e)));
+                                      showBagEntry(context, c, e);
+                                    },
                                   ),
                                 ),
                               for (var i = 0; i < empty; i++) const BagSlot(dotted: true),

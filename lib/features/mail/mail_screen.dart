@@ -15,6 +15,7 @@ import '../pets/pet_art.dart' show EggArt;
 import '../smithy/equipment_view.dart' show EquipIcon, equipGradeColor;
 import '../town/bag_sheet.dart' show bagIconAsset;
 import '../town/material_view.dart' show MaterialIcon;
+import '../town/bag_tab.dart' show gatherLine;
 
 /// 우편함: 선물과 편지를 한 목록으로. 물건이 든 편지는 30일 안에 받기
 /// 받은 뒤 편지는 계속 보관. 필터: 전체 / 공지 (물건 든 편지는 선물 상자 표시로)
@@ -99,7 +100,36 @@ class _MailScreenState extends State<MailScreen> {
                   ),
                 ],
                 const SizedBox(height: 12),
-                if (cur.hasGifts)
+                // #567 걸음 주머니: 우편에서 바로 열기 (하나씩 · 모두)
+                if (cur.hasGifts && (cur.gifts['pouch'] ?? 0) > 0)
+                  Row(children: [
+                    Expanded(
+                      child: FrameButton(
+                        key: const Key('mailPouchOne'),
+                        label: '하나 열기',
+                        onPressed: () async {
+                          final r = await c.openPouchMail(cur.id);
+                          if (r == null || !mounted) return;
+                          _snack('걸음 주머니를 열었어요! ${gatherLine((mats: r.mats, gold: r.gold, note: r.note))}');
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: GoldButton(
+                        key: const Key('mailPouchAll'),
+                        label: '모두 열기',
+                        onPressed: () async {
+                          final r = await c.openPouchMail(cur.id, all: true);
+                          if (!sheet.mounted) return;
+                          Navigator.of(sheet).pop();
+                          if (r == null || !mounted) return;
+                          _snack('걸음 주머니 ${r.opened}개를 열었어요! ${gatherLine((mats: r.mats, gold: r.gold, note: r.note))}');
+                        },
+                      ),
+                    ),
+                  ])
+                else if (cur.hasGifts)
                   GoldButton(
                     key: const Key('mailClaim'),
                     label: '받기',

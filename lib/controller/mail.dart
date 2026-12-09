@@ -48,10 +48,19 @@ extension MailOps on AppController {
   /// 금화로 바꾸지 않고 우편에 그대로 남겨 둔다 (자리가 나면 다시 받기)
   Future<String?> claimMail(String id) =>
       _serial(() async {
-    final i = _mail.mails.indexWhere((m) => m.id == id);
+    var i = _mail.mails.indexWhere((m) => m.id == id);
     if (i < 0 || !_mail.mails[i].hasGifts) return null;
+    // #567 걸음 주머니는 받기 = 모두 열기
+    String? pouchLine;
+    if ((_mail.mails[i].gifts['pouch'] ?? 0) > 0) {
+      final o = await _openPouchMail(id, all: true);
+      if (o != null) pouchLine = '걸음 주머니 ${o.opened}개를 열었어요';
+      i = _mail.mails.indexWhere((m) => m.id == id);
+      if (i < 0 || !_mail.mails[i].hasGifts || (_mail.mails[i].gifts['pouch'] ?? 0) > 0) return pouchLine;
+    }
     final m = _mail.mails[i];
     final r = await _applyGiftsSplit(m.gifts);
+    if (pouchLine != null) r.got.insert(0, pouchLine);
     // 장비: 칸이 있는 만큼
     final eqLeft = <EquipItem>[];
     var a = _armory;
@@ -115,7 +124,7 @@ extension MailOps on AppController {
     final got = <String>[];
     var gold = 0, mana = 0, exp = 0, notes = 0;
     var tools = false;
-    var foot = 0, recruit = 0, seals = 0;
+    var foot = 0, recruit = 0, seals = 0, pouches = 0;
     final bag = <String, int>{};
     gifts.forEach((k, v) {
       if (k == Wallet.gold) {
@@ -134,10 +143,17 @@ extension MailOps on AppController {
         recruit += v;
       } else if (k == 'lanternSeal') {
         seals += v;
+      } else if (k == 'pouch') {
+        pouches += v;
       } else if (_bagKey(k)) {
         bag[k] = (bag[k] ?? 0) + v;
       }
     });
+    // #567 걸음 주머니는 가방 대신 오늘 우편 한 통으로
+    if (pouches > 0) {
+      await _addPouchMail(pouches);
+      got.add('걸음 주머니 $pouches (우편함)');
+    }
     final s = _splitBag(bag);
     await _giveBag(s.fit);
     if (gold > 0 || mana > 0 || exp > 0) {

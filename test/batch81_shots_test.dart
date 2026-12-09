@@ -375,14 +375,6 @@ void main() {
       await tester.tap(find.byKey(const Key('bagSort')));
       await _settle(tester, 2);
       await _shot(tester, '${n}_56_가방_정렬_등급순');
-      await tester.tap(find.byKey(const Key('bagPickToggle')));
-      await _settle(tester, 1);
-      for (final i in [1, 2]) {
-        final f = find.byKey(Key('bagCell_$i'));
-        if (f.evaluate().isNotEmpty) await tester.tap(f, warnIfMissed: false);
-      }
-      await _settle(tester, 2);
-      await _shot(tester, '${n}_57_가방_골라서버리기');
       await tester.runAsync(() async => full = await startVillage(19, farewell: true, gains: {
             for (final m in Materials.displayOrder.take(40)) m.name: 2,
           }));

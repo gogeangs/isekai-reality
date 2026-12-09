@@ -527,7 +527,7 @@ extension _ShellPopups on _HomeShellState {
     if (c.takeNewPouch()) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        showTopNoticeQueued(context, '걷다가 주운 것들을 걸음 주머니에 담았어요. 가방에서 열어 보세요!');
+        showTopNoticeQueued(context, '우편함에 걸음 주머니가 왔어요');
       });
     }
     final find = c.findOpen ? c.gather.findUntil : null;

@@ -12,7 +12,7 @@ extension AlchemyOps on AppController {
   }
 
   /// 가방 칸을 쓰는 그 밖의 것 (나중에 더할 자리)
-  List<int> _extraBagCounts() => [_gather.pouches];
+  List<int> _extraBagCounts() => const []; // #567 걸음 주머니는 가방 칸을 쓰지 않음
 
   /// 읽지 않은 레시피 쪽지
   int get recipeNotes => _pets.recipeNotes;

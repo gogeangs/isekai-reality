@@ -585,6 +585,10 @@ class AppController extends ChangeNotifier {
   /// 기력 · HP 저장은 차례로 — 늘 「지금」 _vitals 를 씀 (늦게 끝난 옛 저장이 새 것을 덮지 않게)
   /// (끝난 Future 에 잇지 않음 — 다른 Zone 에서 만든 컨트롤러도 멈추지 않게)
   Future<void>? _vitalsSaving;
+
+  /// #566 기력 기록 (마지막으로 기록한 기력 · 지금 바꾸는 까닭). 화면에는 없고 백업에만 남음
+  int? _mpLogged;
+  String _mpWhy = '';
   // ───────────── 오늘 기록 쓰기 줄 세우기
   // 읽고-고치고-저장하는 일은 한 번에 하나씩. 안에서 다시 부르면 그대로 이어서 한다.
   static final Object _lockZoneKey = Object();

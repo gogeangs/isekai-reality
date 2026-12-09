@@ -200,16 +200,8 @@ class _EntrySheet extends StatelessWidget {
           },
         );
       case PouchEntry():
-        action = GoldButton(
-          label: '열어 보기',
-          height: 44,
-          onPressed: () async {
-            final r = await c.openPouch();
-            if (r == null || !context.mounted) return;
-            Navigator.of(context).pop();
-            showTopNotice(context, gatherLine(r));
-          },
-        );
+        // 걸음 주머니는 우편에서 열어요 (#567, 가방에는 더 들어오지 않음)
+        action = null;
       case PotionEntry(:final key) when c.farewellDone && AlchemyRules.isSpiritKey(key):
         // #565 가마솥 펫 간식 → 펫을 골라 준다
         action = GoldButton(

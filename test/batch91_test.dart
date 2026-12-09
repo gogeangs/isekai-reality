@@ -93,10 +93,11 @@ void main() {
       expect(c.pendingBagShrunk, greaterThan(0));
     });
 
-    test('걸음 주머니도 우편 선물로 오가며 받으면 가방에', () async {
+    test('걸음 주머니는 가방 대신 우편으로 (#567)', () async {
       final c = await startVillage(12);
       await c.admitBagForTest(const {'pouch': 2});
-      expect(c.gather.pouches, 2);
+      expect(c.gather.pouches, 0);
+      expect(c.mail.mails.any((m) => m.gifts['pouch'] == 2), isTrue);
     });
   });
 

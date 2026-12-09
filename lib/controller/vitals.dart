@@ -201,8 +201,27 @@ extension VitalsOps on AppController {
       v = nv;
       job = j;
     }
+    if (v.mp != _vitals.mp) _mpWhy = 'settle';
     _vitals = v;
     if (job != null) await _setJobMp(job);
+  }
+
+  /// 기력을 쓴다 — 원정 · 잿빛 틈 · 하늘 섬 · 펫 가져오기가 모두 이 한 길로 (#566).
+  /// 지금까지 찬 몫(자연 회복 · 여관)을 먼저 넣고, 그 값에서 [cost] 를 뺀다.
+  /// 저장은 부른 쪽이 원정 기록과 함께 한 번에 한다. 모자라면 false (아무것도 바꾸지 않음)
+  Future<bool> _spendMp(int cost) async {
+    await _settleMpBeforeSpend();
+    if (cost <= 0) return true;
+    final now = _clock();
+    final cur = mp;
+    if (cur < cost) return false;
+    _mpWhy = 'spend:$cost';
+    _vitals = _vitals.copyWith(
+      mp: cur - cost,
+      // 가득이었으면 지금부터 회복을 셈 (가득일 때 흘러간 시간은 회복에 넣지 않음)
+      mpAt: cur >= mpMax ? now : (_vitals.mpAt ?? now),
+    );
+    return true;
   }
 
   /// 화면에 보이는 기력: 지금 시각까지 찬 몫까지 (상태 · 원정 창 · 위 줄 · 펫 · 여관 화면이 늘 같은 값)
@@ -325,6 +344,7 @@ extension VitalsOps on AppController {
       }
     }
 
+    if (v.mp != _vitals.mp && _mpWhy.isEmpty) _mpWhy = v.restStartedAt != null ? 'refresh:inn' : 'refresh';
     _vitals = v;
     if (innJob != null) await _setJobMp(innJob);
     if (innCount) {

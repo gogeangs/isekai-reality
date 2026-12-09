@@ -61,11 +61,11 @@ void main() {
 
   group('#195 #196 고유 스킬 규칙', () {
     // 묶음 86 #431: 한 주머니 · 레벨마다 3점
-    test('포인트: Lv.15부터 레벨마다 2점 (묶음 93 #464)', () {
+    test('포인트: Lv.15부터 레벨마다 3점 (묶음 111 #569)', () {
       expect(JobRules.pointsFor(14), 0);
-      expect(JobRules.pointsFor(15), 2);
-      expect(JobRules.pointsFor(16), 4);
-      expect(JobRules.pointsFor(20), 12);
+      expect(JobRules.pointsFor(15), 3);
+      expect(JobRules.pointsFor(16), 6);
+      expect(JobRules.pointsFor(20), 18);
     });
 
     test('설명에 숫자 없음, 단계마다 세기·MP', () {

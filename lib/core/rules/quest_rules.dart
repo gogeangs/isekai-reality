@@ -75,13 +75,26 @@ class QuestRules {
 
   // ───────────── #552 레벨 따라 조금씩 (Lv.10까지 그대로)
 
-  /// 경험치 배수: 1 + 0.04 × (Lv − 10)
-  static double expMult(int lv) => lv <= 10 ? 1 : 1 + 0.04 * (lv - 10);
+  /// 경험치 배수: 1 + 0.06 × (Lv − 10) (#572, 예전 0.04)
+  static double expMult(int lv) => lv <= 10 ? 1 : 1 + 0.06 * (lv - 10);
 
-  /// 금화 배수: 1 + 0.02 × (Lv − 10)
-  static double goldMult(int lv) => lv <= 10 ? 1 : 1 + 0.02 * (lv - 10);
+  /// 금화 배수: 1 + 0.04 × (Lv − 10) (#572, 예전 0.02)
+  static double goldMult(int lv) => lv <= 10 ? 1 : 1 + 0.04 * (lv - 10);
+
+  /// #572 의뢰 난도: 사냥 · 채집 · 던전 목표 수 × (1 + 0.02 × (Lv − 10)), 최대 ×2 (Lv.60)
+  static double hardMult(int lv) => lv <= 10 ? 1 : (1 + 0.02 * (lv - 10)).clamp(1.0, 2.0);
+
+  /// 레벨 따라 목표 수가 늘어나는 의뢰 (사냥 · 채집 · 던전). 걸음 · 거래 · 3막은 그대로
+  static bool hardCounter(String counter) =>
+      counter.startsWith('hunt:') || counter == 'huntAll' || counter == 'harvest' || counter == 'dungeonClear';
+  static int hardTarget(String counter, int target, int lv) =>
+      hardCounter(counter) ? (target * hardMult(lv)).round() : target;
   static int expAt(int base, int lv) => (base * expMult(lv)).round();
   static int goldAt(int base, int lv) => (base * goldMult(lv)).round();
+
+  /// #572 그날 새로 마친 일일 · 주간 의뢰 수 (단계 재료를 줄 몫) · 준 몫
+  static const matDueKey = 'questMatDue';
+  static const matPaidKey = 'questMatPaid';
 
   /// 그날 의뢰 보상을 받은 때의 레벨 (지난 기록엔 없음 → 배수 1)
   static const boardLvKey = 'boardLv';

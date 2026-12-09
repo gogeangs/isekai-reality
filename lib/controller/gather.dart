@@ -32,14 +32,17 @@ extension GatherOps on AppController {
           stepsChecked: today.steps -
               (today.steps - g.stepsChecked) % GatherRules.findSteps);
     }
-    // 걸음 주머니
+    // 걸음 주머니 — #567 가방 칸을 쓰지 않고 우편 「걸음 주머니 × N」(하루 한 통)으로.
+    // 예전에 가방에 들어 있던 주머니도 우편으로 옮긴다
     final due = GatherRules.pouchesFor(today.steps);
     var newPouch = false;
+    var toMail = g.pouches;
     if (due > g.pouchesGiven) {
-      g = g.copyWith(
-          pouches: g.pouches + (due - g.pouchesGiven), pouchesGiven: due);
+      toMail += due - g.pouchesGiven;
+      g = g.copyWith(pouchesGiven: due);
       newPouch = true;
     }
+    if (g.pouches > 0) g = g.copyWith(pouches: 0);
     // 길가의 발견 · 떠돌이 상인
     var notifyFind = false, notifyMerchant = false;
     var checked = g.stepsChecked;
@@ -80,6 +83,7 @@ extension GatherOps on AppController {
     }
     g = g.copyWith(stepsChecked: checked);
     if (g.toJson().toString() != _gather.toJson().toString()) await _saveGather(g);
+    if (toMail > 0) await _addPouchMail(toMail);
     if (newPouch) _newPouch = true;
     final quiet = GatherRules.quietHour(now) || !g.notify;
     if (notifyFind && !quiet) {
@@ -138,16 +142,91 @@ extension GatherOps on AppController {
     return p;
   }
 
-  /// 걸음 주머니를 연다
-  Future<({Map<MaterialId, int> mats, int gold, bool note})?> openPouch() =>
-      _serial(() async {
-    if (_gather.pouches <= 0) return null;
-    final r = GatherRules.openPouch(_random);
-    await _saveGather(_gather.copyWith(pouches: _gather.pouches - 1));
-    await _grant(r.gold, 0, r.mats);
-    final note = await _maybeNote(AlchemyRules.noteFromPouch);
-    return (mats: r.mats, gold: r.gold, note: note);
-  });
+  /// 오늘 걸음 주머니 우편 id (하루 한 통)
+  static String pouchMailId(String dayKey) => 'pouch_$dayKey';
+
+  /// 걸음 주머니 [n] 개를 오늘 우편 한 통에 더한다 (있으면 개수만 늘림)
+  Future<void> _addPouchMail(int n) async {
+    if (n <= 0) return;
+    final now = _clock();
+    final id = pouchMailId(DailyRecord.dayKeyOf(now));
+    final i = _mail.mails.indexWhere((m) => m.id == id);
+    if (i >= 0) {
+      final m = _mail.mails[i];
+      await _saveMail(_mail.copyWith(mails: [
+        for (final x in _mail.mails)
+          if (x.id != id)
+            x
+          else
+            m.copyWith(
+              gifts: {...m.gifts, 'pouch': (m.gifts['pouch'] ?? 0) + n},
+              claimed: false,
+              read: false,
+            ),
+      ]));
+      return;
+    }
+    await _saveMail(_mail.copyWith(
+      mails: [
+        MailItem(
+          id: id,
+          kind: MailKind.reward,
+          from: '여명의 탑 운영실',
+          title: '걸음 주머니',
+          body: '걷다가 주운 것들을 주머니에 담아 보냈어요. 「열기」로 바로 열어 보세요.',
+          gifts: {'pouch': n},
+          sentAt: now,
+          expiresAt: now.add(MailRules.rewardKeep),
+        ),
+        ..._mail.mails,
+      ],
+      sent: [..._mail.sent.where((x) => x != id), id],
+    ));
+  }
+
+  /// 우편 [mailId] 의 걸음 주머니를 연다 (하나 · [all] 이면 모두). 나온 재료 · 금화는 가방, 넘치면 우편
+  Future<({Map<MaterialId, int> mats, int gold, bool note, int opened})?> openPouchMail(String mailId,
+          {bool all = false}) =>
+      _serial(() => _openPouchMail(mailId, all: all));
+
+  Future<({Map<MaterialId, int> mats, int gold, bool note, int opened})?> _openPouchMail(String mailId,
+      {bool all = false}) async {
+    final i = _mail.mails.indexWhere((m) => m.id == mailId);
+    if (i < 0) return null;
+    final m = _mail.mails[i];
+    final have = m.gifts['pouch'] ?? 0;
+    if (have <= 0) return null;
+    final k = all ? have : 1;
+    final mats = <MaterialId, int>{};
+    var gold = 0;
+    var note = false;
+    for (var n = 0; n < k; n++) {
+      final r = GatherRules.openPouch(_random);
+      gold += r.gold;
+      r.mats.forEach((id, v) => mats[id] = (mats[id] ?? 0) + v);
+      if (await _maybeNote(AlchemyRules.noteFromPouch)) note = true;
+    }
+    final left = have - k;
+    final gifts = {...m.gifts}..remove('pouch');
+    if (left > 0) gifts['pouch'] = left;
+    await _saveMail(_mail.copyWith(mails: [
+      for (final x in _mail.mails)
+        if (x.id != mailId)
+          x
+        else
+          x.copyWith(
+            read: true,
+            gifts: gifts.isEmpty ? m.gifts : gifts,
+            claimed: gifts.isEmpty,
+            taken: {...x.taken, 'pouch': (x.taken['pouch'] ?? 0) + k},
+          ),
+    ]));
+    await _applyGifts({
+      if (gold > 0) Wallet.gold: gold,
+      for (final e in mats.entries) e.key.name: e.value,
+    }, title: '걸음 주머니에서 나온 것');
+    return (mats: mats, gold: gold, note: note, opened: k);
+  }
 
   /// 길가의 발견을 연다 (30분이 지나면 null)
   Future<({Map<MaterialId, int> mats, int gold, bool note})?> openFind() =>

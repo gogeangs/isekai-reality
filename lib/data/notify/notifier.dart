@@ -43,13 +43,20 @@ class NotifyId {
   /// #557 동료 훈련이 끝남 (두 칸: 12 · 13)
   static const int allyTraining = 12;
 
+  /// #575 게시판 호위 의뢰에서 동료가 돌아옴
+  static const int escort = 14;
+
+  /// #576 펫이 지도의 물건을 가져옴
+  static const int fetch = 15;
+
   /// 알림을 누르면 갈 곳
   static NotifyTarget targetOf(int id) => switch (id) {
         expedition || >= 100 && < 200 => NotifyTarget.expedition,
         rest || petTraining || allyTraining || 13 => NotifyTarget.status,
         hatch => NotifyTarget.bag,
         letter => NotifyTarget.mail,
-        quest => NotifyTarget.board,
+        quest || escort => NotifyTarget.board,
+        fetch => NotifyTarget.expedition,
         _ => NotifyTarget.map,
       };
 }

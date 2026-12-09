@@ -75,24 +75,68 @@ class BagRules {
   /// 물약은 만든 재료 값보다 조금 더 (산 값보다는 낮게)
   static int itemPrice(ShopItem i) => PotionPriceRules.itemSell(i);
 
-  /// 등급 값 × (1 + 0.1 × 강화) × 기본 능력 배수(#551: 첫 장비 1배 ~ 가장 센 장비 3배).
-  /// 만드는 값(만들 때 금화 + 재료를 잡화상에 판 값)을 넘지 않게 자름 — 다만 예전 값(배수 1)보다 낮아지지는 않음
+  /// 등급 값 × (1 + 0.1 × 강화) × 기본 능력 배수(#551: 첫 장비 1배 ~ 가장 센 장비 3배) × 구하기 난도 배수(#574).
+  /// 흰색만 만드는 값(만들 때 금화 + 재료를 잡화상에 판 값)을 넘지 않게 자름 (#573 — 만들면 적어도 흰색이라
+  /// 만들어 팔기로 남지 않게). 초록 이상은 자르지 않아 등급 차이가 그대로. 예전 값(배수 1)보다 낮아지지는 않음
   static int equipPrice(EquipItem e) {
     final old = (gradeBase(e.grade) * (1 + 0.1 * e.enhance)).round();
-    final raw = (old * powerMult(e.base)).round();
+    final raw = (old * powerMult(e.base) * rarityMult(e.base)).round();
     if (raw <= old) return old;
+    if (e.grade != EquipGrade.white) return raw;
     final make = craftValue(e.base);
     if (make == null) return raw;
     return math.max(old, math.min(raw, make - 1));
   }
 
+  /// #573 등급 기준 값 (1 : 2.5 : 6.7 : 20 : 50)
   static int gradeBase(EquipGrade g) => switch (g) {
         EquipGrade.white => 30,
-        EquipGrade.green => 60,
-        EquipGrade.blue => 120,
-        EquipGrade.purple => 250,
-        EquipGrade.orange => 500,
+        EquipGrade.green => 75,
+        EquipGrade.blue => 200,
+        EquipGrade.purple => 600,
+        EquipGrade.orange => 1500,
       };
+
+  // ───────────── #574 구하기 난도 (잡화상 · 3막 가게 · 거래소 값에 곱함, 화면에 글자는 없음)
+
+  /// 1 쉬움 ×1 · 2 보통 ×1.5 · 3 어려움 ×2.5 · 4 아주 어려움 ×4
+  static double rarityMult(EquipBase b) => switch (rarityOf(b)) {
+        1 => 1,
+        2 => 1.5,
+        3 => 2.5,
+        _ => 4,
+      };
+
+  static int rarityOf(EquipBase b) {
+    final n = b.name;
+    // 아주 어려움: 미스릴 단계 · 길드 상점 세트 · 고유 장비
+    if (n.startsWith('mithril') || n.startsWith('lantern') || n.startsWith('uniq')) return 4;
+    // 어려움: 흑철 단계 · 보스 세트 · 중간 보스(지역) 무기 · 파티 보스 세트 · 유품 · 마을 사람 특별 보상
+    if (n.startsWith('darkiron') ||
+        n.startsWith('party') ||
+        n.startsWith('ash') ||
+        (_hardSet.any(n.startsWith) && b != EquipBase.wardenCharm) ||
+        _regionWeapons.contains(b) ||
+        _keepsakes.contains(b)) {
+      return 3;
+    }
+    // 보통: 은 단계 · 3막 지역 장비 · 2막(하이랜드) 장비 · 인간형 몬스터 장비 (지도 Lv.11 단계부터)
+    if (n.startsWith('silver') ||
+        n.startsWith('sky') ||
+        n.startsWith('mon') ||
+        _act3Regions.any(n.startsWith)) {
+      return 2;
+    }
+    // 쉬움: 대장간 철 단계 · 처음 주는 장비 · 1막 지도 몬스터 장비
+    return 1;
+  }
+
+  static const _hardSet = ['warden', 'flame', 'frost', 'grove', 'night', 'storm'];
+  static const _act3Regions = ['baldrin', 'selenia', 'elowin', 'morval', 'aurel'];
+  static const _regionWeapons = {
+    EquipBase.baldrinSpear, EquipBase.seleniaAxe, EquipBase.elowinStaff, EquipBase.morvalSword, EquipBase.aurelBow,
+  };
+  static const _keepsakes = {EquipBase.martaScarf, EquipBase.seraBadge, EquipBase.garenBand, EquipBase.lianKnot};
 
   /// 기본 능력 세기 (흰색 +0): 공격 + 받는 피해 + 최대 HP + 치명 + 회피 (비율 합)
   static double basePower(EquipBaseInfo i) => i.attack + i.reduce + i.maxHp + math.max(0, i.crit) + i.evade;

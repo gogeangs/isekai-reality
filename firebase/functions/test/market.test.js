@@ -259,8 +259,8 @@ test('묶음 99 #511 · #512: 보스 세트 · 단계 장비 — 보스는 세�
   const r = await s.list('sel', { kind: 'equip', key: 'eqW', mode: 'fixed', price: 585 });
   assert.equal(r.listing.equip.enhance, 5);
   assert.equal(r.listing.equip.element, 'metal');
-  // 미스릴 검 파랑: 120 × 5 = 600 · 0.5배 = 300
-  assert.equal(CAT.equipMult.mithrilSword, 5);
-  await assert.rejects(s.list('sel', { kind: 'equip', key: 'eqM', mode: 'fixed', price: 299 }), /bad_price/);
-  await s.list('sel', { kind: 'equip', key: 'eqM', mode: 'fixed', price: 300 });
+  // 묶음 111 #573 · #574: 미스릴 검 파랑 200 × 4 = 800 · 0.5배 = 400
+  assert.equal(CAT.equipMult.mithrilSword, 4);
+  await assert.rejects(s.list('sel', { kind: 'equip', key: 'eqM', mode: 'fixed', price: 399 }), /bad_price/);
+  await s.list('sel', { kind: 'equip', key: 'eqM', mode: 'fixed', price: 400 });
 });

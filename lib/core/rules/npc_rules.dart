@@ -170,6 +170,21 @@ class NpcTally {
 /// 마을 사람 부탁 · 사연 · 친해지기 규칙 (문서 「아르카 마을 사람 이야기」).
 /// 점수·문턱·혜택 크기는 숨은 값(처음 값, 테스트로 조정)
 class NpcRules {
+
+  /// #572 큰 부탁 선물을 레벨 단계에 맞게: 2단계(Lv.11~)부터 작은 회복 물약 → 회복 물약,
+  /// 3단계(Lv.21~) ×2 · 5단계(Lv.50~) ×3 (물약 · 재료 · 금화). 그 밖은 그대로
+  static Map<String, int> giftsAt(Map<String, int> gifts, int tier) {
+    final mult = tier >= 5 ? 3 : tier >= 3 ? 2 : 1;
+    final out = <String, int>{};
+    gifts.forEach((k, v) {
+      var key = k;
+      if (tier >= 2 && k == 'item:healSmall') key = 'item:heal';
+      if (tier >= 2 && k == 'item:manaSmall') key = 'item:mana';
+      final scale = key.startsWith('item:') || key == 'gold' || Materials.byName(key) != null;
+      out[key] = (out[key] ?? 0) + (scale ? v * mult : v);
+    });
+    return out;
+  }
   NpcRules._();
 
   // ───────────── 친해지기 점수

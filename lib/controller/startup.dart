@@ -37,6 +37,7 @@ extension StartupOps on AppController {
   Future<({int hp, int maxHp, int mp, int mpMax})> levelUpHeal() async {
     final before = (hp: hp, maxHp: maxHp, mp: mp, mpMax: mpMax);
     // 새로 만들지 않고 HP · 기력만 바꿈 (원정 · 잿빛 틈 · 여관 진행 · 나침반 등은 그대로)
+    _mpWhy = 'levelUp';
     _vitals = _vitals.copyWith(hp: maxHp, lastMaxHp: maxHp, mp: mpMax, mpAt: _clock());
     await _saveVitals();
     await _fillJobMp(); // 새 MP도 가득
@@ -45,12 +46,44 @@ extension StartupOps on AppController {
     return before;
   }
 
+  /// #566 기력이 바뀔 때마다 짧게 남김 (마지막 40개 · 백업에 함께 올라가 원인을 볼 수 있게)
+  void _logMpChange() {
+    final to = _vitals.mp;
+    final from = _mpLogged;
+    _mpLogged = to;
+    final why = _mpWhy;
+    _mpWhy = '';
+    if (from == null || to == null || from == to) return;
+    final entry = {
+      'at': _clock().toIso8601String(),
+      'from': from,
+      'to': to,
+      'max': mpMax,
+      if (why.isNotEmpty) 'why': why,
+      if (_vitals.restStartedAt != null) 'inn': true,
+      'away': _vitals.expeditions.where((e) => !e.finished).length + _vitals.trips.length,
+    };
+    unawaited(() async {
+      try {
+        final old = await store.loadJson(_mpLogKey);
+        final list = [...((old?['list'] as List?) ?? const []), entry];
+        while (list.length > 40) {
+          list.removeAt(0);
+        }
+        await store.saveJson(_mpLogKey, {'list': list});
+      } catch (_) {}
+    }());
+  }
+
+  static const _mpLogKey = 'mpLog';
+
   Future<void> _saveVitals() async {
     while (_vitalsSaving != null) {
       try {
         await _vitalsSaving;
       } catch (_) {}
     }
+    _logMpChange();
     final f = store.saveVitals(_vitals);
     _vitalsSaving = f;
     try {
@@ -102,11 +135,13 @@ extension StartupOps on AppController {
     });
     try {
       _vitals = await store.loadVitals();
+      _mpLogged = _vitals.mp;
     } catch (_) {
       _loadIssues.add('vitals');
       _vitals = const Vitals();
     }
     _alloc = await _load(AppController._statsKey, StatAlloc.fromJson, const StatAlloc());
+    _fetch = await _load(FetchOps._fetchKey, FetchTrip.listFromJson, const <FetchTrip>[]);
     _armory = await _load(AppController._armoryKey, Armory.fromJson, const Armory());
     final feel = await _load(AppController._feelKey, (j) => j, const <String, dynamic>{});
     _vibrate = feel['vibrate'] != false;

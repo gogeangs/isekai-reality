@@ -13,6 +13,7 @@ import 'core/models/alchemy_state.dart';
 import 'core/models/armory.dart';
 import 'core/models/bag_state.dart';
 import 'core/models/board_state.dart';
+import 'core/models/fetch_trip.dart';
 import 'core/models/daily_record.dart';
 import 'core/models/garden_state.dart';
 import 'core/models/highland_state.dart';
@@ -111,6 +112,7 @@ part 'controller/act3_allies.dart';
 part 'controller/act3_fights.dart';
 part 'controller/startup.dart';
 part 'controller/results.dart';
+part 'controller/fetch.dart';
 
 /// 저장소 · 건강 앱 · 화면을 잇는 앱의 중심.
 ///
@@ -585,6 +587,10 @@ class AppController extends ChangeNotifier {
   /// 기력 · HP 저장은 차례로 — 늘 「지금」 _vitals 를 씀 (늦게 끝난 옛 저장이 새 것을 덮지 않게)
   /// (끝난 Future 에 잇지 않음 — 다른 Zone 에서 만든 컨트롤러도 멈추지 않게)
   Future<void>? _vitalsSaving;
+
+  /// #566 기력 기록 (마지막으로 기록한 기력 · 지금 바꾸는 까닭). 화면에는 없고 백업에만 남음
+  int? _mpLogged;
+  String _mpWhy = '';
   // ───────────── 오늘 기록 쓰기 줄 세우기
   // 읽고-고치고-저장하는 일은 한 번에 하나씩. 안에서 다시 부르면 그대로 이어서 한다.
   static final Object _lockZoneKey = Object();
@@ -766,6 +772,15 @@ class AppController extends ChangeNotifier {
   /// 길의 단서 셋이 다 모였을 때 큰 알림 한 번 · 호위에서 붙은 싸움 (이기면 금화)
   String? _roadFound;
   int? _cartAmbush;
+  /// #578 습격을 이기면 경험치를 더 받을 동료
+  List<String> _cartAmbushAllies = const [];
+
+  /// #575 방금 받은 호위 의뢰 결과 줄
+  List<String> _lastEscortLines = const [];
+
+  /// #576 지도 물건을 가지러 간 펫 · 돌아와서 알릴 줄
+  List<FetchTrip> _fetch = const [];
+  final List<String> _fetchNotices = [];
 
   static const _nearKey = 'nearAnchor';
   String? _nearDay;
@@ -968,7 +983,9 @@ class AppController extends ChangeNotifier {
   })? get urgent {
     final u = BoardRules.urgentFor(_clock());
     if (u == null || _clock().isBefore(u.appearsAt)) return null;
-    return u;
+    // #572 받은 때(아직이면 지금) 레벨로 목표 수
+    final lv = _board.urgentAccepted && _board.urgentLevel > 0 ? _board.urgentLevel : player.level.level;
+    return (quest: BoardRules.forLevel(u.quest, lv), appearsAt: u.appearsAt, prize: u.prize, rare: u.rare);
   }
 
   // ───────────────────────────────────────────── HP · 정령 MP · 여관 · 정령 원정

@@ -137,7 +137,7 @@ class SmithRules {
 //
 // Lv.15에 숨은 숙련도를 바탕으로 직업을 고른다. 직업마다 저절로 되는 고유 기술
 // 하나 + 스킬 트리(기본 ①→②·③→④, 복합·숨은 ①→②). ①은 공격 스킬(직업을 얻으면 열림),
-// 나머지는 Lv.15부터 레벨마다 2점씩 받는 스킬 포인트로 연다·강화한다(Lv.1~3).
+// 나머지는 Lv.15부터 레벨마다 3점씩 받는 스킬 포인트로 연다·강화한다(Lv.1~3).
 // 숙련도 단계마다 숙련 스킬(패시브 24 · 액티브 8)이 생긴다. 화면에 배수·%·확률 없음.
 
 /// 직업 24가지: 기본 8 · 복합 12 · 숨은 4
@@ -333,10 +333,10 @@ class JobRules {
   // ───────────── 스킬 포인트·레벨 (숨은 값)
 
   /// 한 주머니 — Lv.15부터 레벨이 오를 때마다 포인트 (Lv.15 = 첫 몫). 주 · 보조 · 직업 숙련 · 공용 스킬에 나눠 씀
-  /// 3 → 2점
+  /// 3점 (#569, 한때 2점)
   static int pointsFor(int level) =>
       level >= awakenLevel ? pointsPerLevel * (level - awakenLevel + 1) : 0;
-  static const int pointsPerLevel = 2;
+  static const int pointsPerLevel = 3; // #569 레벨마다 3점 (#464 의 2점 되돌림)
 
   /// 그 단계로 올리는 데 드는 포인트 (1~3단계 1점 · 4 · 5단계 2점 → 스킬 하나 7점)
   static int stepCost(int toLevel) => toLevel >= 4 ? 2 : 1;

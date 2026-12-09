@@ -28,8 +28,6 @@ class BagSlot extends StatelessWidget {
       this.nextLock = false,
       this.mark,
       this.isNew = false,
-      this.picked = false,
-      this.dim = false,
       this.dotted = false});
 
   /// 장비 비교 표시 (▲ ▼ ⇄ 새)
@@ -37,12 +35,6 @@ class BagSlot extends StatelessWidget {
 
   /// 새로 얻은 것 (주황 점)
   final bool isNew;
-
-  /// 「골라서 버리기」로 고름
-  final bool picked;
-
-  /// 「골라서 버리기」 중 고를 수 없는 칸
-  final bool dim;
 
   /// 남은 빈 칸 (점선)
   final bool dotted;
@@ -247,22 +239,10 @@ class BagSlot extends StatelessWidget {
                   height: 7,
                   decoration: const BoxDecoration(shape: BoxShape.circle, color: kNewDot)),
             ),
-          if (picked)
-            Positioned.fill(
-              child: Container(
-                key: const Key('bagPicked'),
-                decoration: BoxDecoration(
-                  color: const Color(0x59EF6B62),
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: const Center(
-                    child: Icon(Icons.check_rounded, color: Colors.white, size: 24)),
-              ),
-            ),
         ]),
       ),
     );
-    return dim ? Opacity(opacity: 0.35, child: cell) : cell;
+    return cell;
   }
 }
 

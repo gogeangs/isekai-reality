@@ -257,7 +257,7 @@ void main() {
       expect(c.bagSort, BagSort.grade);
     });
 
-    testWidgets('첫 화면: 칩 · 5칸 격자 · 「가방 N / M칸」 · 물약 판 없음 · 골라서 버리기', (tester) async {
+    testWidgets('첫 화면: 칩 · 5칸 격자 · 「가방 N / M칸」 · 물약 판 없음 · 골라서 버리기 없음', (tester) async {
       _phone(tester);
       late AppController c;
       await tester.runAsync(() async => c = await startVillage(14, farewell: true, gains: {'herb': 12, 'slimeJelly': 30, 'gold': 500}));
@@ -272,19 +272,8 @@ void main() {
       final grid = tester.widget<GridView>(find.byKey(const Key('bagGrid')));
       expect((grid.childrenDelegate as SliverChildListDelegate).children.length, greaterThan(5));
       expect(find.textContaining('칸을 쓰지 않아요'), findsNothing);
-      // 골라서 버리기
-      await tester.tap(find.byKey(const Key('bagPickToggle')));
-      await tester.pump();
-      await tester.tap(find.byKey(const Key('bagCell_0')));
-      await tester.pump();
-      expect(find.text('1칸 골랐어요'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('bagPickGo')));
-      await tester.pump();
-      expect(find.byKey(const Key('bagPickConfirm')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('bagPickYes')));
-      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
-      await tester.pump();
-      expect(find.text('1칸을 비웠어요'), findsOneWidget);
+      // #568 골라서 버리기는 없앰
+      expect(find.byKey(const Key('bagPickToggle')), findsNothing);
       await tester.pump(const Duration(seconds: 6));
     });
   });

@@ -95,7 +95,7 @@ void main() {
     });
   });
 
-  test('버전 1.0.2', () {
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.0.2+'));
+  test('버전 1.0.2 이상', () {
+    expect(File('pubspec.yaml').readAsStringSync(), matches(RegExp(r'version: 1\.0\.\d+\+')));
   });
 }

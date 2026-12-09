@@ -40,7 +40,8 @@ extension VitalsOps on AppController {
   bool get innPaused {
     final now = _clock();
     return _vitals.expeditions.any((e) => now.isBefore(e.returnAt)) ||
-        _vitals.trips.any((t) => !t.done(now));
+        _vitals.trips.any((t) => !t.done(now)) ||
+        _fetch.any((t) => !t.back(now));
   }
 
   /// 여관 회복 속도 (★2 · 마르타 단짝, 숨김)
@@ -63,6 +64,7 @@ extension VitalsOps on AppController {
   List<(DateTime, DateTime)> get _awaySpans => [
         for (final e in _vitals.expeditions) (e.startedAt, e.returnAt),
         for (final t in _vitals.trips) (t.startedAt, t.returnAt),
+        for (final t in _fetch) (t.startedAt, t.returnAt),
       ];
 
   /// 체크인해 있는 동안 [now] 까지 찬 만큼 (HP · 기력은 [v] 에, 직업 MP는 따로 돌려줌)
@@ -177,7 +179,7 @@ extension VitalsOps on AppController {
 
   /// 원정 중인 펫 uid (정령은 null)
   bool isAway(String? petUid) =>
-      _vitals.expeditions.any((e) => e.petUid == petUid) || _onTrip(petUid);
+      _vitals.expeditions.any((e) => e.petUid == petUid) || _onTrip(petUid) || _onFetch(petUid);
 
   /// 다음 HP 회복까지 남은 걸음
   int get stepsToNextHeal => VitalRules.stepsToNextHeal(
@@ -201,8 +203,27 @@ extension VitalsOps on AppController {
       v = nv;
       job = j;
     }
+    if (v.mp != _vitals.mp) _mpWhy = 'settle';
     _vitals = v;
     if (job != null) await _setJobMp(job);
+  }
+
+  /// 기력을 쓴다 — 원정 · 잿빛 틈 · 하늘 섬 · 펫 가져오기가 모두 이 한 길로 (#566).
+  /// 지금까지 찬 몫(자연 회복 · 여관)을 먼저 넣고, 그 값에서 [cost] 를 뺀다.
+  /// 저장은 부른 쪽이 원정 기록과 함께 한 번에 한다. 모자라면 false (아무것도 바꾸지 않음)
+  Future<bool> _spendMp(int cost) async {
+    await _settleMpBeforeSpend();
+    if (cost <= 0) return true;
+    final now = _clock();
+    final cur = mp;
+    if (cur < cost) return false;
+    _mpWhy = 'spend:$cost';
+    _vitals = _vitals.copyWith(
+      mp: cur - cost,
+      // 가득이었으면 지금부터 회복을 셈 (가득일 때 흘러간 시간은 회복에 넣지 않음)
+      mpAt: cur >= mpMax ? now : (_vitals.mpAt ?? now),
+    );
+    return true;
   }
 
   /// 화면에 보이는 기력: 지금 시각까지 찬 몫까지 (상태 · 원정 창 · 위 줄 · 펫 · 여관 화면이 늘 같은 값)
@@ -325,6 +346,7 @@ extension VitalsOps on AppController {
       }
     }
 
+    if (v.mp != _vitals.mp && _mpWhy.isEmpty) _mpWhy = v.restStartedAt != null ? 'refresh:inn' : 'refresh';
     _vitals = v;
     if (innJob != null) await _setJobMp(innJob);
     if (innCount) {
@@ -337,6 +359,8 @@ extension VitalsOps on AppController {
     }
     // 잿빛 틈 · 섬에서 돌아온 펫
     if (_settleTrips()) changed = true;
+    // #576 지도 물건을 가져온 펫
+    if (_ready) await _settleFetches();
     if (changed) await _saveVitals();
     _scheduleInnFull();
 
@@ -384,6 +408,8 @@ extension VitalsOps on AppController {
     // 주간 의뢰를 모두 끝낸 주 → 빛나는 씨앗
     await _checkGardenGlow();
     await _checkWalkEvents();
+    // #572 일일 · 주간 의뢰 단계 재료
+    if (_ready) await _payQuestMats();
     // 다 고친 건물 (기록을 다 읽은 뒤에만)
     if (_ready) await _settleBuildings();
     _notify();

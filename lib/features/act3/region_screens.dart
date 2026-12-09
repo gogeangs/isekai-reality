@@ -390,6 +390,7 @@ class _RegionTownScreenState extends State<RegionTownScreen> {
             const Icon(Icons.storefront_rounded, color: AppColors.goldBright),
             const SizedBox(width: 6),
             Text(dark ? '흑등 상회 빛 가게' : '마을 가게', style: AppText.title(17)),
+            if (!dark) ...[const SizedBox(width: 6), StockList.dealTag()],
             const Spacer(),
             Text('금화 ${c.player.gold}',
                 style: const TextStyle(color: AppColors.goldBright, fontSize: 12)),

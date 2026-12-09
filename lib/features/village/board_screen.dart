@@ -72,8 +72,7 @@ class _BoardScreenState extends State<BoardScreen> {
   bool _claimable(BoardTab t) => switch (t) {
         BoardTab.errand => [
             for (var i = 0; i < controller.board.slots.length; i++)
-              if (BoardRules.template(controller.board.slots[i].templateId,
-                      level: controller.player.level.level)
+              if (controller.errandAt(i)
                   case final tp?)
                 if (controller.board.slots[i].accepted && controller.errandProgress(i) >= tp.target) i
           ].isNotEmpty,
@@ -92,8 +91,7 @@ class _BoardScreenState extends State<BoardScreen> {
   int _claimCount(BoardTab t) => switch (t) {
         BoardTab.errand => [
             for (var i = 0; i < controller.board.slots.length; i++)
-              if (BoardRules.template(controller.board.slots[i].templateId,
-                      level: controller.player.level.level)
+              if (controller.errandAt(i)
                   case final tp?)
                 if (controller.board.slots[i].accepted && controller.errandProgress(i) >= tp.target) i
           ].length,
@@ -294,14 +292,14 @@ enum BoardTab {
 /// 마을 사람 쪽지가 붙은 조합 의뢰 칸
 List<int> _npcNotes(AppController c) => [
       for (var i = 0; i < c.board.slots.length; i++)
-        if (BoardRules.template(c.board.slots[i].templateId, level: c.player.level.level)?.npc != null) i,
+        if (c.errandAt(i)?.npc != null) i,
     ];
 
 /// 다 한 조합 의뢰 칸 먼저 (그다음은 그대로)
 List<int> _errandOrder(AppController c, List<int> slots) {
   bool done(int i) {
     final s = c.board.slots[i];
-    final t = BoardRules.template(s.templateId, level: c.player.level.level);
+    final t = c.errandAt(i);
     return t != null && s.accepted && c.errandProgress(i) >= t.target;
   }
 

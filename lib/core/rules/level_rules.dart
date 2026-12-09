@@ -27,8 +27,13 @@ class LevelRules {
   static const int steepFrom = 20;
   static const double steepStep = 0.10;
 
-  /// 레벨 표 차례: 96 = 첫 표 (곡선 없음) · 97 = 0.04 · 98 = 0.06 · 99 = 0.08 · 100 = 0.10 (지금)
-  static const int current = 100;
+  /// 레벨 표 차례: 96 = 첫 표 (곡선 없음) · 97 = 0.04 · 98 = 0.06 · 99 = 0.08 · 100 = 0.10 ·
+  /// 101 = 0.10 + Lv.30부터 × (1 + [lateStep] × (Lv − 30)) (#572, 지금)
+  static const int current = 101;
+
+  /// #572 의뢰 보상을 올린 만큼 Lv.30부터 더 가파르게 (7천 보 · 하루 쪽지 하나 기준 Lv.70 274일 이상이 되는 가장 작은 값)
+  static const int lateFrom = 30;
+  static const double lateStep = 0.016;
   static double stepOf(int curve) => curve >= 100
       ? steepStep
       : curve == 99
@@ -57,9 +62,11 @@ class LevelRules {
   static int expRequiredFor(int level, {bool legacy = false, int? curve}) {
     assert(level >= 1);
     final base = RuleConstants.levelBaseExp + RuleConstants.levelStepExp * (level - 1);
-    final step = stepOf(_curve(legacy, curve));
+    final c = _curve(legacy, curve);
+    final step = stepOf(c);
     if (step == 0 || level <= steepFrom) return base;
-    return (base * (1 + step * (level - steepFrom))).round();
+    final late = c >= 101 && level > lateFrom ? 1 + lateStep * (level - lateFrom) : 1.0;
+    return (base * (1 + step * (level - steepFrom)) * late).round();
   }
 
   /// Lv.1 에서 Lv.[level] 에 도달하기까지 필요한 누적 경험치

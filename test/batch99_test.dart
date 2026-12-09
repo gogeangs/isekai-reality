@@ -133,8 +133,9 @@ void main() {
       expect(
           MarketRules.equipBase(EquipItem(uid: 'x', base: EquipBase.wardenWeapon, grade: EquipGrade.purple, enhance: 5)),
           1170);
-      expect(MarketRules.equipBase(EquipItem(uid: 'x', base: EquipBase.mithrilSword, grade: EquipGrade.blue)), 600);
-      expect(MarketRules.equipBase(EquipItem(uid: 'x', base: EquipBase.cap, grade: EquipGrade.blue)), 120);
+      // 묶음 111 #573 파랑 200 · #574 미스릴 ×4
+      expect(MarketRules.equipBase(EquipItem(uid: 'x', base: EquipBase.mithrilSword, grade: EquipGrade.blue)), 800);
+      expect(MarketRules.equipBase(EquipItem(uid: 'x', base: EquipBase.cap, grade: EquipGrade.blue)), 200);
     });
   });
 

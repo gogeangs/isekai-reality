@@ -202,6 +202,12 @@ class Act3Rules {
   static const double cartAmbushChance = 0.25;
   static int cartAmbushGold(int region) => 300 + 150 * region;
 
+  /// #578 마차 임무에서 돌아온 동료 경험치: 한 레벨 몫의 탐색 10% · 호위 20% · 습격 이기면 +10%
+  /// (× 뒤처짐 배수, 주인공 레벨 넘지 않음)
+  static const double cartExploreExp = 0.10;
+  static const double cartEscortExp = 0.20;
+  static const double cartAmbushExp = 0.10;
+
 
 
   /// 96 3막 싸움 한 번에 내 장비가 닳는 만큼

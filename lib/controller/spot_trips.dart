@@ -106,6 +106,7 @@ extension SpotTripOps on AppController {
         final to = _tripPoint(kind);
         final pet = _pets.byUid(petUid);
         if (key == null || to == null || pet == null) return ExpeditionCheck.busy;
+        if (!await _spendMp(plan.mpCost)) return ExpeditionCheck.notEnoughMp;
         final now = _clock();
         final arrive = now.add(plan.oneWay);
         var wait = arrive.add(riftWait);
@@ -126,8 +127,6 @@ extension SpotTripOps on AppController {
           waitUntil: wait,
         );
         _vitals = _vitals.copyWith(
-          mp: mp - plan.mpCost,
-          mpAt: mp >= mpMax ? now : _vitals.mpAt,
           trips: [..._vitals.trips.where((t) => t.kind != kind), trip],
           compassReady: false,
         );

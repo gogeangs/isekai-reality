@@ -527,7 +527,17 @@ extension _ShellPopups on _HomeShellState {
     if (c.takeNewPouch()) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        showTopNoticeQueued(context, '걷다가 주운 것들을 걸음 주머니에 담았어요. 가방에서 열어 보세요!');
+        showTopNoticeQueued(context, '우편함에 걸음 주머니가 왔어요');
+      });
+    }
+    // #576 펫이 지도 물건을 가져옴
+    final fetched = c.takeFetchNotices();
+    if (fetched.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        for (final line in fetched) {
+          showTopNoticeQueued(context, line);
+        }
       });
     }
     final find = c.findOpen ? c.gather.findUntil : null;

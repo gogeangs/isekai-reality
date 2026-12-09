@@ -73,13 +73,30 @@ extension NpcSmallOps on AppController {
             today.spends, {for (final e in take.entries) e.key.name: e.value})));
   }
 
-  /// 경험치 조금 (걷기가 중심이라 작게)
-  /// 마을 사람 부탁 · 쪽지 경험치 (#552: 받는 때 레벨 따라 조금 더)
-  Future<void> _npcExp(int exp) async {
-    if (exp <= 0) return;
-    exp = QuestRules.expAt(exp, player.level.level);
-    final today = await _todayRecord();
-    await _save(today.copyWith(gains: DailyRecord.addCounts(today.gains, {'exp': exp})));
+  /// 마을 사람 부탁 · 쪽지 보상: 경험치 · 금화 (#552 · #572 받는 때 레벨 배수) + 그 레벨 단계 재료 1.
+  /// 받은 것 글을 돌려줌 (경험치 · 금화 숫자는 보상 창에만)
+  Future<List<String>> _npcExp(int exp, {int gold = 0, bool mat = false}) async {
+    final lv = player.level.level;
+    exp = exp <= 0 ? 0 : QuestRules.expAt(exp, lv);
+    gold = gold <= 0 ? 0 : QuestRules.goldAt(gold, lv);
+    final got = <String>[];
+    if (exp > 0 || gold > 0) {
+      final today = await _todayRecord();
+      await _save(today.copyWith(
+          gains: DailyRecord.addCounts(today.gains, {
+        if (exp > 0) 'exp': exp,
+        if (gold > 0) Wallet.gold: gold,
+      })));
+      if (exp > 0) got.add('경험치 $exp');
+      if (gold > 0) got.add('금화 $gold');
+    }
+    if (mat) {
+      final t = LootRules.questTier(lv, _random);
+      final m = t.keys.first; // 하나만
+      await _grant(0, 0, {m: 1}, title: '마을 사람 부탁 보상');
+      got.add('${Materials.info(m).name} 1');
+    }
+    return got;
   }
 
   // ───────────── 작은 부탁
@@ -169,7 +186,7 @@ extension NpcSmallOps on AppController {
         final s = smallActive(n);
         if (s == null || !smallReady(n)) return null;
         await _handOver(s.steps);
-        await _npcExp(NpcSmallRules.smallExp);
+        final got = await _npcExp(NpcSmallRules.smallExp, gold: NpcSmallRules.smallGold, mat: true);
         var st = _npc.copyWith(
           small: {..._npc.small}..remove(n.name),
           smallDone: {..._npc.smallDone, n.name: (_npc.smallDone[n.name] ?? 0) + 1},
@@ -196,7 +213,7 @@ extension NpcSmallOps on AppController {
         await _addFavor(n, NpcSmallRules.smallFavor);
         return NpcSmallDone(
           thanks: s.thanks,
-          got: ['경험치 ${NpcSmallRules.smallExp}'],
+          got: got,
           relicOffered: offered,
         );
       });
@@ -207,7 +224,7 @@ extension NpcSmallOps on AppController {
   Future<void> _boardNoteDone(ErrandTemplate t) async {
     final who = Npc.values.where((n) => n.name == t.npc).firstOrNull;
     if (who == null) return;
-    await _npcExp(t.exp);
+    await _npcExp(t.exp, gold: t.gold, mat: true);
     final done = (_npc.boardDone[who.name] ?? 0) + 1;
     await _saveNpc(_npc.copyWith(boardDone: {..._npc.boardDone, who.name: done}));
     await _addFavor(who, NpcSmallRules.boardFavor);

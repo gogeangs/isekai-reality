@@ -216,12 +216,11 @@ extension BagHoldOps on AppController {
     return null;
   }
 
-  /// 가방 칸을 쓰는 선물인지 (재료 · 잡화상 물건 · 알 · 공방 물약 · 걸음 주머니)
+  /// 가방 칸을 쓰는 선물인지 (재료 · 잡화상 물건 · 알 · 공방 물약). 걸음 주머니는 우편으로만 (#567)
   bool _bagKey(String k) =>
       EggGrade.ofKey(k) != null ||
       k.startsWith('item:') ||
       k.startsWith('alc:') ||
-      k == 'pouch' ||
       Materials.byName(k) != null;
 
   int _haveOf(String k) {
@@ -231,7 +230,6 @@ extension BagHoldOps on AppController {
       return it == null ? 0 : bagCount(it);
     }
     if (k.startsWith('alc:')) return _alc.potions[k.substring(4)] ?? 0;
-    if (k == 'pouch') return _gather.pouches;
     final m = Materials.byName(k);
     return m == null ? 0 : player.materialExact(m);
   }
@@ -244,6 +242,10 @@ extension BagHoldOps on AppController {
     var free = bagFree;
     for (final e in incoming.entries) {
       if (e.value <= 0) continue;
+      if (e.key == 'pouch') {
+        fit[e.key] = e.value; // 칸을 쓰지 않음 (_giveBag 가 우편으로)
+        continue;
+      }
       final egg = EggGrade.ofKey(e.key) != null;
       final have = _haveOf(e.key);
       final room = egg || have == 0 ? 0 : BagRules.stacks(have) * BagRules.stackMax - have;
@@ -298,7 +300,7 @@ extension BagHoldOps on AppController {
       ));
     }
     if (alc) await _saveAlc(a);
-    if (pouch > 0) await _saveGather(_gather.copyWith(pouches: _gather.pouches + pouch));
+    if (pouch > 0) await _addPouchMail(pouch);
     if (eggs.isNotEmpty) {
       final p = _pets;
       await _savePets(p.copyWith(
@@ -316,6 +318,12 @@ extension BagHoldOps on AppController {
 
   /// 들어가는 만큼 넣고, 남는 것은 우편함에 맡긴다. 넣은 것을 돌려준다
   Future<Map<String, int>> _admitBag(Map<String, int> g, {String? title}) async {
+    // #567 걸음 주머니는 칸을 쓰지 않고 우편 한 통으로
+    final pouch = g['pouch'] ?? 0;
+    if (pouch > 0) {
+      await _addPouchMail(pouch);
+      g = {...g}..remove('pouch');
+    }
     final s = _splitBag(g);
     await _giveBag(s.fit);
     await _bagOverflowTo(s.rest, title: title);
@@ -399,7 +407,6 @@ extension BagHoldOps on AppController {
     _alc.potions.forEach((k, v) {
       if (v > 0) out['p:$k'] = v;
     });
-    if (_gather.pouches > 0) out['pouch'] = _gather.pouches;
     if (_pets.farewellDone) {
       for (final e in _pets.eggs) {
         if (e.incubatedAt == null) out['g:${e.id}'] = 1;

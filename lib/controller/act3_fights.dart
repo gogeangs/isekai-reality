@@ -444,6 +444,10 @@ extension Act3FightOps on AppController {
       _cartAmbush = null;
       await _grant(bonus, 0, const {}, title: '마차 호위');
       lines.add('수레를 지켜 냈어요 · 금화 +$bonus');
+      // #578 습격을 이기면 동료 경험치 +10%
+      lines.addAll(_cartAllyExp(_cartAmbushAllies, Act3Rules.cartAmbushExp));
+      _cartAmbushAllies = const [];
+      await _saveAct3();
     }
     // 책장 · 조각 (보통 싸움 = 책장 · 밤 그림자 걸음, 보스 = 유성 베기, 요새 층 · 등불 = 수호의 맹세)
     final book = <MaterialId, int>{};

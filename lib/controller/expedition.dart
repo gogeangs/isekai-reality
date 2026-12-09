@@ -556,6 +556,7 @@ extension ExpeditionOps on AppController {
     await _settleMpBeforeSpend();
     final plan = planExpedition(spawn, petUid: petUid);
     if (plan.check != ExpeditionCheck.ok) return plan.check;
+    if (!await _spendMp(plan.mpCost)) return ExpeditionCheck.notEnoughMp;
     final pet = plan.petUid == null ? null : _pets.byUid(plan.petUid!);
     final now = _clock();
     // 승객 모드에서 보낸 원정은 보상 절반
@@ -585,8 +586,6 @@ extension ExpeditionOps on AppController {
       sky: pet != null && PetRules.info(pet.species).flies,
     );
     _vitals = _vitals.copyWith(
-      mp: mp - plan.mpCost,
-      mpAt: mp >= mpMax ? now : _vitals.mpAt,
       expeditions: [..._vitals.expeditions, ex],
       compassReady: false, // 나침반은 한 번 쓰면 끝
     );
@@ -994,20 +993,24 @@ extension ExpeditionOps on AppController {
     final n = QuestRules.completedCount(r);
     var out = r.copyWith(questsCompleted: n);
     if (r.date.isBefore(BoardRules.weeklyStart) && n <= r.questsCompleted) return out;
-    var newDone = n > r.questsCompleted;
-    if (!newDone) {
-      // 주간 의뢰가 이 저장으로 새로 끝나는지
-      try {
-        final i = _history.indexWhere((x) => x.dayKey == r.dayKey);
-        final before = BoardRules.thisWeek(_history).where((q) => q.completed).length;
-        final after = BoardRules.thisWeek([
-          if (i < 0) ...[..._history, out] else for (var k = 0; k < _history.length; k++) k == i ? out : _history[k],
-        ]).where((q) => q.completed).length;
-        newDone = after > before;
-      } catch (_) {}
-    }
-    if (newDone) {
-      out = out.copyWith(counters: {...out.counters, QuestRules.boardLvKey: player.level.level});
+    final dailyNew = math.max(0, n - r.questsCompleted);
+    var weeklyNew = 0;
+    // 주간 의뢰가 이 저장으로 새로 끝나는지
+    try {
+      final i = _history.indexWhere((x) => x.dayKey == r.dayKey);
+      final before = BoardRules.thisWeek(_history).where((q) => q.completed).length;
+      final after = BoardRules.thisWeek([
+        if (i < 0) ...[..._history, out] else for (var k = 0; k < _history.length; k++) k == i ? out : _history[k],
+      ]).where((q) => q.completed).length;
+      weeklyNew = math.max(0, after - before);
+    } catch (_) {}
+    if (dailyNew + weeklyNew > 0) {
+      out = out.copyWith(counters: {
+        ...out.counters,
+        QuestRules.boardLvKey: player.level.level,
+        // #572 새로 마친 의뢰마다 단계 재료 (refreshVitals 에서 줌)
+        QuestRules.matDueKey: (out.counters[QuestRules.matDueKey] ?? 0) + dailyNew + weeklyNew,
+      });
     }
     return out;
   }

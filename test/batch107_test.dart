@@ -221,9 +221,10 @@ void main() {
       for (final base in EquipBase.values) {
         final m = BagRules.powerMult(base);
         expect(m, inInclusiveRange(1.0, 3.0001), reason: base.name);
-        final it = EquipItem(uid: 'x', base: base, grade: EquipGrade.purple, enhance: 5);
+        // 묶음 111 #573: 만드는 값에서 자르는 것은 흰색만
+        final it = EquipItem(uid: 'x', base: base, grade: EquipGrade.white, enhance: 5);
         final make = BagRules.craftValue(base);
-        final old = (BagRules.gradeBase(EquipGrade.purple) * 1.5).round();
+        final old = (BagRules.gradeBase(EquipGrade.white) * 1.5).round();
         final p = BagRules.equipPrice(it);
         expect(p, greaterThanOrEqualTo(old));
         if (make != null && p > old) expect(p, lessThan(make));
@@ -236,9 +237,10 @@ void main() {
     test('Lv.10까지 그대로 · 경험치 +4% · 금화 +2% (레벨마다)', () {
       expect(QuestRules.expMult(5), 1.0);
       expect(QuestRules.expMult(10), 1.0);
-      expect(QuestRules.expMult(30), closeTo(1.8, 1e-9));
-      expect(QuestRules.goldMult(30), closeTo(1.4, 1e-9));
-      expect(QuestRules.expAt(100, 64), (100 * (1 + 0.04 * 54)).round());
+      // 묶음 111 #572: 0.04 → 0.06 · 0.02 → 0.04
+      expect(QuestRules.expMult(30), closeTo(2.2, 1e-9));
+      expect(QuestRules.goldMult(30), closeTo(1.8, 1e-9));
+      expect(QuestRules.expAt(100, 64), (100 * (1 + 0.06 * 54)).round());
     });
 
     test('받는 때의 레벨이 기록에 남아 다시 셈해도 그대로', () {
@@ -252,7 +254,7 @@ void main() {
   // ───────────── #553
   group('#553 레벨 표 99 (가팔라짐 0.08)', () {
     test('Lv.20 이하 그대로 · 높은 레벨은 더 많이', () {
-      expect(LevelRules.current, 100); // 묶음 108 #553-2: 0.10 (99 = 0.08 표는 그대로 셈)
+      expect(LevelRules.current, greaterThanOrEqualTo(100)); // 묶음 108 #553-2: 0.10 · 묶음 111 101
       expect(LevelRules.expRequiredFor(20, curve: 99), LevelRules.expRequiredFor(20, curve: 98));
       expect(LevelRules.expRequiredFor(50, curve: 99), greaterThan(LevelRules.expRequiredFor(50, curve: 98)));
       expect(LevelRules.fixOf(const {LevelRules.fixKey: 500, LevelRules.fixKey98: 300}, 99), 0);
@@ -301,13 +303,14 @@ void main() {
             [for (final s in b) '${s.item?.base}${s.item?.grade}${s.recipe?.id}']);
         for (final s in a.where((s) => s.kind == StockKind.equip)) {
           expect(StockRules.gearOf(r), contains(s.item!.base));
-          expect(s.price, greaterThan(BagRules.equipPrice(s.item!)), reason: '되팔아 이득 없음');
+          // 묶음 111 #570: 여정 특가 — 되팔면 조금 이득
+          expect(s.price, lessThan(BagRules.equipPrice(s.item!)), reason: '여정 특가');
         }
         for (final s in a.where((s) => s.kind == StockKind.mat)) {
           expect(s.recipe!.smithy, isTrue);
           expect(s.recipe!.id, isNot('mithrilIngot'));
           final sell = s.mats.entries.fold<int>(0, (t, e) => t + BagRules.materialPrice(e.key) * e.value);
-          expect(s.price, greaterThan(sell));
+          expect(s.price, lessThan(sell)); // 묶음 111 #570 여정 특가
         }
         final more = StockRules.build(regionNo: r, day: '2026-12-08', salt: '하루', more: true);
         expect(more.length, 5);

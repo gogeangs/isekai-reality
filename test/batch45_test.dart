@@ -42,7 +42,7 @@ void main() {
       }
       for (final t in NpcSmallRules.boardNotes) {
         expect(t.exp, greaterThan(0));
-        expect(t.gold, 0);
+        expect(t.gold, NpcSmallRules.boardGold); // 묶음 111 #572: 금화도
         expect(BoardRules.template(t.id), same(t));
       }
       expect(NpcSmallRules.relics, hasLength(11)); // 묶음 48 포포 · 묶음 51 리안·바르칸
@@ -90,8 +90,9 @@ void main() {
       expect(c.errandProgress(0), 2000);
       final gold = c.player.gold, exp = _exp(c), fav = c.favorPoints(Npc.marta);
       expect(await c.claimErrand(0), isTrue);
-      expect(c.player.gold, gold);
-      expect(_exp(c), exp + NpcSmallRules.boardExp);
+      // 묶음 111 #572: 금화 · 경험치 (레벨 배수)
+      expect(c.player.gold, gold + QuestRules.goldAt(NpcSmallRules.boardGold, c.player.level.level));
+      expect(_exp(c), exp + QuestRules.expAt(NpcSmallRules.boardExp, c.player.level.level));
       expect(c.favorPoints(Npc.marta), fav + 1);
       expect(c.npcState.boardDone['marta'], 5);
       // 5번째 → 마르타가 직접 작은 부탁 (「자주 해결」 말풍선)

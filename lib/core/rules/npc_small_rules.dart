@@ -64,18 +64,20 @@ class NpcSmallRules {
   /// 길드 의뢰가 새로 붙을 때 마을 사람 쪽지가 붙는 확률
   static const double boardChance = 0.3;
 
-  /// 쪽지를 끝내면: 친밀도 · 경험치
+  /// 쪽지를 끝내면: 친밀도 · 경험치 · 금화 (+ 그 레벨 단계 재료 1) — #572 12 → 30 · 금화 30
   static const int boardFavor = 1;
-  static const int boardExp = 12;
+  static const int boardExp = 30;
+  static const int boardGold = 30;
 
   /// 같은 사람 쪽지를 이만큼 끝낼 때마다 그 사람이 직접 작은 부탁
   static const int boardAskEvery = 5;
 
   // ───────────── 작은 부탁
 
-  /// 끝내면: 친밀도 · 경험치 (게시판 쪽지보다 조금 적게)
+  /// 끝내면: 친밀도 · 경험치 · 금화 (+ 그 레벨 단계 재료 1) — #572 8 → 25 · 금화 50
   static const int smallFavor = 2;
-  static const int smallExp = 8;
+  static const int smallExp = 25;
+  static const int smallGold = 50;
 
   /// 하루 8,000보를 넘긴 날 (마르타)
   static const int martaSteps = 8000;
@@ -123,70 +125,70 @@ class NpcSmallRules {
   static const List<ErrandTemplate> boardNotes = [
     ErrandTemplate(
         id: 'npc_marta_0', npc: 'marta', title: '2,000보 더 걷기',
-        counter: 'steps', target: 2000, unit: '보', exp: boardExp),
+        counter: 'steps', target: 2000, unit: '보', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_marta_1', npc: 'marta', title: '채집 2번',
-        counter: 'harvest', target: 2, unit: '번', exp: boardExp),
+        counter: 'harvest', target: 2, unit: '번', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_mina_0', npc: 'mina', title: '잡화상 거래 2번',
-        counter: 'shopTrade', target: 2, unit: '번', exp: boardExp),
+        counter: 'shopTrade', target: 2, unit: '번', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_mina_1', npc: 'mina', title: '몬스터 3마리 사냥',
-        counter: 'huntAll', target: 3, unit: '마리', exp: boardExp),
+        counter: 'huntAll', target: 3, unit: '마리', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_dorgun_0', npc: 'dorgun', title: '큰쥐 2마리 사냥',
-        counter: 'hunt:giantRat', target: 2, unit: '마리', exp: boardExp),
+        counter: 'hunt:giantRat', target: 2, unit: '마리', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_dorgun_1', npc: 'dorgun', title: '채집 3번',
-        counter: 'harvest', target: 3, unit: '번', exp: boardExp),
+        counter: 'harvest', target: 3, unit: '번', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_eliel_0', npc: 'eliel', title: '물약 1번 끓이기',
-        counter: 'brew', target: 1, unit: '번', exp: boardExp),
+        counter: 'brew', target: 1, unit: '번', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_eliel_1', npc: 'eliel', title: '채집 2번',
-        counter: 'harvest', target: 2, unit: '번', exp: boardExp),
+        counter: 'harvest', target: 2, unit: '번', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_hart_0', npc: 'hart', title: '원정 1번',
-        counter: 'expedition', target: 1, unit: '번', exp: boardExp),
+        counter: 'expedition', target: 1, unit: '번', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_hart_1', npc: 'hart', title: '2,000보 더 걷기',
-        counter: 'steps', target: 2000, unit: '보', exp: boardExp),
+        counter: 'steps', target: 2000, unit: '보', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_sera_0', npc: 'sera', title: '던전 1번 클리어',
-        counter: 'dungeonClear', target: 1, unit: '번', exp: boardExp),
+        counter: 'dungeonClear', target: 1, unit: '번', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_sera_1', npc: 'sera', title: '몬스터 4마리 사냥',
-        counter: 'huntAll', target: 4, unit: '마리', exp: boardExp),
+        counter: 'huntAll', target: 4, unit: '마리', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_lumi_0', npc: 'lumi', title: '원정 1번',
-        counter: 'expedition', target: 1, unit: '번', exp: boardExp),
+        counter: 'expedition', target: 1, unit: '번', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_lumi_1', npc: 'lumi', title: '2,500보 더 걷기',
-        counter: 'steps', target: 2500, unit: '보', exp: boardExp),
+        counter: 'steps', target: 2500, unit: '보', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_garen_0', npc: 'garen', title: '몬스터 3마리 사냥',
-        counter: 'huntAll', target: 3, unit: '마리', exp: boardExp),
+        counter: 'huntAll', target: 3, unit: '마리', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_garen_1', npc: 'garen', title: '3,000보 더 걷기',
-        counter: 'steps', target: 3000, unit: '보', exp: boardExp),
+        counter: 'steps', target: 3000, unit: '보', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_popo_0', npc: 'popo', title: '채집 2번',
-        counter: 'harvest', target: 2, unit: '번', exp: boardExp),
+        counter: 'harvest', target: 2, unit: '번', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_popo_1', npc: 'popo', title: '2,000보 더 걷기',
-        counter: 'steps', target: 2000, unit: '보', exp: boardExp),
+        counter: 'steps', target: 2000, unit: '보', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_lian_0', npc: 'lian', title: '3,000보 더 걷기',
-        counter: 'steps', target: 3000, unit: '보', exp: boardExp),
+        counter: 'steps', target: 3000, unit: '보', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_lian_1', npc: 'lian', title: '몬스터 3마리 사냥',
-        counter: 'huntAll', target: 3, unit: '마리', exp: boardExp),
+        counter: 'huntAll', target: 3, unit: '마리', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_barkan_0', npc: 'barkan', title: '채집 3번',
-        counter: 'harvest', target: 3, unit: '번', exp: boardExp),
+        counter: 'harvest', target: 3, unit: '번', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_barkan_1', npc: 'barkan', title: '2,500보 더 걷기',
-        counter: 'steps', target: 2500, unit: '보', exp: boardExp),
+        counter: 'steps', target: 2500, unit: '보', exp: boardExp, gold: boardGold),
   ];
 
   /// 그 사람 쪽지들

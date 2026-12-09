@@ -442,23 +442,42 @@ class _AllyCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w800)),
-                    AllyStars(star: c.allyStar(ally), size: 11),
+                    // #579 모든 카드가 같은 높이: 별 줄 · 특성 줄은 늘 같은 자리 (이야기 동료는 작은 글, 특성은 한 줄 「…」)
+                    SizedBox(
+                      height: 14,
+                      child: ally.isStory
+                          ? const Text('이야기 동료',
+                              key: Key('allyStoryTag'),
+                              maxLines: 1,
+                              style: TextStyle(color: AppColors.textMuted, fontSize: 10, height: 1.3))
+                          : AllyStars(star: c.allyStar(ally), size: 11),
+                    ),
                     Text('Lv.${ally.level} · ${c.allyJobName(ally)}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(color: AppColors.textMuted, fontSize: 10.5)),
-                    if (traits.isNotEmpty)
-                      Text(traits.join(' · '),
+                    SizedBox(
+                      height: 15,
+                      child: Text(traits.join(' · '),
+                          key: Key('allyTraitLine_${ally.id}'),
                           maxLines: 1,
+                          softWrap: false,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(color: AppColors.goldBright, fontSize: 10.5)),
+                    ),
                   ]),
                 ),
               ]),
               const SizedBox(height: 4),
               Row(children: [
                 Expanded(
-                  child: c.allyTrainingLeft(ally.id) != null
+                  child: c.escortAllies[ally.id] != null
+                      ? Text('호위 중 · ${c.escortAllies[ally.id]!.difference(c.now).inMinutes.clamp(0, 999) + 1}분',
+                          key: Key('allyEscortTag_${ally.id}'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AppColors.goldBright, fontSize: 10.5, fontWeight: FontWeight.w800))
+                      : c.allyTrainingLeft(ally.id) != null
                       ? Text('훈련 중 · ${trainLeftLabel(c.allyTrainingLeft(ally.id)!)}',
                           key: Key('allyTrainingTag_${ally.id}'),
                           maxLines: 1,

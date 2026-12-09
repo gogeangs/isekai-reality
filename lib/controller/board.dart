@@ -22,10 +22,20 @@ extension BoardOps on AppController {
     _notify();
   }
 
+  /// 조합 의뢰 칸의 의뢰 (#572 받은 뒤에는 받은 때 레벨로 목표 수 · 몬스터가 정해져 바뀌지 않음)
+  ErrandTemplate? errandAt(int slot) {
+    final b = board;
+    if (slot < 0 || slot >= b.slots.length) return null;
+    return _errandOf(b.slots[slot]);
+  }
+
+  ErrandTemplate? _errandOf(ErrandSlot s) =>
+      BoardRules.template(s.templateId, level: s.accepted && s.level > 0 ? s.level : player.level.level);
+
   /// 수시 의뢰 진행 (수락한 뒤로 센 수)
   int errandProgress(int slot) {
     final s = board.slots[slot];
-    final t = BoardRules.template(s.templateId, level: player.level.level);
+    final t = _errandOf(s);
     final today = player.today;
     if (t == null || !s.accepted || today == null) return 0;
     return BoardRules.progress(t, today, s.baseline);
@@ -35,7 +45,7 @@ extension BoardOps on AppController {
       _serial(() async {
     final b = board;
     final s = b.slots[slot];
-    final t = BoardRules.template(s.templateId, level: player.level.level);
+    final t = _errandOf(s);
     if (t == null || s.accepted) return;
     final today = await _todayRecord();
     final slots = [...b.slots];
@@ -43,6 +53,7 @@ extension BoardOps on AppController {
       templateId: t.id,
       accepted: true,
       baseline: BoardRules.counterValue(today, t.counter),
+      level: player.level.level,
     );
     await _saveBoard(b.copyWith(slots: slots));
     await _npcUse(Npc.hart);
@@ -54,7 +65,7 @@ extension BoardOps on AppController {
     final b = board;
     for (var i = 0; i < b.slots.length; i++) {
       final s = b.slots[i];
-      final t = BoardRules.template(s.templateId, level: player.level.level);
+      final t = _errandOf(s);
       if (t != null && s.accepted && errandProgress(i) >= t.target) n++;
     }
     final u = urgent;
@@ -72,7 +83,7 @@ extension BoardOps on AppController {
       _serial(() async {
     final b = board;
     final s = b.slots[slot];
-    final t = BoardRules.template(s.templateId, level: player.level.level);
+    final t = _errandOf(s);
     if (t == null || !s.accepted || errandProgress(slot) < t.target) {
       return false;
     }
@@ -86,8 +97,9 @@ extension BoardOps on AppController {
       await _boardNoteDone(t);
       return true;
     }
-    // 의뢰 보상에 가끔 낡은 책장
+    // 의뢰 보상에 가끔 낡은 책장 · #572 그 레벨 단계 재료 1~2
     final reward = {...t.materials};
+    LootRules.questTier(player.level.level, _random).forEach((m, v) => reward[m] = (reward[m] ?? 0) + v);
     _addDrop(reward, MaterialId.oldPage, BookDropRules.questPage);
     await _grant(await _knackGold(errandGold(t.gold)), t.manaStones, reward, title: '의뢰 보상: ${t.title}');
     // 3막 지역 의뢰 → 모집권
@@ -147,6 +159,7 @@ extension BoardOps on AppController {
     await _saveBoard(board.copyWith(
       urgentAccepted: true,
       urgentBaseline: BoardRules.counterValue(today, u.quest.counter),
+      urgentLevel: player.level.level,
     ));
     await _npcUse(Npc.hart);
   });
@@ -173,6 +186,26 @@ extension BoardOps on AppController {
     await _npcTally(NpcTally.urgent);
     return true;
   });
+
+  /// #572 일일 · 주간 의뢰를 새로 마칠 때마다 그 레벨 단계 재료 1~2 (가방, 넘치면 우편)
+  Future<void> _payQuestMats() async {
+    final today = player.today;
+    if (today == null) return;
+    for (final r in [..._history.reversed.take(2)]) {
+      final due = r.counters[QuestRules.matDueKey] ?? 0;
+      final paid = r.counters[QuestRules.matPaidKey] ?? 0;
+      if (due <= paid) continue;
+      final mats = <MaterialId, int>{};
+      final lv = QuestRules.boardLvOf(r) > 1 ? QuestRules.boardLvOf(r) : player.level.level;
+      for (var i = paid; i < due; i++) {
+        LootRules.questTier(lv, _random).forEach((m, v) => mats[m] = (mats[m] ?? 0) + v);
+      }
+      final cur = _find(r.date) ?? r;
+      await store.upsert(cur.copyWith(counters: {...cur.counters, QuestRules.matPaidKey: due}));
+      _history = await store.loadHistory();
+      await _grant(0, 0, mats, title: '의뢰 보상 재료');
+    }
+  }
 
   /// 오늘 기록의 수 하나를 늘린다 (생활 보너스·의뢰용)
   Future<void> _count(String key, [int n = 1]) async {

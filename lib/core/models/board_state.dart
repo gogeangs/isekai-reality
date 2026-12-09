@@ -5,7 +5,11 @@ class ErrandSlot {
     this.accepted = false,
     this.baseline = 0,
     this.readyAt,
+    this.level = 0,
   });
+
+  /// 수락할 때의 레벨 (#572 목표 수는 이 레벨로 정하고 뒤에 바뀌지 않음, 0 = 아직 안 받음)
+  final int level;
 
   /// 올라온 의뢰 ([ErrandTemplate.id]). null 이면 빈 칸 (다음 의뢰를 기다림).
   final String? templateId;
@@ -26,6 +30,7 @@ class ErrandSlot {
         'accepted': accepted,
         'baseline': baseline,
         'readyAt': readyAt?.toIso8601String(),
+        if (level > 0) 'level': level,
       };
 
   factory ErrandSlot.fromJson(Map<String, dynamic> j) => ErrandSlot(
@@ -35,6 +40,7 @@ class ErrandSlot {
         readyAt: j['readyAt'] == null
             ? null
             : DateTime.tryParse(j['readyAt'] as String),
+        level: (j['level'] as num?)?.toInt() ?? 0,
       );
 }
 
@@ -48,6 +54,7 @@ class BoardState {
     this.seq = 0,
     this.urgentAccepted = false,
     this.urgentBaseline = 0,
+    this.urgentLevel = 0,
     this.urgentDone = false,
   });
 
@@ -63,6 +70,9 @@ class BoardState {
 
   final bool urgentAccepted;
   final int urgentBaseline;
+
+  /// 긴급 의뢰를 받은 때 레벨 (#572, 0 = 아직)
+  final int urgentLevel;
   final bool urgentDone;
 
   BoardState copyWith({
@@ -72,6 +82,7 @@ class BoardState {
     int? seq,
     bool? urgentAccepted,
     int? urgentBaseline,
+    int? urgentLevel,
     bool? urgentDone,
   }) =>
       BoardState(
@@ -81,6 +92,7 @@ class BoardState {
         seq: seq ?? this.seq,
         urgentAccepted: urgentAccepted ?? this.urgentAccepted,
         urgentBaseline: urgentBaseline ?? this.urgentBaseline,
+        urgentLevel: urgentLevel ?? this.urgentLevel,
         urgentDone: urgentDone ?? this.urgentDone,
       );
 
@@ -91,6 +103,7 @@ class BoardState {
         'seq': seq,
         'urgentAccepted': urgentAccepted,
         'urgentBaseline': urgentBaseline,
+        if (urgentLevel > 0) 'urgentLevel': urgentLevel,
         'urgentDone': urgentDone,
       };
 
@@ -104,6 +117,7 @@ class BoardState {
         seq: (j['seq'] as num?)?.toInt() ?? 0,
         urgentAccepted: j['urgentAccepted'] as bool? ?? false,
         urgentBaseline: (j['urgentBaseline'] as num?)?.toInt() ?? 0,
+        urgentLevel: (j['urgentLevel'] as num?)?.toInt() ?? 0,
         urgentDone: j['urgentDone'] as bool? ?? false,
       );
 }

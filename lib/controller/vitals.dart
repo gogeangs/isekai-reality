@@ -404,6 +404,8 @@ extension VitalsOps on AppController {
     // 주간 의뢰를 모두 끝낸 주 → 빛나는 씨앗
     await _checkGardenGlow();
     await _checkWalkEvents();
+    // #572 일일 · 주간 의뢰 단계 재료
+    if (_ready) await _payQuestMats();
     // 다 고친 건물 (기록을 다 읽은 뒤에만)
     if (_ready) await _settleBuildings();
     _notify();

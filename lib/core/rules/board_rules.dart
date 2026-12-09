@@ -291,18 +291,29 @@ class BoardRules {
 
   /// 「○○ ○마리 사냥」 — 그 몬스터가 내 단계에서 거의 안 나오면 그 단계의 비슷한 몬스터로
   static ErrandTemplate forLevel(ErrandTemplate t, int level) {
-    if (!t.counter.startsWith('hunt:')) return t;
-    final m = Monsters.byName(t.counter.substring(5));
-    if (m == null) return t;
-    final to = FieldMonsterRules.askFor(m, level);
-    if (to == m) return t;
-    final name = Monsters.info(m).name;
-    final title = t.title.replaceFirst(name, Monsters.info(to).name);
+    var title = t.title;
+    var counter = t.counter;
+    if (t.counter.startsWith('hunt:')) {
+      final m = Monsters.byName(t.counter.substring(5));
+      if (m != null) {
+        final to = FieldMonsterRules.askFor(m, level);
+        if (to != m) {
+          title = title.replaceFirst(Monsters.info(m).name, Monsters.info(to).name);
+          counter = 'hunt:${to.name}';
+        }
+      }
+    }
+    // #572 사냥 · 채집 · 던전은 레벨 따라 목표 수가 조금씩 (최대 ×2). 제목의 수도 같이
+    final target = QuestRules.hardTarget(t.counter, t.target, level);
+    if (target != t.target) {
+      title = title.replaceFirst(RegExp('${t.target}(?=[^0-9]*\$)'), '$target');
+    }
+    if (title == t.title && counter == t.counter && target == t.target) return t;
     return ErrandTemplate(
       id: t.id,
       title: title,
-      counter: 'hunt:${to.name}',
-      target: t.target,
+      counter: counter,
+      target: target,
       gold: t.gold,
       manaStones: t.manaStones,
       materials: t.materials,

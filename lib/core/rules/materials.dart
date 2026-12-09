@@ -944,6 +944,18 @@ class LootRules {
         _ => glowCores[rng.nextInt(glowCores.length)],
       };
 
+  /// #572 의뢰 보상에 더하는 그 레벨 단계 재료 1~2개 (광석 하나 + 반쯤 귀한 재료 하나)
+  static Map<MaterialId, int> questTier(int level, math.Random rng) {
+    final tier = FieldMonsterRules.tierOf(level);
+    final out = <MaterialId, int>{tierOre(tier, rng) ?? MaterialId.ironShard: 1};
+    if (rng.nextBool()) {
+      final rs = Materials.rares;
+      final r = rs[rng.nextInt(rs.length)];
+      out[r] = (out[r] ?? 0) + 1;
+    }
+    return out;
+  }
+
   /// 도감 「떨어뜨리는 것」: 지금 단계에서 가끔 나오는 광석 · 빛나는 코어 (지도에 나오는 몬스터만)
   static List<MaterialId> codexTierMats(MonsterId m, int tier) {
     if (tier <= 1 || !onMap(m)) return const [];

@@ -304,7 +304,8 @@ extension NpcOps on AppController {
               spends: DailyRecord.addCounts(
                   today.spends, {for (final e in take.entries) e.key.name: e.value})));
         }
-        final got = await _applyGifts(r.gifts, title: '마을 사람 부탁 보상');
+        final got = await _applyGifts(NpcRules.giftsAt(r.gifts, FieldMonsterRules.tierOf(player.level.level)),
+            title: '마을 사람 부탁 보상');
         final sp = r.special;
         if (sp != null) {
           got.addAll(await _grantSpecial(sp));

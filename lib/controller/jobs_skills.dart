@@ -16,7 +16,7 @@ extension JobSkillOps on AppController {
         : 0;
   }
 
-  /// 한 주머니 — Lv.15부터 레벨마다 2점. 주 · 보조 · 직업 숙련 · 공용 스킬에 나눠 씀
+  /// 한 주머니 — Lv.15부터 레벨마다 3점. 주 · 보조 · 직업 숙련 · 공용 스킬에 나눠 씀
   int get skillPointsTotal =>
       _jobs.awakened ? JobRules.pointsFor(player.level.level) : 0;
 

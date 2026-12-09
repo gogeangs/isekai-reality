@@ -972,7 +972,9 @@ class AppController extends ChangeNotifier {
   })? get urgent {
     final u = BoardRules.urgentFor(_clock());
     if (u == null || _clock().isBefore(u.appearsAt)) return null;
-    return u;
+    // #572 받은 때(아직이면 지금) 레벨로 목표 수
+    final lv = _board.urgentAccepted && _board.urgentLevel > 0 ? _board.urgentLevel : player.level.level;
+    return (quest: BoardRules.forLevel(u.quest, lv), appearsAt: u.appearsAt, prize: u.prize, rare: u.rare);
   }
 
   // ───────────────────────────────────────────── HP · 정령 MP · 여관 · 정령 원정

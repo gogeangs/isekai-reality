@@ -108,6 +108,7 @@ extension SettingsOps on AppController {
     _history = [];
     _lastFix = null;
     _vitals = const Vitals();
+    _fetch = const [];
     _board = const BoardState();
     _armory = const Armory();
     _alloc = const StatAlloc();

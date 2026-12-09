@@ -530,6 +530,16 @@ extension _ShellPopups on _HomeShellState {
         showTopNoticeQueued(context, '우편함에 걸음 주머니가 왔어요');
       });
     }
+    // #576 펫이 지도 물건을 가져옴
+    final fetched = c.takeFetchNotices();
+    if (fetched.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        for (final line in fetched) {
+          showTopNoticeQueued(context, line);
+        }
+      });
+    }
     final find = c.findOpen ? c.gather.findUntil : null;
     final merchant = c.merchantHere ? c.gather.merchantUntil : null;
     if (find != null && find != _shownFind) {

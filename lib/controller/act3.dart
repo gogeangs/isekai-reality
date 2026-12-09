@@ -277,8 +277,11 @@ extension Act3Ops on AppController {
   bool get cartReady => cartAway && !(cartReadyAt?.isAfter(_clock()) ?? false);
   String? get cartKind => _act3.cartJob?['kind'] as String?;
 
-  /// 마차 임무에 나가 있는 동료 (돌아올 때까지 그 지역 싸움에 못 데려감)
-  Set<String> get cartAllies => {...((_act3.cartJob?['allies'] as List?) ?? const []).map((e) => '$e')};
+  /// 마차 임무 · 마을 게시판 호위(#575)에 나가 있는 동료 (돌아올 때까지 3막 싸움 · 훈련 · 마차에 못 씀)
+  Set<String> get cartAllies => {
+        ...((_act3.cartJob?['allies'] as List?) ?? const []).map((e) => '$e'),
+        ...escortAllies.keys,
+      };
 
   /// 지금 보낼 수 있는지 (이유가 있으면 그 줄)
   String? cartBlock(String kind, List<String> allies) {
@@ -287,6 +290,8 @@ extension Act3Ops on AppController {
     if (cartRunsToday >= Act3Rules.cartPerDay) return '오늘 마차는 다 썼어요 · 내일 또';
     final need = kind == 'explore' ? 1 : 2;
     if (allies.isEmpty || allies.length > need) return kind == 'explore' ? '동료 한 명을 골라요' : '동료를 한두 명 골라요';
+    if (allies.any(escortAllies.containsKey)) return '호위 의뢰에 나간 동료예요';
+    if (allies.any(allyInTraining)) return '훈련 중인 동료예요';
     if (player.gold < cartGold) return '금화가 모자라요';
     return null;
   }
@@ -370,6 +375,10 @@ extension Act3Ops on AppController {
           ambush = _random.nextDouble() < Act3Rules.cartAmbushChance;
           if (ambush) _cartAmbush = Act3Rules.cartAmbushGold(ri);
         }
+        // #578 보낸 동료마다 경험치 (숫자 없이 「○○이 조금 더 강해졌어요」)
+        final allies = [for (final e in (job['allies'] as List?) ?? const []) '$e'];
+        lines.addAll(_cartAllyExp(allies, kind == 'explore' ? Act3Rules.cartExploreExp : Act3Rules.cartEscortExp));
+        if (ambush) _cartAmbushAllies = allies;
         _addRoad(Act3Rules.srcCart, Act3Rules.roadCart);
         await _saveAct3();
         if (gold > 0 || mats.isNotEmpty) await _grant(gold, 0, mats, title: '마차 임무');
@@ -395,7 +404,27 @@ extension Act3Ops on AppController {
       : currentRegion.places.where((p) => p.kind == SpotKind.field).firstOrNull?.id;
 
   /// 호위 싸움을 그만둠 (지거나 나가면)
-  void dropCartAmbush() => _cartAmbush = null;
+  void dropCartAmbush() {
+    _cartAmbush = null;
+    _cartAmbushAllies = const [];
+  }
+
+  /// #578 마차 · 마을 게시판 호위에서 돌아온 동료 경험치 ([share] = 한 레벨 몫의 비율). 결과 줄을 돌려줌.
+  /// 저장은 부른 쪽이 _saveAct3 로
+  List<String> _cartAllyExp(List<String> ids, double share) {
+    final out = <String>[];
+    for (final id in ids) {
+      final a = _act3.ally(id);
+      if (a == null) continue;
+      final gain = (Act3Rules.allyExpToNext(a.level) * share * Act3Rules.allyCatchUp(a.level, player.level.level)).round();
+      if (gain <= 0) continue;
+      final b = _allyGrow(a, gain);
+      if (b.level == a.level && b.exp == a.exp && b.bank == a.bank) continue;
+      _act3 = _act3.replaceAlly(b);
+      out.add('${josa(a.name, '이/가')} 조금 더 강해졌어요');
+    }
+    return out;
+  }
 
   /// 광고로 모집권 (하루 1장)
   bool get canAdTicket => adsReady && act3Open && _act3.adDay != _a3Day;

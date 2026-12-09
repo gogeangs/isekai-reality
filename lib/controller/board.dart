@@ -6,7 +6,102 @@ extension BoardOps on AppController {
   /// 지금 시각의 게시판 (날짜가 바뀌었거나 기다리던 의뢰가 올라왔으면 반영)
   BoardState get board =>
       BoardRules.refresh(_board, _clock(),
-          npcs: _openNpcNames, regions: _boardRegions, extra: boardExtraSlots);
+          npcs: _openNpcNames, regions: _boardRegions, extra: boardExtraSlots, escort: act3Open && _act3.allies.isNotEmpty);
+
+  // ───────────── #575 호위 의뢰 (조합 의뢰 한 종류 · 동료를 보냄)
+
+  /// 호위에 나가 있는 동료 → 돌아오는 시각 (받기 전까지)
+  Map<String, DateTime> get escortAllies => {
+        for (final s in _board.slots)
+          if (s.accepted && s.templateId == BoardRules.escortErrand.id && s.until != null)
+            for (final a in s.allies) a: s.until!,
+      };
+
+  /// 호위로 보낼 수 있는 동료 (마차 · 훈련 · 다른 호위에 나가 있지 않은)
+  List<AllyData> get escortChoices => [
+        for (final a in _act3.allies)
+          if (!cartAllies.contains(a.id) && !allyInTraining(a.id)) a,
+      ];
+
+  /// 호위 의뢰를 수락 — 동료 1~2명을 보냄 (60분)
+  Future<bool> acceptEscort(int slot, List<String> allies) => _serial(() async {
+        final b = board;
+        if (slot < 0 || slot >= b.slots.length) return false;
+        final s = b.slots[slot];
+        if (s.templateId != BoardRules.escortErrand.id || s.accepted) return false;
+        final free = {for (final a in escortChoices) a.id};
+        if (allies.isEmpty || allies.length > BoardRules.escortAlliesMax || !allies.every(free.contains)) return false;
+        // 자정이 지나면 게시판이 새로 바뀌므로 자정 전에 돌아올 수 있을 때만
+        if (!escortFitsToday) return false;
+        final slots = [...b.slots];
+        slots[slot] = ErrandSlot(
+          templateId: s.templateId,
+          accepted: true,
+          level: player.level.level,
+          allies: allies,
+          until: _clock().add(BoardRules.escortTime),
+        );
+        await _saveBoard(b.copyWith(slots: slots));
+        final names = [for (final id in allies) _act3.ally(id)?.name ?? ''].where((n) => n.isNotEmpty).toList();
+        unawaited(notifier?.schedule(NotifyId.escort, _clock().add(BoardRules.escortTime), '호위 의뢰',
+            '${josa(names.join(' · '), '이/가')} 상인 수레를 지켜 이웃 마을에 닿았어요 · 게시판에서 받아요'));
+        await _npcUse(Npc.hart);
+        return true;
+      });
+
+  /// 지금 보내면 자정 전에 돌아오는지
+  bool get escortFitsToday {
+    final now = _clock();
+    return DailyRecord.dayKeyOf(now.add(BoardRules.escortTime)) == DailyRecord.dayKeyOf(now);
+  }
+
+  /// 호위에서 돌아오기까지 남은 시간 (수락 전 · 다 끝났으면 null)
+  Duration? escortLeft(int slot) {
+    final s = board.slots[slot];
+    final u = s.until;
+    if (!s.accepted || u == null) return null;
+    final left = u.difference(_clock());
+    return left.isNegative ? null : left;
+  }
+
+  /// 방금 받은 호위 의뢰 결과 줄 (화면에서 한 번 보여 줌)
+  List<String> get lastEscortLines => _lastEscortLines;
+
+  /// 호위 의뢰 보상 — 금화(레벨 배수 · 동료 둘이면 ×1.3) · 단계 재료 1~2 · 50% 장비 · 25% 돌아오는 길 습격
+  /// (동료끼리 싸움: 이기면 금화 더 · 지면 보상 절반) · 동료 경험치 (#578)
+  Future<List<String>> _escortReward(ErrandSlot s) async {
+    final lines = <String>[];
+    final ri = _act3.farIndex;
+    final n = s.allies.length;
+    var gold = errandGold(Act3Rules.cartEscortGold(ri, n));
+    final mats = LootRules.questTier(player.level.level, _random);
+    final ambush = _random.nextDouble() < Act3Rules.cartAmbushChance;
+    var won = true;
+    if (ambush) {
+      final allies = [for (final id in s.allies) if (_act3.ally(id) case final a?) a];
+      final avg = allies.isEmpty ? 1 : allies.fold<int>(0, (t, a) => t + a.level) / allies.length;
+      // 동료끼리 싸움 (숨은 값): 둘이면 더 잘 이기고, 주인공보다 많이 뒤처지면 어려움
+      final chance = (0.55 + 0.15 * (allies.length - 1) - 0.02 * math.max(0, player.level.level - avg)).clamp(0.25, 0.9);
+      won = _random.nextDouble() < chance;
+      if (won) {
+        gold += errandGold(Act3Rules.cartAmbushGold(ri));
+        lines.add('돌아오는 길에 습격을 받았지만 지켜 냈어요');
+      } else {
+        gold = gold ~/ 2;
+        mats.updateAll((k, v) => math.max(1, v ~/ 2));
+        lines.add('돌아오는 길에 습격을 받아 짐을 조금 잃었어요');
+      }
+    }
+    await _grant(gold, 0, mats, title: '호위 의뢰');
+    lines.insert(0, '금화 $gold · ${[for (final e in mats.entries) '${Materials.info(e.key).name} ${e.value}'].join(' · ')}');
+    if (_random.nextDouble() < Act3Rules.cartEscortGear) {
+      final g = await _a3Normal(RegionRules.of(Act3Rules.regions[ri].id));
+      lines.add('${josa(g.name, '을/를')} 얻었어요');
+    }
+    lines.addAll(_cartAllyExp(s.allies, Act3Rules.cartEscortExp + (ambush && won ? Act3Rules.cartAmbushExp : 0)));
+    await _saveAct3();
+    return lines;
+  }
 
   /// 지역 의뢰가 붙는 곳 — 3막이 열리면 발드린, 그 밖은 등불을 켠 지역
   List<String> get _boardRegions => [
@@ -36,6 +131,10 @@ extension BoardOps on AppController {
   int errandProgress(int slot) {
     final s = board.slots[slot];
     final t = _errandOf(s);
+    // 호위: 돌아오면 끝
+    if (t?.id == BoardRules.escortErrand.id) {
+      return s.accepted && s.until != null && !_clock().isBefore(s.until!) ? 1 : 0;
+    }
     final today = player.today;
     if (t == null || !s.accepted || today == null) return 0;
     return BoardRules.progress(t, today, s.baseline);
@@ -46,7 +145,7 @@ extension BoardOps on AppController {
     final b = board;
     final s = b.slots[slot];
     final t = _errandOf(s);
-    if (t == null || s.accepted) return;
+    if (t == null || s.accepted || t.id == BoardRules.escortErrand.id) return;
     final today = await _todayRecord();
     final slots = [...b.slots];
     slots[slot] = ErrandSlot(
@@ -90,6 +189,14 @@ extension BoardOps on AppController {
     final slots = [...b.slots];
     slots[slot] =
         ErrandSlot(readyAt: _clock().add(_errandCooldown));
+    // #575 호위 의뢰
+    if (t.id == BoardRules.escortErrand.id) {
+      _lastEscortLines = await _escortReward(s);
+      await _count('errandDone');
+      await _saveBoard(b.copyWith(slots: slots, doneToday: b.doneToday + 1));
+      await _npcUse(Npc.hart);
+      return true;
+    }
     // 마을 사람 쪽지 → 그 사람 친밀도 + 경험치 조금 (금화 없음)
     if (t.npc != null) {
       await _count('errandDone');

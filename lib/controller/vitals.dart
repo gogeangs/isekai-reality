@@ -40,7 +40,8 @@ extension VitalsOps on AppController {
   bool get innPaused {
     final now = _clock();
     return _vitals.expeditions.any((e) => now.isBefore(e.returnAt)) ||
-        _vitals.trips.any((t) => !t.done(now));
+        _vitals.trips.any((t) => !t.done(now)) ||
+        _fetch.any((t) => !t.back(now));
   }
 
   /// 여관 회복 속도 (★2 · 마르타 단짝, 숨김)
@@ -63,6 +64,7 @@ extension VitalsOps on AppController {
   List<(DateTime, DateTime)> get _awaySpans => [
         for (final e in _vitals.expeditions) (e.startedAt, e.returnAt),
         for (final t in _vitals.trips) (t.startedAt, t.returnAt),
+        for (final t in _fetch) (t.startedAt, t.returnAt),
       ];
 
   /// 체크인해 있는 동안 [now] 까지 찬 만큼 (HP · 기력은 [v] 에, 직업 MP는 따로 돌려줌)
@@ -177,7 +179,7 @@ extension VitalsOps on AppController {
 
   /// 원정 중인 펫 uid (정령은 null)
   bool isAway(String? petUid) =>
-      _vitals.expeditions.any((e) => e.petUid == petUid) || _onTrip(petUid);
+      _vitals.expeditions.any((e) => e.petUid == petUid) || _onTrip(petUid) || _onFetch(petUid);
 
   /// 다음 HP 회복까지 남은 걸음
   int get stepsToNextHeal => VitalRules.stepsToNextHeal(
@@ -357,6 +359,8 @@ extension VitalsOps on AppController {
     }
     // 잿빛 틈 · 섬에서 돌아온 펫
     if (_settleTrips()) changed = true;
+    // #576 지도 물건을 가져온 펫
+    if (_ready) await _settleFetches();
     if (changed) await _saveVitals();
     _scheduleInnFull();
 

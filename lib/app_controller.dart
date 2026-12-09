@@ -13,6 +13,7 @@ import 'core/models/alchemy_state.dart';
 import 'core/models/armory.dart';
 import 'core/models/bag_state.dart';
 import 'core/models/board_state.dart';
+import 'core/models/fetch_trip.dart';
 import 'core/models/daily_record.dart';
 import 'core/models/garden_state.dart';
 import 'core/models/highland_state.dart';
@@ -111,6 +112,7 @@ part 'controller/act3_allies.dart';
 part 'controller/act3_fights.dart';
 part 'controller/startup.dart';
 part 'controller/results.dart';
+part 'controller/fetch.dart';
 
 /// 저장소 · 건강 앱 · 화면을 잇는 앱의 중심.
 ///
@@ -770,6 +772,15 @@ class AppController extends ChangeNotifier {
   /// 길의 단서 셋이 다 모였을 때 큰 알림 한 번 · 호위에서 붙은 싸움 (이기면 금화)
   String? _roadFound;
   int? _cartAmbush;
+  /// #578 습격을 이기면 경험치를 더 받을 동료
+  List<String> _cartAmbushAllies = const [];
+
+  /// #575 방금 받은 호위 의뢰 결과 줄
+  List<String> _lastEscortLines = const [];
+
+  /// #576 지도 물건을 가지러 간 펫 · 돌아와서 알릴 줄
+  List<FetchTrip> _fetch = const [];
+  final List<String> _fetchNotices = [];
 
   static const _nearKey = 'nearAnchor';
   String? _nearDay;

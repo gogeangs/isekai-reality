@@ -273,6 +273,14 @@ class BoardRules {
         gold: urgentGold),
   ];
 
+  /// #575 호위 의뢰 (3막이 열려 동료가 있을 때 조합 의뢰 칸에 가끔 · 한 번에 하나까지).
+  /// 동료 1~2명 · 60분 · 보상은 3막 마차 호위처럼 (금화 · 단계 재료 · 50% 장비 · 25% 돌아오는 길 습격)
+  static const escortErrand = ErrandTemplate(
+      id: 'escort', title: '상인 수레 호위', counter: 'escort', target: 1, unit: '번');
+  static const double escortChance = 0.25;
+  static const Duration escortTime = Duration(minutes: 60);
+  static const int escortAlliesMax = 2;
+
   /// 게시판 안내(Lv.4)에서만 붙는 쉬운 의뢰 (-2). 무작위로는 안 나온다
   static const guideErrand = ErrandTemplate(
       id: 'guideHunt1',
@@ -283,7 +291,7 @@ class BoardRules {
       gold: 30);
 
   static ErrandTemplate? template(String? id, {int level = 1}) {
-    for (final t in [...errands, ...urgents, guideErrand, ...NpcSmallRules.boardNotes, ...regionErrands]) {
+    for (final t in [...errands, ...urgents, guideErrand, escortErrand, ...NpcSmallRules.boardNotes, ...regionErrands]) {
       if (t.id == id) return forLevel(t, level);
     }
     return null;
@@ -368,7 +376,7 @@ class BoardRules {
   /// 날짜가 바뀌었으면 새로 시작하고, 기다리던 빈 칸에 새 의뢰를 올린다
   /// [npcs]: 건물이 열린 마을 사람 (가끔 그 사람 쪽지가 붙는다)
   static BoardState refresh(BoardState s, DateTime now,
-      {List<String> npcs = const [], List<String> regions = const [], int extra = 0}) {
+      {List<String> npcs = const [], List<String> regions = const [], int extra = 0, bool escort = false}) {
     // 게시판 ★2 · 상인 → 칸 하나씩 더 (하루 한도 없음 #560)
     final nSlots = errandSlots + extra;
     final key = DailyRecord.dayKeyOf(now);
@@ -389,7 +397,10 @@ class BoardRules {
       final ready = slot.readyAt == null || !now.isBefore(slot.readyAt!);
       if (!ready) continue;
       final taken = {for (final x in slots) x.templateId};
-      final pick = _pickNpcNote(key, seq, taken, npcs) ??
+      final pick = (escort && !taken.contains(escortErrand.id) && _hash('$key|escort|$seq') % 10000 / 10000 < escortChance
+              ? escortErrand
+              : null) ??
+          _pickNpcNote(key, seq, taken, npcs) ??
           (regions.isNotEmpty ? _pickRegion(key, seq, taken, regions) : null) ??
           _pickErrand(key, seq, taken);
       seq++;

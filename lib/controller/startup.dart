@@ -141,6 +141,7 @@ extension StartupOps on AppController {
       _vitals = const Vitals();
     }
     _alloc = await _load(AppController._statsKey, StatAlloc.fromJson, const StatAlloc());
+    _fetch = await _load(FetchOps._fetchKey, FetchTrip.listFromJson, const <FetchTrip>[]);
     _armory = await _load(AppController._armoryKey, Armory.fromJson, const Armory());
     final feel = await _load(AppController._feelKey, (j) => j, const <String, dynamic>{});
     _vibrate = feel['vibrate'] != false;

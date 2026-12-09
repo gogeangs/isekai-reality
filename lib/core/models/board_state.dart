@@ -6,7 +6,13 @@ class ErrandSlot {
     this.baseline = 0,
     this.readyAt,
     this.level = 0,
+    this.allies = const [],
+    this.until,
   });
+
+  /// #575 호위 의뢰: 보낸 동료 · 돌아오는 시각
+  final List<String> allies;
+  final DateTime? until;
 
   /// 수락할 때의 레벨 (#572 목표 수는 이 레벨로 정하고 뒤에 바뀌지 않음, 0 = 아직 안 받음)
   final int level;
@@ -31,6 +37,8 @@ class ErrandSlot {
         'baseline': baseline,
         'readyAt': readyAt?.toIso8601String(),
         if (level > 0) 'level': level,
+        if (allies.isNotEmpty) 'allies': allies,
+        if (until != null) 'until': until!.toIso8601String(),
       };
 
   factory ErrandSlot.fromJson(Map<String, dynamic> j) => ErrandSlot(
@@ -41,6 +49,8 @@ class ErrandSlot {
             ? null
             : DateTime.tryParse(j['readyAt'] as String),
         level: (j['level'] as num?)?.toInt() ?? 0,
+        allies: [for (final a in (j['allies'] as List?) ?? const []) '$a'],
+        until: j['until'] is String ? DateTime.tryParse(j['until'] as String) : null,
       );
 }
 

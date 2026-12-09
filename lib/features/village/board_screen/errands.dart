@@ -116,7 +116,7 @@ class _ErrandNoteState extends State<_ErrandNote> {
           : null,
       progress: s.accepted
           ? escort
-              ? (left == null ? '돌아왔어요' : '호위 중 · ${left.inMinutes + 1}분')
+              ? (left == null ? '돌아왔어요' : '호위 중 · ${(left.inSeconds + 59) ~/ 60}분')
               : '${comma(progress)} / ${comma(t.target)}${t.unit}'
           : '수락 전',
       glow: done,

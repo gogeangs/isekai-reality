@@ -176,7 +176,7 @@ void main() {
       // 게시판 조합 의뢰에 호위 의뢰
       await tester.runAsync(() async {
         final b = c.board;
-        await c.store.saveJson('board', b.copyWith(slots: [const ErrandSlot(templateId: 'escort'), ...b.slots.skip(1)]).toJson());
+        await c.store.saveJson('board', b.copyWith(slots: [const ErrandSlot(templateId: 'escort'), for (final x in b.slots.skip(1)) x.templateId == 'escort' ? const ErrandSlot(templateId: 'rat3') : x]).toJson());
         c = (await b52.start(c.store as InMemoryRecordStore)).$1;
       });
       await _page(tester, BoardScreen(key: UniqueKey(), controller: c));

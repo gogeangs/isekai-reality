@@ -315,7 +315,7 @@ extension TrainingOps on AppController {
   String? allyTrainBlock(AllyData a) {
     if (allyInTraining(a.id)) return '훈련 중';
     if (allyTrainReady(a.id)) return '훈련을 마쳤어요';
-    if (escortAllies[a.id] case final until?) return '호위 중 · ${math.max(1, until.difference(_clock()).inMinutes + 1)}분';
+    if (escortAllies[a.id] case final until?) return '호위 중 · ${math.max(1, (until.difference(_clock()).inSeconds + 59) ~/ 60)}분';
     if (cartAllies.contains(a.id)) return '마차 임무 중';
     if (allyTrainLeftToday <= 0) return '오늘 훈련은 다 했어요';
     if (player.gold < allyTrainGold(a)) return '금화가 모자라요';

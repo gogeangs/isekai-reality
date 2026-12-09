@@ -730,6 +730,10 @@ String giftLabel(AppController c, Map<String, int> gifts,
           Wallet.exp => '경험치 ${e.value}',
           'note' => '레시피 쪽지 ${e.value}',
           'tools' => '채집 도구 한 벌',
+          'pouch' => '걸음 주머니 ${e.value}',
+          'footTicket' => '발자국 표 ${e.value}',
+          'recruit' => '모집권 ${e.value}',
+          'lanternSeal' => '등불 인장 ${e.value}',
           final k when EggGrade.ofKey(k) != null =>
             '${EggGrade.ofKey(k)!.label} ${e.value}',
           final k when k.startsWith('alc:') =>

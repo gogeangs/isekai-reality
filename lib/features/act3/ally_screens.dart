@@ -472,7 +472,7 @@ class _AllyCard extends StatelessWidget {
               Row(children: [
                 Expanded(
                   child: c.escortAllies[ally.id] != null
-                      ? Text('호위 중 · ${c.escortAllies[ally.id]!.difference(c.now).inMinutes.clamp(0, 999) + 1}분',
+                      ? Text('호위 중 · ${((c.escortAllies[ally.id]!.difference(c.now).inSeconds + 59) ~/ 60).clamp(1, 999)}분',
                           key: Key('allyEscortTag_${ally.id}'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

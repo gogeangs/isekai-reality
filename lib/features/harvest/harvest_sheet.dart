@@ -560,7 +560,7 @@ Future<void> _sendFetch(BuildContext context, AppController c, HarvestSpot spot)
                   Builder(builder: (_) {
                     final plan = c.planFetch(spot, p.uid);
                     final why = switch (plan.check) {
-                      ExpeditionCheck.ok => '${plan.time.inMinutes < 1 ? 1 : plan.time.inMinutes}분 · 기력 ${plan.mpCost}',
+                      ExpeditionCheck.ok => '${((plan.time.inSeconds + 59) ~/ 60).clamp(1, 9999)}분 · 기력 ${plan.mpCost}',
                       ExpeditionCheck.busy => '원정 중',
                       ExpeditionCheck.tired => '지쳐 쉬는 중',
                       ExpeditionCheck.training => '훈련 중',
@@ -606,7 +606,7 @@ class _FetchProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = controller;
     final left = trip.returnAt.difference(c.now);
-    final mins = left.isNegative ? 0 : left.inMinutes + 1;
+    final mins = left.isNegative ? 0 : ((left.inSeconds + 59) ~/ 60).clamp(1, 9999);
     final cost = c.fetchRushCost(trip);
     return Column(
       key: const Key('fetchProgress'),

@@ -218,7 +218,9 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await _settle(tester);
       await _shot(tester, '${n}_12_올리기');
-      await tester.ensureVisible(find.byKey(const Key('sell_herb')));
+      // 묶음 111: 의뢰 단계 재료(광석)가 앞에 있을 수 있어 내려가며 찾음
+      await tester.scrollUntilVisible(find.byKey(const Key('sell_herb')), 200,
+          scrollable: find.byType(Scrollable).first);
       await _settle(tester, 2);
       await tester.tap(find.byKey(const Key('sell_herb')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));

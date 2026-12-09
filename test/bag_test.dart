@@ -45,7 +45,8 @@ void main() {
       expect(
           BagRules.equipPrice(const EquipItem(
               uid: 'x', base: EquipBase.dagger, grade: EquipGrade.blue, enhance: 3)),
-          156);
+          // 묶음 111 #573: 파랑 기준 200 × 1.3 × 능력 배수 (초록 이상은 만드는 값에서 자르지 않음)
+          (200 * 1.3 * BagRules.powerMult(EquipBase.dagger)).round());
     });
 
     test('가득 차면 이미 있는 칸에만 쌓고 나머지는 금화로', () {

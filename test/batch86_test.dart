@@ -72,18 +72,19 @@ void main() {
 
   group('B 스킬 · 직업', () {
     test('#431 한 주머니: Lv.15 = 3점 · 레벨마다 3 · 주 · 보조가 같은 주머니', () async {
-      expect(JobRules.pointsFor(15), 2);
-      expect(JobRules.pointsFor(20), 12);
+      // 묶음 111 #569: 레벨마다 3점
+      expect(JobRules.pointsFor(15), 3);
+      expect(JobRules.pointsFor(20), 18);
       final c = await job(20, owned: ['warrior', 'mage'], subs: ['mage']);
-      expect(c.skillPointsLeft, 12);
+      expect(c.skillPointsLeft, 18);
       final w = JobRules.info(JobId.warrior).skills[1];
       final m = JobRules.info(JobId.mage).skills[1];
       expect(await c.raiseSkill(w), isTrue);
       expect(await c.raiseSkill(m), isTrue);
-      expect(c.skillPointsLeft, 10);
-      expect(c.skillPointsLeftOn(JobId.warrior), 10);
+      expect(c.skillPointsLeft, 16);
+      expect(c.skillPointsLeftOn(JobId.warrior), 16);
       await c.resetSkills();
-      expect(c.skillPointsLeft, 12);
+      expect(c.skillPointsLeft, 18);
     });
 
     test('#423 직업 숙련: Lv.15~24 = 3단계까지 다 올리면 열림 · Lv.25에 4단계 열리면 한 줄', () async {
@@ -115,10 +116,10 @@ void main() {
       expect(c.loadoutChoices, contains('job:bookFirstAid'));
       expect(await c.raiseSkill(JobSkill.bookFirstAid), isTrue);
       expect(c.skillLevel(JobSkill.bookFirstAid), 2);
-      expect(c.skillPointsLeft, 11);
+      expect(c.skillPointsLeft, 17);
       await c.resetSkills();
       expect(c.skillLevel(JobSkill.bookFirstAid), 1);
-      expect(c.skillPointsLeft, 12);
+      expect(c.skillPointsLeft, 18);
       // 튼튼한 몸 → 최대 HP
       final hp = c.maxHp;
       expect(await c.buyBook(JobSkill.bookSturdy), isTrue);
@@ -154,7 +155,7 @@ void main() {
       final c = await job(20, owned: ['warrior', 'mage', 'archer'], subs: ['mage'], gold: 20000);
       await c.raiseSkill(JobRules.info(JobId.warrior).skills[1]);
       await c.raiseSkill(JobRules.info(JobId.mage).skills[1]);
-      expect(c.skillPointsLeft, 10);
+      expect(c.skillPointsLeft, 16);
       final plan = c.planChange(JobId.archer, JobId.mage);
       expect(plan.gold, 10000);
       expect(plan.clearedSub, JobId.mage);
@@ -164,7 +165,7 @@ void main() {
       expect(c.mainJob, JobId.archer);
       expect(c.subJob, isNull);
       expect(c.player.gold, gold - 10000);
-      expect(c.skillPointsLeft, 12);
+      expect(c.skillPointsLeft, 18);
       expect(c.skillLevel(JobRules.info(JobId.warrior).skills[1]), 0);
       // 비어 있는 보조 칸에 넣기는 무료
       expect(c.planChange(JobId.archer, JobId.mage).gold, 0);

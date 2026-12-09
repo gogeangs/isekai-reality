@@ -205,9 +205,11 @@ void main() {
       final t = <DateTime>[];
       final c = await start({'ironShard': 7, 'labyrinthStone': 5}, clock: t);
       final ingot = ProcessRules.all.firstWhere((r) => r.id == 'ingot');
+      // 묶음 111 #572: 의뢰 단계 재료로 철 조각이 더 있을 수 있음
+      final iron0 = c.player.materialCount(MaterialId.ironShard);
       expect(await c.process(ingot), isTrue);
       // 묶음 100 #527: 재료는 바로 빠지고 5분 뒤 꺼냄
-      expect(c.player.materialCount(MaterialId.ironShard), 4);
+      expect(c.player.materialCount(MaterialId.ironShard), iron0 - 3);
       expect(c.player.materialCount(MaterialId.ironIngot), 0);
       expect(await c.process(ingot), isFalse, reason: '한 판에 하나');
       t.add(t.last.add(const Duration(minutes: 5)));

@@ -39,14 +39,15 @@ void main() {
 
   group('#553-2 레벨 표 0.10', () {
     test('Lv.20 이하 그대로 · 0.10 · Lv.70까지 예전(270일)보다 늦게', () {
-      expect(LevelRules.current, 100);
+      expect(LevelRules.current, greaterThanOrEqualTo(100)); // 묶음 111 #572: 101
       expect(LevelRules.steepStep, 0.10);
       expect(LevelRules.expRequiredFor(20), LevelRules.expRequiredFor(20, curve: 98));
       expect(LevelRules.expRequiredFor(50), greaterThan(LevelRules.expRequiredFor(50, curve: 99)));
       expect(LevelRules.expRequiredFor(30, curve: 99), 1726, reason: '0.08 표는 99');
       final old = _days(70, 98, quest: false);
       expect(old, 270);
-      expect(_days(70, 100), greaterThan(old));
+      // 묶음 111 #572: 보상을 올리고 레벨 표 101 (Lv.30부터 더 가파름)
+      expect(_days(70, 101), greaterThan(old));
     });
   });
 

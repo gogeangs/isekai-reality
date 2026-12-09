@@ -96,11 +96,11 @@ void main() {
   });
 
   group('#464 스킬 포인트', () {
-    test('레벨마다 2점 · 4 · 5단계 2점 · 스킬 하나 7점', () {
-      expect(JobRules.pointsPerLevel, 2);
-      expect(JobRules.pointsFor(15), 2);
-      expect(JobRules.pointsFor(20), 12);
-      expect(JobRules.pointsFor(60), 92);
+    test('레벨마다 3점(묶음 111 #569) · 4 · 5단계 2점 · 스킬 하나 7점', () {
+      expect(JobRules.pointsPerLevel, 3);
+      expect(JobRules.pointsFor(15), 3);
+      expect(JobRules.pointsFor(20), 18);
+      expect(JobRules.pointsFor(60), 138);
       expect([for (var i = 1; i <= 5; i++) JobRules.stepCost(i)], [1, 1, 1, 2, 2]);
       expect(JobRules.paidFor(5), 7);
       expect(JobRules.paidFor(5, freeFirst: true), 6);

@@ -299,7 +299,8 @@ void main() {
       expect(done, hasLength(2));
       final withRest = [for (final e in done) if (c.expeditionRest(e) != null) e];
       expect(withRest, isNotEmpty, reason: '이긴 원정의 전리품이 넘침');
-      expect(c.giftMails.where((m) => m.id.startsWith('bag_')), isEmpty);
+      // 묶음 111 #572: 의뢰 단계 재료가 넘친 우편은 따로
+      expect(c.giftMails.where((m) => m.id.startsWith('bag_') && !m.title.contains('의뢰 보상 재료')), isEmpty);
       final e = withRest.first;
       final r = c.expeditionRest(e)!;
       final g0 = c.player.gold;

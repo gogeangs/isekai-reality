@@ -170,7 +170,7 @@ void main() {
       expect(LevelRules.expRequiredFor(30, curve: 98), (LevelRules.expRequiredFor(30, legacy: true) * 1.6).round());
       expect(LevelRules.expRequiredFor(50, curve: 98), (LevelRules.expRequiredFor(50, legacy: true) * 2.8).round());
       expect(LevelRules.expRequiredFor(50, curve: 99), (LevelRules.expRequiredFor(50, legacy: true) * 3.4).round());
-      expect(LevelRules.expRequiredFor(50), (LevelRules.expRequiredFor(50, legacy: true) * 4.0).round()); // 묶음 108 0.10
+      expect(LevelRules.expRequiredFor(50, curve: 100), (LevelRules.expRequiredFor(50, legacy: true) * 4.0).round()); // 묶음 108 0.10
       expect(LevelRules.expRequiredFor(50, curve: 97), (LevelRules.expRequiredFor(50, legacy: true) * 2.2).round());
     });
 

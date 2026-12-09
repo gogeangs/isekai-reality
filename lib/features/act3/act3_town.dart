@@ -446,6 +446,8 @@ class _TownScreenState extends State<TownScreen> {
             const Icon(Icons.storefront_rounded, color: AppColors.goldBright),
             const SizedBox(width: 6),
             Text('피피의 노점', style: AppText.title(17)),
+            const SizedBox(width: 6),
+            StockList.dealTag(),
             const Spacer(),
             Text('금화 ${c.player.gold}',
                 style: const TextStyle(color: AppColors.goldBright, fontSize: 12)),

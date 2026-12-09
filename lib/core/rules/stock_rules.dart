@@ -46,11 +46,10 @@ abstract final class StockRules {
   /// 재료 칸 번호는 10부터 (장비 칸이 늘어도 다 팔림 기록이 섞이지 않게)
   static const int matSlotBase = 10;
 
-  /// 장비 값 = 잡화상에 파는 값 × 4 (10 단위 올림) — 사서 되팔면 늘 손해
-  static const int equipMult = 4;
-
-  /// 재료 묶음 값 = max(재료를 판 값, 가공해서 나온 것을 판 값 + 가공 금화) × 3 (10 단위 올림)
-  static const int matMult = 3;
+  /// #570 「여정 특가」 — 진열 값 = 잡화상에 파는 값 × 0.8 (장비 · 재료 묶음 모두). 사서 바로 팔면 약 +25%.
+  /// 칸마다 하루 한 번 · 지역마다 따로라 하루 이득은 정해진 만큼
+  static const double equipMult = 0.8;
+  static const double matMult = 0.8;
 
   /// 지역마다 대장간 가공 후보 (미스릴 광석 빼고)
   static List<String> matPool(int regionNo) => switch (regionNo) {
@@ -73,15 +72,16 @@ abstract final class StockRules {
     return b == r.gear.first ? r.weaponElement : null;
   }
 
-  static int _up10(num v) => ((v / 10).ceil() * 10).toInt();
+  /// 10 단위로 내림 (작은 값은 1 단위) — 되팔 값보다 늘 낮게
+  static int _down(num v) => v >= 100 ? (v / 10).floor() * 10 : math.max(1, v.floor());
 
-  static int equipPrice(EquipItem e) => _up10(BagRules.equipPrice(e) * equipMult);
+  static int equipPrice(EquipItem e) => _down(BagRules.equipPrice(e) * equipMult);
 
-  static int matPrice(ProcessRecipe r) {
-    final ins = r.inputs.entries.fold<int>(0, (s, e) => s + BagRules.materialPrice(e.key) * e.value);
-    final outs = BagRules.materialPrice(r.output) * r.count + r.gold;
-    return _up10(math.max(ins, outs) * matMult);
-  }
+  /// 재료 묶음을 잡화상에 그대로 판 값
+  static int matSell(ProcessRecipe r) =>
+      r.inputs.entries.fold<int>(0, (s, e) => s + BagRules.materialPrice(e.key) * e.value);
+
+  static int matPrice(ProcessRecipe r) => _down(matSell(r) * matMult);
 
   /// 날 · 지역 · 사람마다 정해지는 씨앗 (같은 날 다시 열어도 같은 진열)
   static int seed(String day, int regionNo, String salt) {

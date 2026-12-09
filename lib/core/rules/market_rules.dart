@@ -139,7 +139,7 @@ abstract final class MarketRules {
     final enh = 1 + 0.1 * e.enhance;
     if (bossValue(e.base) case final v?) return (v * enh).round();
     final g = BagRules.equipPrice(EquipItem(uid: '_', base: EquipBase.cap, grade: e.grade));
-    return (g * TierGearRules.marketMult(e.base) * enh).round();
+    return (g * BagRules.rarityMult(e.base) * enh).round();
   }
 
   /// 사고팔 수 있는 가방 물건: 잡화상 물약만 (회복 · 기력 · 직업 기력). 공방 물약은 아직 안 됨
@@ -241,7 +241,7 @@ abstract final class MarketRules {
       },
       'equipMult': {
         for (final b in EquipBase.values)
-          if (TierGearRules.marketMult(b) != 1) b.name: TierGearRules.marketMult(b),
+          if (BagRules.rarityMult(b) != 1) b.name: BagRules.rarityMult(b),
       },
       'equipNames': {
         for (final b in EquipBase.values)

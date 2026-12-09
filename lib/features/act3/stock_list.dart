@@ -4,6 +4,7 @@ import '../../app_controller.dart';
 import '../../core/format.dart';
 import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/game_sheet.dart';
 import '../../theme/ornaments.dart';
 import '../../theme/top_notice.dart';
 import '../smithy/equipment_view.dart';
@@ -20,6 +21,19 @@ class StockList extends StatelessWidget {
 
   static String matLabel(StockSlot s) =>
       s.mats.entries.map((e) => '${Materials.info(e.key).name} ${e.value}').join(' · ');
+
+  /// #570 가게 제목 옆 「여정 특가」 (흑등 상회 웃돈일 때는 없음)
+  static Widget dealTag() => Container(
+        key: const Key('stockDealTag'),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(
+          color: const Color(0x33F2C14E),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppColors.gold.withValues(alpha: 0.7)),
+        ),
+        child: const Text('여정 특가',
+            style: TextStyle(color: AppColors.goldBright, fontSize: 11, fontWeight: FontWeight.w800)),
+      );
 
   static String reason(PurchaseCheck c) => switch (c) {
         PurchaseCheck.notEnoughCrystals => '금화가 모자라요',
@@ -59,7 +73,7 @@ class StockList extends StatelessWidget {
     final sub = item != null
         ? '${EquipmentRules.gradeLabel(item.grade)} · ${EquipmentRules.slotLabel(item.slot)}'
         : '가공 한 번 몫 → ${Materials.info(s.recipe!.output).name}${s.recipe!.count > 1 ? ' ${s.recipe!.count}개' : ''}';
-    final row = Row(children: [
+    final info = Row(children: [
       SizedBox(width: 44, height: 44, child: icon),
       const SizedBox(width: 8),
       Expanded(
@@ -70,6 +84,19 @@ class StockList extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
         ]),
+      ),
+    ]);
+    final row = Row(children: [
+      // #571 장비 칸(그림 · 이름)을 누르면 가방 장비 상세와 같은 창
+      Expanded(
+        child: item == null
+            ? info
+            : InkWell(
+                key: Key('stockInfo_${s.slot}'),
+                borderRadius: BorderRadius.circular(10),
+                onTap: () => _detail(context, s),
+                child: info,
+              ),
       ),
       if (sold)
         const KText('다 팔렸어요 · 내일 또',
@@ -91,6 +118,74 @@ class StockList extends StatelessWidget {
       key: Key('stock_${s.slot}'),
       padding: const EdgeInsets.only(top: 8),
       child: Opacity(opacity: sold ? 0.5 : 1, child: row),
+    );
+  }
+
+  /// #571 진열 장비 상세 — 등급 · 부위 · 기본 · 추가 능력 · 특성 · 지금 낀 것과 비교 · 「금화 ○○로 사기」
+  Future<void> _detail(BuildContext context, StockSlot s) async {
+    final c = controller;
+    final item = s.item;
+    if (item == null) return;
+    await showGameSheet<void>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: ListenableBuilder(
+          listenable: c,
+          builder: (sheet, _) {
+            final sold = c.stockSold(region, s);
+            final price = c.stockPrice(region, s);
+            final check = c.stockCanBuy(region, s);
+            final worn = c.armory.wornIn(item.slot);
+            return Padding(
+              key: const Key('stockDetail'),
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(children: [
+                    SizedBox(width: 64, height: 64, child: EquipIcon(base: item.base, grade: item.grade, size: 64)),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        EquipName(item),
+                        Text('${EquipmentRules.gradeLabel(item.grade)} · ${EquipmentRules.slotLabel(item.slot)}',
+                            style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
+                      ]),
+                    ),
+                  ]),
+                  const SizedBox(height: 12),
+                  ItemStats(item, compare: worn, fontSize: 14),
+                  const SizedBox(height: 6),
+                  EquipCompareBox(item: item, worn: worn),
+                  const SizedBox(height: 14),
+                  GoldButton(
+                    key: const Key('stockDetailBuy'),
+                    label: sold ? '다 팔렸어요 · 내일 또' : '금화 $price로 사기',
+                    onPressed: sold
+                        ? null
+                        : () async {
+                            if (check != PurchaseCheck.ok) {
+                              showTopNotice(context, reason(check));
+                              return;
+                            }
+                            final res = await c.stockBuy(region, s);
+                            if (!sheet.mounted) return;
+                            Navigator.of(sheet).pop();
+                            if (!context.mounted) return;
+                            showTopNotice(
+                                context,
+                                res == PurchaseCheck.ok
+                                    ? '${josa(item.name, '을/를')} 샀어요 · 가방에 넣었어요'
+                                    : reason(res));
+                          },
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 

@@ -18,7 +18,10 @@ enum A3Kind {
   nest,
 
   /// 지역 2~5: 메인 ③ 사건 싸움
-  event;
+  event,
+
+  /// #580 마을 게시판 호위에서 돌아오는 길 습격 (호위 동료와 함께, 기력 없음)
+  escort;
 
   /// 보스 싸움 (넘친 보상은 우편함 그대로)
   bool get boss => this == mid || this == lamp || this == den;

@@ -19,6 +19,23 @@ class _ErrandPanel extends StatelessWidget {
           const _BoardNote('수락하면 시작 · 끝내면 2시간 뒤 새 의뢰 · 자정에 모두 바뀌어요'),
           const SizedBox(height: 4),
           // 다 한 의뢰(받기)가 맨 위
+          // #580 호위에서 돌아오는 길 습격 (자정까지 남아 있음)
+          if (controller.escortAmbush) ...[
+            QuestCard(
+              key: const Key('escortAmbushNote'),
+              seed: 3,
+              title: '습격! 수레를 노리는 몬스터',
+              progress: '${controller.escortAmbushAllies.map((a) => a.name).join(' · ')}와 함께 · 자정까지',
+              reward: '이기면 금화 더 · 동료가 더 강해져요',
+              done: false,
+              glow: true,
+              icon: const Icon(Icons.warning_amber_rounded, color: Color(0xFFB04A3A), size: 30),
+              button: '싸우기',
+              buttonGold: true,
+              onButton: () => fightEscortAmbush(context, controller),
+            ),
+            const SizedBox(height: 6),
+          ],
           NoteGrid(children: [
             for (final i in _errandOrder(controller, [for (var i = 0; i < b.slots.length; i++) i]))
               _ErrandNote(controller: controller, slot: i),
@@ -60,11 +77,11 @@ class _ErrandNoteState extends State<_ErrandNote> {
           'errand|${widget.slot}|${t.id}|${c.now.millisecondsSinceEpoch}',
           t.title
         ));
-    showTopNotice(
-        context,
-        t.id == BoardRules.escortErrand.id
-            ? '호위 완료! ${c.lastEscortLines.join(' · ')}'
-            : '의뢰 완료! ${t.rewardLabel}');
+    if (t.id == BoardRules.escortErrand.id) {
+      await showEscortResult(context, c);
+    } else {
+      showTopNotice(context, '의뢰 완료! ${t.rewardLabel}');
+    }
   }
 
   @override
@@ -128,6 +145,76 @@ class _ErrandNoteState extends State<_ErrandNote> {
           ? () => _claim(t)
           : () => showErrandDetail(context, c, slot),
     );
+  }
+}
+
+/// #580 호위 결과 창: 받은 것 · 습격이면 「지금 싸우기 / 나중에」 (나중이면 게시판에 남아 있다가 자정에 사라짐)
+Future<void> showEscortResult(BuildContext context, AppController c) {
+  if (!context.mounted) return Future.value();
+  final lines = c.lastEscortLines;
+  final ambush = c.escortAmbush;
+  return showGameSheet<void>(
+    context: context,
+    builder: (sheet) => Padding(
+      key: const Key('escortResult'),
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const GameIcon('carriage', size: 36, fallback: Icons.airport_shuttle_rounded),
+          const SizedBox(width: 8),
+          Expanded(child: Text('호위에서 돌아왔어요', style: AppText.title(18))),
+        ]),
+        const SizedBox(height: 10),
+        for (final l in lines)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: KText(l,
+                style: const TextStyle(color: AppColors.goldBright, fontSize: 13.5, fontWeight: FontWeight.w700)),
+          ),
+        const SizedBox(height: 12),
+        if (ambush) ...[
+          const KText('습격! 돌아오는 길에 수레를 노리는 몬스터가 붙었어요!',
+              key: Key('escortAmbushLine'),
+              style: TextStyle(color: Color(0xFFFF9C8A), fontSize: 13.5, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          GoldButton(
+            key: const Key('escortFightNow'),
+            label: '지금 싸우기',
+            height: 46,
+            onPressed: () {
+              Navigator.of(sheet).pop();
+              fightEscortAmbush(context, c);
+            },
+          ),
+          TextButton(
+            key: const Key('escortFightLater'),
+            onPressed: () => Navigator.of(sheet).pop(),
+            child: const Text('나중에 · 게시판에 남겨 둬요 (자정까지)', style: TextStyle(color: AppColors.textMuted)),
+          ),
+        ] else
+          GoldButton(label: '좋아요', height: 44, onPressed: () => Navigator.of(sheet).pop()),
+      ]),
+    ),
+  );
+}
+
+/// #580 습격 싸움 — 주인공 + 호위 동료가 전투 화면에서 직접
+Future<void> fightEscortAmbush(BuildContext context, AppController c) async {
+  if (!context.mounted) return;
+  if (c.hp <= 0) {
+    showTopNotice(context, '체력이 없어요 · 쉬고 나서 싸워요');
+    return;
+  }
+  final e = c.escortAmbushEncounter();
+  if (e == null) {
+    showTopNotice(context, '습격이 지나갔어요');
+    return;
+  }
+  try {
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => Act3BattleScreen(controller: c, encounter: e)));
+  } catch (_) {
+    if (context.mounted) showTopNotice(context, '싸움을 열지 못했어요 · 잠시 뒤 다시');
   }
 }
 
@@ -315,13 +402,14 @@ class _ErrandDetailState extends State<_ErrandDetail> {
                           ? () async {
                               final ok = await c.claimErrand(slot);
                               if (!context.mounted) return;
-                              Navigator.of(context).maybePop();
+                              final nav = Navigator.of(context);
+                              nav.maybePop();
                               if (ok) {
-                                showTopNotice(
-                                    context,
-                                    t.id == BoardRules.escortErrand.id
-                                        ? '호위 완료! ${c.lastEscortLines.join(' · ')}'
-                                        : '의뢰 완료! ${t.rewardLabel}');
+                                if (t.id == BoardRules.escortErrand.id) {
+                                  if (nav.mounted) await showEscortResult(nav.context, c);
+                                } else {
+                                  showTopNotice(context, '의뢰 완료! ${t.rewardLabel}');
+                                }
                               }
                             }
                           : null,

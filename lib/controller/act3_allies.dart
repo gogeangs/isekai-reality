@@ -14,10 +14,13 @@ extension Act3AllyOps on AppController {
       ];
 
   /// 싸움에 데려가는 동료 (마차 임무에 나간 동료는 빠짐)
-  List<AllyData> get fightAllies => [
-        for (final a in partyAllies)
-          if (!cartAllies.contains(a.id) && !allyInTraining(a.id)) a,
-      ];
+  List<AllyData> get fightAllies => _a3Enc?.kind == A3Kind.escort
+      // #580 게시판 호위 습격은 호위에 갔던 동료와 함께
+      ? escortAmbushAllies.take(BoardRules.escortAlliesMax).toList()
+      : [
+          for (final a in partyAllies)
+            if (!cartAllies.contains(a.id) && !allyInTraining(a.id)) a,
+        ];
 
   /// 이름 없는 동료 보유 한도: 처음 4 · 리안과 친해질 때마다 +1 (최대 +3)
   /// 주점 ★2 · ★3 마다 +2

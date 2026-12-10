@@ -35,8 +35,9 @@ extension NpcSmallOps on AppController {
   // ───────────── 받을 때 · 셈
 
   /// 할 일 셈을 받을 때의 값으로 (받은 뒤부터 센다)
-  ActiveRequest _startAsk(int index, List<NpcRequestStep> steps) => ActiveRequest(
+  ActiveRequest _startAsk(int index, List<NpcRequestStep> steps, {int lv = 1}) => ActiveRequest(
         index: index,
+        lv: lv,
         day: DailyRecord.dayKeyOf(_clock()),
         base: {
           for (final s in steps)
@@ -111,7 +112,7 @@ extension NpcSmallOps on AppController {
   NpcSmall? smallOffer(Npc n) {
     if (_requestsQuiet || !npcHomeOpen(n)) return null;
     final i = _npc.smallOffer[n.name];
-    return i == null ? null : NpcSmallRules.small(n, i);
+    return i == null ? null : NpcSmallRules.small(n, i, lv: player.level.level);
   }
 
   /// 작은 부탁 말 (게시판 쪽지를 여러 번 끝내서 생겼으면 그 말풍선)
@@ -127,7 +128,7 @@ extension NpcSmallOps on AppController {
   /// 받은 작은 부탁
   NpcSmall? smallActive(Npc n) {
     final a = _npc.small[n.name];
-    return a == null ? null : NpcSmallRules.small(n, a.index);
+    return a == null ? null : NpcSmallRules.small(n, a.index, lv: a.lv);
   }
 
   List<NpcStepProgress> smallProgress(Npc n) {
@@ -176,7 +177,7 @@ extension NpcSmallOps on AppController {
         if (s == null || i == null) return false;
         await _saveNpc(_npc.copyWith(
           smallOffer: {..._npc.smallOffer}..remove(n.name),
-          small: {..._npc.small, n.name: _startAsk(i, s.steps)},
+          small: {..._npc.small, n.name: _startAsk(i, s.steps, lv: player.level.level)},
         ));
         return true;
       });

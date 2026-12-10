@@ -87,11 +87,15 @@ class BoardRules {
       clears += r.dungeonRuns.where((x) => x.cleared).length;
       field += r.fieldMonstersPurified;
     }
+    // #572-2 그 주 첫 기록(주간 의뢰를 받은 날)의 레벨로 고정. 걸음은 그대로
+    final lv = week.isEmpty ? 1 : QuestRules.questLvOf(week.first);
+    final dungeon = QuestRules.hardOf(5, lv);
+    final hunt = QuestRules.hardOf(15, lv);
     return [
       QuestProgress(title: '이번 주 2만 보 걷기', current: steps, target: 20000, unit: '보'),
-      QuestProgress(title: '던전 5번 클리어', current: clears, target: 5, unit: '번'),
+      QuestProgress(title: '던전 $dungeon번 클리어', current: clears, target: dungeon, unit: '번'),
       QuestProgress(
-          title: '필드 몬스터 15마리 사냥', current: field, target: 15, unit: '마리'),
+          title: '필드 몬스터 $hunt마리 사냥', current: field, target: hunt, unit: '마리'),
     ];
   }
 

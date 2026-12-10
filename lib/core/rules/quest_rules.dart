@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../models/daily_record.dart';
 import 'rule_constants.dart';
 
@@ -36,7 +38,12 @@ class QuestRules {
   static int perDay(DailyRecord r) =>
       RuleConstants.questsPerDay + ((r.counters[quest4Key] ?? 0) > 0 ? 1 : 0);
 
-  static List<QuestProgress> forDay(DailyRecord record) => [
+  static List<QuestProgress> forDay(DailyRecord record) {
+    // #572-2 던전 · 사냥 목표는 받은 날 레벨 따라 (걸음 · 거래는 그대로)
+    final lv = questLvOf(record);
+    final dungeon = hardOf(1, lv);
+    final hunt = hardOf(1, lv);
+    return [
         QuestProgress(
           title: '${_comma(record.stepGoal)}보 걷기',
           current: record.steps,
@@ -44,15 +51,15 @@ class QuestRules {
           unit: '보',
         ),
         QuestProgress(
-          title: '던전 1번 열기',
+          title: '던전 $dungeon번 열기',
           current: record.dungeonRuns.length,
-          target: 1,
+          target: dungeon,
           unit: '번',
         ),
         QuestProgress(
-          title: '필드 몬스터 1마리 사냥',
+          title: '필드 몬스터 $hunt마리 사냥',
           current: record.fieldMonstersPurified,
-          target: 1,
+          target: hunt,
           unit: '마리',
         ),
         if ((record.counters[quest4Key] ?? 0) > 0)
@@ -63,6 +70,7 @@ class QuestRules {
             unit: '번',
           ),
       ];
+  }
 
   static int completedCount(DailyRecord record) =>
       forDay(record).where((q) => q.completed).length;
@@ -84,11 +92,24 @@ class QuestRules {
   /// #572 의뢰 난도: 사냥 · 채집 · 던전 목표 수 × (1 + 0.02 × (Lv − 10)), 최대 ×2 (Lv.60)
   static double hardMult(int lv) => lv <= 10 ? 1 : (1 + 0.02 * (lv - 10)).clamp(1.0, 2.0);
 
-  /// 레벨 따라 목표 수가 늘어나는 의뢰 (사냥 · 채집 · 던전). 걸음 · 거래 · 3막은 그대로
+  /// 레벨 따라 목표 수가 늘어나는 의뢰 (사냥 · 채집 · 던전 · #572-2 만들기 · 원정). 걸음 · 거래 · 3막은 그대로
   static bool hardCounter(String counter) =>
-      counter.startsWith('hunt:') || counter == 'huntAll' || counter == 'harvest' || counter == 'dungeonClear';
+      counter.startsWith('hunt:') ||
+      counter == 'huntAll' ||
+      counter == 'harvest' ||
+      counter == 'dungeonClear' ||
+      counter == 'brew' ||
+      counter == 'expedition';
   static int hardTarget(String counter, int target, int lv) =>
-      hardCounter(counter) ? (target * hardMult(lv)).round() : target;
+      hardCounter(counter) ? hardOf(target, lv) : target;
+
+  /// 목표 수 × 난도 배수 (반올림, 0보다 작아지지 않게)
+  static int hardOf(int target, int lv) =>
+      target <= 0 ? target : math.max(1, (target * hardMult(lv)).round());
+
+  /// #572-2 일일 의뢰를 받은 때(그날 첫 저장)의 레벨. 지난 기록 · 이미 의뢰를 마친 날엔 1 (목표 그대로)
+  static const questLvKey = 'questLv';
+  static int questLvOf(DailyRecord r) => r.counters[questLvKey] ?? 1;
   static int expAt(int base, int lv) => (base * expMult(lv)).round();
   static int goldAt(int base, int lv) => (base * goldMult(lv)).round();
 

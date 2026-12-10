@@ -30,8 +30,9 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
   Act3FightResult? _result;
   late final A3Enc? _enc = widget.encounter;
   late final PlaceInfo? _place = Act3Rules.place(_enc?.place ?? widget.placeId ?? '');
+  late final bool _escort = _enc?.kind == A3Kind.escort;
   late final List<({String? art, String? face, int color})> _looks = [
-    for (final a in c.partyAllies) c.allyLook(a),
+    for (final a in _escort ? c.escortAmbushAllies : c.partyAllies) c.allyLook(a),
   ];
 
   late final RegionContent? _reg = RegionRules.byPlace(_enc?.place ?? '');
@@ -42,6 +43,7 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
         A3Kind.den when _reg != null => _reg.hidden.name,
         A3Kind.den => '바람의 굴',
         A3Kind.nest => '하피 둥지',
+        A3Kind.escort => '수레 습격',
         _ => _place == null ? '다리 너머' : placeName(c, _place),
       };
 
@@ -51,7 +53,7 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
     c.holdNoticesWhile(true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // 마차 임무에 나간 동료는 빈 자리
-      final away = [for (final a in c.partyAllies) if (c.cartAllies.contains(a.id)) a.name];
+      final away = _escort ? const <String>[] : [for (final a in c.partyAllies) if (c.cartAllies.contains(a.id)) a.name];
       if (away.isNotEmpty && mounted) {
         showTopNotice(context, '${away.join(' · ')} 마차 임무 중이에요 · 빈 자리로 싸워요',
             icon: Icons.airport_shuttle_rounded);
@@ -126,7 +128,9 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
                 child: FrameButton(
                   key: const Key('act3Back'),
-                  label: _result!.won ? (inFort ? '계속' : '지도로') : (_reg == null ? '피난민 야영지로' : '${_reg.townName}(으)로'),
+                  label: _escort
+                      ? '게시판으로'
+                      : _result!.won ? (inFort ? '계속' : '지도로') : (_reg == null ? '피난민 야영지로' : '${_reg.townName}(으)로'),
                   onPressed: () => Navigator.of(context).pop(_result),
                 ),
               ),
@@ -207,7 +211,9 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
       BulssiLine(
           line: r.won
               ? (r.firstFight ? '저쪽 세계에서의 첫 싸움, 해냈어! 리안이랑 가렌도 같이였어.' : Monsters.info(foe).huntLine)
-              : '이번엔 물러났어. 야영지에서 숨 좀 돌리자. 얻은 건 그대로야.',
+              : _escort
+                  ? '이번엔 물러났어. 수레는 지켰으니 호위 보상은 그대로야.'
+                  : '이번엔 물러났어. 야영지에서 숨 좀 돌리자. 얻은 건 그대로야.',
           mood: r.won ? SpiritMood.cheer : SpiritMood.worried),
       const SizedBox(height: 10),
       if (r.won)

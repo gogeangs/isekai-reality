@@ -7,7 +7,11 @@ class ActiveRequest {
     this.innDays = const [],
     this.steps = 0,
     this.clonesDone = false,
+    this.lv = 1,
   });
+
+  /// #572-2 받을 때 레벨 (작은 부탁 목표 수 고정, 지난 데이터는 1 = 그대로)
+  final int lv;
 
   /// 몇 번째 부탁 (0~3)
   final int index;
@@ -34,10 +38,12 @@ class ActiveRequest {
         innDays: innDays ?? this.innDays,
         steps: steps,
         clonesDone: clonesDone,
+        lv: lv,
       );
 
   Map<String, dynamic> toJson() => {
         'i': index,
+        if (lv > 1) 'lv': lv,
         'day': day,
         'base': base,
         if (innDays.isNotEmpty) 'inn': innDays,
@@ -57,6 +63,7 @@ class ActiveRequest {
       innDays: [for (final d in (raw['inn'] as List?) ?? const []) '$d'],
       steps: ((raw['steps'] as num?) ?? 0).toInt(),
       clonesDone: raw['clones'] == true,
+      lv: ((raw['lv'] as num?) ?? 1).toInt().clamp(1, 999),
     );
   }
 }

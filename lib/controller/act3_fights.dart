@@ -233,6 +233,7 @@ extension Act3FightOps on AppController {
         await _wearAllies(wear + (battle.phase != BattlePhase.cleared ? RuleConstants.defeatExtraWear : 0));
         if (battle.phase != BattlePhase.cleared) {
           _cartAmbush = null; // 호위 싸움에서 지면 보상 없음
+          if (e.kind == A3Kind.escort) await dropEscortAmbush(); // #580 그 몫만 없음
           await _defeated();
           _notify();
           return const Act3FightResult(won: false);
@@ -274,7 +275,10 @@ extension Act3FightOps on AppController {
     final today = await _todayRecord();
     await _save(today.copyWith(
       gains: DailyRecord.addCounts(today.gains, {'exp': exp, Wallet.gold: gold}),
-      counters: DailyRecord.addCounts(today.counters, {'act3Fight': 1, 'a3fight:${reg?.prefix ?? 'baldrin'}': 1}),
+      // #580 게시판 호위 습격은 3막 지역 싸움으로 세지 않음
+      counters: e.kind == A3Kind.escort
+          ? null
+          : DailyRecord.addCounts(today.counters, {'act3Fight': 1, 'a3fight:${reg?.prefix ?? 'baldrin'}': 1}),
     ));
     final items = <EquipItem>[];
     final lines = <String>[];
@@ -315,9 +319,10 @@ extension Act3FightOps on AppController {
     // 동료 경험치 (내 레벨을 넘지 못함)
     final ups = <String, int>{};
     var s = _act3;
-    for (final id in s.party) {
+    final fought = e.kind == A3Kind.escort ? [for (final a in escortAmbushAllies) a.id] : s.party;
+    for (final id in fought) {
       final a = s.ally(id);
-      if (a == null || cartAllies.contains(id)) continue;
+      if (a == null || (e.kind != A3Kind.escort && cartAllies.contains(id))) continue;
       // 뒤처진 동료는 배수 (보스 3배와 곱함) · 훈련으로 쌓아 둔 경험치도 이어서 씀 (#557)
       final grown = _allyGrow(
           a, Act3Rules.allyExpField * (boss ? 3 : 1) * Act3Rules.allyCatchUp(a.level, player.level.level));
@@ -382,7 +387,7 @@ extension Act3FightOps on AppController {
             await _save(t.copyWith(
                 counters: DailyRecord.addCounts(t.counters, {TitleRules.skyCounter(TitleId.windMemory): 1})));
           }
-        case A3Kind.floor || A3Kind.event:
+        case A3Kind.floor || A3Kind.event || A3Kind.escort:
           break;
       }
     }
@@ -417,7 +422,7 @@ extension Act3FightOps on AppController {
     if (tickets > 0) _act3 = _act3.copyWith(tickets: _act3.tickets + tickets);
     // 99 이기면 「또는 걸어서」 막대를 조금 (보스는 더) · 단서 ① 중간 보스 · ② 필드 낡은 이정표
     var roadGot = 0;
-    if (_roadOpen) {
+    if (_roadOpen && e.kind != A3Kind.escort) {
       roadGot = switch (e.kind) {
         A3Kind.floor => Act3Rules.roadFloorWin,
         A3Kind.mid => Act3Rules.roadMidWin,
@@ -439,8 +444,18 @@ extension Act3FightOps on AppController {
         }
       }
     }
+    // #580 게시판 호위 습격을 이기면 금화 더 · 호위 동료 경험치 +10%
+    if (e.kind == A3Kind.escort && _board.ambush) {
+      final bonus = _board.ambushGold;
+      final ids = [for (final a in escortAmbushAllies) a.id];
+      await _grant(bonus, 0, const {}, title: '호위 의뢰');
+      lines.add('수레를 지켜 냈어요 · 금화 +$bonus');
+      lines.addAll(_cartAllyExp(ids, Act3Rules.cartAmbushExp));
+      await _saveAct3();
+      await dropEscortAmbush();
+    }
     // 마차 호위에서 돌아와 붙은 싸움을 이기면 금화 더
-    if (_cartAmbush case final bonus?) {
+    if (_cartAmbush case final bonus? when e.kind != A3Kind.escort) {
       _cartAmbush = null;
       await _grant(bonus, 0, const {}, title: '마차 호위');
       lines.add('수레를 지켜 냈어요 · 금화 +$bonus');

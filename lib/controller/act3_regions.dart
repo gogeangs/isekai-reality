@@ -758,7 +758,7 @@ extension Act3RegionsOps on AppController {
                   DailyRecord.addCounts(t.counters, {TitleRules.skyCounter(r.hidden.title): 1})));
           lines.add('칭호 「${TitleRules.info(r.hidden.title).name}」을 얻었어요');
         }
-      case A3Kind.floor || A3Kind.wall || A3Kind.nest:
+      case A3Kind.floor || A3Kind.wall || A3Kind.nest || A3Kind.escort:
         break;
     }
     return (tickets, lampNow);

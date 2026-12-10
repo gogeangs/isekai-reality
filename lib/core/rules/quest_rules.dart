@@ -99,9 +99,22 @@ class QuestRules {
       counter == 'harvest' ||
       counter == 'dungeonClear' ||
       counter == 'brew' ||
-      counter == 'expedition';
-  static int hardTarget(String counter, int target, int lv) =>
-      hardCounter(counter) ? hardOf(target, lv) : target;
+      counter == 'expedition' ||
+      counter == smithyProcKey ||
+      counter == workshopProcKey;
+  static int hardTarget(String counter, int target, int lv) => hardCounter(counter)
+      ? hardOf(target, lv)
+      // #583 수식어 붙은 몬스터는 드물어서 Lv.50부터 한 마리만 더 (그 위로는 그대로)
+      : counter == 'modded' && lv >= moddedStepLevel
+          ? target + 1
+          : target;
+
+  /// #583 「수식어 붙은 몬스터 사냥」이 한 마리 늘어나는 레벨
+  static const int moddedStepLevel = 50;
+
+  /// #584 가공 의뢰 셈: 다 된 가공을 꺼낸 때 한 번 (바로 완료로 받은 것도)
+  static const smithyProcKey = 'smithyProc'; // 대장간 재료 가공
+  static const workshopProcKey = 'workshopProc'; // 공방 재료 가공 · 재료 올리기 · 교환 · 정제
 
   /// 목표 수 × 난도 배수 (반올림, 0보다 작아지지 않게)
   static int hardOf(int target, int lv) =>

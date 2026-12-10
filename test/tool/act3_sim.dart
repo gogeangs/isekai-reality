@@ -29,7 +29,6 @@ Map<A3Kind, (double, double)> over = {};
 Foe foe(MonsterId m, A3Kind k, int lv, int region) {
   final (hpX, atkX) = over[k] ?? switch (k) {
     A3Kind.mid => (BaldrinRules.midHp, BaldrinRules.midAtk),
-    A3Kind.lamp => (BaldrinRules.lampHp, BaldrinRules.lampAtk),
     A3Kind.den => (BaldrinRules.denHp, BaldrinRules.denAtk),
     _ => (Act3Rules.fieldHp, Act3Rules.fieldAttack),
   };

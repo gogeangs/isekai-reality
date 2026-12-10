@@ -228,9 +228,9 @@ class BaldrinRules {
     '등불의 방 문에 낯선 표식이 그려져 있어요. 잿빛으로 그린, 감긴 눈 모양.',
   ];
 
-  /// 보스 세기 (같은 레벨 필드 몬스터 대비): 중간 보스 · 등불 보스 · 숨은 보스
+  /// 보스 세기 (같은 레벨 필드 몬스터 대비): 중간 보스 · 숨은 보스.
+  /// 등불 보스는 다섯 모두 턴제라 LampTurnRules 값을 씀 (예전 lampHp 6.0 · lampAtk 1.7 지움, #582)
   static const double midHp = 3.5, midAtk = 1.5;
-  static const double lampHp = 6.0, lampAtk = 1.7;
   static const double denHp = 5.0, denAtk = 1.8;
 
   /// 보스 보상 (경험치는 필드 몬스터 한 마리 기준 배수)

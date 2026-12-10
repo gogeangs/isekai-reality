@@ -828,6 +828,8 @@ extension AlchemyOps on AppController {
     if (p.minutes == 0) {
       await _saveAlc(a);
       await _grant(0, p.getManaStones, p.get);
+      // #584 바로 끝나는 재료 올리기 · 교환 · 정제도 가공 의뢰에 (분해는 아님)
+      if (p.kind != ConvertKind.decompose) await _count(QuestRules.workshopProcKey);
       return true;
     }
     final now = _clock();
@@ -858,6 +860,8 @@ extension AlchemyOps on AppController {
       for (final e in j.get.entries)
         if (Materials.byName(e.key) case final m?) m: e.value,
     });
+    // #584 재료 올리기 · 교환 · 정제는 공방 가공 의뢰에 (분해는 아님)
+    if (j.kind != ConvertKind.decompose.name) await _count(QuestRules.workshopProcKey);
     return j;
   });
 
@@ -936,6 +940,8 @@ extension AlchemyOps on AppController {
     await _saveAlc(_alc.copyWith(processJobs: {..._alc.processJobs}..remove(smithy ? 'smithy' : 'workshop')));
     // 만든 재료도 가방에 들어가는 만큼만 (남으면 우편함)
     await _admitBag({j.output: j.count});
+    // #584 가공 의뢰: 다 된 것을 받은 때 한 번 (바로 완료도 여기서)
+    await _count(smithy ? QuestRules.smithyProcKey : QuestRules.workshopProcKey);
     _notify();
     return j;
   });

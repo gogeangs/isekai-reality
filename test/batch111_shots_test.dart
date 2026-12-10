@@ -206,7 +206,7 @@ void main() {
       await tester.runAsync(() async => c = await _a3(
           edit: (s) => s.copyWith(
                 region: Region.selenia.index,
-                flags: {...s.flags, 'lamp', 'stall', 'reach:selenia', 'selenia:arrive'},
+                flags: {...s.flags, 'lamp', 'stall', 'reach:selenia', 'selenia:arrive', 'selenia:lamp'},
               )));
       final sel = RegionRules.all.first;
       await _page(tester, RegionTownScreen(key: UniqueKey(), controller: c, region: sel));

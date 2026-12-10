@@ -990,6 +990,13 @@ extension ExpeditionOps on AppController {
 
   /// 의뢰 완료 수를 맞추고, 새로 마친 의뢰(일일 · 주간)가 있으면 그때 레벨을 그날 기록에 남김 (#552)
   DailyRecord _withQuests(DailyRecord r) {
+    // #572-2 그날 의뢰를 받은 때(첫 저장)의 레벨로 일일 · 주간 목표를 고정.
+    // 이미 마친 의뢰가 있는 날(업데이트한 날)은 1 (목표가 갑자기 늘어 마친 의뢰가 취소되지 않게)
+    if (!r.counters.containsKey(QuestRules.questLvKey) && !r.date.isBefore(BoardRules.weeklyStart)) {
+      final today = DailyRecord.dayKeyOf(_clock()) == r.dayKey;
+      final lv = today && r.questsCompleted == 0 ? player.level.level : 1;
+      r = r.copyWith(counters: {...r.counters, QuestRules.questLvKey: lv});
+    }
     final n = QuestRules.completedCount(r);
     var out = r.copyWith(questsCompleted: n);
     if (r.date.isBefore(BoardRules.weeklyStart) && n <= r.questsCompleted) return out;

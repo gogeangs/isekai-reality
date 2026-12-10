@@ -17,6 +17,7 @@ import 'daily_quests.dart';
 import '../../theme/top_notice.dart';
 import '../tutorial/feature_tour.dart';
 import '../jobs/job_skill_bar.dart';
+import '../act3/act3_screen.dart' show Act3BattleScreen;
 
 part 'board_screen/header.dart';
 part 'board_screen/notes.dart';

@@ -67,40 +67,56 @@ extension BoardOps on AppController {
   /// 방금 받은 호위 의뢰 결과 줄 (화면에서 한 번 보여 줌)
   List<String> get lastEscortLines => _lastEscortLines;
 
-  /// 호위 의뢰 보상 — 금화(레벨 배수 · 동료 둘이면 ×1.3) · 단계 재료 1~2 · 50% 장비 · 25% 돌아오는 길 습격
-  /// (동료끼리 싸움: 이기면 금화 더 · 지면 보상 절반) · 동료 경험치 (#578)
-  Future<List<String>> _escortReward(ErrandSlot s) async {
+  /// 호위 의뢰 보상 — 금화(레벨 배수 · 동료 둘이면 ×1.3) · 단계 재료 1~2 · 50% 장비 · 동료 경험치 (#578).
+  /// #580 25% 돌아오는 길 「습격!」: 게시판에 남겨 두고 주인공 + 호위 동료가 직접 싸움 (이기면 금화 더 · 동료 경험치 +10%).
+  /// 돌려주는 값: 결과 줄 · 습격이면 이기면 받는 금화 (0 = 없음)
+  Future<(List<String>, int)> _escortReward(ErrandSlot s) async {
     final lines = <String>[];
     final ri = _act3.farIndex;
     final n = s.allies.length;
-    var gold = errandGold(Act3Rules.cartEscortGold(ri, n));
+    final gold = errandGold(Act3Rules.cartEscortGold(ri, n));
     final mats = LootRules.questTier(player.level.level, _random);
     final ambush = _random.nextDouble() < Act3Rules.cartAmbushChance;
-    var won = true;
-    if (ambush) {
-      final allies = [for (final id in s.allies) if (_act3.ally(id) case final a?) a];
-      final avg = allies.isEmpty ? 1 : allies.fold<int>(0, (t, a) => t + a.level) / allies.length;
-      // 동료끼리 싸움 (숨은 값): 둘이면 더 잘 이기고, 주인공보다 많이 뒤처지면 어려움
-      final chance = (0.55 + 0.15 * (allies.length - 1) - 0.02 * math.max(0, player.level.level - avg)).clamp(0.25, 0.9);
-      won = _random.nextDouble() < chance;
-      if (won) {
-        gold += errandGold(Act3Rules.cartAmbushGold(ri));
-        lines.add('돌아오는 길에 습격을 받았지만 지켜 냈어요');
-      } else {
-        gold = gold ~/ 2;
-        mats.updateAll((k, v) => math.max(1, v ~/ 2));
-        lines.add('돌아오는 길에 습격을 받아 짐을 조금 잃었어요');
-      }
-    }
     await _grant(gold, 0, mats, title: '호위 의뢰');
-    lines.insert(0, '금화 $gold · ${[for (final e in mats.entries) '${Materials.info(e.key).name} ${e.value}'].join(' · ')}');
+    lines.add('금화 $gold · ${[for (final e in mats.entries) '${Materials.info(e.key).name} ${e.value}'].join(' · ')}');
     if (_random.nextDouble() < Act3Rules.cartEscortGear) {
       final g = await _a3Normal(RegionRules.of(Act3Rules.regions[ri].id));
       lines.add('${josa(g.name, '을/를')} 얻었어요');
     }
-    lines.addAll(_cartAllyExp(s.allies, Act3Rules.cartEscortExp + (ambush && won ? Act3Rules.cartAmbushExp : 0)));
+    lines.addAll(_cartAllyExp(s.allies, Act3Rules.cartEscortExp));
     await _saveAct3();
-    return lines;
+    return (lines, ambush ? errandGold(Act3Rules.cartAmbushGold(ri)) : 0);
+  }
+
+  // ───────────── #580 호위 습격 (직접 싸우기)
+
+  /// 게시판에 남은 「습격!」이 있는지 (자정에 사라짐)
+  bool get escortAmbush => act3Open && board.ambush && escortAmbushAllies.isNotEmpty;
+
+  /// 습격에 함께 싸울 호위 동료 (지금도 있는 동료만)
+  List<AllyData> get escortAmbushAllies => [
+        for (final id in board.ambushAllies)
+          if (_act3.ally(id) case final a?) a,
+      ];
+
+  /// 습격 싸움 — 그 레벨 단계 지도 몬스터 (동료 수만큼, 1~2마리). 없으면 null
+  A3Enc? escortAmbushEncounter() {
+    if (!escortAmbush) return null;
+    final tier = FieldMonsterRules.tierOf(player.level.level);
+    final pool = FieldMonsterRules.tierLand(tier, null);
+    final list = pool.isEmpty ? const [MonsterId.goblinRaider] : pool;
+    final n = escortAmbushAllies.length.clamp(1, 2);
+    return A3Enc(
+        kind: A3Kind.escort,
+        foes: [for (var i = 0; i < n; i++) list[_random.nextInt(list.length)]],
+        // 들판 길 그림 (수레가 지나는 길)
+        background: Act3Rules.place('baldrin_ashplain')?.background);
+  }
+
+  /// 습격을 접음 (지거나 그만두면 그 몫만 없음)
+  Future<void> dropEscortAmbush() async {
+    if (!_board.ambush) return;
+    await _saveBoard(_board.copyWith(ambushGold: 0, ambushAllies: const []));
   }
 
   /// 지역 의뢰가 붙는 곳 — 3막이 열리면 발드린, 그 밖은 등불을 켠 지역
@@ -191,9 +207,15 @@ extension BoardOps on AppController {
         ErrandSlot(readyAt: _clock().add(_errandCooldown));
     // #575 호위 의뢰
     if (t.id == BoardRules.escortErrand.id) {
-      _lastEscortLines = await _escortReward(s);
+      final (lines, ambushGold) = await _escortReward(s);
+      _lastEscortLines = lines;
       await _count('errandDone');
-      await _saveBoard(b.copyWith(slots: slots, doneToday: b.doneToday + 1));
+      await _saveBoard(b.copyWith(
+        slots: slots,
+        doneToday: b.doneToday + 1,
+        ambushGold: ambushGold > 0 ? ambushGold : null,
+        ambushAllies: ambushGold > 0 ? s.allies : null,
+      ));
       await _npcUse(Npc.hart);
       return true;
     }

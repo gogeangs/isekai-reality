@@ -66,7 +66,15 @@ class BoardState {
     this.urgentBaseline = 0,
     this.urgentLevel = 0,
     this.urgentDone = false,
+    this.ambushGold = 0,
+    this.ambushAllies = const [],
   });
+
+  /// #580 호위에서 돌아오는 길 「습격!」 (이기면 받는 금화, 0 = 없음) · 함께 싸울 호위 동료.
+  /// 날짜가 바뀌면(자정) 사라짐
+  final int ambushGold;
+  final List<String> ambushAllies;
+  bool get ambush => ambushGold > 0;
 
   /// 이 상태의 날짜 ('2026-11-10')
   final String day;
@@ -94,6 +102,8 @@ class BoardState {
     int? urgentBaseline,
     int? urgentLevel,
     bool? urgentDone,
+    int? ambushGold,
+    List<String>? ambushAllies,
   }) =>
       BoardState(
         day: day ?? this.day,
@@ -104,6 +114,8 @@ class BoardState {
         urgentBaseline: urgentBaseline ?? this.urgentBaseline,
         urgentLevel: urgentLevel ?? this.urgentLevel,
         urgentDone: urgentDone ?? this.urgentDone,
+        ambushGold: ambushGold ?? this.ambushGold,
+        ambushAllies: ambushAllies ?? this.ambushAllies,
       );
 
   Map<String, dynamic> toJson() => {
@@ -115,6 +127,8 @@ class BoardState {
         'urgentBaseline': urgentBaseline,
         if (urgentLevel > 0) 'urgentLevel': urgentLevel,
         'urgentDone': urgentDone,
+        if (ambushGold > 0) 'ambushGold': ambushGold,
+        if (ambushAllies.isNotEmpty) 'ambushAllies': ambushAllies,
       };
 
   factory BoardState.fromJson(Map<String, dynamic> j) => BoardState(
@@ -129,5 +143,7 @@ class BoardState {
         urgentBaseline: (j['urgentBaseline'] as num?)?.toInt() ?? 0,
         urgentLevel: (j['urgentLevel'] as num?)?.toInt() ?? 0,
         urgentDone: j['urgentDone'] as bool? ?? false,
+        ambushGold: (j['ambushGold'] as num?)?.toInt() ?? 0,
+        ambushAllies: [for (final a in (j['ambushAllies'] as List?) ?? const []) '$a'],
       );
 }

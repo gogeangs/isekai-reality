@@ -1,6 +1,7 @@
 import 'board_rules.dart';
 import 'materials.dart';
 import 'npc_rules.dart';
+import 'quest_rules.dart';
 import 'village_rules.dart';
 
 /// 마을 사람 작은 부탁 하나 (상황에 따라, 사연 없음)
@@ -358,9 +359,58 @@ class NpcSmallRules {
 
   static List<NpcSmall> smallsOf(Npc n) => smalls[n] ?? const [];
 
-  static NpcSmall? small(Npc n, int i) {
+  static NpcSmall? small(Npc n, int i, {int lv = 1}) {
     final l = smallsOf(n);
-    return i >= 0 && i < l.length ? l[i] : null;
+    return i >= 0 && i < l.length ? smallAt(l[i], lv) : null;
+  }
+
+  /// #572-2 레벨 따라 늘어나는 작은 부탁 셈 (사냥 · 채집 · 던전 · 물약 끓이기)
+  static bool hardTally(String key) =>
+      key == NpcTally.ashKill ||
+      key == NpcTally.fieldKill ||
+      key == NpcTally.gather ||
+      key.startsWith('gather:') ||
+      key == NpcTally.dungeon ||
+      key == NpcTally.brew;
+
+  /// 받은 때 레벨로 목표 수를 늘린 작은 부탁 (말 · 할 일 글의 수도 같이)
+  static NpcSmall smallAt(NpcSmall s, int lv) {
+    var say = s.say;
+    var changed = false;
+    final steps = [
+      for (final st in s.steps)
+        if (st.kind == RequestStepKind.tally && hardTally(st.key))
+          () {
+            final need = QuestRules.hardOf(st.need, lv);
+            if (need == st.need) return st;
+            changed = true;
+            say = sayCount(say, st.need, need);
+            return NpcRequestStep(st.kind, need,
+                st.label.replaceFirst(RegExp('${st.need}(?=[^0-9]*\$)'), '$need'),
+                key: st.key, mats: st.mats, distinct: st.distinct, min: st.min);
+          }()
+        else
+          st,
+    ];
+    return changed ? NpcSmall(say, steps, s.thanks) : s;
+  }
+
+  static const _attr = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+  static const _card = ['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+
+  /// 말 속 우리말 수 「세 마리」·「두 번」·「다섯」·「하나만」을 [from] → [to] 로. 없으면 그대로
+  static String sayCount(String say, int from, int to) {
+    if (from < 1 || from >= _attr.length || to < 1) return say;
+    String word(List<String> w) => to < w.length ? w[to] : '$to';
+    final a = RegExp('(^|[^가-힣])${_attr[from]} (마리|번)');
+    if (a.hasMatch(say)) {
+      return say.replaceFirstMapped(a, (m) => '${m[1]}${word(_attr)} ${m[2]}');
+    }
+    final c = RegExp('(^|[^가-힣])${_card[from]}(?=[만.!?, ]|\$)');
+    if (c.hasMatch(say)) {
+      return say.replaceFirstMapped(c, (m) => '${m[1]}${word(_card)}');
+    }
+    return say;
   }
 
   // ───────────── 전용 아이템 퀘스트 (사람마다 1개, 개발 초안)

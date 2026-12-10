@@ -11,13 +11,11 @@ import 'package:isekai_reality/app_controller.dart';
 import 'package:isekai_reality/core/models/act3_state.dart';
 import 'package:isekai_reality/data/storage/record_store.dart';
 import 'package:isekai_reality/core/models/board_state.dart';
-import 'package:isekai_reality/core/models/daily_record.dart';
 import 'package:isekai_reality/features/village/board_screen.dart';
 import 'package:isekai_reality/features/act3/act3_screen.dart';
 import 'package:isekai_reality/features/battle/battle_view.dart';
 import 'package:isekai_reality/core/rules/rules.dart';
 import 'package:isekai_reality/features/alchemy/convert_panel.dart';
-import 'package:isekai_reality/theme/ornaments.dart';
 import 'package:isekai_reality/theme/top_notice.dart';
 
 import 'batch52_test.dart' as b52;

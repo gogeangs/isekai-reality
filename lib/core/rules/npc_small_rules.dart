@@ -148,6 +148,13 @@ class NpcSmallRules {
     ErrandTemplate(
         id: 'npc_eliel_1', npc: 'eliel', title: '채집 2번',
         counter: 'harvest', target: 2, unit: '번', exp: boardExp, gold: boardGold),
+    // #584 가공 의뢰 (물약 끓이기 쪽지와 같은 급 · 같은 비율로 붙음)
+    ErrandTemplate(
+        id: 'npc_eliel_2', npc: 'eliel', title: '공방에서 재료 가공 3번',
+        counter: QuestRules.workshopProcKey, target: 3, unit: '번', exp: boardExp, gold: boardGold),
+    ErrandTemplate(
+        id: 'npc_dorgun_2', npc: 'dorgun', title: '대장간에서 재료 가공 3번',
+        counter: QuestRules.smithyProcKey, target: 3, unit: '번', exp: boardExp, gold: boardGold),
     ErrandTemplate(
         id: 'npc_hart_0', npc: 'hart', title: '원정 1번',
         counter: 'expedition', target: 1, unit: '번', exp: boardExp, gold: boardGold),

@@ -354,7 +354,7 @@ class Act3Rules {
     );
   }
 
-  /// 지역마다 몬스터 HP · 공격 · 경험치를 앞 지역보다 +7% (발드린 1 → 아우렐 × 1.31) (#516)
+  /// 지역마다 몬스터 HP · 공격 · 경험치를 앞 지역보다 +5% (발드린 1 → 아우렐 × 1.22) (#516 · #521)
   /// 4막 레이드 보스 · 5막 영지도 차례마다 같은 배율
   static const double stepPower = 1.05; // 1.07 → 1.05 (#521)
   static double regionPower(int index) => math.pow(stepPower, index).toDouble();

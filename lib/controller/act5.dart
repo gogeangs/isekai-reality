@@ -704,7 +704,7 @@ extension Act5Ops on AppController {
   Foe _guardFoe(MonsterId m, EstateInfo e, int slot, int level, double mult, {String? label}) {
     final b = BattleRules.fieldFoe(level: level, monster: m);
     final k = ErbardRules.guardMult(e, slot) * mult;
-    // 지방 차례마다 +7% (왕성은 왕성 배율 그대로)
+    // 지방 차례마다 +5% (왕성은 왕성 배율 그대로) (#521)
     final power = Act3Rules.regionPower(e.province?.index ?? 0);
     return Foe(
       monster: m,

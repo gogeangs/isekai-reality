@@ -294,19 +294,31 @@ extension JobBattleOps on AppController {
     return p;
   }
 
-  /// 전투에 직업 효과를 붙인다 (전사·잿빛 사냥꾼·치유사)
-  Battle _withJob(Battle b) {
+  /// 「마음 다잡기」로 싸움을 시작할 때 차는 직업 MP (배우지 않았거나 직업이 없으면 0)
+  int get _calmMindGain {
+    final calm = commonLevel(JobSkill.bookCalmMind);
+    if (calm <= 0 || !_jobs.awakened) return 0;
+    return math.max(1, (jobMpMax * JobRules.calmMindMp(calm)).round());
+  }
+
+  /// 전투에 직업 효과를 붙인다 (전사·잿빛 사냥꾼·치유사).
+  /// [sim] = 모의 전투 (원정 성공 가늠 · 미리 보기 · 허수아비 연습): HP · 기력 · 직업 MP · 저장을 건드리지 않음 (#581)
+  Battle _withJob(Battle b, {bool sim = false}) {
     // 세라의 방패 문장 → 보스 큰 공격 막기가 조금 쉬워짐
     if (hasRelic(Npc.sera)) b.guardEase = NpcSmallRules.crestGuard;
     // 공용 스킬 단계 · 튼튼한 몸 (최대 HP)
     for (final c in commonSkills) {
       b.commonLevels[c] = skillLevel(c);
     }
-    // 마음 다잡기 — 싸움을 시작할 때 MP 조금
-    final calm = commonLevel(JobSkill.bookCalmMind);
-    if (calm > 0 && mp < mpMax) {
-      _vitals = _vitals.copyWith(mp: math.min(mpMax, mp + math.max(1, (mpMax * JobRules.calmMindMp(calm)).round())));
-      unawaited(_saveVitals());
+    // #581 마음 다잡기 — 진짜 싸움을 시작할 때 한 번, 직업 MP(싸움에 쓰는 MP)를 조금. 원정 기력은 건드리지 않음
+    final calm = sim ? 0 : _calmMindGain;
+    if (calm > 0 && jobMp < jobMpMax) {
+      final to = math.min(jobMpMax, jobMp + calm);
+      unawaited(_setJobMp(to).catchError((Object e) {
+        _saveWarning = '싸움 전 MP를 저장하지 못했어요 · 앱을 다시 열어 주세요';
+        debugPrint('calmMind save failed: $e');
+        _notify();
+      }));
     }
     // 전투 칸에 낀 숙련 스킬 (스킬 페이지가 열린 뒤)
     if (_jobs.pageOpen) {

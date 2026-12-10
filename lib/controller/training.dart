@@ -101,9 +101,9 @@ extension TrainingOps on AppController {
   // ───────────── 전투 만들기
 
   Battle _trainingBattle(List<Foe> floors,
-      {bool potions = false, bool telegraphs = true}) {
+      {bool potions = false, bool telegraphs = true, bool sim = false}) {
     final p = player;
-    return _withJob(Battle.forPlayer(
+    return _withJob(sim: sim, Battle.forPlayer(
       level: p.level.level,
       stats: combatStats,
       floors: floors,
@@ -136,7 +136,9 @@ extension TrainingOps on AppController {
     // 허수아비는 때리지 않으니 큰 공격 예고(막기)도 없음
     final b = _trainingBattle(
         [TrainingRules.practiceFoe(kind, player.level.level, element: element)],
-        telegraphs: false);
+        telegraphs: false,
+        // #581 연습은 MP도 그대로 (마음 다잡기도 안 참)
+        sim: true);
     b.practice = true;
     return b;
   }

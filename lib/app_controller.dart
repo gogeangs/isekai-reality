@@ -775,6 +775,14 @@ class AppController extends ChangeNotifier {
   /// #578 습격을 이기면 경험치를 더 받을 동료
   List<String> _cartAmbushAllies = const [];
 
+  /// #581 저장에 실패했을 때 위쪽 띠로 한 번 알림
+  String? _saveWarning;
+  String? takeSaveWarning() {
+    final w = _saveWarning;
+    _saveWarning = null;
+    return w;
+  }
+
   /// #575 방금 받은 호위 의뢰 결과 줄
   List<String> _lastEscortLines = const [];
 

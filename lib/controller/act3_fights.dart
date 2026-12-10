@@ -151,8 +151,8 @@ extension Act3FightOps on AppController {
   Foe _a3Foe(MonsterId m, A3Kind k, int lv, [RegionContent? reg]) {
     final (hpX, atkX) = switch (k) {
       A3Kind.mid => (BaldrinRules.midHp, BaldrinRules.midAtk),
-      A3Kind.lamp => (BaldrinRules.lampHp, BaldrinRules.lampAtk),
       A3Kind.den => (BaldrinRules.denHp, BaldrinRules.denAtk),
+      // 등불 보스(다섯 모두 턴제)는 LampTurnRules 값으로 싸움 — 여기 Foe 는 주인공 숫자를 읽는 데만 씀 (#582)
       _ => (Act3Rules.fieldHp, Act3Rules.fieldAttack),
     };
     // 지역 2~5는 그 지역 레벨 · 지역마다 조금 더 · 심층은 층마다 더
@@ -171,7 +171,7 @@ extension Act3FightOps on AppController {
             A3Kind.den => Act3Rules.hiddenTune[ri],
             _ => 1.0,
           };
-    // 지역마다 +7% (필드 · 요새 층 · 등불 · 중간 · 숨은 보스 모두)
+    // 지역마다 +5% (필드 · 요새 층 · 등불 · 중간 · 숨은 보스 모두) (#521)
     final power = Act3Rules.regionPower(ri);
     return Foe(
       monster: m,

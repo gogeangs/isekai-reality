@@ -687,6 +687,7 @@ extension ExpeditionOps on AppController {
   }
 
   /// 원정 한 판 (도착 때 · 원정 창 어려움 셈이 같이 씀)
+  /// 원정 싸움은 앱의 HP · 직업 MP를 직접 바꾸지 않고(모의 · 실제 모두) 끝난 뒤 부른 쪽이 반영 (#581)
   Battle _expeditionBattle(String spawnId, MonsterId monster, List<ModifierId> mods, Pet? pet, DateTime at,
       {int? startHp, math.Random? rng}) {
     final p = player;
@@ -699,7 +700,7 @@ extension ExpeditionOps on AppController {
             resonant: petResonant(pet),
             evo: pet.evoBoost);
     final homun = pet?.species == PetSpecies.homunculus;
-    return _withJob(Battle.forPlayer(
+    return _withJob(sim: true, Battle.forPlayer(
       level: p.level.level,
       stats: combatStats,
       floors: BattleRules.fieldFoes(level: p.level.level, monster: monster, mods: mods, spawnId: spawnId),
@@ -732,7 +733,8 @@ extension ExpeditionOps on AppController {
     var wins = 0;
     final awake = _jobs.awakened;
     for (var i = 0; i < tries; i++) {
-      var jm = awake ? jobMp : 0;
+      // 마음 다잡기 몫도 셈에만 넣음 (진짜 MP · 기력 · 저장은 그대로)
+      var jm = awake ? math.min(jobMpMax, jobMp + _calmMindGain) : 0;
       final b = _expeditionBattle(spawn.id, spawn.monster, spawn.modifiers, pet, _clock(),
           startHp: hp, rng: math.Random(spawn.id.hashCode + i * 7919));
       if (awake) {
@@ -761,7 +763,8 @@ extension ExpeditionOps on AppController {
     final hp0 = hp;
     final awake = _jobs.awakened;
     final jm0 = awake ? jobMp : 0;
-    var jm = jm0;
+    // #581 진짜 싸움을 시작할 때 한 번 — 마음 다잡기로 직업 MP 조금 (끝난 뒤 한 번에 저장)
+    var jm = awake && !tut ? math.min(jobMpMax, jm0 + _calmMindGain) : jm0;
     final battle = _expeditionBattle(ex.spawnId, monster, mods, pet, ex.arriveAt, startHp: tut ? null : hp0);
     if (awake) {
       // 원정 안의 직업 MP (자동 마시기 MP 기준 · 마나 물약도 이 값에)

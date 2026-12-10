@@ -323,6 +323,13 @@ extension _ShellPopups on _HomeShellState {
         }
       });
     }
+    // #581 저장 실패 (조용히 넘어가지 않음)
+    final warn = c.takeSaveWarning();
+    if (warn != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) showTopNoticeQueued(context, warn, icon: Icons.error_outline_rounded);
+      });
+    }
     final find = c.takeJobFind();
     final note = c.hasJobNotice ? c.takeJobNotice() : null;
     // 새 직업 띠엔 직업 문장

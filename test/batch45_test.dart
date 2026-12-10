@@ -34,7 +34,8 @@ void main() {
   group('규칙', () {
     test('게시판 마을 사람 쪽지: 사람마다 2장 · 경험치만 · 가끔 붙음 · 같은 사람은 한 장', () {
       for (final n in Npc.values) {
-        expect(NpcSmallRules.notesOf(n.name), hasLength(2), reason: n.name);
+        // 묶음 113 #584: 도르군 · 엘리엘은 가공 쪽지 하나 더
+        expect(NpcSmallRules.notesOf(n.name), hasLength(n == Npc.dorgun || n == Npc.eliel ? 3 : 2), reason: n.name);
         expect(NpcSmallRules.smallsOf(n), isNotEmpty, reason: n.name);
         expect(NpcSmallRules.boardAsk[n], isNotNull, reason: n.name);
         final r = NpcSmallRules.relicOf(n);

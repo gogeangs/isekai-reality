@@ -106,7 +106,11 @@ extension BoardOps on AppController {
     final pool = FieldMonsterRules.tierLand(tier, null);
     final list = pool.isEmpty ? const [MonsterId.goblinRaider] : pool;
     final n = escortAmbushAllies.length.clamp(1, 2);
-    return A3Enc(kind: A3Kind.escort, foes: [for (var i = 0; i < n; i++) list[_random.nextInt(list.length)]]);
+    return A3Enc(
+        kind: A3Kind.escort,
+        foes: [for (var i = 0; i < n; i++) list[_random.nextInt(list.length)]],
+        // 들판 길 그림 (수레가 지나는 길)
+        background: Act3Rules.place('baldrin_ashplain')?.background);
   }
 
   /// 습격을 접음 (지거나 그만두면 그 몫만 없음)

@@ -160,8 +160,8 @@ void main() {
         c = await _a3(
             edit: (s) => s.copyWith(allies: [
                   ...s.allies,
-                  _adv('a91', '토리', 3, level: 30),
-                  _adv('a92', '보라', 4, level: 32),
+                  _adv('a91', '토리', 3, level: 20),
+                  AllyData(id: 'a92', race: 'human', job: 'warrior', name: '보라', level: 22, joinLevel: 1, star: 4, stats: const [12, 12, 12, 12], traits: const ['brave']),
                 ]));
         // 호위에서 돌아온 쪽지를 받기 — 습격이 붙을 때까지 (25%)
         for (var seed = 1; seed < 60; seed++) {
@@ -226,6 +226,7 @@ void main() {
       });
       await _page(tester, BoardScreen(key: UniqueKey(), controller: c));
       await _settle(tester, 4);
+      await _tapIf(tester, find.byKey(const Key('boardTab_today')));
       await _shot(tester, '${n}_05_일일의뢰_목표');
       await _tapIf(tester, find.byKey(const Key('boardTab_weekly')));
       await _shot(tester, '${n}_06_주간의뢰_목표');

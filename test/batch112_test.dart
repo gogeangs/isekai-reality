@@ -30,9 +30,9 @@ DailyRecord _day(int d, {int lv = 0, int clears = 0, int field = 0, int steps = 
       counters: {if (lv > 0) QuestRules.questLvKey: lv},
     );
 
-Future<AppController> _startAt(InMemoryRecordStore s, DateTime Function() clock) async {
+Future<AppController> _startAt(InMemoryRecordStore s, DateTime Function() clock, {int seed = 7}) async {
   final c = AppController(
-      store: s, health: FakeHealthSource(stepsByDay: const {}), clock: clock, random: math.Random(7))
+      store: s, health: FakeHealthSource(stepsByDay: const {}), clock: clock, random: math.Random(seed))
     ..mailSources = const [];
   await c.init();
   return c;
@@ -192,7 +192,7 @@ void main() {
       for (var k = 0; k < 12; k++) {
         final b = c.board;
         await c.store.saveJson('board', b.copyWith(slots: [const ErrandSlot(templateId: 'escort'), ...b.slots.skip(1)]).toJson());
-        final c2 = await _startAt(c.store as InMemoryRecordStore, () => now);
+        final c2 = await _startAt(c.store as InMemoryRecordStore, () => now, seed: 100 + k);
         expect(await c2.acceptEscort(0, ['a91', 'a92']), isTrue);
         now = now.add(const Duration(minutes: 61));
         final gold0 = c2.player.gold;

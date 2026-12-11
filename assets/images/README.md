@@ -733,3 +733,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-11 | icon_smithy_{craft,enhance,repair,element,process,refine}.webp | 대장간 첫 화면 여섯 칸 아이콘 — 제작 · 강화 · 수리 · 속성 · 가공 · 세공 (3×2 시트에서 잘라 냄, 192×192 투명 webp, icon_journey 처럼 긴 쪽 165px 가운데, 반짝이 남기고 빨간 번짐 지움) |
 | 2026-12-11 | bg_smithy_anvil.webp | 대장간 첫 화면 무대 배경 — 긴 작업대 · 왼쪽 모루 · 오른쪽 화덕 (1536×768 webp, bg_tavern_counter · bg_guild_desk 와 같은 크기). 대장간 화면 그림 8장 모두 끝 |
 | 2026-12-11 | icon_smithy_salvage.webp | 대장간 첫 화면 아래 긴 칸 「분해」 아이콘 — 두 동강 난 칼 · 망치 · 쇳조각 · 보라 보석 (192×192 투명 webp, 다른 대장간 아이콘처럼 긴 쪽 165px 가운데) |
+| 2026-12-12 | npc_dorgun_anvil | 다시 맞춤 (#600 「도르군이 작아」): 위 여백 148px → 16px, 리안 · 세라처럼 키를 꽉 채움 (768×768 투명, 아래에 딱 붙임) |

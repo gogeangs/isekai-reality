@@ -384,7 +384,7 @@ class _VillageScreenState extends State<VillageScreen> {
                   if (_openList.any((f) => f.group == g)) ...[
                     const SizedBox(height: 12),
                     Text(VillageScreen.groupNames[g]!,
-                        style: AppText.title(14, color: AppColors.goldBright)),
+                        style: AppText.group(size: 14, color: AppColors.goldBright)),
                     const SizedBox(height: 6),
                     GridView.count(
                       crossAxisCount: 4,

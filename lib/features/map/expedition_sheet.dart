@@ -33,6 +33,7 @@ String expeditionReason(ExpeditionCheck c) => switch (c) {
       ExpeditionCheck.tired => '지쳐서 쉬는 중이에요',
       ExpeditionCheck.training => '훈련장에서 훈련 중이에요',
       ExpeditionCheck.noHp => 'HP가 없어 따라갈 수 없어요 · 걷거나 여관에서 쉬어요',
+      ExpeditionCheck.late => '상인이 떠나기 전에 닿지 못해요',
     };
 
 /// 상대 어려움 · HP 낮음 (주인공 HP · MP 줄은 뺌)
@@ -293,7 +294,7 @@ class _SpawnSheetState extends State<SpawnSheet> {
                         ],
                         Expanded(
                           child: KText(noneFree ? '원정 보내기' : '$spiritName 원정 보내기',
-                              key: const Key('expHead'), style: AppText.title(16)),
+                              key: const Key('expHead'), style: AppText.name(size: 16)),
                         ),
                       ]),
                       if (c.farewellDone && c.pets.pets.length > 1) ...[
@@ -593,7 +594,7 @@ class RushChip extends StatelessWidget {
         child: const Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.bolt_rounded, size: 15, color: AppColors.goldInk),
           SizedBox(width: 1),
-          Text('바로', style: TextStyle(color: AppColors.goldInk, fontSize: 12.5, fontWeight: FontWeight.w900)),
+          Text('바로', style: TextStyle(color: AppColors.goldInk, fontSize: 12.5, fontWeight: FontWeight.w800)),
         ]),
       ),
     ]);

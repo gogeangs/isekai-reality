@@ -150,7 +150,7 @@ class _NpcHeaderState extends State<NpcHeader> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text(info.name, style: AppText.title(16, color: AppColors.goldBright)),
+                      Text(info.name, style: AppText.name(size: 16, color: AppColors.goldBright)),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(info.role,

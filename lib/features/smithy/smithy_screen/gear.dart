@@ -132,7 +132,7 @@ class _EnhanceBodyState extends State<_EnhanceBody> {
               border: Border.all(color: AppColors.goldBright),
             ),
             child: const Text('최고 단계',
-                style: TextStyle(color: AppColors.goldBright, fontSize: 14, fontWeight: FontWeight.w900)),
+                style: TextStyle(color: AppColors.goldBright, fontSize: 14, fontWeight: FontWeight.w800)),
           ),
         ]),
       );
@@ -742,7 +742,7 @@ class _RefineScreenState extends State<RefineScreen> {
                       ]),
                     ),
                     const SizedBox(height: 14),
-                    Text('추가 능력', style: AppText.title(15, color: AppColors.goldBright)),
+                    Text('추가 능력', style: AppText.group(size: 15, color: AppColors.goldBright)),
                     const SizedBox(height: 6),
                     for (final e in it.extras.entries) ...[
                       AnimatedContainer(
@@ -783,7 +783,7 @@ class _RefineScreenState extends State<RefineScreen> {
                       const SizedBox(height: 6),
                     ],
                     const SizedBox(height: 8),
-                    Text('드는 것', style: AppText.title(15, color: AppColors.goldBright)),
+                    Text('드는 것', style: AppText.group(size: 15, color: AppColors.goldBright)),
                     const SizedBox(height: 6),
                     Wrap(key: const Key('refineCost'), spacing: 6, runSpacing: 6, children: [
                       _NeedChip(

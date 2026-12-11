@@ -50,7 +50,7 @@ class _Card extends StatelessWidget {
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
-              Text(title, style: AppText.title(15, color: AppColors.text)),
+              Text(title, style: AppText.group(size: 15, color: AppColors.text)),
               const Spacer(),
               if (badge != null) badge!,
               if (onTap != null) const Icon(Icons.chevron_right_rounded, color: AppColors.goldBright, size: 20),

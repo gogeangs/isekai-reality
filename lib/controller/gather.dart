@@ -57,26 +57,25 @@ extension GatherOps on AppController {
             findsToday: g.findsToday + 1);
         notifyFind = true;
       }
-      if (checked % GatherRules.merchantSteps < GatherRules.findSteps &&
-          g.merchantToday < GatherRules.merchantPerDay &&
-          _random.nextDouble() < GatherRules.merchantChance) {
-        // 상인은 내 근처(60~120m)에 선다
+      // 떠돌이 상인: 새로 3,000보마다 30% · 하루 1번 · 30분 · 내 자리에서 150~400m
+      if (checked % MerchantRules.steps < GatherRules.findSteps &&
+          g.merchantToday < MerchantRules.perDay &&
+          _random.nextDouble() < MerchantRules.chance) {
         final here = _lastFix?.point ?? fallbackCenter;
         final at = here == null
             ? null
-            : AppController._merchantSpot(here, 60 + _random.nextDouble() * 60,
+            : AppController._merchantSpot(
+                here,
+                MerchantRules.spotMinM + _random.nextDouble() * (MerchantRules.spotMaxM - MerchantRules.spotMinM),
                 _random.nextDouble() * math.pi * 2);
         g = g.copyWith(
-          merchantUntil: now.add(GatherRules.merchantStay),
+          merchantUntil: now.add(MerchantRules.stay),
           merchantToday: g.merchantToday + 1,
           merchantLat: at?.lat,
           merchantLng: at?.lng,
           sold: const [],
-          offers: {
-            for (final e in GatherRules.offers(_random).entries)
-              e.key.name: e.value,
-          },
-          noteOffer: _random.nextDouble() < GatherRules.noteOfferChance,
+          meets: g.meets + 1,
+          offers: _merchantOffers(),
         );
         notifyMerchant = true;
       }
@@ -95,7 +94,7 @@ extension GatherOps on AppController {
           NotifyId.merchant,
           now.add(const Duration(seconds: 2)),
           '떠돌이 상인이 나타났어!',
-          '20분 동안만 귀한 재료를 팔아요.'));
+          '${MerchantRules.stay.inMinutes}분 동안만 귀한 재료를 팔아요.'));
     }
   }
   bool takeNewPouch() {
@@ -129,8 +128,6 @@ extension GatherOps on AppController {
       ? (_gather.merchantUntil!.difference(_clock()).inSeconds + 59) ~/ 60
       : 0;
 
-  /// 이번 상인에게서 이미 샀는지 ([m] 이 null 이면 레시피 쪽지)
-  bool merchantSold(MaterialId? m) => _gather.sold.contains(m?.name ?? 'note');
   void requestMapFocus(GeoPoint p) {
     _mapFocus = p;
     _notify();
@@ -239,27 +236,6 @@ extension GatherOps on AppController {
     return (mats: r.mats, gold: r.gold, note: note);
   });
 
-  /// 떠돌이 상인에게서 산다 ([m] 이 null 이면 레시피 쪽지)
-  Future<bool> buyFromMerchant(MaterialId? m) =>
-      _serial(() async {
-    if (!merchantHere) return false;
-    final price = m == null
-        ? (_gather.noteOffer ? GatherRules.notePrice : null)
-        : _gather.offers[m.name];
-    if (price == null || player.gold < price || merchantSold(m)) return false;
-    final today = await _todayRecord();
-    await _save(today.copyWith(
-        spends: DailyRecord.addCounts(today.spends, {Wallet.gold: price})));
-    // 한 번만 살 수 있다: 팔린 것은 「팔렸어요」로 남긴다
-    if (m == null) {
-      await _savePets(_pets.copyWith(recipeNotes: _pets.recipeNotes + 1));
-    } else {
-      await _grant(0, 0, {m: 1});
-    }
-    await _saveGather(
-        _gather.copyWith(sold: [..._gather.sold, m?.name ?? 'note']));
-    return true;
-  });
 
   /// 걸을 때 알림 켜고 끄기 (설정)
   Future<void> setWalkNotify(bool on) => _saveGather(_gather.copyWith(notify: on));

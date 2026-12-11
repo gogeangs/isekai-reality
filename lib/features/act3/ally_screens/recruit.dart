@@ -204,7 +204,7 @@ class _RecruitResultDialogState extends State<RecruitResultDialog> {
                   _ => '새 동료',
                 }
               : '내보냈어요',
-          style: AppText.title(18, color: gone == null && (c.allyStar(a) ?? 1) >= 4 ? allyStarColor(c.allyStar(a)!) : AppColors.goldBright)),
+          style: AppText.name(size: 16, color: gone == null && (c.allyStar(a) ?? 1) >= 4 ? allyStarColor(c.allyStar(a)!) : AppColors.goldBright)),
       content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         body,
         const SizedBox(height: 14),

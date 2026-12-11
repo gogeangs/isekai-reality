@@ -53,7 +53,7 @@ extension _GuildHallHall on _GuildHallScreenState {
           ),
           const SizedBox(height: 8),
           Row(children: [
-            Text('회관 ', style: AppText.title(15)),
+            Text('회관 ', style: AppText.group(size: 15)),
             StarRow(star: star),
             const Spacer(),
             if (g.staff && !g.lian)
@@ -136,7 +136,7 @@ extension _GuildHallHall on _GuildHallScreenState {
   Widget _donate() => OrnatePanel(
         key: const Key('guildDonate'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('회관에 기부하기', style: AppText.title(15)),
+          Text('회관에 기부하기', style: AppText.group(size: 15)),
           const Text('금화 · 재료를 모으면 회관이 커지고 등불 인장을 받아요 · 하루 한도가 있어요',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
           Text('기부 금화는 거래 지갑에서 · 지갑 금화 ${c.marketWallet == null ? '-' : comma(c.marketWallet!)}',
@@ -225,9 +225,9 @@ extension _GuildHallHall on _GuildHallScreenState {
         Row(children: [
           const Icon(Icons.savings_rounded, color: AppColors.goldBright, size: 20),
           const SizedBox(width: 6),
-          Text('길드 금고', style: AppText.title(15)),
+          Text('길드 금고', style: AppText.group(size: 15)),
           const Spacer(),
-          Text('금화 ${comma(g.treasury)}', key: const Key('guildTreasuryGold'), style: AppText.title(15, color: AppColors.goldBright)),
+          Text('금화 ${comma(g.treasury)}', key: const Key('guildTreasuryGold'), style: AppText.name(size: 15, color: AppColors.goldBright)),
         ]),
         const Text('영지에서 모인 거래소 몫이 쌓여요. 길드장 · 부길드장이 쓰고, 쓸 때마다 게시판에 남아요.',
             style: TextStyle(color: AppColors.textMuted, fontSize: 12, height: 1.4)),
@@ -262,7 +262,7 @@ extension _GuildHallHall on _GuildHallScreenState {
                       : '공성전이 끝나면 그 공성전에 나선 길드원에게 한 번 나눠 줄 수 있어요',
               style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
           const SizedBox(height: 8),
-          Text('금고 상점', style: AppText.title(14)),
+          Text('금고 상점', style: AppText.group(size: 14)),
           const SizedBox(height: 4),
           for (final e in ErbardRules.treasuryShop.entries) _treasuryItem(g, e.key, e.value),
         ],
@@ -354,7 +354,7 @@ extension _GuildHallHall on _GuildHallScreenState {
   Widget _board(GuildView g) => OrnatePanel(
         key: const Key('guildBoard'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('길드 게시판 · 한마디', style: AppText.title(15)),
+          Text('길드 게시판 · 한마디', style: AppText.group(size: 15)),
           const SizedBox(height: 6),
           // 공성전 소식 (최근 5줄)
           for (final (i, n) in g.news.take(5).indexed)
@@ -441,7 +441,7 @@ extension _GuildHallHall on _GuildHallScreenState {
   Widget _storage(GuildView g) => OrnatePanel(
         key: const Key('guildStorage'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('길드 창고', style: AppText.title(15)),
+          Text('길드 창고', style: AppText.group(size: 15)),
           const Text('길드원에게 재료를 나눠 줘요 · 하루 한도가 있어요',
               style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
           const SizedBox(height: 6),
@@ -494,7 +494,7 @@ extension _GuildHallHall on _GuildHallScreenState {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(giant ? '4장 레이드' : '이번 주 레이드',
                   style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
-              Text(Monsters.info(b.monster).name, style: AppText.title(17)),
+              Text(Monsters.info(b.monster).name, style: AppText.name(size: 16)),
               const SizedBox(height: 2),
               Text('특별 공격 「${b.special}」', style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w800)),
               KText(b.specialText, style: const TextStyle(color: AppColors.text, fontSize: 12, height: 1.35)),

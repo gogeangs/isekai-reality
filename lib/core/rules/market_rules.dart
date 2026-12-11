@@ -11,6 +11,7 @@ import 'job_rules.dart';
 import 'materials.dart';
 import 'region_rules.dart';
 import 'tier_gear_rules.dart';
+import 'hunt_gear_rules.dart';
 import 'town_rules.dart';
 
 /// 거래소에 올리는 것
@@ -97,6 +98,8 @@ abstract final class MarketRules {
     for (final r in RegionRules.all) ...r.gear,
     // 단계 장비 (은 · 흑철 · 미스릴)
     for (final i in TierGearRules.infos) i.id,
+    // 사냥 장비 (전리품으로 대장간에서)
+    for (final i in HuntGearRules.infos) i.id,
     // 보스 세트 (잿빛 왕의 유품은 빼고)
     for (final set in BossGearRules.allSets)
       if (bossTradable.contains(set.id)) for (final p in set.parts) p.$1,

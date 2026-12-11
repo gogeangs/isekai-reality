@@ -148,6 +148,10 @@ class MaterialIcon extends StatelessWidget {
         MaterialId.gortRoot || MaterialId.silvaFern || MaterialId.mireaGrass || MaterialId.zephiraLeaf || MaterialId.noctiGrass => Icons.eco_rounded,
         MaterialId.mandragora => Icons.spa_rounded,
         MaterialId.evoStone => Icons.auto_awesome_rounded,
+        MaterialId.toadHide || MaterialId.crabShell || MaterialId.yetiFur => Icons.texture_rounded,
+        MaterialId.lanternWick => Icons.local_fire_department_rounded,
+        MaterialId.owlFeather || MaterialId.stormFeather => Icons.flight_rounded,
+        MaterialId.crystalShard => Icons.diamond_rounded,
         MaterialId.oldPage => Icons.description_rounded,
         MaterialId.shardMeteor ||
         MaterialId.shardGuardOath ||

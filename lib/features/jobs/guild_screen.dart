@@ -512,7 +512,7 @@ class _GuildScreenState extends State<GuildScreen> {
         Row(children: [
           JobEmblem(j, size: 36),
           const SizedBox(width: 8),
-          Text(info.name, style: AppText.title(17, color: AppColors.goldBright)),
+          Text(info.name, style: AppText.name(size: 16, color: AppColors.goldBright)),
           const SizedBox(width: 6),
           Text(roleOf(j), style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
           const Spacer(),

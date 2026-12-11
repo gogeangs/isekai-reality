@@ -23,6 +23,8 @@ import '../village/market_screen.dart' show MarketScreen;
 import 'material_view.dart';
 import '../awakening/scene_reader.dart';
 import '../../theme/top_notice.dart';
+import '../village/face_pick.dart';
+import '../bulssi/spirit_art.dart';
 
 part 'bag_tab/widgets.dart';
 part 'bag_tab/slot.dart';
@@ -367,7 +369,7 @@ class _BagTabState extends State<BagTab> {
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 const GameIcon('bag', size: 26),
                                 const SizedBox(width: 5),
-                                Text('가방', style: AppText.title(17)),
+                                Text('가방', style: AppText.group(size: 15)),
                                 const SizedBox(width: 6),
                                 Text('$used / $cap칸',
                                     key: const Key('bagCap'),

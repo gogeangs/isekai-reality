@@ -709,8 +709,7 @@ class _TitleRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(earned ? info.name : '???',
-                          style: AppText.title(14,
-                              color: earned
+                          style: AppText.name(size: 14, color: earned
                                   ? AppColors.text
                                   : AppColors.textMuted)),
                       KText(earned ? info.hint : '얻는 방법: ${info.hint}',
@@ -889,7 +888,7 @@ class _Section extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(title, style: AppText.title(16)),
+              Text(title, style: AppText.group(size: 15)),
               const SizedBox(height: 8),
               ...children,
             ],
@@ -969,7 +968,7 @@ Future<void> _showLetters(BuildContext context, AppController c) =>
                     children: [
                       Text(l.title,
                           style:
-                              AppText.title(16, color: AppColors.goldBright)),
+                              AppText.name(size: 16, color: AppColors.goldBright)),
                       const SizedBox(height: 6),
                       KText(l.body,
                           style: const TextStyle(
@@ -1031,7 +1030,7 @@ class _CodexButton extends StatelessWidget {
               ),
           ]),
           const SizedBox(width: 10),
-          Text('도감', style: AppText.title(16, color: AppColors.goldBright)),
+          Text('도감', style: AppText.group(size: 15, color: AppColors.goldBright)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(c.petCodexOpen ? '몬스터 $mons · 펫 $pets' : '몬스터 $mons',

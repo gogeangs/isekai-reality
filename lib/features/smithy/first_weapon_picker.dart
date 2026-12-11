@@ -140,7 +140,7 @@ class _FirstWeaponPickerState extends State<FirstWeaponPicker>
                     children: [
                       Text(EquipmentRules.info(pick).name,
                           style:
-                              AppText.title(18, color: AppColors.goldBright)),
+                              AppText.name(size: 16, color: AppColors.goldBright)),
                       const SizedBox(height: 4),
                       KText(EquipmentRules.info(pick).trait ?? '',
                           style: const TextStyle(
@@ -198,7 +198,7 @@ class _Card extends StatelessWidget {
           const SizedBox(height: 4),
           Text(info.name,
               textAlign: TextAlign.center,
-              style: AppText.title(13, color: AppColors.text)),
+              style: AppText.name(size: 13, color: AppColors.text)),
           const SizedBox(height: 2),
           KText(info.trait ?? '',
               textAlign: TextAlign.center,

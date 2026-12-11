@@ -803,7 +803,7 @@ class _DeepRankScreenState extends State<DeepRankScreen> {
                   child: Text('내 순위 ${_b!.myRank}위 · ${_b!.myFloor}층 (${_b!.total}명 중)',
                       key: const Key('deepMyRank'),
                       textAlign: TextAlign.center,
-                      style: AppText.title(16, color: AppColors.goldBright)),
+                      style: AppText.name(size: 16, color: AppColors.goldBright)),
                 ),
               if (_b!.top.isEmpty)
                 const KText('이번 주엔 아직 아무도 심층에 내려가지 않았어요.',
@@ -819,7 +819,7 @@ class _DeepRankScreenState extends State<DeepRankScreen> {
                   child: Row(children: [
                     SizedBox(
                         width: 40,
-                        child: Text('${t.rank}', style: AppText.title(16, color: AppColors.goldBright))),
+                        child: Text('${t.rank}', style: AppText.name(size: 16, color: AppColors.goldBright))),
                     Expanded(child: Text(t.name, style: const TextStyle(color: AppColors.text, fontSize: 14))),
                     Text('${t.floor}층', style: const TextStyle(color: AppColors.goldBright, fontSize: 14)),
                   ]),

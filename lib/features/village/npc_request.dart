@@ -866,7 +866,7 @@ class NpcRequestPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 12),
-              Text('마을 사람 부탁', style: AppText.title(16)),
+              Text('마을 사람 부탁', style: AppText.group(size: 15)),
               const SizedBox(height: 6),
               for (final a in list)
                 GestureDetector(

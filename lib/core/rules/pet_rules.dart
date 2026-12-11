@@ -378,7 +378,9 @@ class PetRules {
 
   /// 바로 부화: 남은 시간 1시간마다 (올림)
   static const int hatchManaPerHour = 2;
-  static const int hatchGoldPerHour = 20;
+  /// #607 광고로 알 시간 줄이기: 한 번에 1시간 · 알마다 3번 (금화로 바로 깨우기는 없음)
+  static const Duration eggAdCut = Duration(hours: 1);
+  static const int eggAdMax = 3;
 
   static int hoursLeft(DateTime startedAt, DateTime now) {
     final left = startedAt.add(hatchTime).difference(now);
@@ -388,8 +390,6 @@ class PetRules {
 
   static int hatchManaCost(DateTime startedAt, DateTime now) =>
       hoursLeft(startedAt, now) * hatchManaPerHour;
-  static int hatchGoldCost(DateTime startedAt, DateTime now) =>
-      hoursLeft(startedAt, now) * hatchGoldPerHour;
 
   /// 부화할 때 희귀 펫이 나올 확률 (숨은 값) (#185)
   static const double rareChance = 0.10;

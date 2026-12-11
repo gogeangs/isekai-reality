@@ -223,7 +223,7 @@ class _AllyTabState extends State<AllyTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(children: [
-          Expanded(child: Text('데려가는 동료', style: AppText.title(15, color: AppColors.goldBright))),
+          Expanded(child: Text('데려가는 동료', style: AppText.group(size: 15, color: AppColors.goldBright))),
           Text(_pick != null ? '아래에서 동료를 눌러 넣어요' : '자리를 누르고 동료를 골라요',
               style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
         ]),

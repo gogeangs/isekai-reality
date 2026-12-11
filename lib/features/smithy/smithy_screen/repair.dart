@@ -54,7 +54,7 @@ class _RepairBody extends StatelessWidget {
               trail: broken
                   ? Text('능력 절반',
                       key: Key('halfPower_${item.uid}'),
-                      style: const TextStyle(color: _short, fontSize: 13, fontWeight: FontWeight.w900))
+                      style: const TextStyle(color: _short, fontSize: 13, fontWeight: FontWeight.w800))
                   : null,
               sub: DurabilityBar(value: item.durability, halfLabel: false),
             ),
@@ -131,43 +131,11 @@ class _RepairBody extends StatelessWidget {
             _GroupLabel('동료 · ${r.ally.name}', key: Key('group_ally_${r.ally.id}')),
             for (final g in r.gear) ...[card(g, allyId: r.ally.id), const SizedBox(height: 8)],
           ],
-        if (tools.isNotEmpty) ...[
+        // #603 채집 도구 다섯 칸 (채집이 열려 도구를 가진 뒤부터 늘 보임)
+        if (c.featureOpen(Feature.harvest) && c.harvestToolsReady) ...[
           const _GroupLabel('채집 도구', key: Key('group_tools')),
-          for (final t in tools) ...[
-            _LineCard(
-              key: Key('repairTool_${t.name}'),
-              child: Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(HarvestRules.toolName(t),
-                        style: const TextStyle(color: AppColors.text, fontSize: 15.5, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 3),
-                    Text('${c.toolDurability(t)} / ${c.toolMaxOf(t)}',
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-                    if (!toolOk(t))
-                      Padding(
-                        padding: const EdgeInsets.only(top: 3),
-                        child: _NeedChip(
-                            icon: MaterialIcon(HarvestRules.repairMaterial(t), size: 18),
-                            name: Materials.needName(HarvestRules.repairMaterial(t)),
-                            have: 0,
-                            need: 1),
-                      ),
-                  ]),
-                ),
-                _SmButton(
-                  key: Key('repairToolBtn_${t.name}'),
-                  label: '금화 ${HarvestRules.repairGold}',
-                  onPressed: toolOk(t) && p.gold >= HarvestRules.repairGold
-                      ? () async {
-                          if (await c.repairTool(t)) snack('다 고쳤어요!');
-                        }
-                      : null,
-                ),
-              ]),
-            ),
-            const SizedBox(height: 8),
-          ],
+          _ToolRow(controller: c),
+          const SizedBox(height: 8),
         ],
         if (fine > 0)
           Padding(
@@ -178,10 +146,267 @@ class _RepairBody extends StatelessWidget {
                 style: const TextStyle(color: AppColors.textMuted, fontSize: 13)),
           ),
         if (c.armory.items.isEmpty && tools.isEmpty) const _Empty('가진 장비가 없어요.'),
-        const SizedBox(height: 6),
-        // 채집 도구 다섯 가지 모두 여기서 (지금 그대로)
-        ToolRepairPanel(controller: c),
       ],
+    );
+  }
+}
+
+// ───────────────────────── 채집 도구 한 줄 (#603)
+
+String _toolShort(HarvestTool t) => t == HarvestTool.sickle ? '낫' : HarvestRules.toolName(t);
+
+/// 내구도 막대 색: 넉넉하면 초록 · 절반 아래 금빛 · 거의 다 닳으면 (20% 아래) 빨강
+Color _wearColor(double r) =>
+    r <= 0.2 ? const Color(0xFFE0574F) : r < 0.5 ? AppColors.goldBright : const Color(0xFF7FD6A4);
+
+class _ToolRow extends StatelessWidget {
+  const _ToolRow({required this.controller});
+
+  final AppController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    return Row(children: [
+      for (final t in HarvestTool.values) ...[
+        if (t != HarvestTool.values.first) const SizedBox(width: 6),
+        Expanded(child: _ToolCell(controller: c, tool: t)),
+      ],
+    ]);
+  }
+}
+
+class _ToolCell extends StatelessWidget {
+  const _ToolCell({required this.controller, required this.tool});
+
+  final AppController controller;
+  final HarvestTool tool;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final t = tool;
+    final dur = c.toolDurability(t), max = c.toolMaxOf(t);
+    final r = max <= 0 ? 0.0 : (dur / max).clamp(0.0, 1.0);
+    final broken = c.harvest.granted && dur <= 0;
+    final up = c.canUpgradeTool(t) == CraftCheck.ok;
+    final el = c.toolElement(t);
+    return GestureDetector(
+      key: Key('toolCell_${t.name}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: () => showToolSheet(context, c, t),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 92),
+        padding: const EdgeInsets.fromLTRB(4, 6, 4, 6),
+        decoration: BoxDecoration(
+          color: _navy,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+              color: broken ? const Color(0xFFE0574F) : AppColors.gold.withValues(alpha: 0.6),
+              width: broken ? 1.8 : 1.2),
+        ),
+        child: Stack(clipBehavior: Clip.none, children: [
+          Column(mainAxisSize: MainAxisSize.min, children: [
+            Image.asset('assets/images/tool_${t.name}_${c.toolTier(t).name}.webp',
+                width: 40,
+                height: 40,
+                errorBuilder: (_, __, ___) => MaterialIcon(HarvestRules.ofTool(t).base, size: 40)),
+            const SizedBox(height: 3),
+            Text(_toolShort(t), maxLines: 1, style: AppText.name(size: 13)),
+            const SizedBox(height: 5),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: SizedBox(
+                height: 6,
+                child: LinearProgressIndicator(
+                  key: Key('toolWear_${t.name}'),
+                  value: r,
+                  backgroundColor: const Color(0x33FFFFFF),
+                  valueColor: AlwaysStoppedAnimation(_wearColor(r)),
+                ),
+              ),
+            ),
+          ]),
+          if (broken)
+            Positioned(
+              right: -2,
+              top: -4,
+              child: Container(
+                key: Key('toolBroken_${t.name}'),
+                width: 18,
+                height: 18,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(color: Color(0xFFE0453A), shape: BoxShape.circle),
+                child: Text('!', style: AppText.badge(size: 12)),
+              ),
+            )
+          else if (up)
+            Positioned(
+              right: -2,
+              top: -4,
+              child: Text('▲', key: Key('toolUp_${t.name}'), style: AppText.badge(size: 13, color: AppColors.goldBright)),
+            ),
+          if (el != null)
+            Positioned(left: -2, top: -4, child: ElementIcon(el, size: 16)),
+        ]),
+      ),
+    );
+  }
+}
+
+/// 도구 칸을 누르면: 수리 · 다음 등급 제작 · 속성 입히기 (하고 나도 창은 닫지 않음)
+Future<void> showToolSheet(BuildContext context, AppController c, HarvestTool t) => showGameSheet<void>(
+      context: context,
+      builder: (s) => ListenableBuilder(
+        listenable: c,
+        builder: (s, _) => _ToolSheet(controller: c, tool: t),
+      ),
+    );
+
+class _ToolSheet extends StatelessWidget {
+  const _ToolSheet({required this.controller, required this.tool});
+
+  final AppController controller;
+  final HarvestTool tool;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = controller;
+    final t = tool;
+    final p = c.player;
+    final dur = c.toolDurability(t), max = c.toolMaxOf(t);
+    final r = max <= 0 ? 0.0 : (dur / max).clamp(0.0, 1.0);
+    final tier = c.toolTier(t);
+    final el = c.toolElement(t);
+    final mat = HarvestRules.repairMaterial(t);
+    final worn = c.harvest.granted && dur < max;
+    final repairOk = worn && p.gold >= HarvestRules.repairGold && p.materialCount(mat) > 0;
+    final cost = HarvestRules.upgradeCostFor(t, tier);
+    final upOk = c.canUpgradeTool(t) == CraftCheck.ok;
+    void say(String m) => showTopNotice(context, m);
+
+    Widget line(String title, {required List<Widget> needs, required Widget action, Key? key}) => Container(
+          key: key,
+          margin: const EdgeInsets.only(top: 10),
+          padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
+          decoration: BoxDecoration(
+            color: _navy,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
+          ),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: AppText.name(size: 15)),
+                if (needs.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Wrap(spacing: 6, runSpacing: 6, children: needs),
+                ],
+              ]),
+            ),
+            const SizedBox(width: 8),
+            action,
+          ]),
+        );
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 14),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Image.asset('assets/images/tool_${t.name}_${tier.name}.webp',
+                width: 72,
+                height: 72,
+                errorBuilder: (_, __, ___) => MaterialIcon(HarvestRules.ofTool(t).base, size: 64)),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${tier.label} ${HarvestRules.toolName(t)}',
+                    key: const Key('toolSheetTitle'), style: AppText.dialogTitle(19)),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: SizedBox(
+                    height: 8,
+                    child: LinearProgressIndicator(
+                      value: r,
+                      backgroundColor: const Color(0x33FFFFFF),
+                      valueColor: AlwaysStoppedAnimation(_wearColor(r)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text('내구도 $dur / $max · ${el == null ? '속성 없음' : '속성 ${el.label}'}',
+                    key: const Key('toolSheetDur'), style: AppText.desc(size: 12.5)),
+              ]),
+            ),
+          ]),
+          line('수리',
+              key: const Key('toolLine_repair'),
+              needs: worn
+                  ? [
+                      _NeedChip(
+                          icon: MaterialIcon(mat, size: 18),
+                          name: Materials.needName(mat),
+                          have: p.materialCount(mat),
+                          need: 1),
+                      _NeedChip(icon: _ic('gold', 18), name: '금화', have: p.gold, need: HarvestRules.repairGold),
+                    ]
+                  : const [],
+              action: worn
+                  ? _SmButton(
+                      key: Key('toolRepair_${t.name}'),
+                      label: '수리',
+                      onPressed: repairOk
+                          ? () async {
+                              if (await c.repairTool(t)) say('${HarvestRules.toolName(t)}를 고쳤어요!');
+                            }
+                          : null,
+                    )
+                  : Text('멀쩡해요', key: Key('toolFine_${t.name}'), style: AppText.desc(size: 13))),
+          if (cost != null)
+            line('${ToolTier.values[tier.index + 1].label} ${_toolShort(t)}로 ▲',
+                key: const Key('toolLine_upgrade'),
+                needs: [
+                  for (final e in cost.mats.entries)
+                    _NeedChip(
+                        icon: MaterialIcon(e.key, size: 18),
+                        name: Materials.needName(e.key),
+                        have: p.materialCount(e.key),
+                        need: e.value),
+                  _NeedChip(icon: _ic('gold', 18), name: '금화', have: p.gold, need: cost.gold),
+                ],
+                action: _SmButton(
+                  key: Key('toolUpgrade_${t.name}'),
+                  label: '제작',
+                  onPressed: upOk
+                      ? () async {
+                          if (await c.upgradeTool(t)) {
+                            say('${c.toolTier(t).label} ${HarvestRules.toolName(t)}를 만들었어요!');
+                          }
+                        }
+                      : null,
+                ))
+          else
+            line('최고 등급', key: const Key('toolLine_max'), needs: const [], action: const SizedBox.shrink()),
+          line('속성 입히기',
+              key: const Key('toolLine_imbue'),
+              needs: [
+                _NeedChip(icon: _ic('gold', 18), name: '금화', have: p.gold, need: EquipmentRules.imbueGold),
+                _NeedChip(
+                    icon: const Icon(Icons.auto_awesome_rounded, size: 16, color: AppColors.goldBright),
+                    name: '빛나는 속성 코어',
+                    have: Element.values.any((e) => p.materialCount(EquipmentRules.imbueCore(e)) > 0) ? 1 : 0,
+                    need: 1),
+              ],
+              action: _SmButton(
+                key: Key('toolImbue_${t.name}'),
+                label: '입히기',
+                onPressed: p.gold >= EquipmentRules.imbueGold ? () => pickToolElement(context, c, t) : null,
+              )),
+        ]),
+      ),
     );
   }
 }
@@ -443,7 +668,7 @@ Future<void> showSalvageResult(BuildContext context, SalvageResult r, {bool stop
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(color: const Color(0xEE0B0D26), borderRadius: BorderRadius.circular(8)),
-                child: Text('$n', style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w900)),
+                child: Text('$n', style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w800)),
               ),
             ),
           ]),
@@ -473,7 +698,7 @@ Future<void> showSalvageResult(BuildContext context, SalvageResult r, {bool stop
             Text('덤으로 더 받았어요!',
                 key: const Key('salvageBonus'),
                 textAlign: TextAlign.center,
-                style: AppText.title(17, color: AppColors.goldBright)),
+                style: AppText.group(size: 15, color: AppColors.goldBright)),
             const SizedBox(height: 10),
             grid(center: true, [
               if (r.bonusManaStones > 0) tile(_ic('mana_stone', 46), '마석', r.bonusManaStones, glow: true),

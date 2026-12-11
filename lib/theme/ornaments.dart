@@ -33,6 +33,50 @@ class AppText {
         ],
       );
 
+  // ── #605 글자 규칙 (규칙서 1장): 역할마다 여기 한 곳에서 정해 쓴다 ──
+  // 제목용 글꼴(금빛 · 은은한 빛)은 화면 제목 · 창 제목 · 큰 금색 단추에만. 그 밖은 본문 글꼴.
+
+  /// 화면 제목 (「대장간」 · 「마을」 …)
+  static TextStyle screenTitle([double size = 20, Color color = AppColors.goldBright]) => title(size, color: color);
+
+  /// 창 제목 (알림 · 확인 · 아래에서 올라오는 창 · 결과 창 맨 위 한 줄)
+  static TextStyle dialogTitle([double size = 19, Color color = AppColors.goldBright]) => title(size, color: color);
+
+  /// 칸 · 카드 · 목록의 이름: 본문 글꼴 굵게, 흰 글자 (고른 것 · 강조만 금빛)
+  static TextStyle name({double size = 15.5, bool selected = false, Color? color}) => TextStyle(
+      color: color ?? (selected ? AppColors.goldBright : AppColors.text),
+      fontSize: size,
+      fontWeight: FontWeight.w800,
+      height: 1.2);
+
+  /// 묶음 이름 (「입는 중」 · 「가방」 · 「채집 도구」 …): 본문 글꼴 굵게, 금빛 글자
+  static TextStyle group({double size = 14, Color color = AppColors.goldBright}) =>
+      TextStyle(color: color, fontSize: size, fontWeight: FontWeight.w800, height: 1.2);
+
+  /// 설명 · 한 줄 안내: 보통 굵기 · 흐린 색
+  static TextStyle desc({double size = 12.5, Color color = AppColors.textMuted}) =>
+      TextStyle(color: color, fontSize: size, height: 1.35);
+
+  /// 본문 (설명보다 또렷한 글): 보통 굵기 · 밝은 색
+  static TextStyle body({double size = 13.5, Color color = AppColors.text}) =>
+      TextStyle(color: color, fontSize: size, height: 1.4);
+
+  /// 값 · 칩: 보통 굵기
+  static TextStyle chip({double size = 12, Color color = AppColors.text}) =>
+      TextStyle(color: color, fontSize: size);
+
+  /// 본문 글꼴 이름. 앱은 기기 기본 글꼴(null). 단추 글자는 테마 글꼴을 물려받지 않아 여기서 정한다
+  /// (화면 캡처 시험만 한글 글꼴 이름을 넣음)
+  static String? bodyFamily;
+
+  /// 작은 단추 · 글자 단추: 본문 글꼴 굵게
+  static TextStyle smallButton({double size = 14, Color color = AppColors.text}) =>
+      TextStyle(fontFamily: bodyFamily, color: color, fontSize: size, fontWeight: FontWeight.w800);
+
+  /// 알림 표시 (숫자 · 「!」)와 작은 표지에만 아주 굵게
+  static TextStyle badge({double size = 11, Color color = Colors.white}) =>
+      TextStyle(color: color, fontSize: size, fontWeight: FontWeight.w900, height: 1.1);
+
   /// 레벨 숫자 ('Lv.3'): 다른 UI와 같은 기본 글꼴, 굵게 (.
   /// 제목 글꼴은 영문이 세리프라 'Lv.' 만 튀었다)
   static TextStyle level(double size, {Color color = AppColors.goldBright}) =>

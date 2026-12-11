@@ -268,8 +268,7 @@ class _AwakeningScreenState extends State<AwakeningScreen> {
                         SpiritArt(kind: k, size: 72),
                         const SizedBox(height: 2),
                         Text(k.elementName,
-                            style: AppText.title(14,
-                                color: _spirit == k
+                            style: AppText.name(size: 14, color: _spirit == k
                                     ? AppColors.goldBright
                                     : AppColors.text)),
                       ]),

@@ -434,7 +434,7 @@ class LockedJobPanel extends StatelessWidget {
                 Row(children: [
                   const Icon(Icons.lock_rounded, color: AppColors.goldBright, size: 18),
                   const SizedBox(width: 6),
-                  Expanded(child: Text(title, style: AppText.title(16))),
+                  Expanded(child: Text(title, style: AppText.group(size: 15))),
                   const Text('직업 각성 뒤 열림', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
                 ]),
                 const SizedBox(height: 4),

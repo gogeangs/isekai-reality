@@ -83,8 +83,7 @@ class _MailScreenState extends State<MailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Text(cur.claimed ? '받은 선물' : '선물',
-                              style: AppText.title(15,
-                                  color: cur.claimed
+                              style: AppText.name(size: 15, color: cur.claimed
                                       ? AppColors.textMuted
                                       : AppColors.goldBright)),
                           const SizedBox(height: 8),

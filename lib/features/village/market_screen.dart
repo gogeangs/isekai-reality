@@ -165,7 +165,7 @@ class _MarketScreenState extends State<MarketScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Text('거래 지갑', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-            Text(w == null ? '…' : '금화 ${comma(w)}', key: const Key('walletGold'), style: AppText.title(17)),
+            Text(w == null ? '…' : '금화 ${comma(w)}', key: const Key('walletGold'), style: AppText.name(size: 16)),
           ]),
         ),
         TextButton(key: const Key('walletDeposit'), onPressed: c.marketBusy ? null : () => _walletSheet(true), child: const Text('맡기기')),
@@ -541,7 +541,7 @@ class _MarketScreenState extends State<MarketScreen> {
     if (m == null) return [_note(MarketOps.marketErrorText(c.marketError), retry: true)];
     final open = m.selling.where((l) => l.status == 'open').length;
     return [
-      Text('올려 둔 것 $open / ${c.marketSlots}', key: const Key('marketSlots'), style: AppText.title(16)),
+      Text('올려 둔 것 $open / ${c.marketSlots}', key: const Key('marketSlots'), style: AppText.name(size: 16)),
       const SizedBox(height: 6),
       if (m.selling.isEmpty) _note('올려 둔 물건이 없어요.'),
       for (final l in m.selling) ...[
@@ -558,7 +558,7 @@ class _MarketScreenState extends State<MarketScreen> {
         const SizedBox(height: 8),
       ],
       const SizedBox(height: 8),
-      Text('입찰한 경매', style: AppText.title(16)),
+      Text('입찰한 경매', style: AppText.group(size: 15)),
       const SizedBox(height: 6),
       if (m.bidding.isEmpty) _note('입찰한 경매가 없어요.'),
       for (final l in m.bidding) ...[
@@ -652,7 +652,7 @@ class _SellSheetState extends State<_SellSheet> {
                 IconButton(
                     onPressed: _qty > 1 ? () => _setQty(_qty - 1) : null,
                     icon: const Icon(Icons.remove_circle_outline_rounded, color: AppColors.goldBright)),
-                Text('$_qty', key: const Key('sellQty'), style: AppText.title(18)),
+                Text('$_qty', key: const Key('sellQty'), style: AppText.name(size: 16)),
                 IconButton(
                     key: const Key('sellQtyUp'),
                     onPressed: _qty < o.have && _qty < MarketRules.maxQty ? () => _setQty(_qty + 1) : null,

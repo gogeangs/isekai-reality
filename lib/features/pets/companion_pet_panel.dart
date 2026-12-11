@@ -48,7 +48,7 @@ class CompanionPetPanel extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
                   Text('내 펫 ${all.length}마리',
-                      key: const Key('statusPetsTitle'), style: AppText.title(14, color: AppColors.goldBright)),
+                      key: const Key('statusPetsTitle'), style: AppText.name(size: 14, color: AppColors.goldBright)),
                   // 진화할 수 있는 펫
                   if (c.evoDot) ...[
                     const SizedBox(width: 5),

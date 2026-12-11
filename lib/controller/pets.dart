@@ -307,25 +307,20 @@ extension PetsOps on AppController {
   int hatchManaCost(PetEgg e) => e.incubatedAt == null
       ? 0
       : PetRules.hatchManaCost(e.incubatedAt!, _clock());
-  int hatchGoldCost(PetEgg e) => e.incubatedAt == null
-      ? 0
-      : PetRules.hatchGoldCost(e.incubatedAt!, _clock());
-
-  /// 마석이나 금화로 바로 깨운다
-  Future<bool> hatchNow(String eggId, {required bool useMana}) =>
+  /// 마석으로 바로 깨운다 (#607 금화로는 깨우지 않음)
+  Future<bool> hatchNow(String eggId) =>
       _serial(() async {
     PetEgg? egg;
     for (final e in _pets.eggs) {
       if (e.id == eggId) egg = e;
     }
     if (egg == null || egg.incubatedAt == null) return false;
-    final cost = useMana ? hatchManaCost(egg) : hatchGoldCost(egg);
-    if (useMana ? player.manaStones < cost : player.gold < cost) return false;
+    final cost = hatchManaCost(egg);
+    if (player.manaStones < cost) return false;
     if (cost > 0) {
       final today = await _todayRecord();
       await _save(today.copyWith(
-          spends: DailyRecord.addCounts(today.spends,
-              {useMana ? Wallet.manaStone : Wallet.gold: cost})));
+          spends: DailyRecord.addCounts(today.spends, {Wallet.manaStone: cost})));
     }
     final done = _clock().subtract(PetRules.hatchTime);
     await _savePets(_pets.copyWith(eggs: [
@@ -336,44 +331,43 @@ extension PetsOps on AppController {
     return true;
   });
 
-  /// 광고로 남은 시간 절반 (알 하나에 한 번)
-  bool canAdHalveEgg(PetEgg e) =>
-      adsReady &&
-      e.incubatedAt != null &&
-      !e.adHalved &&
-      !eggReady(e);
+  /// #607 광고로 1시간 줄이기 (알마다 3번 · 1시간 아래 남았으면 바로 깨어남)
+  int eggAdLeft(PetEgg e) => (PetRules.eggAdMax - e.adUses).clamp(0, PetRules.eggAdMax);
 
-  Future<bool> adHalveEgg(String eggId) async {
+  bool canAdCutEgg(PetEgg e) =>
+      adsReady && e.incubatedAt != null && eggAdLeft(e) > 0 && !eggReady(e);
+
+  Future<bool> adCutEgg(String eggId) async {
     PetEgg? egg;
     for (final e in _pets.eggs) {
       if (e.id == eggId) egg = e;
     }
-    if (egg == null || !canAdHalveEgg(egg) || !await _watchAd('egg_half')) {
+    if (egg == null || !canAdCutEgg(egg) || !await _watchAd('egg_hour')) {
       return false;
     }
     return _serial(() async {
       final now = _clock();
-      var changed = false;
+      PetEgg? cut;
       final eggs = [
         for (final e in _pets.eggs)
-          if (e.id == eggId && e.incubatedAt != null && !e.adHalved)
+          if (e.id == eggId && e.incubatedAt != null && eggAdLeft(e) > 0)
             () {
-              changed = true;
               final left = e.incubatedAt!.add(PetRules.hatchTime).difference(now);
-              return e.incubate(e.incubatedAt!.subtract(left ~/ 2),
-                  adHalved: true);
+              final by = left < PetRules.eggAdCut ? left : PetRules.eggAdCut;
+              return cut = e.incubate(e.incubatedAt!.subtract(by.isNegative ? Duration.zero : by),
+                  adUses: e.adUses + 1);
             }()
           else
             e,
       ];
-      if (!changed) return false;
+      if (cut == null) return false;
       await _savePets(_pets.copyWith(eggs: eggs));
-      for (final e in eggs) {
-        if (e.id == eggId) {
-          unawaited(notifier?.schedule(NotifyId.hatch,
-              e.incubatedAt!.add(PetRules.hatchTime),
-              '알이 깨어나려 해요', '알 부화장에서 확인하고 이름을 지어 주세요!'));
-        }
+      final at = cut!.incubatedAt!.add(PetRules.hatchTime);
+      if (at.isAfter(now)) {
+        unawaited(notifier?.schedule(NotifyId.hatch, at,
+            '알이 깨어나려 해요', '알 부화장에서 확인하고 이름을 지어 주세요!'));
+      } else {
+        unawaited(notifier?.cancel(NotifyId.hatch));
       }
       return true;
     });

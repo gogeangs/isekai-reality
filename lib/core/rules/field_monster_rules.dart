@@ -368,36 +368,41 @@ class FieldMonsterRules {
                   : 1;
 
   /// 단계마다 장소별 몬스터 (2~4단계는 3막 몬스터, 5단계는 새 몬스터 13종)
+  /// 새 몬스터는 그 단계 · 장소의 지금 몬스터와 같은 몫 (도감 부록 1~5장 「나오는 곳」)
   static List<MonsterId> tierLand(int tier, LandKind? land) {
     final l = land == LandKind.sea ? LandKind.water : land;
     return switch ((tier, l)) {
       (2, LandKind.forest) => const [MonsterId.woodWolf, MonsterId.wildBoar],
-      (2, LandKind.mountain) => const [MonsterId.harpy, MonsterId.koboldMiner],
-      (2, LandKind.water) => const [MonsterId.wildBoar, MonsterId.goblinRaider],
+      (2, LandKind.mountain) => const [MonsterId.harpy, MonsterId.koboldMiner, MonsterId.frostWolf, MonsterId.thunderHarpy],
+      (2, LandKind.water) => const [MonsterId.wildBoar, MonsterId.goblinRaider, MonsterId.frostWolf, MonsterId.marshToad],
+      (2, LandKind.city) => const [MonsterId.goblinRaider, MonsterId.koboldMiner, MonsterId.thunderHarpy, MonsterId.wanderLantern],
+      (2, LandKind.village) => const [MonsterId.goblinRaider, MonsterId.koboldMiner, MonsterId.wanderLantern],
       (2, _) => const [MonsterId.goblinRaider, MonsterId.koboldMiner],
       (3, LandKind.forest || LandKind.park) => const [MonsterId.giantSpider, MonsterId.treant],
-      (3, LandKind.water) => const [MonsterId.wildLizardman],
-      (3, LandKind.mountain) => const [MonsterId.salamander, MonsterId.orcMerc],
+      (3, LandKind.water) => const [MonsterId.wildLizardman, MonsterId.bigClawCrab],
+      (3, LandKind.mountain) => const [MonsterId.salamander, MonsterId.orcMerc, MonsterId.sparkLizard],
+      (3, LandKind.city) => const [MonsterId.orcMerc, MonsterId.gargoyle, MonsterId.iceGargoyle, MonsterId.sparkLizard],
       (3, _) => const [MonsterId.orcMerc, MonsterId.gargoyle],
-      (4, LandKind.city) => const [MonsterId.livingArmor],
-      (4, LandKind.forest || LandKind.park) => const [MonsterId.dryad],
-      (4, LandKind.mountain) => const [MonsterId.wildTroll, MonsterId.koboldrake],
-      (4, LandKind.water) => const [MonsterId.wildLizardman, MonsterId.ogre],
-      (4, _) => const [MonsterId.ogre],
-      (5, LandKind.city) => const [MonsterId.sphinx, MonsterId.clockworkKnight],
+      (4, LandKind.city) => const [MonsterId.livingArmor, MonsterId.crystalGolem, MonsterId.stormHawk],
+      (4, LandKind.forest || LandKind.park) => const [MonsterId.dryad, MonsterId.stormHawk],
+      (4, LandKind.mountain) => const [MonsterId.wildTroll, MonsterId.koboldrake, MonsterId.frostOgre, MonsterId.stormHawk],
+      (4, LandKind.water) => const [MonsterId.wildLizardman, MonsterId.ogre, MonsterId.frostOgre, MonsterId.stormHawk],
+      (4, LandKind.village) => const [MonsterId.ogre, MonsterId.crystalGolem, MonsterId.stormHawk],
+      (4, _) => const [MonsterId.ogre, MonsterId.stormHawk],
+      (5, LandKind.city) => const [MonsterId.sphinx, MonsterId.clockworkKnight, MonsterId.thunderbird],
       (5, LandKind.forest || LandKind.park) => const [MonsterId.centaur, MonsterId.owlbear],
       (5, LandKind.water) => const [MonsterId.kelpie, MonsterId.naga],
-      (5, LandKind.mountain) => const [MonsterId.roc],
+      (5, LandKind.mountain) => const [MonsterId.roc, MonsterId.snowYeti, MonsterId.thunderbird],
       (5, _) => const [MonsterId.doppelganger, MonsterId.arachne],
       _ => const [],
     };
   }
 
-  /// 단계마다 밤 몬스터 (그림자 나비 자리)
+  /// 단계마다 밤 몬스터 (그림자 나비 자리). 밤 올빼미 (2) · 그림자 늑대 (3 · 4)
   static List<MonsterId> tierNight(int tier) => switch (tier) {
-        2 => const [MonsterId.vampireBat],
-        3 => const [MonsterId.skeletonGuard],
-        4 => const [MonsterId.wraith, MonsterId.ghoul],
+        2 => const [MonsterId.vampireBat, MonsterId.nightOwl],
+        3 => const [MonsterId.skeletonGuard, MonsterId.shadowWolf],
+        4 => const [MonsterId.wraith, MonsterId.ghoul, MonsterId.shadowWolf],
         5 => const [MonsterId.dullahan, MonsterId.werewolf, MonsterId.deathKnight],
         _ => const [],
       };
@@ -413,7 +418,7 @@ class FieldMonsterRules {
   static List<MonsterId> get tierMonsters {
     final out = <MonsterId>[];
     for (var t = 2; t <= 5; t++) {
-      for (final land in [null, LandKind.city, LandKind.forest, LandKind.water, LandKind.mountain]) {
+      for (final land in [null, LandKind.city, LandKind.village, LandKind.forest, LandKind.water, LandKind.mountain]) {
         for (final m in tierLand(t, land)) {
           if (!out.contains(m)) out.add(m);
         }

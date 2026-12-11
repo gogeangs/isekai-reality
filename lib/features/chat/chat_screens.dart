@@ -220,13 +220,13 @@ class _EtiquetteScreenState extends State<EtiquetteScreen> {
           OrnatePanel(
             ornament: true,
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text('함께 걷는 친구들과 기분 좋게 이야기해요', style: AppText.title(17)),
+              Text('함께 걷는 친구들과 기분 좋게 이야기해요', style: AppText.group(size: 15)),
               const SizedBox(height: 10),
               for (final (i, l) in ChatRules.etiquette.indexed)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${i + 1}', style: AppText.title(16, color: AppColors.goldBright)),
+                    Text('${i + 1}', style: AppText.name(size: 16, color: AppColors.goldBright)),
                     const SizedBox(width: 8),
                     Expanded(child: KText(l, style: const TextStyle(color: AppColors.text, fontSize: 14, height: 1.45))),
                   ]),
@@ -418,9 +418,9 @@ class _ChatHubScreenState extends State<ChatHubScreen> {
                 style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
             Row(children: [
-              Text('내 친구 코드', style: AppText.title(15)),
+              Text('내 친구 코드', style: AppText.group(size: 15)),
               const Spacer(),
-              Text(me.friendCode, key: const Key('myFriendCode'), style: AppText.title(18, color: AppColors.goldBright)),
+              Text(me.friendCode, key: const Key('myFriendCode'), style: AppText.name(size: 16, color: AppColors.goldBright)),
             ]),
             const SizedBox(height: 6),
             Row(children: [
@@ -465,7 +465,7 @@ class _ChatHubScreenState extends State<ChatHubScreen> {
         ),
         if (me.requests.isNotEmpty) ...[
           const SizedBox(height: 10),
-          Text('받은 친구 신청', style: AppText.title(15)),
+          Text('받은 친구 신청', style: AppText.group(size: 15)),
           for (final p in me.requests)
             _PersonRow(
               key: Key('friendReq_${p.uid}'),
@@ -490,7 +490,7 @@ class _ChatHubScreenState extends State<ChatHubScreen> {
             ),
         ],
         const SizedBox(height: 10),
-        Text('친구 ${me.friends.length} / ${ChatRules.maxFriends}', style: AppText.title(15)),
+        Text('친구 ${me.friends.length} / ${ChatRules.maxFriends}', style: AppText.name(size: 15)),
         if (me.friends.isEmpty)
           const Padding(
             padding: EdgeInsets.only(top: 6),
@@ -962,7 +962,7 @@ class ChatSettingsScreen extends StatelessWidget {
                 ]),
               ),
               const SizedBox(height: 10),
-              Text('차단한 사람', style: AppText.title(15)),
+              Text('차단한 사람', style: AppText.group(size: 15)),
               if (me.blocked.isEmpty)
                 const Padding(padding: EdgeInsets.only(top: 6), child: Text('차단한 사람이 없어요', style: TextStyle(color: AppColors.textMuted))),
               for (final b in me.blocked)

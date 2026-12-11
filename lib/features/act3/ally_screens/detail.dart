@@ -311,7 +311,7 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('장비', style: AppText.title(16)),
+                        Text('장비', style: AppText.group(size: 15)),
                         const SizedBox(height: 8),
                         GridView.count(
                           crossAxisCount: 3,
@@ -344,7 +344,7 @@ class _AllyDetailScreenState extends State<AllyDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(children: [
-                          Expanded(child: Text('스킬', style: AppText.title(16))),
+                          Expanded(child: Text('스킬', style: AppText.group(size: 15))),
                           Text('동료 포인트 $points',
                               key: const Key('allyPoints'),
                               style: const TextStyle(color: AppColors.goldBright, fontSize: 13)),

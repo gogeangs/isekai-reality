@@ -19,7 +19,7 @@ import 'equipment_view.dart';
 import 'first_weapon_picker.dart';
 import '../tutorial/feature_tour.dart';
 import '../battle/element_view.dart';
-import '../harvest/harvest_sheet.dart' show ToolRepairPanel;
+import '../harvest/harvest_sheet.dart' show pickToolElement;
 import '../../theme/top_notice.dart';
 import '../../theme/bench_feedback.dart';
 import '../../data/sound/bgm.dart';
@@ -136,6 +136,8 @@ class _SmithyScreenState extends State<SmithyScreen> {
                   badge: switch (fn) {
                     SmithyFn.craft when craftable > 0 => craftable > 9 ? '9+' : '$craftable',
                     SmithyFn.repair when brokenWorn => '!',
+                    // #602 다 된 가공이 있으면 빨간 점 (마을의 대장간 빨간 점과 짝)
+                    SmithyFn.process when c.smithyProcessReady => _HubCell.dot,
                     _ => null,
                   },
                   onTap: () => _open(fn),

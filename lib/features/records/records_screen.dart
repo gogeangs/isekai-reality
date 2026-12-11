@@ -372,8 +372,7 @@ class _WeekToggle extends StatelessWidget {
                 : null,
             child: Text(label,
                 style: TextStyle(
-                  fontFamily: 'Title',
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   fontSize: 14,
                   color: selected ? AppColors.goldInk : AppColors.text,
                 )),
@@ -427,7 +426,7 @@ class _ChartPanel extends StatelessWidget {
           Row(children: [
             GameIcon(icon, size: 24),
             const SizedBox(width: 6),
-            Text(title, style: AppText.title(16)),
+            Text(title, style: AppText.group(size: 15)),
             const Spacer(),
             Padding(
               padding: const EdgeInsets.only(right: 14),
@@ -617,7 +616,7 @@ class _DayRow extends StatelessWidget {
                   style: const TextStyle(
                       color: AppColors.goldBright, fontWeight: FontWeight.w700)),
             ),
-            Text('+${comma(exp)} EXP', style: AppText.title(14)),
+            Text('+${comma(exp)} EXP', style: AppText.name(size: 14)),
           ]),
           const SizedBox(height: 4),
           Text(parts.join(' · '),

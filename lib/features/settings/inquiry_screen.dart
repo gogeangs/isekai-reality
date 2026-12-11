@@ -145,7 +145,7 @@ class _InquiryScreenState extends State<InquiryScreen> {
             const SizedBox(height: 10),
             OrnatePanel(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text('어떤 문의인가요?', style: AppText.title(16)),
+                Text('어떤 문의인가요?', style: AppText.group(size: 15)),
                 const SizedBox(height: 8),
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final (k, name) in InquiryScreen.kinds)
@@ -212,7 +212,7 @@ class _InquiryScreenState extends State<InquiryScreen> {
             OrnatePanel(
               key: const Key('inquiryAuto'),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('함께 보내는 것', style: AppText.title(14, color: AppColors.goldBright)),
+                Text('함께 보내는 것', style: AppText.group(size: 14, color: AppColors.goldBright)),
                 const SizedBox(height: 4),
                 _info(c.cloud.signedIn ? '계정 번호' : '앱 설치 번호', _code),
                 _info('앱 버전', appVersionLabel),

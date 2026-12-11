@@ -218,7 +218,7 @@ class _GuardButtonState extends State<_GuardButton> with SingleTickerProviderSta
               const SizedBox(height: 6),
               Text(widget.done ? '막는 중' : '막기!',
                   style: const TextStyle(
-                      color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w900)),
+                      color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w800)),
             ]);
           },
         ),

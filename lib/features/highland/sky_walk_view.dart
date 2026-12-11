@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart' hide Element;
 
 import '../../app_controller.dart';
+import '../../core/format.dart';
 import '../../core/models/highland_state.dart';
 import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';
@@ -14,9 +15,9 @@ import '../town/material_view.dart';
 /// 구름 걷기가 끝난 까닭
 enum SkyEnd { left, noWind, hpZero, islandGone }
 
-/// 하이랜드 쿼터뷰 구름 걷기.
-/// 위: 섬 이름 · 층 이름 · 층 점 ①②③ · 바람 · HP · 유물 조각 · 얻은 것 →
-/// 가운데: 2:1 쿼터뷰 판 (카메라가 주인공을 따라가고, 끌어서 둘러봄 · 오른쪽 위 작은 지도) →
+/// 하이랜드 쿼터뷰 구름 걷기 (구름 미로 #609).
+/// 위: 섬 이름 · 층 이름 · 층 점 ①②③ · 바람 (「＋」 깃털로 채우기) · HP · 유물 조각 · 얻은 것 →
+/// 가운데: 지금 있는 조각 섬 하나 (2:1 쿼터뷰, 끌어서 둘러봄 · 오른쪽 위 작은 지도: 가 본 조각 섬 · 찾은 문) →
 /// 아래: 한 줄 소식 · 「내려가기」 · 「위층으로」(꼭대기는 「제단에서 수호자 깨우기」).
 class SkyWalkView extends StatefulWidget {
   const SkyWalkView({
@@ -147,7 +148,7 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
     final s = (p.dy - _oy - w / 4 + w * 0.08) / (w / 4);
     final x = ((a + s) / 2).round(), y = ((s - a) / 2).round();
     if (x < 0 || y < 0 || x >= b.n || y >= b.n) return null;
-    final i = y * b.n + x;
+    final i = b.cellAt(c.skyIslet, x, y);
     return b.inside(i) ? i : null;
   }
 
@@ -169,7 +170,11 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
     final i = _cellAt(b, local - cam);
     if (i == null) return;
     final opened = cl.opened.toSet();
-    if (opened.contains(i)) return;
+    if (opened.contains(i)) {
+      // 밝힌 문을 다시 누르면 「들어가기」
+      if (b.at(i) == SkyCell.door) await _enter(b, i);
+      return;
+    }
     if (!b.canReveal(i, opened) || cl.wind < SkyWalkRules.windPerCell) {
       setState(() {
         _shakeCell = i;
@@ -186,6 +191,69 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
     _afterReveal(b, step);
   }
 
+  Future<void> _enter(SkyBoard b, int door) async {
+    if (_busy) return;
+    _busy = true;
+    final from = b.isletOf(door);
+    final ok = await c.enterSkyDoor(door);
+    _busy = false;
+    if (!ok || !mounted) return;
+    final cl = c.skyClimb;
+    final to = cl == null ? from : b.isletOf(cl.hero);
+    final opened = cl?.opened.toSet() ?? const <int>{};
+    final fresh = b.cellsOf(to).where(opened.contains).length <= 1;
+    setState(() {
+      _drag = Offset.zero;
+      _guide = null;
+      _news = switch (b.kinds[to]) {
+        _ when !fresh => '문을 지나 돌아왔어요.',
+        SkyIslet.treasure => '반짝이는 것이 많은 섬이에요.',
+        SkyIslet.nest => '몬스터의 둥지예요! 가운데 상자가 보여요.',
+        _ => '문을 지나 다른 섬에 왔어요.',
+      };
+    });
+    _rise.forward(from: 0);
+  }
+
+  Future<void> _refill() async {
+    if (_busy) return;
+    if (c.skyFeathers < 1) {
+      setState(() => _news = '하늘 깃털이 없어요. 걸으면 얻을 수 있어요.');
+      await showDialog<void>(
+        context: context,
+        builder: (d) => AlertDialog(
+          key: const Key('skyNoFeather'),
+          backgroundColor: AppColors.panel,
+          content: Text('하늘 깃털이 없어요. 걸으면 얻을 수 있어요.', style: AppText.body()),
+          actions: [TextButton(onPressed: () => Navigator.pop(d), child: const Text('알겠어요'))],
+        ),
+      );
+      return;
+    }
+    final cl = c.skyClimb;
+    if (cl == null) return;
+    final add = SkyWalkRules.floor(cl.floor).wind;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (d) => AlertDialog(
+        key: const Key('skyRefillDialog'),
+        backgroundColor: AppColors.panel,
+        title: Text('하늘 깃털 1개로 바람을 채울까요?', style: AppText.dialogTitle()),
+        content: Text('바람이 $add 늘어요. (가진 깃털 ${c.skyFeathers}개)', style: AppText.desc()),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('그대로')),
+          TextButton(key: const Key('skyRefillOk'), onPressed: () => Navigator.pop(d, true), child: const Text('채우기')),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    _busy = true;
+    final done = await c.refillSkyWithFeather();
+    _busy = false;
+    if (!mounted || !done) return;
+    setState(() => _news = '바람이 $add 늘었어요');
+  }
+
   void _afterReveal(SkyBoard b, SkyStep step) {
     final cl = c.skyClimb;
     final i = step.cell;
@@ -197,7 +265,9 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
         SkyCell.crystal => '하늘 결정을 주웠어요',
         SkyCell.stone => '하늘 돌 조각을 주웠어요',
         SkyCell.spring => '바람 샘이에요! 바람이 ${SkyWalkRules.springWind} 늘었어요',
-        SkyCell.soldier => '석상 병사가 길을 막아요!',
+        SkyCell.soldier => '${josa(Monsters.info(step.monster ?? MonsterId.stoneSoldier).name, '이/가')} 길을 막아요!',
+        SkyCell.door => step.firstDoor ? SkyWalkRules.doorFirstLine : '문을 찾았어요. 눌러서 들어가요.',
+        SkyCell.chest => step.chest ? '상자가 열렸어요!' : '닫힌 상자예요. 둥지의 몬스터를 모두 이기면 열려요.',
         SkyCell.shard => '유물 조각을 찾았어요 (${cl?.shards ?? 0} / ${SkyWalkRules.floorCount})',
         SkyCell.stair => '하늘 계단을 찾았어요!',
         SkyCell.altar => (cl?.shards ?? 0) >= SkyWalkRules.floorCount
@@ -209,6 +279,7 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
         SkyCell.stone => (asset: 'assets/images/mat_skyStone.webp', text: null),
         SkyCell.shard => (asset: SkyWalkRules.shardArt, text: null),
         SkyCell.spring => (asset: null, text: '바람 +${SkyWalkRules.springWind}'),
+        SkyCell.chest when step.chest => (asset: 'assets/images/mat_skyStone.webp', text: null),
         _ => null,
       };
       if (pop != null) {
@@ -216,15 +287,17 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
         _pops.add(_Pop(id, i, pop.asset, pop.text));
         _later(const Duration(milliseconds: 1000), () => setState(() => _pops.removeWhere((p) => p.id == id)));
       }
-      // 안내
-      if (_guiding) {
+      // 안내 (문은 처음 밝혔을 때 한 번)
+      if (step.firstDoor) {
+        _guide = (text: SkyWalkRules.doorFirstLine, cell: i);
+      } else if (_guiding) {
         _guide = null;
         if (!_guideNumber && step.kind == SkyCell.empty && step.hint > 0) {
           _guideNumber = true;
           _guide = (text: '숫자는 둘레 8칸에 숨은 유물 조각 수예요', cell: i);
         } else if (!_guideStair) {
           _guideStair = true;
-          _guide = (text: b.info.top ? '어딘가에 수호자 제단이 숨어 있어요' : '어딘가에 위층으로 가는 하늘 계단이 숨어 있어요', cell: b.goal);
+          _guide = (text: SkyWalkRules.doorGuide, cell: b.goal);
         }
       }
     });
@@ -323,7 +396,7 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
       Row(children: [
         Expanded(
           child: Text(s.info.place, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: AppText.title(17, color: AppColors.goldBright)),
+              style: AppText.name(size: 16, color: AppColors.goldBright)),
         ),
         Text(b.info.name, key: const Key('skyFloorName'), style: const TextStyle(color: AppColors.text, fontSize: 13)),
         const SizedBox(width: 6),
@@ -355,6 +428,27 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
       const SizedBox(height: 6),
       Row(children: [
         _chip(const MaterialIcon(MaterialId.skyFeather, size: 22), '바람 ${cl.wind}', key: const Key('skyWind')),
+        const SizedBox(width: 4),
+        // 하늘 깃털로 바람 채우기 (언제든 · 가진 깃털 수)
+        GestureDetector(
+          key: const Key('skyRefill'),
+          behavior: HitTestBehavior.opaque,
+          onTap: _busy || cl.soldier != null ? null : _refill,
+          child: Container(
+            height: 26,
+            padding: const EdgeInsets.fromLTRB(6, 0, 8, 0),
+            decoration: BoxDecoration(
+              color: const Color(0xFF2A2350),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: AppColors.goldBright, width: 1.2),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text('＋', style: AppText.badge(color: AppColors.goldBright)),
+              const SizedBox(width: 3),
+              Text('${c.skyFeathers}', key: const Key('skyFeatherCount'), style: AppText.chip(color: AppColors.text)),
+            ]),
+          ),
+        ),
         const SizedBox(width: 8),
         const Text('HP', style: TextStyle(color: AppColors.text, fontSize: 11, fontWeight: FontWeight.w700)),
         const SizedBox(width: 4),
@@ -520,7 +614,8 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
 
   Widget _board(SkyClimb cl, SkyBoard b, SkyIsland s, Size size) {
     final opened = cl.opened.toSet();
-    final order = [for (var i = 0; i < b.cells.length; i++) if (b.inside(i)) i]
+    final islet = b.isletOf(cl.hero);
+    final order = b.cellsOf(islet).toList()
       ..sort((p, q) {
         final d = (b.xOf(p) + b.yOf(p)) - (b.xOf(q) + b.yOf(q));
         return d != 0 ? d : b.xOf(p) - b.xOf(q);
@@ -583,7 +678,7 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
     }
     // 계단 · 제단 빛기둥 — 구름을 걷은 뒤에만 (그전엔 아무 표시 없음)
     final g = _center(b, b.goal);
-    if (opened.contains(b.goal)) kids.add(Positioned(
+    if (opened.contains(b.goal) && b.isletOf(b.goal) == islet) kids.add(Positioned(
       left: g.dx - w * 0.14,
       top: g.dy - w * 2.3,
       width: w * 0.28,
@@ -672,12 +767,44 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
                 child: Image.asset(SkyWalkRules.springArt, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox())),
             key: Key('skySpring_$i')));
       case SkyCell.soldier:
+        final m = b.monsterAt(i) ?? MonsterId.stoneSoldier;
         out.add(obj(
             Opacity(
               opacity: cl.soldier == i ? 1 : 0.3,
-              child: MonsterPicture(monster: MonsterId.stoneSoldier, size: w * 0.8, tint: c.skyIsland?.info.color),
+              child: MonsterPicture(
+                  monster: m, size: w * 0.8, tint: m == MonsterId.stoneSoldier ? c.skyIsland?.info.color : null),
             ),
             key: Key('skySoldier_$i')));
+      case SkyCell.door:
+        out.add(obj(Image.asset(SkyWalkRules.doorArt, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox()),
+            size: 0.9, lift: 0.12, key: Key('skyDoor_$i')));
+        out.add(Positioned(
+          key: Key('skyDoorEnter_$i'),
+          left: ctr.dx - 40,
+          top: ctr.dy - w * 0.95,
+          width: 80,
+          child: IgnorePointer(
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xE01F1C40),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.goldBright),
+                ),
+                child: Text('들어가기', style: AppText.chip(color: AppColors.goldBright)),
+              ),
+            ),
+          ),
+        ));
+      case SkyCell.chest:
+        out.add(obj(
+            Opacity(
+              opacity: cl.chest ? 0.45 : 1,
+              child: Image.asset(SkyWalkRules.chestArt, fit: BoxFit.contain, errorBuilder: (_, __, ___) => const SizedBox()),
+            ),
+            size: 0.7,
+            key: Key(cl.chest ? 'skyChest_open' : 'skyChest')));
       case SkyCell.stair:
         // 하늘 계단 그림 (그림이 없으면 코드 돌계단)
         out.add(obj(
@@ -908,35 +1035,76 @@ class _MiniPainter extends CustomPainter {
   final int hero;
   late final Animation<double> _breath;
 
+  /// 가 본 조각 섬은 동그라미 · 찾은 문은 선 (안 가 본 쪽 끝은 「?」) · 지금 섬은 금테
   @override
   void paint(Canvas canvas, Size size) {
-    final n = b.n;
-    final cw = math.min((size.width - 8) / n, (size.height - 8) * 2 / n);
-    final ch = cw / 2;
-    final ox = size.width / 2;
-    final oy = (size.height - n * ch) / 2;
-    Offset at(int i) => Offset(ox + (b.xOf(i) - b.yOf(i)) * cw / 2, oy + (b.xOf(i) + b.yOf(i)) * ch / 2 + ch / 2);
-    void dia(Offset c, Color color, [double k = 1]) {
-      final p = Path()
-        ..moveTo(c.dx, c.dy - ch / 2 * k)
-        ..lineTo(c.dx + cw / 2 * k, c.dy)
-        ..lineTo(c.dx, c.dy + ch / 2 * k)
-        ..lineTo(c.dx - cw / 2 * k, c.dy)
-        ..close();
-      canvas.drawPath(p, Paint()..color = color);
+    final visited = {for (final i in opened) b.isletOf(i)};
+    final here = b.isletOf(hero);
+    const r = 8.0;
+    Offset at(int s) {
+      final (x, y) = b.pos[s];
+      return Offset(size.width / 2 + (x - 1) * 28, size.height / 2 + (y - 1) * 19);
     }
 
-    for (var i = 0; i < b.cells.length; i++) {
-      if (!b.inside(i)) continue;
-      dia(at(i), opened.contains(i) ? const Color(0xFF6BD97A) : const Color(0x55B9B0D4), 0.9);
+    // 찾은 문 (같은 두 섬 사이 문이 둘이면 살짝 휘게)
+    final drawn = <String, int>{};
+    for (final (d, e) in b.doorPairs) {
+      final known = opened.contains(d) || opened.contains(e);
+      if (!known) continue;
+      final a = b.isletOf(d), z = b.isletOf(e);
+      final key = a < z ? '$a-$z' : '$z-$a';
+      final k = drawn[key] = (drawn[key] ?? 0) + 1;
+      final both = visited.contains(a) && visited.contains(z);
+      final from = visited.contains(a) ? a : z;
+      final to = from == a ? z : a;
+      final p0 = at(from);
+      var p1 = at(to);
+      if (!both) p1 = p0 + (p1 - p0) * 0.55;
+      final mid = (p0 + p1) / 2;
+      final dir = p1 - p0;
+      final nrm = dir.distance == 0 ? Offset.zero : Offset(-dir.dy, dir.dx) / dir.distance;
+      final bend = k == 1 ? 0.0 : 7.0;
+      final path = Path()
+        ..moveTo(p0.dx, p0.dy)
+        ..quadraticBezierTo(mid.dx + nrm.dx * bend, mid.dy + nrm.dy * bend, p1.dx, p1.dy);
+      canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.6
+            ..color = const Color(0xFFB9B0D4));
+      if (!both) {
+        final tp = TextPainter(
+          text: const TextSpan(
+              text: '?', style: TextStyle(color: Color(0xFFF6D88A), fontSize: 10, fontWeight: FontWeight.w800)),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(canvas, p1 - Offset(tp.width / 2, tp.height / 2));
+      }
     }
-    // 계단 · 제단은 찾은 뒤에만 빛 점
-    final g = at(b.goal);
-    if (opened.contains(b.goal)) canvas.drawCircle(g, 3 + _breath.value * 1.5,
-        Paint()
-          ..color = const Color(0xFFFFE9A8)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2));
-    dia(at(hero), const Color(0xFFF6D88A), 1.3);
+    for (final s in visited) {
+      final p = at(s);
+      canvas.drawCircle(p, r, Paint()..color = s == here ? const Color(0xFF3D6B4A) : const Color(0xFF2E2A55));
+      canvas.drawCircle(
+          p,
+          r,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = s == here ? 2 : 1.2
+            ..color = s == here ? const Color(0xFFF6D88A) : const Color(0xFF6B628F));
+      // 종류 표시: 계단 섬 (계단 · 제단을 찾았으면 빛 점) · 보물 · 둥지
+      final kind = b.kinds[s];
+      if (kind == SkyIslet.stair && opened.contains(b.goal)) {
+        canvas.drawCircle(p, 3 + _breath.value * 1.5,
+            Paint()
+              ..color = const Color(0xFFFFE9A8)
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2));
+      } else if (kind == SkyIslet.treasure) {
+        canvas.drawCircle(p, 3, Paint()..color = const Color(0xFFE3B75A));
+      } else if (kind == SkyIslet.nest) {
+        canvas.drawCircle(p, 3, Paint()..color = const Color(0xFFEF6B62));
+      }
+    }
   }
 
   @override

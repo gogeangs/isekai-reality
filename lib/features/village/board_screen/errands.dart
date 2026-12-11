@@ -114,7 +114,12 @@ class _ErrandNoteState extends State<_ErrandNote> {
         seed: slot + 7,
         title: text,
         done: false,
-        icon: const Icon(Icons.hourglass_bottom_rounded, color: kInkSoft, size: 30),
+        // #608 모래시계 그림 (옆 쪽지의 둥근 얼굴 표지와 같은 크기 44)
+        icon: Image.asset('assets/images/icon_hourglass.webp',
+            key: const Key('errandHourglass'),
+            width: 44,
+            height: 44,
+            errorBuilder: (_, __, ___) => const Icon(Icons.hourglass_bottom_rounded, color: kInkSoft, size: 30)),
       );
     }
     final progress = c.errandProgress(slot);

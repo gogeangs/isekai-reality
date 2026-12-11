@@ -98,7 +98,7 @@ class _ShelterScreenState extends State<ShelterScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('쉬는 펫', style: AppText.title(17)),
+                        Text('쉬는 펫', style: AppText.group(size: 15)),
                         const SizedBox(height: 4),
                         const KText(
                             '원정에서 진 펫은 잠시 지쳐서 원정을 못 가요. 동행과 던전은 그대로 함께해요.',
@@ -135,7 +135,7 @@ class _ShelterScreenState extends State<ShelterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(p.name, style: AppText.title(15, color: AppColors.text)),
+              Text(p.name, style: AppText.name(size: 15, color: AppColors.text)),
               Text(
                   resting
                       ? '쉼터에서 쉬는 중 · ${_left(left)} 남음'

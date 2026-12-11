@@ -117,7 +117,6 @@ void main() {
           merchantLat: 37.322,
           merchantLng: 126.831,
           offers: {MaterialId.dewHerb.name: 80},
-          noteOffer: true,
         ).toJson(),
       });
       await c.init();
@@ -125,9 +124,12 @@ void main() {
       expect(c.merchantPoint!.lat, 37.322);
       expect(c.merchantPoint!.lng, 126.831);
       expect(c.merchantMinutesLeft, 20);
-      expect(await c.buyFromMerchant(MaterialId.dewHerb), isTrue);
-      expect(c.merchantSold(MaterialId.dewHerb), isTrue);
-      expect(await c.buyFromMerchant(MaterialId.dewHerb), isFalse);
+      // 묶음 115 #599: 가까이 (80m) 가야 살 수 있음
+      expect(await c.buyFromMerchant(MaterialId.dewHerb.name), isFalse);
+      await c.handleFix(const LocationFix(point: GeoPoint(37.322, 126.831)));
+      expect(await c.buyFromMerchant(MaterialId.dewHerb.name), isTrue);
+      expect(c.merchantSoldKey(MaterialId.dewHerb.name), isTrue);
+      expect(await c.buyFromMerchant(MaterialId.dewHerb.name), isFalse);
       expect(c.gather.offers, contains(MaterialId.dewHerb.name));
       now = now.add(const Duration(minutes: 21));
       expect(c.merchantHere, isFalse);

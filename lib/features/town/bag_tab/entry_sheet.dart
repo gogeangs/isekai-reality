@@ -391,48 +391,47 @@ class EggSheet extends StatelessWidget {
           final left = e.incubatedAt!
               .add(PetRules.hatchTime)
               .difference(c.now);
-          final mana = c.hatchManaCost(e), gold = c.hatchGoldCost(e);
+          final mana = c.hatchManaCost(e);
+          final adLeft = c.eggAdLeft(e);
           children.addAll([
             KText(
                 '깨어나기까지 ${left.inHours}시간 ${left.inMinutes % 60}분 남았어요.',
                 style: const TextStyle(color: AppColors.text, fontSize: 14)),
             const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                child: FrameButton(
-                  label: '마석 $mana로 바로',
-                  gameIcon: 'mana_stone',
-                  height: 44,
-                  onPressed: c.player.manaStones >= mana
-                      ? () => c.hatchNow(e.id, useMana: true)
-                      : null,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: FrameButton(
-                  label: '금화 $gold로 바로',
-                  gameIcon: 'gold',
-                  height: 44,
-                  onPressed: c.player.gold >= gold
-                      ? () => c.hatchNow(e.id, useMana: false)
-                      : null,
-                ),
-              ),
-            ]),
-            // 광고 보고 남은 시간 절반 (알 하나에 한 번)
-            if (c.canAdHalveEgg(e)) ...[
+            // #607 금화로 바로 깨우기는 없음 · 마석 단추가 한 줄
+            FrameButton(
+              key: const Key('hatchMana'),
+              label: '마석 $mana로 바로',
+              gameIcon: 'mana_stone',
+              height: 44,
+              onPressed: c.player.manaStones >= mana ? () => c.hatchNow(e.id) : null,
+            ),
+            // #607 광고 한 번에 1시간 · 알마다 3번
+            if (c.adsReady) ...[
               const SizedBox(height: 8),
-              AdButton(
-                key: const Key('adHalveEgg'),
-                label: '광고 보고 남은 시간 절반',
-                onPressed: () async {
-                  final ok = await c.adHalveEgg(e.id);
-                  if (!ok && context.mounted) {
-                    showTopNotice(context, '광고를 불러오지 못했어요.');
-                  }
-                },
-              ),
+              Row(children: [
+                Expanded(
+                  child: adLeft > 0
+                      ? AdButton(
+                          key: const Key('adCutEgg'),
+                          label: '광고 보고 1시간 줄이기',
+                          onPressed: () async {
+                            final ok = await c.adCutEgg(e.id);
+                            if (!ok && context.mounted) {
+                              showTopNotice(context, '광고를 불러오지 못했어요.');
+                            }
+                          },
+                        )
+                      : const GoldButton(
+                          key: Key('adCutEggDone'), label: '광고를 다 봤어요', onPressed: null, height: 46),
+                ),
+                if (adLeft > 0) ...[
+                  const SizedBox(width: 8),
+                  Text('$adLeft번 남음',
+                      key: const Key('adCutEggLeft'),
+                      style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                ],
+              ]),
             ],
           ]);
         }

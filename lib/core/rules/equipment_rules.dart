@@ -11,6 +11,7 @@ import 'tier_gear_rules.dart';
 import 'materials.dart';
 import 'guild_rules.dart';
 import 'mon_gear_rules.dart';
+import 'hunt_gear_rules.dart';
 import 'region_rules.dart';
 import 'stat_rules.dart';
 
@@ -81,6 +82,12 @@ enum EquipBase {
   darkironSword, darkironAxe, darkironSpear, darkironDagger, darkironStaff, darkironBow,
   mithrilHead, mithrilBody, mithrilHands, mithrilFeet, mithrilAcc,
   mithrilSword, mithrilAxe, mithrilSpear, mithrilDagger, mithrilStaff, mithrilBow,
+  // 단계 장신구 (반지 · 귀걸이 · 부적, 단계마다)
+  silverRing, silverEarring, silverCharm,
+  darkironRing, darkironEarring, darkironCharm,
+  mithrilRing, mithrilEarring, mithrilCharm,
+  // 사냥 장비 (새 몬스터의 전리품으로 대장간에서)
+  huntToadGloves, huntLanternRing, huntOwlHood, huntCrabArmor, huntCrystalGauntlets, huntStormBoots, huntYetiCloak,
 }
 
 /// 장비 하나의 기본 정보와 제작법
@@ -422,6 +429,7 @@ class EquipmentRules {
     for (final e in GuildRules.gearInfos) e.id: e,
     for (final e in MonGearRules.infos) e.id: e,
     for (final e in TierGearRules.infos) e.id: e,
+    for (final e in HuntGearRules.infos) e.id: e,
   };
 
   /// 마을 사람 특별 보상 장비 (만들 수 없다)

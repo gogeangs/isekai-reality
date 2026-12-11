@@ -3,6 +3,7 @@ import 'element_rules.dart';
 
 part 'monsters/table1.dart';
 part 'monsters/table2.dart';
+part 'monsters/table3.dart';
 
 /// 몬스터 (11-10 '정화' → '사냥'으로 바꿈).
 ///
@@ -143,10 +144,37 @@ enum MonsterId {
   werewolf,
   deathKnight,
   basilisk,
+  // 새 몬스터 15종 (지도 2~5단계 · 밤 · 던전 2층)
+  frostWolf,
+  thunderHarpy,
+  marshToad,
+  wanderLantern,
+  iceGargoyle,
+  bigClawCrab,
+  sparkLizard,
+  frostOgre,
+  crystalGolem,
+  stormHawk,
+  snowYeti,
+  thunderbird,
+  nightOwl,
+  shadowWolf,
+  labSpider,
+  // 하이랜드 구름 미로 몬스터 10종 (섬마다 둘)
+  cloudSheep,
+  galeHawk,
+  thunderRam,
+  sparkWisp,
+  goldScarab,
+  sunPixie,
+  icicleFox,
+  snowSprite,
+  rainbowKoi,
+  mistJelly,
 }
 
 /// 전투 성향 (도감 설명)
-enum Tendency { sturdy, nimble, arcane, charm }
+enum Tendency { sturdy, nimble, arcane, charm, fierce }
 
 /// 몬스터만의 전투 특징 (11-11)
 enum MonsterTrait {
@@ -268,6 +296,7 @@ class MonsterInfo {
         Tendency.nimble => '날렵함',
         Tendency.arcane => '마력',
         Tendency.charm => '홀림',
+        Tendency.fierce => '사나움',
       };
 }
 
@@ -308,7 +337,7 @@ class Monsters {
     MonsterId.poisonSlime,
   ];
 
-  static const List<MonsterInfo> _all = [..._monsterTable1, ..._monsterTable2];
+  static const List<MonsterInfo> _all = [..._monsterTable1, ..._monsterTable2, ..._monsterTable3];
 
   static MonsterInfo info(MonsterId id) => _all.firstWhere((m) => m.id == id);
 

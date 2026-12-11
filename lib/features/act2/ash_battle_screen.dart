@@ -434,7 +434,7 @@ class _AshBattleScreenState extends State<AshBattleScreen> {
               const SizedBox(height: 8),
             ],
             if (r.item case final item?) ...[
-              Text('유품 장비', style: AppText.title(14, color: AppColors.goldBright)),
+              Text('유품 장비', style: AppText.group(size: 14, color: AppColors.goldBright)),
               const SizedBox(height: 6),
               Row(children: [
                 EquipIcon(base: item.base, grade: item.grade, size: 56),
@@ -463,7 +463,7 @@ class _AshBattleScreenState extends State<AshBattleScreen> {
                     color: AppColors.goldBright),
                 const SizedBox(width: 8),
                 Text('칭호 「${TitleRules.info(t).name}」',
-                    style: AppText.title(15, color: AppColors.text)),
+                    style: AppText.name(size: 15, color: AppColors.text)),
               ]),
             ],
 
@@ -727,7 +727,7 @@ class _EndingScreenState extends State<EndingScreen> {
                 AshExpPanel(controller: c, exp: Act2Rules.kingExp),
                 const SizedBox(height: 10),
                 Text('칭호 「${TitleRules.info(Act2Rules.kingTitle).name}」',
-                    style: AppText.title(16, color: AppColors.goldBright)),
+                    style: AppText.name(size: 16, color: AppColors.goldBright)),
                 if (lv >= Act2Rules.bridgeLevel) ...[
                   const SizedBox(height: 12),
                   const KText(Act2Rules.bridgeLine,

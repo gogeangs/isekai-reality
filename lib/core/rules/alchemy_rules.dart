@@ -590,7 +590,6 @@ class AlchemyRules {
       recipe: [MaterialId.rabbitMeat, MaterialId.rabbitMeat, MaterialId.boarMeat],
       minutes: 20,
       yields: 2,
-      icon: 'mat_boarMeat',
     ),
     const PotionInfo(
       id: PotionId.hornGum,
@@ -599,7 +598,6 @@ class AlchemyRules {
       description: '지친 펫에게 주면 바로 기운을 차려요',
       recipe: [MaterialId.smallHorn, MaterialId.smallHorn, MaterialId.batFang],
       minutes: 20,
-      icon: 'mat_smallHorn',
     ),
     const PotionInfo(
       id: PotionId.healBig,

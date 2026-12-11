@@ -1032,7 +1032,7 @@ class UniqueBookScreen extends StatelessWidget {
             for (final book in c.uniqueBook) ...[
               const SizedBox(height: 10),
               Text('${book.name} ${book.items.where(c.uniqueFound).length} / ${book.items.length}',
-                  style: AppText.title(16)),
+                  style: AppText.name(size: 16)),
               const SizedBox(height: 6),
               for (final b in book.items) ...[
                 OrnatePanel(
@@ -1045,7 +1045,7 @@ class UniqueBookScreen extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(EquipmentRules.info(b).name, style: AppText.title(16)),
+                                Text(EquipmentRules.info(b).name, style: AppText.name(size: 16)),
                                 KText(book.stories[b] ?? '',
                                     style: const TextStyle(color: AppColors.text, fontSize: 12.5, height: 1.4)),
                                 Text(book.effects[b] ?? '',

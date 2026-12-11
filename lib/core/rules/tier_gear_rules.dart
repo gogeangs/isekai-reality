@@ -27,7 +27,15 @@ extension GearTierInfo on GearTier {
 }
 
 /// 단계 장비 한 부위 (무기는 종류마다)
-enum TierPart { head, body, hands, feet, acc, sword, axe, spear, dagger, staff, bow }
+enum TierPart { head, body, hands, feet, acc, sword, axe, spear, dagger, staff, bow, ring, earring, charm }
+
+extension TierPartKind on TierPart {
+  /// 무기 (검 · 도끼 · 창 · 단검 · 지팡이 · 활)
+  bool get weapon => index >= TierPart.sword.index && index <= TierPart.bow.index;
+
+  /// 장신구 칸 (목걸이 + 반지 · 귀걸이 · 부적)
+  bool get accessory => this == TierPart.acc || index > TierPart.bow.index;
+}
 
 abstract final class TierGearRules {
   /// 단계 · 부위 → 장비
@@ -41,17 +49,19 @@ abstract final class TierGearRules {
   static const _silver = [
     EquipBase.silverHead, EquipBase.silverBody, EquipBase.silverHands, EquipBase.silverFeet, EquipBase.silverAcc, //
     EquipBase.silverSword, EquipBase.silverAxe, EquipBase.silverSpear, EquipBase.silverDagger, EquipBase.silverStaff,
-    EquipBase.silverBow,
+    EquipBase.silverBow, EquipBase.silverRing, EquipBase.silverEarring, EquipBase.silverCharm,
   ];
   static const _dark = [
     EquipBase.darkironHead, EquipBase.darkironBody, EquipBase.darkironHands, EquipBase.darkironFeet, //
     EquipBase.darkironAcc, EquipBase.darkironSword, EquipBase.darkironAxe, EquipBase.darkironSpear,
     EquipBase.darkironDagger, EquipBase.darkironStaff, EquipBase.darkironBow,
+    EquipBase.darkironRing, EquipBase.darkironEarring, EquipBase.darkironCharm,
   ];
   static const _mithril = [
     EquipBase.mithrilHead, EquipBase.mithrilBody, EquipBase.mithrilHands, EquipBase.mithrilFeet, //
     EquipBase.mithrilAcc, EquipBase.mithrilSword, EquipBase.mithrilAxe, EquipBase.mithrilSpear,
     EquipBase.mithrilDagger, EquipBase.mithrilStaff, EquipBase.mithrilBow,
+    EquipBase.mithrilRing, EquipBase.mithrilEarring, EquipBase.mithrilCharm,
   ];
 
   static final Map<EquipBase, (GearTier, TierPart)> _of = {
@@ -87,20 +97,28 @@ abstract final class TierGearRules {
   static const _hand = [0.0, 0.03, 0.035, 0.05];
   static const _acc = [0.0, 0.085, 0.11, 0.14];
 
+  /// 장신구: 반지 치명타 · 귀걸이 피하기 · 부적 받는 피해 줄이기 (은 · 흑철 · 미스릴)
+  static const _ring = [0.0, 0.04, 0.05, 0.06];
+  static const _earring = [0.0, 0.03, 0.035, 0.04];
+  static const _charm = [0.0, 0.025, 0.03, 0.035];
+
   static const _names = {
-    GearTier.silver: ['은빛 투구', '은사슬 갑옷', '은 장갑', '은 장화', '초승달 은 목걸이', '은 검', '은 도끼', '은 창', '은 단검', '은 지팡이', '은 활'],
-    GearTier.darkIron: ['흑철 투구', '흑철 갑옷', '흑철 건틀릿', '흑철 장화', '흑철 목걸이', '흑철 검', '흑철 도끼', '흑철 창', '흑철 단검', '흑철 지팡이', '흑철 활'],
-    GearTier.mithril: ['미스릴 투구', '미스릴 갑옷', '미스릴 장갑', '미스릴 장화', '미스릴 목걸이', '미스릴 검', '미스릴 도끼', '미스릴 창', '미스릴 단검', '미스릴 지팡이', '미스릴 활'],
+    GearTier.silver: ['은빛 투구', '은사슬 갑옷', '은 장갑', '은 장화', '초승달 은 목걸이', '은 검', '은 도끼', '은 창', '은 단검', '은 지팡이', '은 활', '은 반지', '은 귀걸이', '은 부적'],
+    GearTier.darkIron: ['흑철 투구', '흑철 갑옷', '흑철 건틀릿', '흑철 장화', '흑철 목걸이', '흑철 검', '흑철 도끼', '흑철 창', '흑철 단검', '흑철 지팡이', '흑철 활', '흑철 반지', '흑철 귀걸이', '흑철 부적'],
+    GearTier.mithril: ['미스릴 투구', '미스릴 갑옷', '미스릴 장갑', '미스릴 장화', '미스릴 목걸이', '미스릴 검', '미스릴 도끼', '미스릴 창', '미스릴 단검', '미스릴 지팡이', '미스릴 활', '미스릴 반지', '미스릴 귀걸이', '미스릴 부적'],
   };
 
   /// 재료: 그 단계 주괴 + 그 막 재료 + 금화
-  static int ingots(TierPart p) => switch (p) {
-        TierPart.body => 3,
-        TierPart.head || TierPart.hands || TierPart.feet || TierPart.acc => 2,
-        _ => 3,
-      };
+  /// 반지 · 귀걸이 · 부적은 그 단계 목걸이와 똑같은 재료 · 금화
+  static int ingots(TierPart p) => p.accessory
+      ? 2
+      : switch (p) {
+          TierPart.body => 3,
+          TierPart.head || TierPart.hands || TierPart.feet => 2,
+          _ => 3,
+        };
   static Map<MaterialId, int> actMats(GearTier t, TierPart p) {
-    final weapon = p.index >= TierPart.sword.index;
+    final weapon = p.weapon;
     return switch (t) {
       GearTier.iron => const {},
       GearTier.silver => weapon ? {MaterialId.hardWood: 2} : {MaterialId.tannedLeather: 2},
@@ -110,9 +128,9 @@ abstract final class TierGearRules {
   }
 
   static int gold(GearTier t, TierPart p) {
-    final base = switch (p) {
+    final base = p.accessory ? 350 : switch (p) {
       TierPart.body => 500,
-      TierPart.head || TierPart.acc => 350,
+      TierPart.head => 350,
       TierPart.hands || TierPart.feet => 300,
       _ => 600,
     };
@@ -140,6 +158,9 @@ abstract final class TierGearRules {
       TierPart.dagger => (EquipSlot.weapon, w - 0.01, 0.0, 0.0, 0.03, 0.0, 0, '가볍고 날렵하게 찔러요'),
       TierPart.staff => (EquipSlot.weapon, w - 0.02, 0.0, 0.0, 0.0, 0.0, 1, '스킬 게이지가 빨리 차올라요'),
       TierPart.bow => (EquipSlot.weapon, w - 0.01, 0.0, 0.0, 0.04, 0.0, 0, '멀리서 먼저 쏴요'),
+      TierPart.ring => (EquipSlot.accessory, 0.0, 0.0, 0.0, _ring[i], 0.0, 0, null),
+      TierPart.earring => (EquipSlot.accessory, 0.0, 0.0, 0.0, 0.0, 0.0, 0, null),
+      TierPart.charm => (EquipSlot.accessory, 0.0, _charm[i], 0.0, 0.0, 0.0, 0, null),
     };
     // 소수 끝자리 (0.15 - 0.01 = 0.1399…) 정리
     double r3(double v) => (v * 1000).round() / 1000;
@@ -153,6 +174,7 @@ abstract final class TierGearRules {
       reduce: r3(reduce),
       maxHp: r3(maxHp),
       crit: r3(crit),
+      evade: p == TierPart.earring ? _earring[i] : 0,
       speed: speed,
       skillFaster: faster,
       trait: trait,
@@ -160,7 +182,7 @@ abstract final class TierGearRules {
     );
   }
 
-  /// EquipmentRules 에 넣는 33부위
+  /// EquipmentRules 에 넣는 42부위 (장신구 9 포함)
   static final List<EquipBaseInfo> infos = [
     for (final t in [GearTier.silver, GearTier.darkIron, GearTier.mithril])
       for (final p in TierPart.values) _info(t, p),

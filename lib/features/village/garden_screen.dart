@@ -75,7 +75,7 @@ class GardenScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(children: [
-                          Expanded(child: Text('밭', style: AppText.title(17))),
+                          Expanded(child: Text('밭', style: AppText.group(size: 15))),
                         ]),
                         const SizedBox(height: 10),
                         LayoutBuilder(builder: (context, box) {
@@ -103,7 +103,7 @@ class GardenScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('씨앗 주머니', style: AppText.title(17)),
+                        Text('씨앗 주머니', style: AppText.group(size: 15)),
                         const SizedBox(height: 8),
                         if (pouch.isEmpty)
                           const KText('씨앗이 없어요',

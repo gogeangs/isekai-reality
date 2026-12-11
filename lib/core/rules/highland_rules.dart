@@ -358,6 +358,35 @@ class HighlandRules {
     );
   }
 
+  // ───────────── 구름 속 몬스터 (섬마다 두 종, #609)
+
+  /// 섬마다 두 종 (석상 병사와 섞여 나옴 · 둥지 섬은 이 두 종만)
+  static List<MonsterId> cloudMonsters(Isle isle) => switch (isle) {
+        Isle.wind => const [MonsterId.cloudSheep, MonsterId.galeHawk],
+        Isle.thunder => const [MonsterId.thunderRam, MonsterId.sparkWisp],
+        Isle.light => const [MonsterId.goldScarab, MonsterId.sunPixie],
+        Isle.ice => const [MonsterId.icicleFox, MonsterId.snowSprite],
+        Isle.water => const [MonsterId.rainbowKoi, MonsterId.mistJelly],
+      };
+
+  /// 이기면 하늘 돌 조각 1개 이 확률 + 그 섬 속성 젤리 1개
+  static const double cloudStoneChance = 0.5;
+
+  /// 구름 속 몬스터 (석상 병사처럼 그 레벨 필드 몬스터 × 배수 · 섬 속성). 석상 병사면 [soldierFoe]
+  static Foe cloudFoe(Isle isle, int level, MonsterId m) {
+    if (m == MonsterId.stoneSoldier) return soldierFoe(isle, level);
+    final b = BattleRules.fieldFoe(level: level, monster: m);
+    final i = info(isle);
+    return Foe(
+      monster: m,
+      maxHp: math.max(1, (b.maxHp * soldierHp).round()),
+      attack: math.max(1, (b.attack * soldierAttack).round()),
+      defense: b.defense,
+      speed: b.speed,
+      forceElement: i.element,
+    );
+  }
+
   // ───────────── 수호자 (그 레벨 던전 보스 대비, 내 레벨에 맞춤)
 
   static const double guardianHp = 1.6;

@@ -20,7 +20,8 @@ class DriveRules {
   static const double carSpeedMps = 20 / 3.6;
   static const Duration carFor = Duration(seconds: 10);
 
-  /// 시속 10km 아래가 2분 이어지면 차량 이동이 끝난 것으로 본다
+  /// #601 시속 10km 이상인 위치가 마지막으로 잡힌 뒤 2분이면 차량 이동이 끝난 것으로 본다
+  /// (위치가 새로 들어오지 않아도 앱이 스스로 잰다)
   static const double endSpeedMps = 10 / 3.6;
   static const Duration endAfter = Duration(minutes: 2);
 
@@ -33,11 +34,15 @@ class DriveState {
   const DriveState({
     this.mode = DriveMode.none,
     this.askedAt,
+    this.fastAt,
     this.passengerSpawns = const [],
   });
 
   final DriveMode mode;
   final DateTime? askedAt;
+
+  /// #601 시속 10km 이상인 위치가 마지막으로 잡힌 때
+  final DateTime? fastAt;
 
   /// 승객 모드에서 보낸 원정 (보상 절반)
   final List<String> passengerSpawns;
@@ -45,17 +50,20 @@ class DriveState {
   DriveState copyWith({
     DriveMode? mode,
     DateTime? askedAt,
+    DateTime? fastAt,
     List<String>? passengerSpawns,
   }) =>
       DriveState(
         mode: mode ?? this.mode,
         askedAt: askedAt ?? this.askedAt,
+        fastAt: fastAt ?? this.fastAt,
         passengerSpawns: passengerSpawns ?? this.passengerSpawns,
       );
 
   Map<String, dynamic> toJson() => {
         'mode': mode.name,
         if (askedAt != null) 'askedAt': askedAt!.toIso8601String(),
+        if (fastAt != null) 'fastAt': fastAt!.toIso8601String(),
         // 오래된 것은 30개만 남긴다
         'passengerSpawns': passengerSpawns.length > 30
             ? passengerSpawns.sublist(passengerSpawns.length - 30)
@@ -66,6 +74,7 @@ class DriveState {
         mode: DriveMode.values.firstWhere((m) => m.name == j['mode'],
             orElse: () => DriveMode.none),
         askedAt: DateTime.tryParse(j['askedAt'] as String? ?? ''),
+        fastAt: DateTime.tryParse(j['fastAt'] as String? ?? ''),
         passengerSpawns: [
           for (final s in (j['passengerSpawns'] as List?) ?? const []) s as String,
         ],

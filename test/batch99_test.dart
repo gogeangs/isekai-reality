@@ -77,9 +77,9 @@ void main() {
   });
 
   group('#512 단계 장비', () {
-    test('은 · 흑철 · 미스릴 × 11부위 = 33 · 그림 이름', () {
-      expect(TierGearRules.infos.length, 33);
-      expect(TierGearRules.listOf(GearTier.silver).length, 11);
+    test('은 · 흑철 · 미스릴 × 14부위 = 42 (묶음 115 반지 · 귀걸이 · 부적) · 그림 이름', () {
+      expect(TierGearRules.infos.length, 42);
+      expect(TierGearRules.listOf(GearTier.silver).length, 14);
       final sword = EquipmentRules.info(EquipBase.mithrilSword);
       expect(sword.asset, 'equip_mithrilSword');
       expect(sword.gold, 1500);

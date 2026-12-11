@@ -96,10 +96,6 @@ class _TavernScreenState extends State<TavernScreen> {
         Meal.petalTea => '마력',
       };
 
-  /// #589 요리 그림 (따로 그린 그림이 없어 주재료 그림)
-  static MaterialId _dishArt(MealInfo m) =>
-      m.anyPetal > 0 ? MaterialId.springPetal : m.recipe.keys.first;
-
   Future<void> _cook(Meal m) async {
     final ok = await c.cookMeal(m);
     if (!mounted) return;
@@ -152,10 +148,7 @@ class _TavernScreenState extends State<TavernScreen> {
                             border: Border.all(color: const Color(0xFF7FD6A4)),
                           ),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            if (TavernRules.meal(eaten).cooked)
-                              MaterialIcon(_dishArt(TavernRules.meal(eaten)), size: 22)
-                            else
-                              Image.asset(TavernRules.meal(eaten).asset,
+                            Image.asset(TavernRules.meal(eaten).asset,
                                   width: 22, height: 22, errorBuilder: (_, __, ___) => const SizedBox(width: 4)),
                             const SizedBox(width: 3),
                             Text('오늘 ${_tag(eaten)} +',
@@ -199,7 +192,7 @@ class _TavernScreenState extends State<TavernScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(children: [
-          Expanded(child: Text('이번 주 들은 소문', style: AppText.title(15, color: AppColors.goldBright))),
+          Expanded(child: Text('이번 주 들은 소문', style: AppText.group(size: 15, color: AppColors.goldBright))),
           const Text('리안에게 하루 한 번', style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
         ]),
         const SizedBox(height: 6),
@@ -230,7 +223,7 @@ class _TavernScreenState extends State<TavernScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(children: [
-          Expanded(child: Text('한 끼 식사', style: AppText.title(15, color: AppColors.goldBright))),
+          Expanded(child: Text('한 끼 식사', style: AppText.group(size: 15, color: AppColors.goldBright))),
           const Text('하루 한 번 · 자정까지 걸을 때만', style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
         ]),
         const SizedBox(height: 6),
@@ -262,7 +255,7 @@ class _TavernScreenState extends State<TavernScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(children: [
-          Expanded(child: Text('리안의 요리', style: AppText.title(15, color: AppColors.goldBright))),
+          Expanded(child: Text('리안의 요리', style: AppText.group(size: 15, color: AppColors.goldBright))),
           const Text('재료를 내면 · 한 끼와 합쳐 하루 하나', style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
         ]),
         const SizedBox(height: 6),
@@ -301,7 +294,12 @@ class _TavernScreenState extends State<TavernScreen> {
             border: Border.all(color: mine ? const Color(0xFF7FD6A4) : const Color(0x33FFFFFF)),
           ),
           child: Row(children: [
-            MaterialIcon(_dishArt(d), size: 50),
+            Image.asset(d.asset,
+                key: Key('food_${d.id.name}'),
+                width: 50,
+                height: 50,
+                errorBuilder: (_, __, ___) =>
+                    const Icon(Icons.restaurant_rounded, size: 40, color: AppColors.gold)),
             const SizedBox(width: 8),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -325,7 +323,7 @@ class _TavernScreenState extends State<TavernScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     decoration: BoxDecoration(color: const Color(0xFF7FD6A4), borderRadius: BorderRadius.circular(10)),
                     child: const Text('먹음',
-                        style: TextStyle(color: Color(0xFF0D2A1C), fontSize: 13, fontWeight: FontWeight.w900)),
+                        style: TextStyle(color: Color(0xFF0D2A1C), fontSize: 13, fontWeight: FontWeight.w800)),
                   )
                 : TextButton(
                     key: Key('cook_${d.id.name}'),
@@ -387,7 +385,7 @@ class _TavernScreenState extends State<TavernScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     decoration: BoxDecoration(color: const Color(0xFF7FD6A4), borderRadius: BorderRadius.circular(10)),
                     child: const Text('먹음',
-                        style: TextStyle(color: Color(0xFF0D2A1C), fontSize: 13, fontWeight: FontWeight.w900)),
+                        style: TextStyle(color: Color(0xFF0D2A1C), fontSize: 13, fontWeight: FontWeight.w800)),
                   )
                 : TextButton(
                     key: Key('eat_${m.id.name}'),

@@ -136,7 +136,7 @@ List<int> _path(SkyBoard b, int to, {Set<int> from = const {}}) {
   final q = [...start];
   final seen = {...start};
   for (var k = 0; k < q.length; k++) {
-    for (final j in b.neighbors4(q[k])) {
+    for (final j in [...b.neighbors4(q[k]), if (b.doors[q[k]] != null) b.doors[q[k]]!]) { // 문도 지나감 (#609)
       if (seen.add(j)) {
         prev[j] = q[k];
         q.add(j);

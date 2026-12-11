@@ -63,7 +63,7 @@ class _SiegeResultScreenState extends State<SiegeResultScreen> {
             padding: const EdgeInsets.fromLTRB(14, 6, 14, 0),
             child: OrnatePanel(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text('주인이 바뀐 영지', style: AppText.title(15)),
+                Text('주인이 바뀐 영지', style: AppText.group(size: 15)),
                 const SizedBox(height: 6),
                 if (v.lastChanges.isEmpty) const Text('이번엔 주인이 바뀐 영지가 없어요', style: TextStyle(color: AppColors.textMuted)),
                 for (final ch in v.lastChanges)
@@ -247,7 +247,7 @@ Future<void> showWarBoard(BuildContext context, AppController c) => showGameShee
                 ],
                 if (v.gauge != null) ...[
                   const SizedBox(height: 10),
-                  Text('길드 걸음 게이지', style: AppText.title(14)),
+                  Text('길드 걸음 게이지', style: AppText.group(size: 14)),
                   const SizedBox(height: 4),
                   SiegeGaugeRow(gauge: v.gauge!, mine: v.myEstates.length),
                   const SizedBox(height: 3),
@@ -270,7 +270,7 @@ Future<void> showWarBoard(BuildContext context, AppController c) => showGameShee
                   ]),
                 ],
                 const SizedBox(height: 10),
-                Text('우리 영지', style: AppText.title(14)),
+                Text('우리 영지', style: AppText.group(size: 14)),
                 if (v.myEstates.isEmpty) const Text('아직 영지가 없어요', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
                 for (final id in v.myEstates)
                   Padding(
@@ -287,7 +287,7 @@ Future<void> showWarBoard(BuildContext context, AppController c) => showGameShee
                     ]),
                   ),
                 const SizedBox(height: 8),
-                Text('우리가 치는 영지', style: AppText.title(14)),
+                Text('우리가 치는 영지', style: AppText.group(size: 14)),
                 if (v.run.isEmpty) const Text('아직 깬 자리가 없어요', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
                 for (final e in v.run.entries)
                   Padding(
@@ -301,7 +301,7 @@ Future<void> showWarBoard(BuildContext context, AppController c) => showGameShee
                   ),
                 if (v.news.isNotEmpty) ...[
                   const SizedBox(height: 10),
-                  Text('길드 소식', style: AppText.title(14)),
+                  Text('길드 소식', style: AppText.group(size: 14)),
                   for (final n in v.news.take(10))
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 2),

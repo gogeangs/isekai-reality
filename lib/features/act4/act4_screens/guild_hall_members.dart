@@ -30,7 +30,7 @@ extension _GuildHallMembers on _GuildHallScreenState {
             width: 24, errorBuilder: (_, __, ___) => const Icon(Icons.local_fire_department_rounded, color: AppColors.goldBright)),
         const SizedBox(width: 4),
         Text(comma(c.lanternSeals),
-            style: const TextStyle(color: AppColors.goldBright, fontSize: 15, fontWeight: FontWeight.w900)),
+            style: const TextStyle(color: AppColors.goldBright, fontSize: 15, fontWeight: FontWeight.w800)),
       ]);
 
   Widget _story() {
@@ -45,7 +45,7 @@ extension _GuildHallMembers on _GuildHallScreenState {
           const SizedBox(width: 6),
           Expanded(
             child: Text(c.act4Done ? '4막 「길드 창설」 · 끝' : '4막 ${ch.n}장 · ${ch.title}',
-                style: AppText.title(16)),
+                style: AppText.name(size: 16)),
           ),
         ]),
         const SizedBox(height: 4),
@@ -127,7 +127,7 @@ extension _GuildHallMembers on _GuildHallScreenState {
                 child: Image.asset('assets/images/npc_lian.webp',
                     width: 40, height: 40, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox(width: 40))),
             const SizedBox(width: 10),
-            Expanded(child: Text(GuildRules.lianGuildName, style: AppText.title(16))),
+            Expanded(child: Text(GuildRules.lianGuildName, style: AppText.name(size: 16))),
           ]),
           const SizedBox(height: 6),
           const KText('혼자여도 괜찮아요. 리안과 동료들이 함께 걷고, 레이드도 함께 싸워요. 언제든 다른 길드로 옮길 수 있어요.',
@@ -152,7 +152,7 @@ extension _GuildHallMembers on _GuildHallScreenState {
   Widget _joinPanel() => OrnatePanel(
         key: const Key('guildJoinPanel'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('길드 들어가기', style: AppText.title(16)),
+          Text('길드 들어가기', style: AppText.group(size: 15)),
           const SizedBox(height: 6),
           FrameButton(
             key: const Key('guildBrowse'),
@@ -251,7 +251,7 @@ extension _GuildHallMembers on _GuildHallScreenState {
                     Text(g.code,
                         key: const Key('guildCode'),
                         style: const TextStyle(
-                            color: AppColors.goldBright, fontSize: 15, letterSpacing: 2, fontWeight: FontWeight.w900)),
+                            color: AppColors.goldBright, fontSize: 15, letterSpacing: 2, fontWeight: FontWeight.w800)),
                     InkWell(
                       key: const Key('guildCopy'),
                       onTap: () {
@@ -342,7 +342,7 @@ extension _GuildHallMembers on _GuildHallScreenState {
           Row(children: [
             const Icon(Icons.directions_walk_rounded, color: AppColors.goldBright, size: 20),
             const SizedBox(width: 6),
-            Text('이번 주 길드 걸음', style: AppText.title(16)),
+            Text('이번 주 길드 걸음', style: AppText.group(size: 15)),
           ]),
           Text(g.lian ? '리안의 길드는 내 걸음으로 채워요 · 월요일에 새로' : '길드원 모두의 걸음을 합쳐요 · 월요일에 새로',
               style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
@@ -396,7 +396,7 @@ extension _GuildHallMembers on _GuildHallScreenState {
   Widget _levels(GuildView g) => OrnatePanel(
         key: const Key('guildLevels'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(g.lian ? '리안의 길드' : '길드 레벨마다 열리는 것', style: AppText.title(15)),
+          Text(g.lian ? '리안의 길드' : '길드 레벨마다 열리는 것', style: AppText.name(size: 15)),
           const SizedBox(height: 4),
           if (g.lian)
             const KText('리안의 길드엔 레벨이 없어요. 회관 ★1 · 레이드 · 상점을 쓸 수 있어요. 회관을 키우고 꾸미려면 내 길드가 있어야 해요.',

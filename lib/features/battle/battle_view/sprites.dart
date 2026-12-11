@@ -231,6 +231,20 @@ class MonsterPicture extends StatelessWidget {
         // Lv.50 지도 몬스터 (그림이 오기 전 아이콘)
         MonsterId.doppelganger || MonsterId.dullahan || MonsterId.deathKnight => Icons.nights_stay_rounded,
         MonsterId.arachne || MonsterId.basilisk => Icons.bug_report_rounded,
+        // (그림이 없을 때만 쓰는 아이콘)
+        MonsterId.frostWolf || MonsterId.shadowWolf || MonsterId.icicleFox => Icons.pets_rounded,
+        MonsterId.thunderHarpy || MonsterId.stormHawk || MonsterId.thunderbird || MonsterId.nightOwl ||
+        MonsterId.galeHawk =>
+          Icons.air_rounded,
+        MonsterId.marshToad || MonsterId.bigClawCrab || MonsterId.rainbowKoi || MonsterId.mistJelly =>
+          Icons.water_rounded,
+        MonsterId.wanderLantern || MonsterId.sunPixie || MonsterId.goldScarab => Icons.light_mode_rounded,
+        MonsterId.iceGargoyle || MonsterId.frostOgre || MonsterId.snowYeti || MonsterId.snowSprite =>
+          Icons.ac_unit_rounded,
+        MonsterId.sparkLizard || MonsterId.sparkWisp || MonsterId.thunderRam => Icons.bolt_rounded,
+        MonsterId.crystalGolem => Icons.diamond_rounded,
+        MonsterId.cloudSheep => Icons.cloud_rounded,
+        MonsterId.labSpider => Icons.bug_report_rounded,
         MonsterId.sphinx => Icons.help_rounded,
         MonsterId.clockworkKnight => Icons.settings_rounded,
         MonsterId.centaur || MonsterId.owlbear => Icons.forest_rounded,

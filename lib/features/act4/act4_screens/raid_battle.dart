@@ -127,7 +127,7 @@ class _RaidBattleScreenState extends State<RaidBattleScreen> {
           KText(GuildRules.errorText(r.error!), textAlign: TextAlign.center, style: const TextStyle(color: AppColors.text))
         else ...[
           Text(r.defeatedNow ? '길드가 함께 쓰러뜨렸어요!' : '길드에 피해를 보탰어요',
-              style: AppText.title(18, color: AppColors.goldBright)),
+              style: AppText.name(size: 16, color: AppColors.goldBright)),
           const SizedBox(height: 6),
           Text('이번 판 ${comma(r.damage)}', key: const Key('raidDealt'), style: AppText.title(26, color: AppColors.text)),
           if (v != null) ...[

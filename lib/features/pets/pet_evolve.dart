@@ -180,7 +180,7 @@ class _EvoCard extends StatelessWidget {
           Center(child: PetArt(species: evo.species, adult: true, evo: evo, size: 104)),
           const SizedBox(height: 4),
           Text(evo.name,
-              textAlign: TextAlign.center, style: AppText.title(16, color: AppColors.text)),
+              textAlign: TextAlign.center, style: AppText.name(size: 16, color: AppColors.text)),
           const SizedBox(height: 4),
           Center(
             child: Container(

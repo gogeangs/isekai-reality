@@ -10,8 +10,12 @@ class GatherState {
     this.findUntil,
     this.merchantUntil,
     this.offers = const {},
-    this.noteOffer = false,
     this.notify = true,
+    this.meets = 0,
+    this.requestMat,
+    this.requestTarget = 0,
+    this.requestLevel = 1,
+    this.requestDoneMeet = 0,
     this.merchantLat,
     this.merchantLng,
     this.sold = const [],
@@ -42,11 +46,19 @@ class GatherState {
   /// 떠돌이 상인: 이때까지만 판다
   final DateTime? merchantUntil;
 
-  /// 상인이 파는 재료 이름 → 금화
+  /// 상인이 파는 것 → 금화 (재료 이름 · 특별한 물건은 'sp:종류[:재료]' — [MerchantRules.specialKey])
   final Map<String, int> offers;
 
-  /// 상인이 레시피 쪽지도 파는지
-  final bool noteOffer;
+  /// 상인을 만난 횟수 (상인이 올 때마다 +1)
+  final int meets;
+
+  /// 상인의 부탁 (한 번에 하나 · 다음 만남까지 이어짐). 재료 이름 · 수 · 생길 때 레벨
+  final String? requestMat;
+  final int requestTarget;
+  final int requestLevel;
+
+  /// 부탁을 건넨 만남 (그 만남에는 새 부탁이 생기지 않음)
+  final int requestDoneMeet;
 
   /// 걸을 때 알림 (설정)
   final bool notify;
@@ -63,8 +75,13 @@ class GatherState {
     DateTime? merchantUntil,
     bool clearMerchant = false,
     Map<String, int>? offers,
-    bool? noteOffer,
     bool? notify,
+    int? meets,
+    String? requestMat,
+    bool clearRequest = false,
+    int? requestTarget,
+    int? requestLevel,
+    int? requestDoneMeet,
     double? merchantLat,
     double? merchantLng,
     List<String>? sold,
@@ -80,8 +97,12 @@ class GatherState {
         merchantUntil:
             clearMerchant ? null : (merchantUntil ?? this.merchantUntil),
         offers: offers ?? this.offers,
-        noteOffer: noteOffer ?? this.noteOffer,
         notify: notify ?? this.notify,
+        meets: meets ?? this.meets,
+        requestMat: clearRequest ? null : (requestMat ?? this.requestMat),
+        requestTarget: clearRequest ? 0 : (requestTarget ?? this.requestTarget),
+        requestLevel: requestLevel ?? this.requestLevel,
+        requestDoneMeet: requestDoneMeet ?? this.requestDoneMeet,
         merchantLat: merchantLat ?? this.merchantLat,
         merchantLng: merchantLng ?? this.merchantLng,
         sold: sold ?? this.sold,
@@ -98,8 +119,12 @@ class GatherState {
         if (merchantUntil != null)
           'merchantUntil': merchantUntil!.toIso8601String(),
         'offers': offers,
-        'noteOffer': noteOffer,
         'notify': notify,
+        if (meets > 0) 'meets': meets,
+        if (requestMat != null) 'reqMat': requestMat,
+        if (requestTarget > 0) 'reqN': requestTarget,
+        if (requestLevel > 1) 'reqLv': requestLevel,
+        if (requestDoneMeet > 0) 'reqDone': requestDoneMeet,
         if (merchantLat != null) 'merchantLat': merchantLat,
         if (merchantLng != null) 'merchantLng': merchantLng,
         if (sold.isNotEmpty) 'sold': sold,
@@ -118,8 +143,12 @@ class GatherState {
           for (final e in ((j['offers'] as Map?) ?? const {}).entries)
             e.key as String: (e.value as num).toInt(),
         },
-        noteOffer: j['noteOffer'] as bool? ?? false,
         notify: j['notify'] as bool? ?? true,
+        meets: (j['meets'] as num?)?.toInt() ?? 0,
+        requestMat: j['reqMat'] as String?,
+        requestTarget: (j['reqN'] as num?)?.toInt() ?? 0,
+        requestLevel: (j['reqLv'] as num?)?.toInt() ?? 1,
+        requestDoneMeet: (j['reqDone'] as num?)?.toInt() ?? 0,
         merchantLat: (j['merchantLat'] as num?)?.toDouble(),
         merchantLng: (j['merchantLng'] as num?)?.toDouble(),
         sold: [for (final x in (j['sold'] as List?) ?? const []) '$x'],

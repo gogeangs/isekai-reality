@@ -216,7 +216,7 @@ Future<void> showBuildingSheet(BuildContext context, AppController c, Building b
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(children: [
-                          Text('★${star + 1}로 고치려면', style: AppText.title(15)),
+                          Text('★${star + 1}로 고치려면', style: AppText.name(size: 15)),
                           const Spacer(),
                           ProgressDots(
                               have: c.buildingProgress(b).$1,

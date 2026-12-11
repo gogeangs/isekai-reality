@@ -113,6 +113,7 @@ part 'controller/act3_fights.dart';
 part 'controller/startup.dart';
 part 'controller/results.dart';
 part 'controller/fetch.dart';
+part 'controller/merchant.dart';
 
 /// 저장소 · 건강 앱 · 화면을 잇는 앱의 중심.
 ///
@@ -957,7 +958,6 @@ class AppController extends ChangeNotifier {
   DriveState _drive = const DriveState();
 
   DateTime? _fastSince;
-  DateTime? _slowSince;
 
   /// 마지막으로 움직인 때 (채집 미니게임은 멈춰 있어야 한다)
   DateTime? _lastMovingAt;

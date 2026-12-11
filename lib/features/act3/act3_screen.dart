@@ -295,7 +295,7 @@ class _Act3ScreenState extends State<Act3Screen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('채우는 법', style: AppText.title(15, color: AppColors.goldBright)),
+                Text('채우는 법', style: AppText.group(size: 15, color: AppColors.goldBright)),
                 const SizedBox(height: 4),
                 EnergyInfoLine(
                     key: const Key('energyInfoSteps'),
@@ -310,7 +310,7 @@ class _Act3ScreenState extends State<Act3Screen> {
                       key: const Key('energyInfoLunch'),
                       text: '마르타의 도시락 +${BaldrinRules.lunchEnergy} · 가진 수 ${c.lunchCount}'),
                 const SizedBox(height: 10),
-                Text('쓰는 곳', style: AppText.title(15, color: AppColors.goldBright)),
+                Text('쓰는 곳', style: AppText.group(size: 15, color: AppColors.goldBright)),
                 const SizedBox(height: 4),
                 EnergyInfoLine(
                     key: const Key('energyInfoUse'),

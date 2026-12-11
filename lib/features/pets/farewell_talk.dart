@@ -215,7 +215,7 @@ class _FarewellTalkSceneState extends State<FarewellTalkScene> with TickerProvid
                           border: Border.all(color: Color.lerp(CodeBubble.edge, tint, 0.45)!.withValues(alpha: 0.8)),
                         ),
                         child: Text(widget.name,
-                            style: const TextStyle(color: kBubbleName, fontSize: 13, fontWeight: FontWeight.w900)),
+                            style: const TextStyle(color: kBubbleName, fontSize: 13, fontWeight: FontWeight.w800)),
                       ),
                       const SizedBox(width: 5),
                       ElementIcon(FarewellTalkScene.elementOf(widget.kind), size: 16),

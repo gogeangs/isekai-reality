@@ -154,7 +154,7 @@ class _ErbardBattleScreenState extends State<ErbardBattleScreen> {
                               : '한 자리를 깼어요'
                   : '이번엔 물러났어요',
               textAlign: TextAlign.center,
-              style: AppText.title(18, color: AppColors.goldBright)),
+              style: AppText.name(size: 16, color: AppColors.goldBright)),
           const SizedBox(height: 6),
           for (final l in [...?r?.lines, ...?h?.lines, if (h != null && h.won) '경험치 ${comma(h.exp)} · 금화 ${comma(h.gold)}'])
             KText(l, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.text, fontSize: 13.5)),

@@ -178,7 +178,7 @@ class _InnScreenState extends State<InnScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('쉬는 동안 차는 것', style: AppText.title(18)),
+                        Text('쉬는 동안 차는 것', style: AppText.group(size: 15)),
                         const SizedBox(height: 8),
                         _Fill(
                             key: const Key('innFill_hp'),
@@ -323,7 +323,7 @@ class LunchTakeChip extends StatelessWidget {
                   errorBuilder: (_, __, ___) =>
                       const Icon(Icons.lunch_dining_rounded, size: 22, color: AppColors.goldBright)),
               const SizedBox(width: 6),
-              Text('도시락 받기', style: AppText.title(14, color: AppColors.goldBright)),
+              Text('도시락 받기', style: AppText.group(size: 14, color: AppColors.goldBright)),
             ]),
           ),
         ),

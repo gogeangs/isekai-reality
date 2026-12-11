@@ -27,11 +27,28 @@ class SkyIsland {
 
 /// 구름 한 칸을 걷었을 때
 class SkyStep {
-  const SkyStep({required this.cell, required this.kind, this.mats = const {}, this.hint = 0});
+  const SkyStep({
+    required this.cell,
+    required this.kind,
+    this.mats = const {},
+    this.hint = 0,
+    this.monster,
+    this.chest = false,
+    this.firstDoor = false,
+  });
 
   final int cell;
   final SkyCell kind;
   final Map<MaterialId, int> mats;
+
+  /// 몬스터 칸이면 그 몬스터
+  final MonsterId? monster;
+
+  /// 이번에 둥지 상자가 열렸는지 (mats 에 상자 것도 들어 있음)
+  final bool chest;
+
+  /// 숨은 문을 처음 밝혔는지 (한 번 「문이다! 눌러서 들어가 보자.」)
+  final bool firstDoor;
 
   /// 빈 칸이면 둘레에 숨은 유물 조각 수
   final int hint;
@@ -247,20 +264,23 @@ extension HighlandOps on AppController {
     final c = _highland.climb;
     final s = skyIsland;
     if (c == null || s == null || s.cleared || c.slot != _highland.slot) return null;
+    final b = _boardCache(c.seed, c.floor, s.isle);
+    if (!b.inside(c.hero)) return null;
     return c;
   }
 
   /// 지금 층의 판
   SkyBoard? get skyBoard {
     final c = skyClimb;
-    if (c == null) return null;
-    return _boardCache(c.seed, c.floor);
+    final s = skyIsland;
+    if (c == null || s == null) return null;
+    return _boardCache(c.seed, c.floor, s.isle);
   }
 
-  SkyBoard _boardCache(int seed, int floor) {
-    final k = '$seed|$floor';
+  SkyBoard _boardCache(int seed, int floor, Isle isle) {
+    final k = '$seed|$floor|${isle.name}';
     if (_skyBoardKey != k || _skyBoardMemo == null) {
-      _skyBoardMemo = SkyBoard.generate(seed, floor);
+      _skyBoardMemo = SkyBoard.generate(seed, floor, isle: isle);
       _skyBoardKey = k;
     }
     return _skyBoardMemo!;
@@ -283,7 +303,7 @@ extension HighlandOps on AppController {
               : today.counters,
         ));
         final seed = _random.nextInt(0x7fffffff);
-        final board = _boardCache(seed, 1);
+        final board = _boardCache(seed, 1, s.isle);
         _highland = _highland.copyWith(
           climbed: true,
           climbedEver: true,
@@ -323,7 +343,10 @@ extension HighlandOps on AppController {
         final b = skyBoard;
         if (c == null || b == null || c.soldier != null || c.awake) return null;
         final opened = c.opened.toSet();
-        if (!b.canReveal(cell, opened) || c.wind < SkyWalkRules.windPerCell) {
+        // 지금 있는 조각 섬의 구름만
+        if (!b.canReveal(cell, opened) ||
+            b.isletOf(cell) != b.isletOf(c.hero) ||
+            c.wind < SkyWalkRules.windPerCell) {
           return null;
         }
         final kind = b.at(cell)!;
@@ -331,6 +354,7 @@ extension HighlandOps on AppController {
         var shards = c.shards, crystals = c.crystals, stones = c.stones;
         final mats = <MaterialId, int>{};
         final isle = skyIsland!.isle;
+        final firstDoor = kind == SkyCell.door && !_highland.doorSeen;
         switch (kind) {
           case SkyCell.crystal:
             mats[SkyWalkRules.crystalOf(isle)] = 1;
@@ -345,6 +369,7 @@ extension HighlandOps on AppController {
           default:
         }
         _highland = _highland.copyWith(
+          doorSeen: firstDoor ? true : null,
           climb: () => c.copyWith(
             wind: wind,
             opened: [...c.opened, cell],
@@ -355,11 +380,84 @@ extension HighlandOps on AppController {
             soldier: kind == SkyCell.soldier ? () => cell : null,
           ),
         );
+        // 둥지 상자: 둥지 몬스터를 모두 이긴 뒤 밝히면 열림
+        final chest = kind == SkyCell.chest && _openNestChest(mats);
         await _saveHighland();
         if (mats.isNotEmpty) await _grant(0, 0, mats);
         _notify();
-        return SkyStep(cell: cell, kind: kind, mats: mats,
+        return SkyStep(
+            cell: cell,
+            kind: kind,
+            mats: mats,
+            monster: b.monsterAt(cell),
+            chest: chest,
+            firstDoor: firstDoor,
             hint: kind == SkyCell.empty ? b.hint(cell, {...opened, cell}) : 0);
+      });
+
+  /// 둥지 섬의 몬스터를 모두 이겼는지 (밝혔고 지금 싸우는 중이 아님)
+  bool get skyNestBeaten {
+    final c = skyClimb, b = skyBoard;
+    final nest = b?.nest;
+    if (c == null || b == null || nest == null) return false;
+    final opened = c.opened.toSet();
+    return b.monsters.keys
+        .where((i) => b.isletOf(i) == nest)
+        .every((i) => opened.contains(i) && c.soldier != i);
+  }
+
+  /// 둥지 상자가 열릴 수 있으면 열고 (climb 갱신) mats 에 더한다. 저장 · 주기는 부르는 쪽
+  bool _openNestChest(Map<MaterialId, int> mats) {
+    final c = skyClimb, b = skyBoard, s = skyIsland;
+    final at = b?.chest;
+    if (c == null || b == null || s == null || at == null || c.chest) return false;
+    if (!c.opened.contains(at) || !skyNestBeaten) return false;
+    mats[MaterialId.skyStone] = (mats[MaterialId.skyStone] ?? 0) + SkyWalkRules.chestStones;
+    final cr = SkyWalkRules.crystalOf(s.isle);
+    mats[cr] = (mats[cr] ?? 0) + SkyWalkRules.chestCrystals;
+    _highland = _highland.copyWith(
+        climb: () => c.copyWith(
+            chest: true,
+            stones: c.stones + SkyWalkRules.chestStones,
+            crystals: c.crystals + SkyWalkRules.chestCrystals));
+    return true;
+  }
+
+  /// 지금 있는 조각 섬 (주인공이 선 섬)
+  int get skyIslet {
+    final c = skyClimb, b = skyBoard;
+    if (c == null || b == null) return 0;
+    return b.isletOf(c.hero);
+  }
+
+  /// 밝힌 문을 지나 짝 문 앞으로 (바람 안 듦). 같은 조각 섬에 있는 문만
+  Future<bool> enterSkyDoor(int cell) => _serial(() async {
+        final c = skyClimb, b = skyBoard;
+        if (c == null || b == null || c.soldier != null || c.awake) return false;
+        final to = b.doors[cell];
+        if (to == null || !c.opened.contains(cell) || b.isletOf(cell) != b.isletOf(c.hero)) {
+          return false;
+        }
+        _highland = _highland.copyWith(
+          climb: () => c.copyWith(
+            hero: to,
+            opened: c.opened.contains(to) ? null : [...c.opened, to],
+          ),
+        );
+        await _saveHighland();
+        _notify();
+        return true;
+      });
+
+  /// 구름 걷기 도중 언제든 하늘 깃털 1개로 바람을 채운다 (그 층에 오를 때 더하는 바람만큼 · 남은 바람에 더함)
+  Future<bool> refillSkyWithFeather() => _serial(() async {
+        final c = skyClimb;
+        if (c == null || c.awake || skyFeathers < 1) return false;
+        final today = await _todayRecord();
+        await _save(today.copyWith(
+            spends: DailyRecord.addCounts(today.spends, {MaterialId.skyFeather.name: 1})));
+        await _refillSkyWind();
+        return true;
       });
 
   /// 계단(제단)을 찾았는지
@@ -437,7 +535,7 @@ extension HighlandOps on AppController {
   Future<void> _refillSkyWind() async {
     final c = skyClimb!;
     _highland = _highland.copyWith(
-        climb: () => c.copyWith(wind: SkyWalkRules.floor(c.floor).wind));
+        climb: () => c.copyWith(wind: c.wind + SkyWalkRules.floor(c.floor).wind));
     await _saveHighland();
     _notify();
   }
@@ -447,13 +545,14 @@ extension HighlandOps on AppController {
         final c = skyClimb;
         if (c == null || !canClimbUp) return false;
         final f = c.floor + 1;
-        final b = _boardCache(c.seed, f);
+        final b = _boardCache(c.seed, f, skyIsland!.isle);
         _highland = _highland.copyWith(
           climb: () => c.copyWith(
             floor: f,
             wind: c.wind + SkyWalkRules.floor(f).wind,
             opened: [b.entrance],
             hero: b.entrance,
+            chest: false,
           ),
         );
         await _saveHighland();
@@ -477,9 +576,11 @@ extension HighlandOps on AppController {
   Battle? startSoldierBattle() {
     final s = skyIsland;
     final c = skyClimb;
-    if (s == null || c?.soldier == null || hp <= 0) return null;
+    final b = skyBoard;
+    if (s == null || b == null || c?.soldier == null || hp <= 0) return null;
+    final m = b.monsterAt(c!.soldier!) ?? MonsterId.stoneSoldier;
     // 하이랜드 섬 (속성)
-    return _withEdge(AlchemyRules.edgeHighland, _ashBattle([HighlandRules.soldierFoe(s.isle, player.level.level)]));
+    return _withEdge(AlchemyRules.edgeHighland, _ashBattle([HighlandRules.cloudFoe(s.isle, player.level.level, m)]));
   }
 
   /// 석상 병사와 싸운 뒤: 이기면 하늘 돌 조각 조금 · 판으로. 지면 이번 오르기 끝 (얻은 것은 그대로)
@@ -498,20 +599,35 @@ extension HighlandOps on AppController {
           _notify();
           return SkyResult(won: false, climb: sum);
         }
-        final n = HighlandRules.soldierStoneMin +
-            _random.nextInt(
-                HighlandRules.soldierStoneMax - HighlandRules.soldierStoneMin + 1);
+        final s = skyIsland;
+        final m = (c?.soldier == null ? null : skyBoard?.monsterAt(c!.soldier!)) ?? MonsterId.stoneSoldier;
+        final Map<MaterialId, int> mats;
+        final int n;
+        if (m == MonsterId.stoneSoldier) {
+          n = HighlandRules.soldierStoneMin +
+              _random.nextInt(
+                  HighlandRules.soldierStoneMax - HighlandRules.soldierStoneMin + 1);
+          mats = {MaterialId.skyStone: n};
+          // 하이랜드 돌 병사 → 바람 타기 조각 가끔
+          _addDrop(mats, MaterialId.shardWindRide, BookDropRules.soldierWind);
+        } else {
+          // 구름 속 몬스터: 하늘 돌 조각 1개 50% + 그 섬 속성 젤리 1개 (#609)
+          n = _random.nextDouble() < HighlandRules.cloudStoneChance ? 1 : 0;
+          mats = {
+            if (n > 0) MaterialId.skyStone: n,
+            if (s != null) Materials.elementJelly(s.info.element): 1,
+          };
+        }
         final today = await _todayRecord();
         await _save(today.copyWith(
-          purifiedMonsterIds: _addMonsters(today, [MonsterId.stoneSoldier]),
+          purifiedMonsterIds: _addMonsters(today, [m]),
           counters: DailyRecord.addCounts(today.counters, {'skySoldier': 1}),
         ));
-        final mats = {MaterialId.skyStone: n};
-        // 하이랜드 돌 병사 → 바람 타기 조각 가끔
-        _addDrop(mats, MaterialId.shardWindRide, BookDropRules.soldierWind);
         if (c != null) {
           _highland = _highland.copyWith(
               climb: () => c.copyWith(soldier: () => null, stones: c.stones + n));
+          // 둥지 섬 마지막 몬스터 → 밝혀 둔 상자가 열림
+          _openNestChest(mats);
           await _saveHighland();
         }
         // 보통 칸 돌 병사 → 넘친 것은 결과 창 팔기 / 버리기

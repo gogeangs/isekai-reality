@@ -12,7 +12,11 @@ class SkyClimb {
     this.stones = 0,
     this.soldier,
     this.awake = false,
+    this.chest = false,
   });
+
+  /// 이 층 둥지 상자를 열었는지
+  final bool chest;
 
   /// 어느 섬(칸)에서 올랐는지 · 판 씨앗
   final String slot;
@@ -51,6 +55,7 @@ class SkyClimb {
     int? stones,
     int? Function()? soldier,
     bool? awake,
+    bool? chest,
   }) =>
       SkyClimb(
         slot: slot,
@@ -64,9 +69,11 @@ class SkyClimb {
         stones: stones ?? this.stones,
         soldier: soldier != null ? soldier() : this.soldier,
         awake: awake ?? this.awake,
+        chest: chest ?? this.chest,
       );
 
   Map<String, dynamic> toJson() => {
+        'v': 2,
         'slot': slot,
         'seed': seed,
         'floor': floor,
@@ -78,12 +85,15 @@ class SkyClimb {
         if (stones > 0) 'stones': stones,
         if (soldier != null) 'soldier': soldier,
         if (awake) 'awake': true,
+        if (chest) 'chest': true,
       };
 
   static SkyClimb? fromJson(Object? o) {
     if (o is! Map) return null;
     final slot = o['slot'], seed = o['seed'];
     if (slot is! String || seed is! num) return null;
+    // 구름 미로 전(묶음 114까지)의 판은 버림 (출시 전 · 옮기지 않음)
+    if (o['v'] != 2) return null;
     int i(String k) => ((o[k] as num?) ?? 0).toInt();
     return SkyClimb(
       slot: slot,
@@ -100,6 +110,7 @@ class SkyClimb {
       stones: i('stones'),
       soldier: (o['soldier'] as num?)?.toInt(),
       awake: o['awake'] == true,
+      chest: o['chest'] == true,
     );
   }
 }
@@ -128,7 +139,11 @@ class HighlandState {
     this.guideSeen = false,
     this.fought = const [],
     this.contAds = 0,
+    this.doorSeen = false,
   });
+
+  /// 숨은 문을 처음 밝혔을 때 한마디를 봤는지
+  final bool doorSeen;
 
   /// 이번에 떠오른 섬에서 광고로 이어한 횟수 (섬이 새로 뜨면 0)
   final int contAds;
@@ -202,6 +217,7 @@ class HighlandState {
     bool? guideSeen,
     List<int>? fought,
     int? contAds,
+    bool? doorSeen,
   }) =>
       HighlandState(
         sceneSeen: sceneSeen ?? this.sceneSeen,
@@ -224,6 +240,7 @@ class HighlandState {
         guideSeen: guideSeen ?? this.guideSeen,
         fought: fought ?? this.fought,
         contAds: contAds ?? this.contAds,
+        doorSeen: doorSeen ?? this.doorSeen,
       );
 
   Map<String, dynamic> toJson() => {
@@ -248,6 +265,7 @@ class HighlandState {
         if (guideSeen) 'guide': true,
         if (fought.isNotEmpty) 'fought': fought,
         if (contAds > 0) 'contAds': contAds,
+        if (doorSeen) 'doorSeen': true,
       };
 
   static HighlandState fromJson(Map<String, dynamic> j) => HighlandState(
@@ -273,6 +291,7 @@ class HighlandState {
         climb: SkyClimb.fromJson(j['climb']),
         guideSeen: j['guide'] == true,
         contAds: ((j['contAds'] as num?) ?? 0).toInt(),
+        doorSeen: j['doorSeen'] == true,
         fought: [
           for (final x in (j['fought'] as List?) ?? const [])
             if (x is num && x >= 0 && x < 5) x.toInt(),

@@ -62,7 +62,9 @@ class Foe {
 
   ModGrade get grade => ModifierRules.gradeOf(mods);
 
-  bool has(ModifierId m) => mods.contains(m);
+  /// 뇌운 숫양은 수식어 없이도 첫 공격이 두 배 (「돌진하는」과 같음, #609)
+  bool has(ModifierId m) =>
+      mods.contains(m) || (m == ModifierId.charging && monster == MonsterId.thunderRam);
 }
 
 /// 3막 동료 한 명 (각성자 옆에서 자동으로 싸우고, 끼운 스킬 버튼 하나)

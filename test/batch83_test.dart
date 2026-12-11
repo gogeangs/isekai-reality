@@ -35,38 +35,52 @@ Future<AppController> onIsland({Map<String, int> mats = const {'skyFeather': 2},
 
 String get slotNow => HighlandRules.slotAt(b50.now)!.slot;
 
-/// 밝힌 칸에서 [target] 까지 걸음 (병사가 나오면 이겨서 지나감). 바람이 모자라면 false
+/// 밝힌 칸에서 [target] 까지 걸음 (병사가 나오면 이겨서 지나감 · 문은 들어가서 지나감, #609). 바람이 모자라면 false
 Future<bool> walkTo(AppController c, int target) async {
   while (true) {
     final cl = c.skyClimb!;
     final b = c.skyBoard!;
     final opened = cl.opened.toSet();
     if (opened.contains(target)) return true;
-    // 밝힌 칸에서 target 까지 가장 짧은 길의 첫 칸
+    // 지금 섬의 밝힌 칸에서 target 까지 가장 짧은 길 (상하좌우 · 문)
+    final here = b.isletOf(cl.hero);
+    final src = [for (final i in opened) if (b.isletOf(i) == here) i];
     final prev = <int, int>{};
-    final q = [...opened];
-    final seen = {...opened};
-    var found = false;
-    for (var k = 0; k < q.length && !found; k++) {
-      for (final j in b.neighbors4(q[k])) {
+    final q = [...src];
+    final seen = {...src};
+    for (var k = 0; k < q.length && !seen.contains(target); k++) {
+      final u = q[k];
+      for (final j in [...b.neighbors4(u), if (b.doors[u] != null) b.doors[u]!]) {
         if (seen.add(j)) {
-          prev[j] = q[k];
+          prev[j] = u;
           q.add(j);
-          if (j == target) found = true;
         }
       }
     }
-    var step = target;
-    while (!opened.contains(prev[step]!)) {
-      step = prev[step]!;
+    if (!seen.contains(target)) return false;
+    final path = <int>[target];
+    while (prev[path.last] != null) {
+      path.add(prev[path.last]!);
     }
-    final s = await c.revealSkyCell(step);
-    if (s == null) return false;
-    if (s.kind == SkyCell.soldier) {
-      final bt = c.startSoldierBattle()!;
-      b50.win(bt);
-      await c.finishSoldierBattle(bt);
+    final steps = path.reversed.toList();
+    var acted = false;
+    for (var k = 1; k < steps.length && !acted; k++) {
+      final u = steps[k - 1], v = steps[k];
+      if (b.doors[u] == v) {
+        if (!await c.enterSkyDoor(u)) return false;
+        acted = true;
+      } else if (!opened.contains(v)) {
+        final s = await c.revealSkyCell(v);
+        if (s == null) return false;
+        if (s.kind == SkyCell.soldier) {
+          final bt = c.startSoldierBattle()!;
+          b50.win(bt);
+          await c.finishSoldierBattle(bt);
+        }
+        acted = true;
+      }
     }
+    if (!acted) return false;
   }
 }
 
@@ -90,31 +104,14 @@ SkyTurn turn(Isle isle, {bool hints = false, int potions = 3, bool pet = true, m
 
 void main() {
   group('판 만들기', () {
-    test('층마다 칸 수 · 놓인 것 · 계단(제단) 거리 · 입구 둘레 3칸 · 같은 씨앗은 같은 판', () {
-      for (var seed = 0; seed < 120; seed++) {
+    // 묶음 115 #609: 판 모양 (조각 섬 · 숨은 문) 은 batch115_test 에서 본다
+    test('같은 씨앗은 같은 판 · 2층 장식 기둥 · 입구는 들어온 섬 맨 앞', () {
+      for (var seed = 0; seed < 60; seed++) {
         for (final f in SkyWalkRules.floors) {
           final b = SkyBoard.generate(seed, f.floor);
-          expect(b.count, const {1: 65, 2: 37, 3: 21}[f.floor]);
-          int n(SkyCell k) => b.cells.where((c) => c == k).length;
-          expect(n(SkyCell.crystal), f.crystals);
-          expect(n(SkyCell.stone), f.stones);
-          expect(n(SkyCell.spring), f.springs);
-          expect(n(SkyCell.soldier), f.soldiers);
-          expect(n(SkyCell.shard), 1);
-          expect(n(f.top ? SkyCell.altar : SkyCell.stair), 1);
-          expect(b.dist[b.goal], inInclusiveRange(f.goalMin, f.goalMax));
-          // 입구는 맨 앞(x + y 가장 큼)
-          final front = [for (var i = 0; i < b.cells.length; i++) if (b.inside(i)) b.xOf(i) + b.yOf(i)].reduce(math.max);
+          final front = [for (final i in b.cellsOf(0)) b.xOf(i) + b.yOf(i)].reduce(math.max);
           expect(b.xOf(b.entrance) + b.yOf(b.entrance), front);
           expect(b.at(b.entrance), SkyCell.empty);
-          for (var i = 0; i < b.cells.length; i++) {
-            final k = b.at(i);
-            if (k == null || k == SkyCell.empty) continue;
-            final loot = k == SkyCell.crystal || k == SkyCell.stone;
-            expect(b.dist[i], greaterThanOrEqualTo(loot ? SkyWalkRules.lootFallback : SkyWalkRules.clearance),
-                reason: 'seed $seed floor ${f.floor} $k');
-            if (f.floor < 3) expect(b.dist[i], greaterThanOrEqualTo(SkyWalkRules.clearance));
-          }
           expect(b.columns.length, f.floor == 2 ? inInclusiveRange(5, 7) : 0);
           for (final i in b.columns) {
             expect(b.at(i), SkyCell.empty);
@@ -122,6 +119,7 @@ void main() {
           final again = SkyBoard.generate(seed, f.floor);
           expect(again.cells, b.cells);
           expect(again.columns, b.columns);
+          expect(again.doors, b.doors);
         }
       }
       expect(SkyBoard.generate(1, 1).cells, isNot(SkyBoard.generate(2, 1).cells));
@@ -141,7 +139,7 @@ void main() {
   });
 
   group('구름 걷기', () {
-    test('오르면 깃털 하나 · 새 판 · 바람 · 걷기는 바람 1 · 결정은 바로 가방에 · 바람 샘 +3', () async {
+    test('오르면 깃털 하나 · 새 판 · 바람 · 걷기는 바람 1 · 결정은 바로 가방에 · 바람 샘 +5', () async {
       final c = await onIsland();
       expect(await c.climbIsland(), isTrue);
       expect(c.skyFeathers, 1);
@@ -166,7 +164,7 @@ void main() {
       expect(c.skyClimb!.crystals, greaterThanOrEqualTo(1));
     });
 
-    test('바람 샘을 밝히면 +3 (그 자리는 걷은 칸)', () async {
+    test('바람 샘을 밝히면 +5 (그 자리는 걷은 칸)', () async {
       final c = await onIsland();
       await c.climbIsland();
       final b = c.skyBoard!;

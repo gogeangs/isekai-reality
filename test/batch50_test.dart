@@ -154,15 +154,17 @@ void main() {
 
     test('도감: 수호자 5 + 석상 병사 1이 끝 칸 · 도감 완성 칭호 개수에는 없음', () {
       final codex = Monsters.codex;
-      expect([for (final m in codex.reversed.take(6)) m.id].reversed, [
+      // 묶음 115 #609: 구름 속 몬스터 10종이 석상 병사 뒤에
+      expect([for (final m in codex.reversed.take(16)) m.id].reversed, [
         MonsterId.guardWind,
         MonsterId.guardThunder,
         MonsterId.guardLight,
         MonsterId.guardIce,
         MonsterId.guardWater,
         MonsterId.stoneSoldier,
+        for (final i in Isle.values) ...HighlandRules.cloudMonsters(i),
       ]);
-      for (final m in codex.reversed.take(6)) {
+      for (final m in codex.reversed.take(16)) {
         expect(Monsters.inCodex(m.id), isTrue);
         expect(Monsters.all.any((x) => x.id == m.id), isFalse);
       }

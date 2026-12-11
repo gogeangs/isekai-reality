@@ -723,3 +723,16 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-11 | bg_smithy_anvil.webp | 대장간 첫 화면 무대 배경 — 긴 작업대 · 왼쪽 모루 · 오른쪽 화덕 (1536×768 webp, bg_tavern_counter · bg_guild_desk 와 같은 크기). 대장간 화면 그림 8장 모두 끝 |
 | 2026-12-11 | icon_smithy_salvage.webp | 대장간 첫 화면 아래 긴 칸 「분해」 아이콘 — 두 동강 난 칼 · 망치 · 쇳조각 · 보라 보석 (192×192 투명 webp, 다른 대장간 아이콘처럼 긴 쪽 165px 가운데) |
 | 2026-12-11 | map_dot_{25종}.webp | #598 원정 · 펫 심부름 길 점선 — 펫 종류마다 색 둥근 점 (32×32 투명 webp, 어두운 테 · 지름 약 2/3, 개발이 만듦). 예전 발자국 · 날개 무늬 map_step_* 8장은 지움 |
+| 2026-12-11 | monster_marshToad · monster_wanderLantern · monster_nightOwl · monster_bigClawCrab | 묶음 115 새 몬스터 1차 4종 — 늪 두꺼비 · 떠돌이 등불 · 밤 올빼미 · 큰집게 강게 (512×512 투명 png, 지금 몬스터처럼 긴 쪽 470px 가운데, 둘레 색 번짐 정리) |
+| 2026-12-11 | monster_crystalGolem · monster_stormHawk · monster_snowYeti | 묶음 115 새 몬스터 2차 3종 — 수정 골렘 · 폭풍 매 · 설원 예티 (512×512 투명 png, 긴 쪽 470px 가운데, 둘레 색 번짐 정리). 새 종 7장 모두 끝 |
+| 2026-12-11 | monster_frostWolf · monster_thunderHarpy · monster_iceGargoyle · monster_sparkLizard | 묶음 115 속성 바꾼 모습 1차 4종 — 서리 울프 · 번개 하피 · 얼음 가고일 · 번개 도마뱀 (512×512 투명 png, 긴 쪽 470px 가운데, 원래 우드 울프 · 하피 · 가고일 · 샐러맨더와 같은 자세) |
+| 2026-12-11 | monster_shadowWolf · monster_frostOgre · monster_thunderbird · monster_labSpider | 묶음 115 속성 바꾼 모습 2차 4종 — 그림자 늑대 · 서리 오우거 · 천둥새 · 미궁 거미 (512×512 투명 png, 긴 쪽 470px 가운데, 원래 우드 울프 · 오우거 · 록 · 거대 거미와 같은 자세). 묶음 115 그림 15장 모두 끝 |
+| 2026-12-11 | equip_huntToadGloves · equip_huntLanternRing · equip_huntOwlHood · equip_huntCrabArmor | 묶음 115 사냥 장비 1차 4종 — 두꺼비 가죽 장갑 · 떠돌이 등불 고리 · 올빼미 깃 두건 · 강게 등딱지 갑옷 (512×512 투명 png, equip_mon○○ 처럼 긴 쪽 470px 가운데) |
+| 2026-12-11 | equip_huntCrystalGauntlets · equip_huntStormBoots · equip_huntYetiCloak | 묶음 115 사냥 장비 2차 3종 — 수정 건틀릿 · 폭풍 깃 장화 · 예티 털 망토 (512×512 투명 png, 긴 쪽 470px 가운데). 사냥 장비 7종 모두 끝 |
+| 2026-12-11 | equip_{silver,darkiron,mithril}{Ring,Earring,Charm} | 묶음 115 단계 장신구 9종 — 은 · 흑철 · 미스릴 × 반지 · 귀걸이 · 부적 (3×3 시트에서 잘라 냄, 512×512 투명 png, 긴 쪽 470px 가운데, 미스릴 반지 아래 흐린 얼룩 지움) |
+| 2026-12-11 | mat_toadHide · mat_lanternWick · mat_owlFeather · mat_crabShell | 묶음 115 전리품 재료 1차 4종 — 두꺼비 물갈퀴 가죽 · 꺼지지 않는 심지 · 밤 올빼미 깃 · 강게 등딱지 (512×512 투명 png, 다른 mat_ 처럼 긴 쪽 470px 가운데, 금빛 반짝이 남기고 빨간 번짐 지움) |
+| 2026-12-11 | mat_crystalShard · mat_stormFeather · mat_yetiFur | 묶음 115 전리품 재료 2차 3종 — 수정 조각 · 폭풍 깃털 · 예티 털가죽 (512×512 투명 png, 긴 쪽 470px 가운데). 묶음 115 새 장비 16 + 재료 7 그림 모두 끝 |
+| 2026-12-11 | npc_dorgun_anvil | 대장간 첫 화면 무대 — 모루 앞의 도르군 (768×768 투명 png, npc_lian_counter · npc_sera_desk 처럼 아래에 딱 붙임. 얼굴 크기를 리안 · 세라와 맞추느라 키 620px, 위 여백 148px — 난쟁이라 조금 작게) |
+| 2026-12-11 | icon_smithy_{craft,enhance,repair,element,process,refine}.webp | 대장간 첫 화면 여섯 칸 아이콘 — 제작 · 강화 · 수리 · 속성 · 가공 · 세공 (3×2 시트에서 잘라 냄, 192×192 투명 webp, icon_journey 처럼 긴 쪽 165px 가운데, 반짝이 남기고 빨간 번짐 지움) |
+| 2026-12-11 | bg_smithy_anvil.webp | 대장간 첫 화면 무대 배경 — 긴 작업대 · 왼쪽 모루 · 오른쪽 화덕 (1536×768 webp, bg_tavern_counter · bg_guild_desk 와 같은 크기). 대장간 화면 그림 8장 모두 끝 |
+| 2026-12-11 | icon_smithy_salvage.webp | 대장간 첫 화면 아래 긴 칸 「분해」 아이콘 — 두 동강 난 칼 · 망치 · 쇳조각 · 보라 보석 (192×192 투명 webp, 다른 대장간 아이콘처럼 긴 쪽 165px 가운데) |

@@ -219,6 +219,10 @@ void main() {
         await tester.tap(find.byKey(const Key('skillButton')),
             warnIfMissed: false);
       }
+      // 처음 중독되면 알림 창 (미궁 거미 층) — 닫고 이어서
+      if (find.text('알겠어요').evaluate().isNotEmpty) {
+        await tester.tap(find.text('알겠어요').first, warnIfMissed: false);
+      }
       await tester.pump(const Duration(milliseconds: 900));
     }
     await tester.pumpAndSettle();

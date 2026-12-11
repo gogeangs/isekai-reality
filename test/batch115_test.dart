@@ -1,4 +1,6 @@
 import 'package:isekai_reality/app_controller.dart';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isekai_reality/core/models/highland_state.dart';
 import 'package:isekai_reality/core/rules/rules.dart';
@@ -291,6 +293,15 @@ void main() {
       final back = SkyClimb.fromJson(c.toJson())!;
       expect(back.chest, isTrue);
       expect(back.hero, 3);
+    });
+  });
+
+  group('1.0.7', () {
+    test('버전 1.0.7 · 납품 기본 금화 60 · 알 광고 1시간 × 3', () {
+      expect(File('pubspec.yaml').readAsStringSync(), contains(RegExp(r'version: 1\.0\.([7-9]|\d\d)\+')));
+      expect(DeliverRules.baseGold, 60);
+      expect(PetRules.eggAdCut, const Duration(hours: 1));
+      expect(PetRules.eggAdMax, 3);
     });
   });
 }

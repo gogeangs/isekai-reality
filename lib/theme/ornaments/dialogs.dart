@@ -59,8 +59,10 @@ ButtonStyle gameButtonStyle({required bool gold}) => ButtonStyle(
           EdgeInsets.symmetric(horizontal: 18, vertical: 10)),
       shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-      textStyle: const WidgetStatePropertyAll(TextStyle(
-          fontFamily: 'Title', fontWeight: FontWeight.w700, fontSize: 16)),
+      // 글자 규칙: 금색 단추만 제목용 글꼴, 어두운 단추는 본문 글꼴 굵게
+      textStyle: WidgetStatePropertyAll(gold
+          ? const TextStyle(fontFamily: 'Title', fontWeight: FontWeight.w700, fontSize: 16)
+          : AppText.smallButton(size: 15)),
       backgroundColor: WidgetStateProperty.resolveWith((s) {
         final off = s.contains(WidgetState.disabled);
         if (gold) {
@@ -93,11 +95,10 @@ ButtonStyle dangerButtonStyle() => gameButtonStyle(gold: false).copyWith(
     );
 
 /// 취소: 작은 글자 버튼
-ButtonStyle smallButtonStyle() => const ButtonStyle(
+ButtonStyle smallButtonStyle() => ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(64, 36)),
-      // 금빛 버튼과 같은 제목 글꼴 (글꼴을 비워 두면 버튼마다 다른 글꼴로 나옴)
-      textStyle: WidgetStatePropertyAll(
-          TextStyle(fontFamily: 'Title', fontSize: 14, fontWeight: FontWeight.w700)),
+      // 글자 단추: 본문 글꼴 굵게 (글자 규칙)
+      textStyle: WidgetStatePropertyAll(AppText.smallButton()),
       foregroundColor: WidgetStatePropertyAll(AppColors.textMuted),
     );
 

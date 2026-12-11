@@ -14,6 +14,7 @@ import 'package:isekai_reality/features/smithy/smithy_screen.dart';
 import 'support/village_seed.dart';
 import 'package:isekai_reality/core/rules/rules.dart';
 import 'package:isekai_reality/features/alchemy/convert_panel.dart';
+import 'package:isekai_reality/theme/ornaments.dart';
 import 'package:isekai_reality/theme/top_notice.dart';
 
 import 'batch52_test.dart' as b52;
@@ -118,7 +119,10 @@ Future<void> _done(WidgetTester tester) async {
 
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(() async {
+    AppText.bodyFamily = 'Roboto'; // 시험 화면에서 단추 글자도 한글 글꼴로
+    await _loadFonts();
+  });
   setUp(() {
     b56.now = b52.t0;
     ConvertPanel.lastTab = 0;

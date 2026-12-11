@@ -65,9 +65,13 @@ class AppText {
   static TextStyle chip({double size = 12, Color color = AppColors.text}) =>
       TextStyle(color: color, fontSize: size);
 
+  /// 본문 글꼴 이름. 앱은 기기 기본 글꼴(null). 단추 글자는 테마 글꼴을 물려받지 않아 여기서 정한다
+  /// (화면 캡처 시험만 한글 글꼴 이름을 넣음)
+  static String? bodyFamily;
+
   /// 작은 단추 · 글자 단추: 본문 글꼴 굵게
   static TextStyle smallButton({double size = 14, Color color = AppColors.text}) =>
-      TextStyle(color: color, fontSize: size, fontWeight: FontWeight.w800);
+      TextStyle(fontFamily: bodyFamily, color: color, fontSize: size, fontWeight: FontWeight.w800);
 
   /// 알림 표시 (숫자 · 「!」)와 작은 표지에만 아주 굵게
   static TextStyle badge({double size = 11, Color color = Colors.white}) =>

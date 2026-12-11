@@ -372,8 +372,7 @@ class _WeekToggle extends StatelessWidget {
                 : null,
             child: Text(label,
                 style: TextStyle(
-                  fontFamily: 'Title',
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                   fontSize: 14,
                   color: selected ? AppColors.goldInk : AppColors.text,
                 )),

@@ -192,6 +192,8 @@ extension Act3FightOps on AppController {
       grade: grade,
       // 3막 장비는 3막 표 · 그 몬스터가 잘 주는 능력
       extras: EquipmentRules.rollExtras(grade, _random, act: 3, monster: monster),
+      extraAct: 3,
+      extraMon: monster?.name,
       element: element ?? (base == EquipBase.baldrinWeapon ? Element.light : null),
     );
     await _saveArmory(a.copyWith(nextId: a.nextId + 1));

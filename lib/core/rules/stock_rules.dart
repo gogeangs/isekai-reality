@@ -107,6 +107,7 @@ abstract final class StockRules {
         base: base,
         grade: grade,
         extras: ExtraRules.roll(grade, rng, act: 3),
+        extraAct: 3,
         element: elementOf(regionNo, base),
       );
       out.add(StockSlot.equip(slot: i, item: item, price: equipPrice(item)));

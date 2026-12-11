@@ -603,15 +603,42 @@ extension PetsOps on AppController {
     });
   }
 
-  /// 가마솥 펫 간식 [key] 하나를 펫에게 준다 (품질이 좋을수록 경험치 더)
+  /// #591 가방의 펫 간식 [id] (고기 간식 · 뿔 껌) 키 — 품질 낮은 것부터
+  List<String> treatKeys(PotionId id) => [
+        for (final e in _alc.potions.entries)
+          if (e.value > 0 && AlchemyRules.parseKey(e.key)?.id == id) e.key,
+      ]..sort((a, b) => AlchemyRules.parseKey(a)!.quality.index.compareTo(AlchemyRules.parseKey(b)!.quality.index));
+
+  int treatCount(PotionId id) => treatKeys(id).fold<int>(0, (n, k) => n + _alc.count(k));
+
+  /// 지금 지쳐 있는 펫인지 (뿔 껌을 줄 수 있는지)
+  bool petTired(String uid) => _pets.isTired(uid, _clock());
+
+  /// 가마솥 펫 간식 [key] 하나를 펫에게 준다 (품질이 좋을수록 경험치 더).
+  /// #591 고기 간식: 경험치 30 · 38 · 45, 친밀도 +3 · 뿔 껌: 지친 펫만, 바로 회복 · 친밀도 +1
   Future<bool> feedCraftedSnack(String uid, String key) =>
       _serial(() async {
-    if (!farewellDone || !AlchemyRules.isSpiritKey(key)) return false;
+    if (!farewellDone || !AlchemyRules.isPetFoodKey(key)) return false;
     final pet = _pets.byUid(uid);
     if (pet == null || _alc.count(key) <= 0) return false;
-    final q = AlchemyRules.parseKey(key)!.quality;
+    final k = AlchemyRules.parseKey(key)!;
+    if (k.id == PotionId.hornGum) {
+      if (!_pets.isTired(uid, _clock())) return false;
+      await _saveAlc(_alc.add(key, -1));
+      await _savePets(_pets.copyWith(tired: {
+        for (final e in _pets.tired.entries)
+          if (e.key != uid) e.key: e.value,
+      }));
+      await _givePetExp(uid, 0, bond: AlchemyRules.hornGumBond);
+      await _npcTally(NpcTally.snack);
+      return true;
+    }
     await _saveAlc(_alc.add(key, -1));
-    await _givePetExp(uid, AlchemyRules.petSnackExp(q), bond: PetRules.bondPerSnack);
+    if (k.id == PotionId.meatSnack) {
+      await _givePetExp(uid, AlchemyRules.meatSnackExp(k.quality), bond: AlchemyRules.meatSnackBond);
+    } else {
+      await _givePetExp(uid, AlchemyRules.petSnackExp(k.quality), bond: PetRules.bondPerSnack);
+    }
     await _npcTally(NpcTally.snack);
     return true;
   });

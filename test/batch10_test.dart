@@ -10,7 +10,7 @@ import 'package:isekai_reality/data/health/health_source.dart';
 import 'package:isekai_reality/data/location/location_source.dart';
 import 'package:isekai_reality/data/storage/record_store.dart';
 import 'package:isekai_reality/features/map/korea_area.dart';
-import 'package:isekai_reality/features/smithy/boss_gear_tab.dart';
+import 'package:isekai_reality/features/smithy/smithy_screen.dart';
 
 /// 늘 같은 값을 내는 난수
 class _Fixed implements Random {
@@ -165,14 +165,11 @@ void main() {
       addTearDown(tester.view.reset);
       late AppController c;
       await tester.runAsync(() async => c = await start(0.9));
-      await tester.pumpWidget(MaterialApp(
-        home: Scaffold(
-          body: ListView(children: [BossGearTab(controller: c)]),
-        ),
-      ));
+      await tester.pumpWidget(MaterialApp(home: BossSetScreen(controller: c)));
       expect(find.byKey(const Key('bossSet_warden')), findsOneWidget);
       expect(find.byKey(const Key('bossSetHidden_frost')), findsOneWidget);
-      expect(find.text('문지기의 대검'), findsOneWidget);
+      // #593 세트 카드는 부위 여섯 칸 (그림) · 이름은 누르면 올라오는 창에서
+      expect(find.byKey(const Key('bossPart_wardenWeapon')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

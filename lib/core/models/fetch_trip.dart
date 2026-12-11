@@ -1,3 +1,5 @@
+import 'vitals.dart';
+
 /// #576 지도에 떨어진 물건(지역 재료 · 숨은 보물 상자)을 펫이 가져오는 짧은 원정 (싸움 없음)
 class FetchTrip {
   const FetchTrip({
@@ -10,7 +12,21 @@ class FetchTrip {
     required this.returnAt,
     this.mpCost = 0,
     this.adUsed = false,
+    this.fromLat,
+    this.fromLng,
+    this.route = const [],
+    this.sky = false,
+    this.distanceM = 0,
   });
+
+  /// #598 떠난 자리 (보낼 때 내 위치 · 옛 기록은 없음 → 지금 내 자리에서 떠난 것으로)
+  final double? fromLat;
+  final double? fromLng;
+
+  /// 걷는 펫이 따라간 길 (길 찾기 · 곧은 길이면 비어 있음) · 나는 펫
+  final List<(double, double)> route;
+  final bool sky;
+  final double distanceM;
 
   /// 가져올 자리 ([HarvestSpot.id], 'a3mat-…' · 'sky-chest-…')
   final String spotId;
@@ -37,6 +53,34 @@ class FetchTrip {
         returnAt: returnAt ?? this.returnAt,
         mpCost: mpCost,
         adUsed: adUsed ?? this.adUsed,
+        fromLat: fromLat,
+        fromLng: fromLng,
+        route: route,
+        sky: sky,
+        distanceM: distanceM,
+      );
+
+  /// 물건에 닿는 때 (다녀오는 시간의 절반)
+  DateTime get arriveAt => startedAt.add(returnAt.difference(startedAt) ~/ 2);
+
+  /// 지도에 그리는 길 (원정과 같은 모양 · 앞 절반은 물건 쪽, 뒤 절반은 떠난 자리로 같은 길을 되짚음).
+  /// 떠난 자리가 없는 옛 기록은 [fromLat] · [fromLng] 대신 지금 내 자리
+  Expedition asPath({double? nowLat, double? nowLng}) => Expedition(
+        spawnId: 'fetch:$spotId',
+        monster: '',
+        lat: lat,
+        lng: lng,
+        fromLat: fromLat ?? nowLat,
+        fromLng: fromLng ?? nowLng,
+        distanceM: distanceM,
+        mpCost: mpCost,
+        startedAt: startedAt,
+        arriveAt: arriveAt,
+        returnAt: returnAt,
+        route: route,
+        petUid: petUid,
+        petName: petName,
+        sky: sky,
       );
 
   Map<String, dynamic> toJson() => {
@@ -49,6 +93,11 @@ class FetchTrip {
         'returnAt': returnAt.toIso8601String(),
         'mpCost': mpCost,
         if (adUsed) 'adUsed': true,
+        if (fromLat != null) 'fromLat': fromLat,
+        if (fromLng != null) 'fromLng': fromLng,
+        if (route.isNotEmpty) 'route': [for (final p in route) [p.$1, p.$2]],
+        if (sky) 'sky': true,
+        if (distanceM > 0) 'dist': distanceM,
       };
 
   static FetchTrip? fromJson(Map<String, dynamic> j) {
@@ -66,6 +115,14 @@ class FetchTrip {
       returnAt: b,
       mpCost: (j['mpCost'] as num?)?.toInt() ?? 0,
       adUsed: j['adUsed'] == true,
+      fromLat: (j['fromLat'] as num?)?.toDouble(),
+      fromLng: (j['fromLng'] as num?)?.toDouble(),
+      route: [
+        for (final p in (j['route'] as List?) ?? const [])
+          if (p is List && p.length == 2 && p[0] is num && p[1] is num) ((p[0] as num).toDouble(), (p[1] as num).toDouble()),
+      ],
+      sky: j['sky'] == true,
+      distanceM: (j['dist'] as num?)?.toDouble() ?? 0,
     );
   }
 

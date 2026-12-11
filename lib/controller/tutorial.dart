@@ -848,6 +848,8 @@ extension TutorialOps on AppController {
       base: base,
       grade: g,
       extras: EquipmentRules.rollExtras(g, _random, act: oreAct, monster: monster),
+      extraAct: oreAct.clamp(1, 5),
+      extraMon: monster.name,
     );
     await _saveArmory(a.copyWith(nextId: a.nextId + 1));
     // 가방이 가득하면 다른 장비처럼 우편함으로

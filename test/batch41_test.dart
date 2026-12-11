@@ -86,7 +86,8 @@ void main() {
       // 작은 회복 물약: 가진 것 2 · 오늘 1개 남음
       expect(c.shopLeft(ShopItem.healSmall), 1);
       expect(allText(tester), contains('오늘 1개 남음'));
-      expect(allText(tester), contains('가진 것 2'));
+      // #596 사는 칸에는 「가진 것」 줄이 없음
+      expect(allText(tester), isNot(contains('가진 것 2')));
       // 다 산 정령 물약 · Lv 전 회복 물약은 흐리게 맨 아래
       expect(find.byKey(const Key('again_bulssiPotion')), findsOneWidget);
       expect(find.byKey(const Key('again_heal')), findsOneWidget);

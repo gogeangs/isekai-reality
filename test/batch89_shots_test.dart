@@ -18,7 +18,7 @@ import 'batch57_regions_test.dart' as r57;
 import 'batch85_test.dart' show awakened;
 import 'package:isekai_reality/data/storage/record_store.dart';
 import 'package:isekai_reality/features/act3/act3_town.dart';
-import 'package:isekai_reality/features/smithy/boss_gear_tab.dart';
+import 'package:isekai_reality/features/smithy/smithy_screen.dart';
 import 'package:isekai_reality/features/town/bag_tab.dart';
 import 'package:isekai_reality/core/models/daily_record.dart';
 import 'batch56_test.dart' as b56;
@@ -161,20 +161,20 @@ void main() {
       });
       await _page(tester, Scaffold(body: BagTab(key: UniqueKey(), controller: c)));
       await _shot(tester, '${n}_03_가방_보스재료');
-      await _page(tester, Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(12), children: [BossGearTab(key: UniqueKey(), controller: c)]))));
-      final f = find.byKey(const Key('regionWeapon'));
+      await _page(tester, SmithyFnScreen(key: UniqueKey(), controller: c, fn: SmithyFn.craft));
+      final f = find.byKey(Key('recipe_${RegionRules.all.last.weapon.name}'));
       if (f.evaluate().isEmpty) {
-        await tester.scrollUntilVisible(f, 300, scrollable: find.byType(Scrollable).first);
+        await tester.scrollUntilVisible(f, 300, scrollable: find.descendant(of: find.byKey(const Key('smithyList')), matching: find.byType(Scrollable)).first);
       }
       await _mid(tester, f);
       await _shot(tester, '${n}_04_대장간_지역무기_재료1');
       for (final r in RegionRules.all) {
-        final g = find.byKey(Key('regionWeapon_${r.prefix}'));
-        await tester.scrollUntilVisible(g, 300, scrollable: find.byType(Scrollable).first);
+        final g = find.byKey(Key('recipe_${r.weapon.name}'));
+        await tester.scrollUntilVisible(g, 300, scrollable: find.descendant(of: find.byKey(const Key('smithyList')), matching: find.byType(Scrollable)).first);
       }
-      await _mid(tester, find.byKey(Key('regionWeapon_${RegionRules.all[2].prefix}')));
+      await _mid(tester, find.byKey(Key('recipe_${RegionRules.all[2].weapon.name}')));
       await _shot(tester, '${n}_05_대장간_지역무기_재료2');
-      await _mid(tester, find.byKey(Key('regionWeapon_${RegionRules.all.last.prefix}')));
+      await _mid(tester, find.byKey(Key('recipe_${RegionRules.all.last.weapon.name}')));
       await _shot(tester, '${n}_06_대장간_지역무기_재료3');
       await _done(tester);
     });

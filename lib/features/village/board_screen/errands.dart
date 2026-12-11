@@ -80,7 +80,7 @@ class _ErrandNoteState extends State<_ErrandNote> {
     if (t.id == BoardRules.escortErrand.id) {
       await showEscortResult(context, c);
     } else {
-      showTopNotice(context, '의뢰 완료! ${t.rewardLabel}');
+      showTopNotice(context, _doneLine(c, t));
     }
   }
 
@@ -121,6 +121,9 @@ class _ErrandNoteState extends State<_ErrandNote> {
     final done = s.accepted && progress >= t.target;
     final escort = t.id == BoardRules.escortErrand.id;
     final left = escort ? c.escortLeft(slot) : null;
+    // #588 납품: 가진 수 / 필요한 수 (받기 전에도)
+    final deliver = DeliverRules.isDeliver(t.id);
+    final have = deliver ? c.deliverHave(t) : 0;
     return SmallNote(
       key: Key('errandNote_$slot'),
       npc: _npcOf(t),
@@ -131,16 +134,26 @@ class _ErrandNoteState extends State<_ErrandNote> {
               ? (left == null ? 1 : 1 - left.inSeconds / BoardRules.escortTime.inSeconds)
               : progress / t.target
           : null,
-      progress: s.accepted
+      progress: deliver
+          ? '가진 것 ${comma(have)} / ${comma(t.target)}${t.unit}${s.accepted ? '' : ' · 수락 전'}'
+          : s.accepted
           ? escort
               ? (left == null ? '돌아왔어요' : '호위 중 · ${(left.inSeconds + 59) ~/ 60}분')
               : '${comma(progress)} / ${comma(t.target)}${t.unit}'
           : '수락 전',
       glow: done,
       sealed: s.accepted && !done,
-      reward: escort ? _escortRewardLabel : t.rewardLabel,
-      icon: _npcOf(t) == null ? const GameIcon('board', size: 36) : null,
-      button: done ? '받기' : (!s.accepted ? '수락하기' : null),
+      reward: escort
+          ? _escortRewardLabel
+          : deliver
+              ? '금화 ${comma(c.deliverGold(t, c.player.level.level))}'
+              : t.rewardLabel,
+      icon: _npcOf(t) == null
+          ? (deliver
+              ? MaterialIcon(DeliverRules.materialOf(t.id)!, size: 36)
+              : const GameIcon('board', size: 36))
+          : null,
+      button: done ? (deliver ? '건네기' : '받기') : (!s.accepted ? '수락하기' : null),
       onTap: done
           ? () => _claim(t)
           : () => showErrandDetail(context, c, slot),
@@ -218,56 +231,67 @@ Future<void> fightEscortAmbush(BuildContext context, AppController c) async {
   }
 }
 
+/// 의뢰를 끝낸 알림 (#588 납품은 「건넸어요」)
+String _doneLine(AppController c, ErrandTemplate t) => DeliverRules.isDeliver(t.id)
+    ? '건넸어요! 금화 ${comma(c.deliverGold(t, c.player.level.level))}'
+    : '의뢰 완료! ${t.rewardLabel}';
+
 /// #575 호위 의뢰 보상 줄 (숫자는 받을 때)
 const _escortRewardLabel = '금화 + 단계 재료 + 가끔 장비';
 
-/// #575 호위 보낼 동료 고르기 (1~2명). 고른 id 목록 (그만두면 null)
+/// #575 호위 보낼 동료 고르기 (1~2명). 고른 id 목록 (그만두면 null).
+/// #597 얼굴 칸 세 개씩 · 칸을 눌러 고름 · 둘을 고르면 나머지는 흐리게 · 레벨 높은 순
 Future<List<String>?> pickEscortAllies(BuildContext context, AppController c) {
-  final picked = <String>{};
+  final picked = <String>[];
   return showGameSheet<List<String>>(
     context: context,
     builder: (sheet) => StatefulBuilder(
       builder: (sheet, setSheet) {
-        final choices = c.escortChoices;
+        final choices = [...c.escortChoices];
+        final order = {for (final (i, a) in choices.indexed) a.id: i};
+        choices.sort((a, b) => a.level != b.level ? b.level.compareTo(a.level) : order[a.id]!.compareTo(order[b.id]!));
+        final full = picked.length >= BoardRules.escortAlliesMax;
+        String nameOf(String id) => choices.firstWhere((a) => a.id == id).name;
         return SafeArea(
           child: Padding(
             key: const Key('escortPicker'),
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text('호위 보낼 동료', style: AppText.title(19)),
-                const SizedBox(height: 4),
-                const KText('한두 명 · 60분 동안 상인 수레를 이웃 마을까지 지켜요. 그동안 3막 싸움 · 훈련 · 마차에 못 데려가요.',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-                const SizedBox(height: 10),
+                const SizedBox(height: 6),
+                const Wrap(spacing: 6, runSpacing: 6, children: [
+                  InfoChip('한두 명'),
+                  InfoChip('60분'),
+                  InfoChip('그동안 싸움 · 훈련 · 마차에 못 가요'),
+                ]),
+                const SizedBox(height: 12),
                 if (choices.isEmpty)
                   const KText('지금 보낼 수 있는 동료가 없어요.',
                       style: TextStyle(color: AppColors.textMuted, fontSize: 14))
                 else
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheet).height * 0.5),
-                    child: ListView(shrinkWrap: true, children: [
+                  FacePickGrid(
+                    maxHeight: MediaQuery.sizeOf(sheet).height * 0.6,
+                    children: [
                       for (final a in choices)
-                        CheckboxListTile(
+                        FacePickCell(
                           key: Key('escortAlly_${a.id}'),
-                          dense: true,
-                          value: picked.contains(a.id),
-                          activeColor: AppColors.gold,
-                          onChanged: !picked.contains(a.id) && picked.length >= BoardRules.escortAlliesMax
-                              ? null
-                              : (v) => setSheet(() => v == true ? picked.add(a.id) : picked.remove(a.id)),
-                          title: Text('${a.name} · Lv.${a.level}',
-                              style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w700)),
+                          face: _AllyPortrait(look: c.allyLook(a)),
+                          name: a.name,
+                          sub: 'Lv.${a.level} · ${c.allyJobName(a)}',
+                          selected: picked.contains(a.id),
+                          enabled: !full,
+                          onTap: () => setSheet(() => picked.contains(a.id) ? picked.remove(a.id) : picked.add(a.id)),
                         ),
-                    ]),
+                    ],
                   ),
-                const SizedBox(height: 10),
-                GoldButton(
+                const SizedBox(height: 12),
+                SendButton(
                   key: const Key('escortGo'),
-                  label: picked.isEmpty ? '동료를 골라요' : '${picked.length}명 보내기',
-                  onPressed: picked.isEmpty ? null : () => Navigator.of(sheet).pop(picked.toList()),
+                  label: picked.isEmpty ? '동료를 골라요' : '${picked.map(nameOf).join(' · ')} 보내기',
+                  onPressed: picked.isEmpty ? null : () => Navigator.of(sheet).pop(List.of(picked)),
                 ),
               ],
             ),
@@ -276,6 +300,30 @@ Future<List<String>?> pickEscortAllies(BuildContext context, AppController c) {
       },
     ),
   );
+}
+
+/// 동료 얼굴 (칸 크기에 맞춘 네모 그림 · 직업 그림은 얼굴 쪽)
+class _AllyPortrait extends StatelessWidget {
+  const _AllyPortrait({required this.look});
+
+  final ({String? art, String? face, int color}) look;
+
+  @override
+  Widget build(BuildContext context) {
+    final src = look.face ?? look.art;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: ColoredBox(
+        color: Color(look.color).withValues(alpha: 0.25),
+        child: src == null
+            ? Icon(Icons.person_rounded, color: Color(look.color), size: 48)
+            : Image.asset(src,
+                fit: BoxFit.cover,
+                alignment: src.contains('ally_job_') ? const Alignment(0, -0.8) : Alignment.topCenter,
+                errorBuilder: (_, __, ___) => Icon(Icons.person_rounded, color: Color(look.color), size: 48)),
+      ),
+    );
+  }
 }
 
 /// 길드 의뢰 상세 창 (큰 양피지): 이름·설명·진행·보상·남은 시간 + 수락/포기/보상 받기.
@@ -315,6 +363,8 @@ class _ErrandDetailState extends State<_ErrandDetail> {
           if (t == null) return const SizedBox.shrink();
           final progress = c.errandProgress(slot);
           final done = s.accepted && progress >= t.target;
+          final deliver = DeliverRules.materialOf(t.id);
+          final have = deliver == null ? 0 : c.deliverHave(t);
           final stampIn = _wasAccepted == false && s.accepted;
           _wasAccepted = s.accepted;
           return _DetailSheet(
@@ -325,7 +375,9 @@ class _ErrandDetailState extends State<_ErrandDetail> {
                     ? WaxSeal(key: ValueKey('seal_$slot'), stampIn: stampIn, size: 42)
                     : null,
             title: t.title,
-            line: t.id == BoardRules.escortErrand.id
+            line: deliver != null
+                ? '${DeliverRules.orderLine(deliver)} ${s.accepted ? '가진 것을 건네면 끝나요.' : '수락한 뒤 가진 것을 건네면 끝나요.'}'
+                : t.id == BoardRules.escortErrand.id
                 ? (s.accepted
                     ? '${[for (final id in s.allies) c.allies.where((a) => a.id == id).firstOrNull?.name ?? ''].where((n) => n.isNotEmpty).join(' · ')} — 수레를 지키러 갔어요. 돌아오면 쪽지가 빛나요.'
                     : '동료 한두 명이 상인 수레를 이웃 마을까지 지켜 줘요 · 60분. 가끔 돌아오는 길에 습격이 있어요.')
@@ -336,7 +388,9 @@ class _ErrandDetailState extends State<_ErrandDetail> {
               _ => '수락하면 그때부터 세요.',
             },
             ratio: s.accepted ? progress / t.target : null,
-            progress: s.accepted
+            progress: deliver != null
+                ? '가진 것 ${comma(have)} / ${comma(t.target)}${t.unit}'
+                : s.accepted
                 ? '${comma(progress)} / ${comma(t.target)}${t.unit}'
                 : null,
             rewards: t.id == BoardRules.escortErrand.id
@@ -345,7 +399,10 @@ class _ErrandDetailState extends State<_ErrandDetail> {
                     (Icon(Icons.diamond_outlined, size: 15, color: kInkSoft), '단계 재료'),
                     (Icon(Icons.shield_outlined, size: 15, color: kInkSoft), '가끔 장비'),
                   ])
-                : ErrandRewards(t: t, level: c.player.level.level),
+                : ErrandRewards(
+                    t: t,
+                    level: c.player.level.level,
+                    gold: deliver == null ? null : c.deliverGold(t, c.player.level.level)),
             timeLeft: '자정까지 ${_untilMidnight(c.now)}',
             actions: [
               // 「포기」는 왼쪽에 붉은 테두리 작은 버튼, 누르면 확인 창
@@ -368,7 +425,9 @@ class _ErrandDetailState extends State<_ErrandDetail> {
                           : 'errandWait_$slot'),
                   label: !s.accepted
                       ? '수락하기'
-                      : done
+                      : deliver != null
+                          ? '건네기'
+                          : done
                           ? '보상 받기'
                           : '진행 중',
                   height: 44,
@@ -408,7 +467,7 @@ class _ErrandDetailState extends State<_ErrandDetail> {
                                 if (t.id == BoardRules.escortErrand.id) {
                                   if (nav.mounted) await showEscortResult(nav.context, c);
                                 } else {
-                                  showTopNotice(context, '의뢰 완료! ${t.rewardLabel}');
+                                  showTopNotice(context, _doneLine(c, t));
                                 }
                               }
                             }
@@ -427,9 +486,12 @@ Npc? _npcOf(ErrandTemplate t) =>
     Npc.values.where((n) => n.name == t.npc).firstOrNull;
 
 class ErrandRewards extends StatelessWidget {
-  const ErrandRewards({super.key, required this.t, this.level = 1});
+  const ErrandRewards({super.key, required this.t, this.level = 1, this.gold});
 
   final ErrandTemplate t;
+
+  /// #588 납품 의뢰처럼 금화를 따로 셈한 값 (없으면 [t] 의 금화)
+  final int? gold;
 
   /// #552 받는 때 레벨 따라 오른 값을 보여 줌
   final int level;
@@ -445,7 +507,7 @@ class ErrandRewards extends StatelessWidget {
           (
             const GameIcon('gold',
                 size: 15, fallback: Icons.monetization_on_rounded),
-            '금화 ${QuestRules.goldAt(t.gold, level)}'
+            '금화 ${gold ?? QuestRules.goldAt(t.gold, level)}'
           ),
         if (t.manaStones > 0)
           (

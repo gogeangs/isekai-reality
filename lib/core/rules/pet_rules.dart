@@ -192,6 +192,39 @@ enum EggGrade {
 
 /// 펫 규칙 (11-11 제안서 3 확정 값)
 class PetRules {
+
+  // ───────────── #598 원정 · 심부름 길 색 점선 (펫 종류마다 고유한 색 · 정령은 금)
+
+  /// 점 그림 (assets/images/map_dot_<종류>.webp · 정령은 map_dot_spirit)
+  static String trailDot(PetSpecies? s) => 'assets/images/map_dot_${s?.name ?? 'spirit'}.webp';
+
+  static int trailColor(PetSpecies? s) => switch (s) {
+        PetSpecies.lizard => 0xFFFFB98A,
+        PetSpecies.drake => 0xFFFF9A4D,
+        PetSpecies.phoenix => 0xFFFF6B5A,
+        PetSpecies.dragon => 0xFFE5484D,
+        PetSpecies.kelpie => 0xFF7FD3FF,
+        PetSpecies.whale => 0xFF9DB8E8,
+        PetSpecies.leviathan => 0xFF4A8DF0,
+        PetSpecies.direwolf => 0xFFCDEFFF,
+        PetSpecies.crow => 0xFF7FE8C4,
+        PetSpecies.wolf => 0xFF5FCFCF,
+        PetSpecies.pegasus => 0xFFB8F5E0,
+        PetSpecies.blackCat => 0xFFB58BFF,
+        PetSpecies.panther => 0xFF8A7BFF,
+        PetSpecies.nightmare => 0xFFD26BFF,
+        PetSpecies.owl => 0xFFFFF1B8,
+        PetSpecies.stag => 0xFFFFD98A,
+        PetSpecies.unicorn => 0xFFE6D4FF,
+        PetSpecies.griffin => 0xFFFFE24D,
+        PetSpecies.golem => 0xFFD9A55B,
+        PetSpecies.turtle => 0xFF8FBF6A,
+        PetSpecies.behemoth => 0xFFB5784A,
+        PetSpecies.mimic => 0xFFC9CED9,
+        PetSpecies.toad => 0xFFB6E36A,
+        PetSpecies.homunculus => 0xFFF2A7B5,
+        null => 0xFFF5D06A,
+      };
   PetRules._();
 
   /// 3마리까지 (원정은 가진 펫 모두 한 번에) (#372)

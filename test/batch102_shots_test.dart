@@ -209,8 +209,7 @@ void main() {
       await _shot(tester, '${n}_14_설정_배경음악_효과음');
       await _done(tester);
       // 대장간 화로
-      await _page(tester, SmithyScreen(key: UniqueKey(), controller: c));
-      await tester.tap(find.byKey(const Key('smithyTab_4')));
+      await _page(tester, SmithyFnScreen(key: UniqueKey(), controller: c, fn: SmithyFn.process));
       await _settle(tester, 4);
       await _shot(tester, '${n}_15_대장간_화로_쉼');
       final go = find.descendant(of: find.byKey(const Key('processRow_ingot')), matching: find.byType(GoldButton));

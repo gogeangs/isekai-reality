@@ -540,6 +540,15 @@ class ShopItemCard extends StatelessWidget {
       PurchaseCheck.ok => null,
       _ => ShopScreen.reason(check, info, c.player.gold, price: c.shopPrice(info.item)),
     };
+    // #596 칸 모양: 이름 두 줄 · 효과 두 줄 자리를 늘 잡아 두고, 남은 수 줄 · 흥정 표시 자리 · 값 단추가
+    // 칸끼리 같은 높이에 오게 (가진 수 줄은 사는 화면에서 뺌)
+    const nameStyle = TextStyle(fontSize: 14.5, height: 1.3);
+    const effectStyle = TextStyle(color: AppColors.goldBright, fontSize: 11.5, height: 1.3, fontWeight: FontWeight.w700);
+    const small = TextStyle(fontSize: 11.5, height: 1.3);
+    // 글자 크기 설정에 맞춰 줄 자리를 늘려요 (같은 줄의 칸끼리는 같은 높이).
+    final ts = MediaQuery.textScalerOf(context);
+    double lines(double size, int n) => ts.scale(size) * 1.3 * n + 2;
+    final haggled = c.shopPrice(info.item) < c.listPrice(info.item);
     final body = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -551,61 +560,66 @@ class ShopItemCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                KText(c.itemName(info.item),
-                    maxLines: 2,
-                    style: AppText.title(14.5, color: AppColors.text)),
-                KText(ShopScreen.effectLine(c, info.item),
-                    maxLines: 2,
-                    style: const TextStyle(
-                        color: AppColors.goldBright,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700)),
+                SizedBox(
+                  height: lines(14.5, 2),
+                  child: KText(c.itemName(info.item),
+                      key: Key('shopName_${info.item.name}'),
+                      maxLines: 2,
+                      style: AppText.title(14.5, color: AppColors.text).merge(nameStyle)),
+                ),
+                SizedBox(
+                  height: lines(11.5, 2),
+                  child: KText(ShopScreen.effectLine(c, info.item), maxLines: 2, style: effectStyle),
+                ),
               ],
             ),
           ),
         ]),
-        const SizedBox(height: 6),
-        Text(
-            '${info.item == ShopItem.spareKey ? '열쇠' : '가진 것'} ${ShopScreen.owned(c, info.item)}',
-            style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
-        if (!dim)
-          Text('$period $left개 남음',
-              key: Key('left_${info.item.name}'),
-              style: const TextStyle(color: AppColors.text, fontSize: 11.5))
-        else
-          Text(note ?? '',
-              key: Key('again_${info.item.name}'),
-              style: const TextStyle(
-                  color: AppColors.textMuted,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700)),
-        if (!dim && note != null)
-          KText(note,
-              key: Key('short_${info.item.name}'),
-              style: const TextStyle(
-                  color: Color(0xFFE5A0A0),
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
-        if (c.shopPrice(info.item) < c.listPrice(info.item))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 3),
-            child: Row(
-              key: Key('haggle_${info.item.name}'),
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(comma(c.listPrice(info.item)),
-                    key: Key('was_${info.item.name}'),
-                    style: const TextStyle(
-                        color: AppColors.textMuted,
-                        fontSize: 12,
-                        decoration: TextDecoration.lineThrough,
-                        decorationColor: AppColors.textMuted)),
-                const SizedBox(width: 6),
-                const HaggleTag(),
-              ],
-            ),
-          ),
+        const SizedBox(height: 4),
+        // 남은 수 · 못 사는 까닭 (두 줄 자리)
+        SizedBox(
+          height: lines(11.5, 2),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (!dim)
+              Text('$period $left개 남음',
+                  key: Key('left_${info.item.name}'),
+                  maxLines: 1,
+                  style: small.copyWith(color: AppColors.text))
+            else
+              KText(note ?? '',
+                  key: Key('again_${info.item.name}'),
+                  maxLines: 2,
+                  style: small.copyWith(color: AppColors.textMuted, fontWeight: FontWeight.w700)),
+            if (!dim && note != null)
+              KText(note,
+                  key: Key('short_${info.item.name}'),
+                  maxLines: 1,
+                  style: small.copyWith(color: const Color(0xFFE5A0A0), fontWeight: FontWeight.w700)),
+          ]),
+        ),
+        const SizedBox(height: 4),
+        // 흥정으로 깎인 값 — 단추 바로 위 정해진 자리 (없는 칸도 같은 자리를 비워 둠)
+        SizedBox(
+          height: lines(12, 1).clamp(18, 99).toDouble(),
+          child: haggled
+              ? Row(
+                  key: Key('haggle_${info.item.name}'),
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(comma(c.listPrice(info.item)),
+                        key: Key('was_${info.item.name}'),
+                        style: const TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 12,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor: AppColors.textMuted)),
+                    const SizedBox(width: 6),
+                    const HaggleTag(),
+                  ],
+                )
+              : null,
+        ),
+        const SizedBox(height: 3),
         GoldButton(
           key: Key('price_${info.item.name}'),
           label: comma(c.shopPrice(info.item)),

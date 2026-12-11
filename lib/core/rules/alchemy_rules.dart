@@ -63,6 +63,9 @@ enum PotionId {
   jobMana,
   // 엘리엘 4번째 부탁의 레시피 (쪽지로는 안 나옴)
   dawnLight,
+  // #591 펫 간식 두 가지 (정령과 헤어진 뒤 · 누구나)
+  meatSnack,
+  hornGum,
 }
 
 enum PotionKind { heal, mana, care, buff, resist, special, weapon }
@@ -213,6 +216,26 @@ class AlchemyRules {
   /// 가방 키가 가마솥 펫 간식(정령 물약)인지
   static bool isSpiritKey(String key) => parseKey(key)?.id == PotionId.spiritPotion;
 
+  /// #591 펫 간식 두 가지 (고기 간식 · 뿔 껌) — 정령과 헤어진 뒤 처음부터 레시피를 앎
+  static bool isPetTreat(PotionId id) => id == PotionId.meatSnack || id == PotionId.hornGum;
+
+  /// 가방 키가 펫에게 주는 것(정령 물약 펫 간식 · 고기 간식 · 뿔 껌)인지
+  static bool isPetFoodKey(String key) {
+    final id = parseKey(key)?.id;
+    return id == PotionId.spiritPotion || (id != null && isPetTreat(id));
+  }
+
+  /// 고기 간식 펫 경험치 (보통 30 · 좋음 38 · 최상 45) · 친밀도 +3
+  static int meatSnackExp(PotionQuality q) => switch (q) {
+        PotionQuality.normal => 30,
+        PotionQuality.good => 38,
+        PotionQuality.best => 45,
+      };
+  static const int meatSnackBond = 3;
+
+  /// 뿔 껌: 지친 펫이 바로 회복 · 친밀도 +1 (품질과 상관없음)
+  static const int hornGumBond = 1;
+
   /// 화면에 보이는 물약 이름
   static String displayName(PotionId id) =>
       id == PotionId.spiritPotion && petSnackLook ? '펫 간식' : info(id).name;
@@ -339,7 +362,7 @@ class AlchemyRules {
   static const double alchemistHealOver = 0.4;
 
   static bool alchemistOnly(PotionId id) {
-    if (id == PotionId.spiritPotion) return false;
+    if (id == PotionId.spiritPotion || isPetTreat(id)) return false;
     final i = info(id);
     if (i.hpRatio > alchemistHealOver || i.mpRatio > alchemistHealOver) return true;
     return switch (i.kind) {
@@ -558,6 +581,25 @@ class AlchemyRules {
       recipe: [MaterialId.lightJelly, MaterialId.herb, MaterialId.rabbitMeat],
       minutes: 30,
       shopItem: ShopItem.bulssiPotion,
+    ),
+    const PotionInfo(
+      id: PotionId.meatSnack,
+      name: '고기 간식',
+      kind: PotionKind.special,
+      description: '펫에게 주면 경험치와 친밀도가 올라요. 품질이 좋을수록 더',
+      recipe: [MaterialId.rabbitMeat, MaterialId.rabbitMeat, MaterialId.boarMeat],
+      minutes: 20,
+      yields: 2,
+      icon: 'mat_boarMeat',
+    ),
+    const PotionInfo(
+      id: PotionId.hornGum,
+      name: '뿔 껌',
+      kind: PotionKind.special,
+      description: '지친 펫에게 주면 바로 기운을 차려요',
+      recipe: [MaterialId.smallHorn, MaterialId.smallHorn, MaterialId.batFang],
+      minutes: 20,
+      icon: 'mat_smallHorn',
     ),
     const PotionInfo(
       id: PotionId.healBig,

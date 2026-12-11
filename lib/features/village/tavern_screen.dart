@@ -11,6 +11,7 @@ import '../awakening/awakening_screen.dart' show IllustratedScene, SceneWho;
 import '../tutorial/feature_tour.dart' show TourScreenMark;
 import '../party/party_tab.dart';
 import 'scene_header.dart';
+import '../town/material_view.dart';
 
 export 'market_screen.dart';
 
@@ -90,7 +91,25 @@ class _TavernScreenState extends State<TavernScreen> {
         Meal.honeyBread => '채집 자리',
         Meal.skewer => '경험치',
         Meal.mushroomSoup => '채집',
+        Meal.hunterStew => '체력',
+        Meal.mushroomGrill => '밤 경험치',
+        Meal.petalTea => '마력',
       };
+
+  /// #589 요리 그림 (따로 그린 그림이 없어 주재료 그림)
+  static MaterialId _dishArt(MealInfo m) =>
+      m.anyPetal > 0 ? MaterialId.springPetal : m.recipe.keys.first;
+
+  Future<void> _cook(Meal m) async {
+    final ok = await c.cookMeal(m);
+    if (!mounted) return;
+    if (!ok) {
+      showTopNotice(context, '재료가 모자라요', icon: Icons.info_outline_rounded);
+      return;
+    }
+    showTopNotice(context, '리안이 ${josa(TavernRules.meal(m).name, '을/를')} 만들어 줬어요 · ${TavernRules.meal(m).text}',
+        icon: Icons.restaurant_rounded);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -133,8 +152,11 @@ class _TavernScreenState extends State<TavernScreen> {
                             border: Border.all(color: const Color(0xFF7FD6A4)),
                           ),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            Image.asset(TavernRules.meal(eaten).asset,
-                                width: 22, height: 22, errorBuilder: (_, __, ___) => const SizedBox(width: 4)),
+                            if (TavernRules.meal(eaten).cooked)
+                              MaterialIcon(_dishArt(TavernRules.meal(eaten)), size: 22)
+                            else
+                              Image.asset(TavernRules.meal(eaten).asset,
+                                  width: 22, height: 22, errorBuilder: (_, __, ___) => const SizedBox(width: 4)),
                             const SizedBox(width: 3),
                             Text('오늘 ${_tag(eaten)} +',
                                 style: const TextStyle(
@@ -155,6 +177,8 @@ class _TavernScreenState extends State<TavernScreen> {
                           ? PartyTab(controller: c, inviteCode: widget.inviteCode)
                           : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                               _meals(eaten),
+                              const SizedBox(height: 14),
+                              _dishes(eaten),
                               const SizedBox(height: 14),
                               _rumors(),
                             ]),
@@ -228,6 +252,90 @@ class _TavernScreenState extends State<TavernScreen> {
         Text(eaten == null ? '${c.mealMenu.length == 4 ? '넷' : '셋'} 중 하나를 골라요' : '내일 또 와요',
             textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
       ],
+    );
+  }
+
+  /// #589 리안의 요리 (재료를 내면 · 금화 없음 · 하루 한 끼와 합쳐 하나)
+  Widget _dishes(Meal? eaten) {
+    return Column(
+      key: const Key('tavernDishes'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(children: [
+          Expanded(child: Text('리안의 요리', style: AppText.title(15, color: AppColors.goldBright))),
+          const Text('재료를 내면 · 한 끼와 합쳐 하루 하나', style: TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+        ]),
+        const SizedBox(height: 6),
+        for (final d in TavernRules.dishes) _dishRow(d, eaten),
+      ],
+    );
+  }
+
+  Widget _dishRow(MealInfo d, Meal? eaten) {
+    final mine = eaten == d.id;
+    final can = c.canCook(d.id);
+    final p = c.player;
+    final petals = TavernRules.petals.fold(0, (a, m) => a + p.materialExact(m));
+    Widget chip(MaterialId m, String name, int have, int need) {
+      final short = have < need;
+      return Row(mainAxisSize: MainAxisSize.min, children: [
+        MaterialIcon(m, size: 18),
+        const SizedBox(width: 2),
+        Text(short ? '$name $have/$need' : '$name $need',
+            style: TextStyle(
+                color: short ? const Color(0xFFFF8A80) : const Color(0xFFF4ECDF),
+                fontSize: 12,
+                fontWeight: FontWeight.w700)),
+      ]);
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Opacity(
+        opacity: eaten == null || mine ? 1 : 0.45,
+        child: Container(
+          key: Key('dishRow_${d.id.name}'),
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: mine ? const Color(0x99123A2A) : const Color(0x8C1E140C),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: mine ? const Color(0xFF7FD6A4) : const Color(0x33FFFFFF)),
+          ),
+          child: Row(children: [
+            MaterialIcon(_dishArt(d), size: 50),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(d.name,
+                    style: const TextStyle(color: Color(0xFFF4ECDF), fontSize: 14.5, fontWeight: FontWeight.w800)),
+                KText(d.text, style: const TextStyle(color: Color(0xFFD2C3B3), fontSize: 12)),
+                const SizedBox(height: 3),
+                Wrap(spacing: 8, runSpacing: 2, children: [
+                  if (d.anyPetal > 0)
+                    chip(MaterialId.springPetal, '계절 꽃잎', petals, d.anyPetal)
+                  else
+                    for (final e in d.recipe.entries)
+                      chip(e.key, Materials.info(e.key).name, p.materialExact(e.key), e.value),
+                ]),
+              ]),
+            ),
+            const SizedBox(width: 6),
+            mine
+                ? Container(
+                    key: Key('ate_${d.id.name}'),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(color: const Color(0xFF7FD6A4), borderRadius: BorderRadius.circular(10)),
+                    child: const Text('먹음',
+                        style: TextStyle(color: Color(0xFF0D2A1C), fontSize: 13, fontWeight: FontWeight.w900)),
+                  )
+                : TextButton(
+                    key: Key('cook_${d.id.name}'),
+                    style: gameButtonStyle(gold: can),
+                    onPressed: can ? () => _cook(d.id) : null,
+                    child: const Text('요리'),
+                  ),
+          ]),
+        ),
+      ),
     );
   }
 

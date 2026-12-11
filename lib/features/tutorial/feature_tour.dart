@@ -157,6 +157,9 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
   }
 
   /// 마을의 시설 [facility] 로 들어가기
+  /// 대장간 첫 화면 · 기능 화면 어디든
+  bool get _inSmithy => b.top != null && b.top!.startsWith('smithy');
+
   TourStep _toFacility(String screen, String key, String navLine, String line) {
     if (b.top == screen) return const TourStep('');
     return _homeTarget(FeatureTourLayer.tVillage, Key(key), navLine, line);
@@ -201,7 +204,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
       return TourStep(line, button: ('알겠어', () => _finish(f)));
     }
     final missing = tools.any((t) => c.toolDurability(t) <= 0);
-    if (!missing || b.top == 'smithy') {
+    if (!missing || _inSmithy) {
       _doOnce('end', () => _finish(f));
       return null;
     }
@@ -256,7 +259,7 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
     }
     // 약초를 캘 낫이 없으면 대장간만 가리키고 끝
     if (c.toolDurability(HarvestTool.sickle) <= 0) {
-      if (b.top == 'smithy') {
+      if (_inSmithy) {
         _doOnce('end', () => _finish(f));
         return null;
       }
@@ -347,10 +350,16 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
         _doOnce('end', () => _finish(f));
         return null;
       }
-      if (b.top != 'smithy') {
+      if (!_inSmithy) {
         return _toFacility('smithy', 'facility_smithy',
             '대장간이 열렸어! 마을로 가 보자.', '대장간을 눌러 봐!');
       }
+      // #593 대장간 첫 화면 → 「제작」 칸 → 제작 화면
+      if (b.top == 'smithy') {
+        if (b.topIsPopup) return null;
+        return _here(const Key('smithyCell_craft'), '첫 무기는 도르군이 그냥 만들어 준대! 제작을 눌러 봐.');
+      }
+      if (b.top != 'smithyCraft') return null;
       if (rectOfKey(const Key('firstWeaponCraft')) != null) {
         return _here(const Key('firstWeaponCraft'),
             '좋아! 첫 무기는 내가 낼게. 만들어 보자!');
@@ -465,11 +474,17 @@ class _FeatureTourLayerState extends State<FeatureTourLayer> {
       return null;
     }
     if (!c.harvestToolsReady) {
-      if (b.top != 'smithy') {
+      if (!_inSmithy) {
         return _toFacility('smithy', 'facility_smithy',
             '이제 꽃이랑 버섯을 딸 수 있어! 먼저 대장간에서 도구를 만들자.',
             '대장간을 눌러 봐!');
       }
+      // #593 대장간 첫 화면 → 「제작」 칸 → 제작 화면의 첫 채집 도구
+      if (b.top == 'smithy') {
+        if (b.topIsPopup) return null;
+        return _here(const Key('smithyCell_craft'), '채집 도구는 제작에 있어. 눌러 봐!');
+      }
+      if (b.top != 'smithyCraft') return null;
       return _here(const Key('firstToolMake'), '채집 도구도 내가 낼게. 만들어 보자!');
     }
     if (c.harvestTotal == 0) {

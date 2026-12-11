@@ -613,20 +613,18 @@ void main() {
     await tester.tap(find.byKey(const Key('facility_smithy')));
     await tester.pumpAndSettle();
     await _shot(tester, '28_대장간');
-    await tester.tap(find.byKey(const Key('smithyTab_1')));
-    await tester.pumpAndSettle();
-    await _shot(tester, '28b_대장간_강화');
-    await tester.tap(find.byKey(const Key('smithyTab_2')));
-    await tester.pumpAndSettle();
-    await _shot(tester, '28c_대장간_수리');
-    // 장비 속성 (11-11 #74 · 묶음 40 #223 속성 탭)
-    await tester.tap(find.byKey(const Key('smithyTab_3')));
-    await tester.pumpAndSettle();
-    await _shot(tester, '28d_대장간_속성');
-    // 보스 장비 (11-11 #82)
-    await tester.tap(find.byKey(const Key('smithyTab_5')));
-    await tester.pumpAndSettle();
-    await _shot(tester, '28g_대장간_보스장비');
+    // #593 대장간 첫 화면 → 기능 화면 (뒤로 가면 첫 화면)
+    for (final (fn, name) in [
+      (SmithyFn.enhance, '28b_대장간_강화'),
+      (SmithyFn.repair, '28c_대장간_수리'),
+      (SmithyFn.element, '28d_대장간_속성'),
+    ]) {
+      await tester.tap(find.byKey(Key('smithyCell_${fn.name}')));
+      await tester.pumpAndSettle();
+      await _shot(tester, name);
+      Navigator.of(tester.element(find.byType(SmithyFnScreen))).pop();
+      await tester.pumpAndSettle();
+    }
     Navigator.of(tester.element(find.byType(SmithyScreen))).pop();
     await tester.pumpAndSettle();
 

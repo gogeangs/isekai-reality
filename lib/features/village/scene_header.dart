@@ -26,7 +26,15 @@ class SceneHeader extends StatelessWidget {
     this.inkColor = const Color(0xFF3A2614),
     this.npcKey,
     this.bubbleKey,
+    this.manaStones,
+    this.height,
   });
+
+  /// 마석도 함께 보일 때 (대장간)
+  final int? manaStones;
+
+  /// 무대 높이 (없으면 폭의 절반). 작은 화면에서 아래 칸이 다 보이게 줄일 때
+  final double? height;
 
   final String background;
   final String npcArt;
@@ -53,7 +61,7 @@ class SceneHeader extends StatelessWidget {
     final top = MediaQuery.paddingOf(context).top;
     return LayoutBuilder(builder: (context, box) {
       final w = box.maxWidth;
-      final h = w / 2;
+      final h = height ?? w / 2;
       final npcH = h * 0.56;
       final npcBottom = h * (1 - standLine);
       return SizedBox(
@@ -167,6 +175,24 @@ class SceneHeader extends StatelessWidget {
                 ),
               const SizedBox(width: 8),
               Expanded(child: RibbonHeading(title, size: 21)),
+              if (manaStones != null) ...[
+                Container(
+                  key: const Key('sceneMana'),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xAA000000),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.gold),
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const GameIcon('mana_stone', size: 16, fallback: Icons.diamond_rounded),
+                    const SizedBox(width: 3),
+                    Text(comma(manaStones!),
+                        style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w800)),
+                  ]),
+                ),
+                const SizedBox(width: 6),
+              ],
               Container(
                 key: const Key('sceneGold'),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),

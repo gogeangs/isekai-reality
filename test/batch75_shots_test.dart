@@ -23,7 +23,7 @@ import 'package:isekai_reality/features/pets/companion_pet_panel.dart';
 import 'package:isekai_reality/features/pets/egg_news.dart';
 import 'package:isekai_reality/features/profile/profile_screen.dart';
 import 'package:isekai_reality/features/profile/title_celebration.dart';
-import 'package:isekai_reality/features/smithy/boss_gear_tab.dart';
+import 'package:isekai_reality/features/smithy/smithy_screen.dart';
 import 'package:isekai_reality/features/status/status_screen.dart';
 import 'package:isekai_reality/features/town/bag_tab.dart';
 import 'package:isekai_reality/features/town/shop_screen.dart';
@@ -454,7 +454,7 @@ void main() {
       for (final smith in [true, false]) {
         late AppController c;
         await tester.runAsync(() async => c = await _bossAccount(smith: smith));
-        await _page(tester, _scaffold(SafeArea(child: ListView(padding: const EdgeInsets.all(12), children: [BossGearTab(key: ObjectKey('bg$n$smith'), controller: c)]))));
+        await _page(tester, BossSetScreen(key: ObjectKey('bg$n$smith'), controller: c));
         await _shot(tester, '${n}_4${smith ? 0 : 1}_보스장비_${smith ? '대장장이' : '아님'}');
         if (!smith) {
           final f = find.byKey(const Key('bossCraftLocked_wardenWeapon'));

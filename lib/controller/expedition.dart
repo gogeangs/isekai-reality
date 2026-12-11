@@ -342,31 +342,35 @@ extension ExpeditionOps on AppController {
   /// 게임 시계 (테스트에서는 고정 시각)
   DateTime get now => _clock();
 
-  String? _routeKey(FieldSpawn spawn) {
+  String? _routeKey(String id) {
     final from = _lastFix?.point;
     if (from == null) return null;
     // 50m 안에서 움직인 것은 같은 출발점으로 본다
-    return '${spawn.id}@${(from.lat / 0.0005).round()},${(from.lng / 0.0005).round()}';
+    return '$id@${(from.lat / 0.0005).round()},${(from.lng / 0.0005).round()}';
   }
 
   /// 찾아 둔 원정 길 (아직 찾는 중이거나 위치를 모르면 null)
-  ExpeditionRoute? routeFor(FieldSpawn spawn) {
-    final k = _routeKey(spawn);
+  ExpeditionRoute? routeFor(FieldSpawn spawn) => routeTo(spawn.id);
+
+  /// #598 찾아 둔 길 (원정 · 펫 심부름이 같은 길 찾기)
+  ExpeditionRoute? routeTo(String id) {
+    final k = _routeKey(id);
     return k == null ? null : _routes[k];
   }
 
   /// 원정 길을 찾는다. 길 조각을 받지 못했거나, 길이 이어지지 않거나,
   /// 직선의 3배를 넘으면 직선.
-  Future<ExpeditionRoute> prepareRoute(FieldSpawn spawn) {
-    final k = _routeKey(spawn);
+  Future<ExpeditionRoute> prepareRoute(FieldSpawn spawn) => prepareRouteTo(spawn.id, spawn.point);
+
+  Future<ExpeditionRoute> prepareRouteTo(String id, GeoPoint to) {
+    final k = _routeKey(id);
     final from = _lastFix?.point;
     if (k == null || from == null) {
       return Future.value(ExpeditionRoute.straight(
-          from ?? spawn.point, spawn.point));
+          from ?? to, to));
     }
     if (_routes[k] case final r?) return Future.value(r);
     return _routeJobs[k] ??= () async {
-      final to = spawn.point;
       final straight = from.distanceTo(to);
       ExpeditionRoute route;
       try {

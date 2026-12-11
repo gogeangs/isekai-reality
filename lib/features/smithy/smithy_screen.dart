@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import '../../theme/game_sheet.dart';
 
-import '../village/npc_header.dart';
 import 'equip_now_button.dart';
 import 'package:flutter/material.dart' hide Element;
 
@@ -13,8 +12,8 @@ import '../../theme/app_colors.dart';
 import '../../theme/ornaments.dart';
 import '../town/material_view.dart';
 import '../alchemy/alchemy_screen.dart' show ProcessPanel;
-import '../alchemy/craft_grid.dart';
 import '../alchemy/convert_panel.dart' show LockedJobPanel;
+import '../village/scene_header.dart';
 import 'boss_gear_tab.dart';
 import 'equipment_view.dart';
 import 'first_weapon_picker.dart';
@@ -26,15 +25,46 @@ import '../../theme/bench_feedback.dart';
 import '../../data/sound/bgm.dart';
 import '../jobs/job_skill_bar.dart';
 
-part 'smithy_screen/tabs.dart';
+part 'smithy_screen/ui.dart';
+part 'smithy_screen/craft.dart';
+part 'smithy_screen/gear.dart';
+part 'smithy_screen/repair.dart';
 
-part 'smithy_screen/widgets.dart';
+/// 대장간 기능 (#593 첫 화면의 여섯 칸 + 분해)
+enum SmithyFn { craft, enhance, repair, element, process, refine, salvage }
 
-/// 마을 대장간: 장비 만들기 · 강화 · 수리 · 속성 · 재료 가공 · 보스 장비.
-/// 장비는 대장간에서만 만든다.
-///
-/// (~): 위쪽(뒤로 가기 · 도르군 · 마석·금화 · 탭 두 줄)은 화면 위에 붙어 있고
-/// 아래 내용만 굴러간다.
+extension SmithyFnInfo on SmithyFn {
+  String get label => switch (this) {
+        SmithyFn.craft => '제작',
+        SmithyFn.enhance => '강화',
+        SmithyFn.repair => '수리',
+        SmithyFn.element => '속성',
+        SmithyFn.process => '가공',
+        SmithyFn.refine => '세공',
+        SmithyFn.salvage => '분해',
+      };
+
+  /// 칸의 한 줄 설명
+  String get line => switch (this) {
+        SmithyFn.craft => '장비를 새로 만들어요',
+        SmithyFn.enhance => '장비를 더 세게 해요',
+        SmithyFn.repair => '닳은 장비를 고쳐요',
+        SmithyFn.element => '속성을 입혀요',
+        SmithyFn.process => '재료를 다듬어요',
+        SmithyFn.refine => '추가 능력을 다시 뽑아요',
+        SmithyFn.salvage => '안 쓰는 장비를 재료로',
+      };
+
+  String get icon => 'assets/images/icon_smithy_$name.webp';
+}
+
+/// 대장간 기능 화면을 바로 연다 (의뢰 · 안내 · 「재료 부족 → 가공」에서). 뒤로 가면 온 곳
+Future<void> openSmithyFn(BuildContext context, AppController c, SmithyFn fn, {MaterialId? focus}) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => SmithyFnScreen(controller: c, fn: fn, focus: focus)));
+
+/// 마을 대장간 첫 화면 (#593): 도르군 무대 + 여섯 칸 (제작 · 강화 / 수리 · 속성 / 가공 · 세공) + 긴 「분해」 칸.
+/// 장비는 대장간에서만 만든다. 칸을 누르면 그 기능만 있는 화면으로
 class SmithyScreen extends StatefulWidget {
   const SmithyScreen({super.key, required this.controller});
 
@@ -45,453 +75,208 @@ class SmithyScreen extends StatefulWidget {
 }
 
 class _SmithyScreenState extends State<SmithyScreen> {
+  AppController get c => widget.controller;
+
+  /// 말풍선 (들어올 때 한 번 정함 · 도르군을 누르면 다음 말)
+  late final ({String? auto, List<String> lines, String first}) _talk = c.npcTalk(Npc.dorgun,
+      guide: VillageRules.smithyGuide(0), situation: c.firstWeaponFree ? VillageRules.smithyFree : null);
+  late String _line = _talk.auto ?? (_talk.lines.isEmpty ? _talk.first : _talk.lines.first);
+  var _turn = 0;
+
   @override
   void initState() {
     super.initState();
     Bgm.instance.push(this, BgmTrack.town);
   }
 
-  /// 대장간 가공 판의 화로 그림
-  final _forgeKey = GlobalKey();
-
-  int _tab = 0;
-
-  /// 강화 탭에서 「재료 가공에서 만들기」로 온 재료
-  MaterialId? _processFocus;
-
-  /// 탭을 바꾼 뒤 마을 사람 말풍선 (탭 안내)
-  String? _tabLine;
-
-  /// 만들기 탭 부위 칩 (null = 전체)
-  EquipSlot? _slot;
-
-  /// 만들기 탭의 장비 단계 (철이 지금 목록)
-  GearTier _tier = GearTier.iron;
-
-  /// 속성 탭: 「바꾸기」를 펼친 장비 · 고른 속성 · 「더 보기」를 연 장비
-  final _changing = <String>{};
-  final _picked = <String, Element>{};
-  final _more = <String>{};
-
-  static const tabs = ['만들기', '강화', '수리', '속성', '재료 가공', '보스 장비'];
-
-  /// 재료 가공 탭의 그 재료 줄로
-  void _goProcess(MaterialId m) => setState(() {
-        _tab = 4;
-        _processFocus = m;
-        _tabLine = VillageRules.smithyGuide(4);
-      });
-
-  void _select(int i) => setState(() {
-        _tab = i;
-        if (i != 4) _processFocus = null;
-        _tabLine = i == 0 && c.firstWeaponFree
-            ? VillageRules.smithyFree
-            : VillageRules.smithyGuide(i);
-      });
-
-  @override
-  Widget build(BuildContext context) {
-    final pad = MediaQuery.paddingOf(context);
-    return TourScreenMark(name: 'smithy', child: Scaffold(
-      backgroundColor: AppColors.deepNight,
-      body: NightBackground(
-        header: true,
-        interior: 'smithy',
-        child: ListenableBuilder(
-          listenable: c,
-          builder: (context, _) {
-            final p = c.player;
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // ── 위쪽 묶음 (붙어 있음)
-                Padding(
-                  key: const Key('smithyHeader'),
-                  padding: EdgeInsets.fromLTRB(14, pad.top + 6, 14, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      OrnateTopBar(
-                        title: '대장간',
-                        onBack: () => Navigator.of(context).maybePop(),
-                      ),
-                      const SizedBox(height: 6),
-                      // 정령 띠 대신 마을 사람이 안내 (탭을 바꾸면 그 탭 안내)
-                      NpcHeader(
-                        controller: c,
-                        npc: Npc.dorgun,
-                        guide: VillageRules.smithyGuide(0),
-                        situation:
-                            c.firstWeaponFree ? VillageRules.smithyFree : null,
-                        tabLine: _tabLine,
-                      ),
-                      const SizedBox(height: 6),
-                      // 대장간에서 쓰는 직업 스킬 (직업이 있을 때만)
-                      JobSkillBar(controller: c, places: const [
-                        SkillPlace.smithyEnhance,
-                        SkillPlace.smithyCraft,
-                        SkillPlace.smithyWork,
-                      ]),
-                      _WalletLine(manaStones: p.manaStones, gold: p.gold),
-                      const SizedBox(height: 4),
-                      for (final row in const [
-                        [0, 1, 2],
-                        [3, 4, 5],
-                      ]) ...[
-                        Row(children: [
-                          for (final i in row) ...[
-                            Expanded(
-                              child: _TabButton(
-                                key: Key('smithyTab_$i'),
-                                label: tabs[i],
-                                selected: _tab == i,
-                                onTap: () => _select(i),
-                              ),
-                            ),
-                            if (i != row.last) const SizedBox(width: 6),
-                          ],
-                        ]),
-                        const SizedBox(height: 6),
-                      ],
-                    ],
-                  ),
-                ),
-                // ── 아래 내용 (굴러감)
-                Expanded(
-                  child: Stack(children: [
-                    Positioned.fill(
-                      child: ListView(
-                        key: const Key('smithyList'),
-                        // 아래 홈 표시줄만큼 더 비워 마지막 버튼이 가려지지 않게
-                        padding:
-                            EdgeInsets.fromLTRB(14, 8, 14, 28 + pad.bottom),
-                        children: switch (_tab) {
-                          0 => _craftTab(),
-                          1 => _enhanceTab(),
-                          2 => _repairTab(),
-                          3 => _elementTab(),
-                          // 위에 화로 그림 (시작하면 재료가 화로로 날아감)
-                          4 => [
-                            BenchStage(
-                              art: _forgeKey,
-                              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                                ForgeStage(key: _forgeKey, controller: c),
-                                const SizedBox(height: 8),
-                                ProcessPanel(controller: c, smithy: true, focus: _processFocus),
-                              ]),
-                            ),
-                          ],
-                          _ => [BossGearTab(controller: c)],
-                        },
-                      ),
-                    ),
-                    // 위쪽 묶음 아래 옅은 그림자 (지나가는 카드와 나뉘어 보이게)
-                    const Positioned(
-                      left: 0,
-                      right: 0,
-                      top: 0,
-                      height: 14,
-                      child: IgnorePointer(
-                        child: DecoratedBox(
-                          key: Key('smithyHeaderShadow'),
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Color(0x99000000), Color(0x00000000)],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ]),
-                ),
-              ],
-            );
-          },
-        ),
-      ),
-    ));
-  }
-
-  // ───────────────────────── 만들기
-
-  /// 단계 칩 한 줄
-  Widget _tierChips() => Row(key: const Key('tierChips'), children: [
-        for (final t in GearTier.values) ...[
-          Expanded(
-            child: _TierChip(
-              key: Key('tierChip_${t.name}'),
-              tier: t,
-              open: c.tierOpen(t),
-              selected: _tier == t,
-              onTap: () {
-                if (!c.tierOpen(t)) {
-                  _snack('${t.label} 장비는 ${t.lockLine} 만들 수 있어요');
-                  return;
-                }
-                setState(() => _tier = t);
-              },
-            ),
-          ),
-          if (t != GearTier.mithril) const SizedBox(width: 6),
-        ],
-      ]);
-
-  /// 은 · 흑철 · 미스릴 — 부위 11칸 격자 (칸)
-  List<Widget> _tierGrid(GearTier t) {
-    final p = c.player;
-    return [
-      KText('${t.label} 장비 · ${t.label} 주괴와 그 막 재료 · 금화로 만들어요',
-          key: const Key('tierHint'), style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-      const SizedBox(height: 8),
-      CraftGrid(key: Key('tierGrid_${t.name}'), cells: [
-        for (final info in TierGearRules.listOf(t))
-          PickCell(
-            key: Key('tierCell_${info.id.name}'),
-            icon: EquipIcon(base: info.id, size: 48),
-            name: info.name,
-            needs: [
-              for (final e in info.recipe.entries)
-                CraftNeed(MaterialIcon(e.key, size: 16), p.materialCount(e.key), e.value),
-            ],
-            gold: info.gold,
-            extra: info.statLabel,
-            ready: _ready(info),
-            onTap: () => _craftSheet(info),
-          ),
-      ]),
-    ];
-  }
-
-  List<Widget> _craftTab() {
-    if (_tier != GearTier.iron && c.tierOpen(_tier)) {
-      return [_tierChips(), const SizedBox(height: 10), ..._tierGrid(_tier)];
-    }
-    final recipes = [
-      for (final info in EquipmentRules.all)
-        if ((_slot == null || info.slot == _slot) &&
-            EquipmentRules.shownAt(info.id, c.player.level.level))
-          info,
-    ];
-    // 재료가 다 있는 장비를 맨 위로 (나머지는 지금 순서)
-    final ready = [for (final i in recipes) if (_ready(i)) i];
-    final rest = [for (final i in recipes) if (!_ready(i)) i];
-    return [
-      _tierChips(),
-      const SizedBox(height: 10),
-      SingleChildScrollView(
-        key: const Key('slotChips'),
-        scrollDirection: Axis.horizontal,
-        child: Row(children: [
-          for (final s in <EquipSlot?>[null, ...EquipSlot.values]) ...[
-            _SlotChip(
-              key: Key('slotChip_${s?.name ?? 'all'}'),
-              label: s == null ? '전체' : EquipmentRules.slotLabel(s),
-              selected: _slot == s,
-              onTap: () => setState(() => _slot = s),
-            ),
-            const SizedBox(width: 6),
-          ],
-        ]),
-      ),
-      const SizedBox(height: 10),
-      // -2: 채집이 열리면 첫 채집 도구는 무료
-      if (c.featureOpen(Feature.harvest) && !c.harvestToolsReady) ...[
-        _FirstToolPanel(onMake: () async {
-          if (await c.makeFirstTools() && mounted) {
-            _snack('채집 도구를 만들었어요! 지도에서 꽃과 버섯을 딸 수 있어요.');
-          }
-        }),
-        const SizedBox(height: 10),
-      ],
-      if (c.firstWeaponFree) ...[
-        FirstWeaponPicker(
-          controller: c,
-          onCraft: (base) async {
-            final item = await c.craft(base);
-            if (!mounted || item == null) return;
-            await _showMade(item);
-          },
-        ),
-        const SizedBox(height: 10),
-      ],
-      for (final info in [...ready, ...rest]) ...[
-        _RecipeCard(
-          info: info,
-          controller: c,
-          ready: _ready(info),
-          onCraft: () => _craftSheet(info),
-        ),
-        const SizedBox(height: 10),
-      ],
-    ];
-  }
-
-  // ───────────────────────── 강화
-
-  // ───────────────────────── 수리
-
-  // ───────────────────────── 속성
-
-  /// 「특산물 더 넣기」를 고른 장비
-  final Set<String> _extra = {};
-
-  Future<void> _runSmith(EquipItem it, SmithAction a, {Element? to}) async {
-    final r = await c.smith(it.uid, a, to: to, special: a == SmithAction.upgrade && _extra.contains(it.uid));
-    if (!mounted) return;
-    if (r == SmithResult.ok) {
-      setState(() {
-        _changing.remove(it.uid);
-        _picked.remove(it.uid);
-      });
-    }
-    _snack(switch (r) {
-      SmithResult.ok => switch (a) {
-          SmithAction.apply => '${to!.label} 속성을 입혔어요!',
-          SmithAction.change => '${to!.label} 속성으로 바꿨어요!',
-          SmithAction.extract => '속성을 뽑아 빛나는 코어를 돌려받았어요.',
-          SmithAction.upgrade => '속성이 더 진하게 빛나요!',
-        },
-      SmithResult.failed => SmithRules.failLine,
-      SmithResult.cannot => '금화나 빛나는 속성 코어가 모자라요.',
-    });
-  }
-
-  /// 속성이 있는 장비: 「속성 강화」 · 「바꾸기」 · 「추출」
-  Widget _elementButtons(EquipItem it) {
-    final el = it.element!;
-    final maxed = it.elementLevel >= SmithRules.maxLevel;
-    final changing = _changing.contains(it.uid);
-    final canUp = !maxed && _canSmith(SmithAction.upgrade, el);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(
-          flex: 5,
-          child: _CostButton(
-            key: Key('smith_upgrade_${it.uid}'),
-            gold: true,
-            label: maxed ? '가장 진하게 빛나요' : '속성 강화',
-            cost: maxed ? null : _smithCost(SmithAction.upgrade, el),
-            onPressed: canUp ? () => _runSmith(it, SmithAction.upgrade) : null,
-          ),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          flex: 3,
-          child: _CostButton(
-            key: Key('smith_change_${it.uid}'),
-            label: changing ? '접기' : '바꾸기',
-            onPressed: () => setState(() => changing
-                ? _changing.remove(it.uid)
-                : _changing.add(it.uid)),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Expanded(
-          flex: 3,
-          child: _CostButton(
-            key: Key('smith_extract_${it.uid}'),
-            label: '추출',
-            cost: '금화 ${SmithRules.gold(SmithAction.extract)}',
-            onPressed: _canSmith(SmithAction.extract, el)
-                ? () => _runSmith(it, SmithAction.extract)
-                : null,
-          ),
-        ),
-      ]),
-      if (!maxed && !_canSmith(SmithAction.upgrade, el) && !changing)
-        _Short(lines: _smithShort(SmithAction.upgrade, el)),
-      // 특산물 하나를 더 넣으면 망치질이 안정됨 (숫자는 숨김)
-      if (!maxed && c.extraSpecialty != null)
-        InkWell(
-          key: Key('smith_extra_${it.uid}'),
-          onTap: () => setState(() => _extra.contains(it.uid) ? _extra.remove(it.uid) : _extra.add(it.uid)),
-          child: Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Row(children: [
-              Icon(_extra.contains(it.uid) ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
-                  color: AppColors.goldBright, size: 20),
-              const SizedBox(width: 4),
-              Image.asset(Materials.info(c.extraSpecialty!).asset, width: 20, height: 20, errorBuilder: (_, __, ___) => const SizedBox(width: 20)),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                    _extra.contains(it.uid)
-                        ? '특산물 더 넣기 · ${Materials.info(c.extraSpecialty!).name} 1 — 망치질이 한결 안정돼요'
-                        : '특산물 더 넣기 (${Materials.info(c.extraSpecialty!).name} 1)',
-                    style: const TextStyle(color: AppColors.text, fontSize: 12)),
-              ),
-            ]),
-          ),
-        ),
-      if (changing) ...[
-        const SizedBox(height: 8),
-        _pickBox(it, SmithAction.change),
-      ],
-    ]);
-  }
-
-  Widget _pickBox(EquipItem it, SmithAction a) {
-    final p = c.player;
-    int has(Element e) => p.materialCount(EquipmentRules.imbueCore(e));
-    // 코어가 있는 속성을 앞으로
-    final options = [
-      for (final e in Element.values)
-        if (e != it.element && has(e) > 0) e,
-      for (final e in Element.values)
-        if (e != it.element && has(e) == 0) e,
-    ];
-    final more = _more.contains(it.uid);
-    final shown = more ? options : options.take(5).toList();
-    final picked = _picked[it.uid];
-    final verb = a == SmithAction.apply ? '입히기' : '바꾸기';
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      LayoutBuilder(builder: (context, box) {
-        final w = (box.maxWidth - 4 * 6) / 5;
-        return Wrap(spacing: 6, runSpacing: 6, children: [
-          for (final e in shown)
-            _ElementCell(
-              key: Key('pick_${a.name}_${it.uid}_${e.name}'),
-              element: e,
-              width: w,
-              owned: has(e) > 0,
-              selected: picked == e,
-              onTap: () => setState(() => _picked[it.uid] = e),
-            ),
-        ]);
-      }),
-      if (options.length > 5)
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            key: Key('pickMore_${it.uid}'),
-            onPressed: () => setState(
-                () => more ? _more.remove(it.uid) : _more.add(it.uid)),
-            child: Text(more ? '접기' : '더 보기',
-                style: const TextStyle(color: AppColors.goldBright)),
-          ),
-        )
-      else
-        const SizedBox(height: 6),
-      GoldButton(
-        key: Key('smith_${a.name}_${it.uid}'),
-        label: '$verb · ${_smithCost(a, picked)}',
-        height: 42,
-        fontSize: 13.5,
-        onPressed: picked != null && _canSmith(a, picked)
-            ? () => _runSmith(it, a, to: picked)
-            : null,
-      ),
-      if (picked != null && !_canSmith(a, picked))
-        _Short(lines: _smithShort(a, picked)),
-    ]);
-  }
-
   @override
   void dispose() {
     Bgm.instance.pop(this);
     super.dispose();
+  }
+
+  void _nextLine() {
+    final lines = _talk.lines.isEmpty ? [_talk.first] : _talk.lines;
+    setState(() => _line = lines[++_turn % lines.length]);
+  }
+
+  void _open(SmithyFn fn) => Navigator.of(context)
+      .push(MaterialPageRoute<void>(builder: (_) => SmithyFnScreen(controller: c, fn: fn)));
+
+  @override
+  Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    return TourScreenMark(
+      name: 'smithy',
+      child: Scaffold(
+        key: const Key('smithyHub'),
+        backgroundColor: AppColors.deepNight,
+        body: ListenableBuilder(
+          listenable: c,
+          builder: (context, _) => LayoutBuilder(builder: (context, box) {
+            final w = box.maxWidth;
+            final top = mq.padding.top;
+            final bottom = math.max(mq.padding.bottom, 12.0);
+            // 여섯 칸 · 분해 칸까지 스크롤 없이 — 모자라면 무대를 줄인다
+            const gap = 10.0, salvageH = 56.0, minCell = 104.0, maxCell = 118.0;
+            final rest = 14 + 2 * gap + 12 + salvageH + bottom;
+            var stage = w / 2;
+            var cell = (box.maxHeight - top - stage - rest) / 3;
+            if (cell < minCell) {
+              stage = math.max(w * 0.34, box.maxHeight - top - rest - 3 * minCell);
+              cell = minCell;
+            }
+            cell = cell.clamp(minCell, maxCell);
+            final craftable = _craftableCount(c);
+            final brokenWorn = c.armory.worn.any((i) => i.durability <= 0);
+            Widget cellOf(SmithyFn fn) => _HubCell(
+                  key: Key('smithyCell_${fn.name}'),
+                  fn: fn,
+                  height: cell,
+                  badge: switch (fn) {
+                    SmithyFn.craft when craftable > 0 => craftable > 9 ? '9+' : '$craftable',
+                    SmithyFn.repair when brokenWorn => '!',
+                    _ => null,
+                  },
+                  onTap: () => _open(fn),
+                );
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SceneHeader(
+                key: const Key('smithyStage'),
+                background: 'assets/images/bg_smithy_anvil.webp',
+                npcArt: 'assets/images/npc_dorgun_anvil.webp',
+                npcName: '도르군 · 대장장이',
+                npcKey: const Key('smithyDorgun'),
+                bubbleKey: const Key('smithyBubble'),
+                title: '대장간',
+                gold: c.player.gold,
+                manaStones: c.player.manaStones,
+                height: stage,
+                onBack: () => Navigator.of(context).maybePop(),
+                onNpcTap: _nextLine,
+                bubble: _line,
+              ),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(16, 14, 16, bottom),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    for (final row in const [
+                      [SmithyFn.craft, SmithyFn.enhance],
+                      [SmithyFn.repair, SmithyFn.element],
+                      [SmithyFn.process, SmithyFn.refine],
+                    ]) ...[
+                      Row(children: [
+                        Expanded(child: cellOf(row[0])),
+                        const SizedBox(width: gap),
+                        Expanded(child: cellOf(row[1])),
+                      ]),
+                      if (row.first != SmithyFn.process) const SizedBox(height: gap),
+                    ],
+                    const SizedBox(height: 12),
+                    _SalvageCell(
+                      key: const Key('smithyCell_salvage'),
+                      height: salvageH,
+                      onTap: () => _open(SmithyFn.salvage),
+                    ),
+                  ]),
+                ),
+              ),
+            ]);
+          }),
+        ),
+      ),
+    );
+  }
+}
+
+/// 제작 칸 알림: 지금 재료가 다 있어 만들 수 있는 장비 수 (보이는 장비 기준)
+int _craftableCount(AppController c) => _craftEntries(c).where((e) => e.ready).length;
+
+/// 대장간 기능 화면: 제목 · 마석 · 금화 · 뒤로 (대장간 첫 화면으로). 탭 · 도르군 머리말 없음
+class SmithyFnScreen extends StatefulWidget {
+  const SmithyFnScreen({super.key, required this.controller, required this.fn, this.focus});
+
+  final AppController controller;
+  final SmithyFn fn;
+
+  /// 가공 화면: 그 재료 줄로
+  final MaterialId? focus;
+
+  @override
+  State<SmithyFnScreen> createState() => _SmithyFnScreenState();
+}
+
+class _SmithyFnScreenState extends State<SmithyFnScreen> {
+  AppController get c => widget.controller;
+
+  /// 가공 판의 화로 그림
+  final _forgeKey = GlobalKey();
+
+  @override
+  Widget build(BuildContext context) {
+    final pad = MediaQuery.paddingOf(context);
+    final fn = widget.fn;
+    return TourScreenMark(
+      name: fn == SmithyFn.craft ? 'smithyCraft' : 'smithy_${fn.name}',
+      child: Scaffold(
+        key: Key('smithyFn_${fn.name}'),
+        backgroundColor: AppColors.deepNight,
+        body: NightBackground(
+          header: true,
+          interior: 'smithy',
+          child: ListenableBuilder(
+            listenable: c,
+            builder: (context, _) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Padding(
+                key: const Key('smithyHeader'),
+                padding: EdgeInsets.fromLTRB(10, pad.top + 4, 14, 0),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  OrnateTopBar(
+                    title: fn.label,
+                    onBack: () => Navigator.of(context).maybePop(),
+                    trailing: _WalletLine(manaStones: c.player.manaStones, gold: c.player.gold),
+                  ),
+                  // 대장간에서 쓰는 직업 스킬 (직업이 있을 때만)
+                  if (fn == SmithyFn.craft || fn == SmithyFn.enhance || fn == SmithyFn.process)
+                    Padding(
+                      padding: const EdgeInsets.only(left: 4),
+                      child: JobSkillBar(controller: c, places: const [
+                        SkillPlace.smithyEnhance,
+                        SkillPlace.smithyCraft,
+                        SkillPlace.smithyWork,
+                      ]),
+                    ),
+                ]),
+              ),
+              Expanded(
+                child: switch (fn) {
+                  SmithyFn.craft => _CraftBody(controller: c),
+                  SmithyFn.enhance => _EnhanceBody(controller: c),
+                  SmithyFn.repair => _RepairBody(controller: c),
+                  SmithyFn.element => _ElementBody(controller: c),
+                  SmithyFn.refine => _RefineList(controller: c),
+                  SmithyFn.salvage => _SalvageBody(controller: c),
+                  SmithyFn.process => ListView(
+                      key: const Key('smithyList'),
+                      padding: EdgeInsets.fromLTRB(14, 8, 14, 28 + pad.bottom),
+                      children: [
+                        // 위에 화로 그림 (시작하면 재료가 화로로 날아감)
+                        BenchStage(
+                          art: _forgeKey,
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                            ForgeStage(key: _forgeKey, controller: c),
+                            const SizedBox(height: 8),
+                            ProcessPanel(controller: c, smithy: true, focus: widget.focus),
+                          ]),
+                        ),
+                      ],
+                    ),
+                },
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
   }
 }

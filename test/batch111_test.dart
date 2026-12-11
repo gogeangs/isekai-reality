@@ -243,7 +243,8 @@ void main() {
   test('#577 지역 재료 창: 재료 그림 · 조사', () {
     final src = File('lib/features/harvest/harvest_sheet.dart').readAsStringSync();
     expect(src, contains(r"'assets/images/mat_${reg.mapMat.name}.webp'"));
-    expect(src, contains("josa(Materials.info(reg.mapMat).name, '이/가')"));
+    // #598 설명은 한 문장으로 (조사 붙던 둘째 문장은 뺌)
+    expect(src, contains('등불이 켜진 저쪽 세계에서 흘러온 재료예요.'));
     expect(src, isNot(contains('이(가) 반짝여요')));
     expect(josa('별가루', '이/가'), '별가루가');
   });

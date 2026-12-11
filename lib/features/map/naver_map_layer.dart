@@ -127,7 +127,8 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
         ? null
         : '${fix.point.lat.toStringAsFixed(5)},${fix.point.lng.toStringAsFixed(5)}';
     final spawns = c.todaySpawns;
-    final actives = c.activeExpeditions;
+    // #598 펫 심부름도 원정과 같은 모양으로 (길 · 펫 · 물건 고리)
+    final actives = [...c.activeExpeditions, ...c.fetchPaths];
     final positions = [for (final e in actives) e.positionAt(c.now)];
     // 이긴 원정은 도착하면 목표 표시를 지운다 → 결과가 바뀌면 다시 그림
     final spiritKey = positions.isEmpty
@@ -136,7 +137,8 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
             for (var i = 0; i < positions.length; i++)
               '${positions[i].$1.toStringAsFixed(4)},'
                   '${positions[i].$2.toStringAsFixed(4)}'
-                  '${actives[i].cleared == true ? 'W' : ''}',
+                  '${actives[i].cleared == true ? 'W' : ''}'
+                  '${_isFetch(actives[i]) && actives[i].goingAt(c.now) ? 'G' : ''}',
           ].join('|');
     final merchantAt = c.merchantPoint;
     final merchantKey =
@@ -197,9 +199,20 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
           _harvest(c, h),
       // 원정 목표: 원정 동안 그대로 보이고 깃발 + 금빛 고리.
       // 직접 사냥은 못 하고, 누르면 「이슬이 가는 중이에요 · 9분」
+      // #598 심부름: 물건 자리에 금빛 고리 (펫이 물건에 닿으면 사라짐 · 물건 그림은 채집 자리 그대로)
+      for (var i = 0; i < actives.length; i++)
+        if (_isFetch(actives[i]) && actives[i].goingAt(c.now))
+          NMarker(
+            id: 'fetch_ring_$i',
+            position: NLatLng(actives[i].lat, actives[i].lng),
+            icon: const NOverlayImage.fromAssetImage('assets/images/map_target_ring.webp'),
+            size: const Size(72, 72),
+            anchor: const NPoint(0.5, 0.5),
+            isHideCollidedSymbols: true,
+          )..setOnTapListener((_) => _fetchTapped(actives[i])),
       for (var i = 0; i < actives.length; i++)
         // 이긴 원정(도착해서 결과가 정해짐)은 몬스터·고리·글자 없이
-        if (actives[i].cleared != true) ...[
+        if (actives[i].cleared != true && !_isFetch(actives[i])) ...[
         NMarker(
           id: 'target_ring_$i',
           position: NLatLng(actives[i].lat, actives[i].lng),
@@ -225,24 +238,19 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
           ),
         )..setOnTapListener((_) => _targetTapped(actives[i])),
       ],
-      // 정령·펫이 따라가는 길: 남은 길에만 펫 속성 색 발자국.
-      // 지나간 길은 사라지고, 돌아올 때는 내 쪽을 가리킨다
+      // #598 정령·펫이 따라가는 길: 남은 길에 펫 종류 색 둥근 점선 (원정 · 심부름 같은 모양, 나는 펫도 같음).
+      // 지나간 길은 사라지고, 돌아올 때는 내 쪽을 가리킨다. 바탕 선은 없음
+      // (지도는 완전히 투명한 선 위에는 무늬를 그리지 않아서 거의 보이지 않는 선을 깜)
       for (var i = 0; i < actives.length; i++)
         if (_routeCoords(actives[i], c.now) case final coords?)
           _routes[i] = NPathOverlay(
             id: 'route_$i',
             coords: coords,
-            width: 2,
-            // 투명 선 위엔 무늬가 안 그려져서 옅은 흰 선 + 날개 무늬
-            color: actives[i].sky
-                ? const Color(0x40FFFFFF)
-                : _routeColor(c, actives[i]).withValues(alpha: 0.28),
+            width: 1,
+            color: const Color(0x05FFFFFF),
             outlineWidth: 0,
             outlineColor: const Color(0x00000000),
-            // 나는 펫은 하늘 점선
-            patternImage: NOverlayImage.fromAssetImage(actives[i].sky
-                ? 'assets/images/map_step_wing.webp'
-                : 'assets/images/map_step_${_stepKey(c, actives[i])}.webp'),
+            patternImage: NOverlayImage.fromAssetImage(PetRules.trailDot(_speciesOf(c, actives[i]))),
             patternInterval: _stepGap,
           ),
       for (var i = 0; i < actives.length; i++)
@@ -256,7 +264,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
           isIconPerspectiveEnabled: false,
           caption:
               NOverlayCaption(text: actives[i].petName ?? c.firstSpiritName),
-        )..setOnTapListener((_) => widget.onRush?.call(actives[i])),
+        )..setOnTapListener((_) => _isFetch(actives[i]) ? _fetchTapped(actives[i]) : widget.onRush?.call(actives[i])),
       // 잿빛 틈: 걸어서 가면 무료로 들어간다 (원정 불가)
       if (c.riftPoint case final rift?)
         NMarker(
@@ -434,19 +442,27 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
   /// 지금 줌에서 1dp 의 미터
   double _metersPerDp = 0;
 
-  Element? _elementOf(AppController c, Expedition ex) {
+  /// 그 원정 · 심부름을 간 펫 종류 (정령이면 null)
+  PetSpecies? _speciesOf(AppController c, Expedition ex) {
     if (ex.petUid == null) return null;
     for (final p in c.pets.pets) {
-      if (p.uid == ex.petUid) return p.element;
+      if (p.uid == ex.petUid) return p.species;
     }
     return null;
   }
 
-  String _stepKey(AppController c, Expedition ex) =>
-      ExpeditionTalkRules.colorKey(_elementOf(c, ex));
+  /// #598 펫 심부름 길인지
+  static bool _isFetch(Expedition ex) => ex.spawnId.startsWith('fetch:');
 
-  Color _routeColor(AppController c, Expedition ex) =>
-      Color(ExpeditionTalkRules.colorValue(_stepKey(c, ex)));
+  /// 심부름 펫 · 고리를 누르면 「가지러 가는 중」 창 (물건을 눌렀을 때와 같은 창)
+  void _fetchTapped(Expedition ex) {
+    if (!mounted) return;
+    final c = widget.controller;
+    final id = ex.spawnId.substring('fetch:'.length);
+    final spot = c.harvestSpots.where((h) => h.id == id).firstOrNull ??
+        HarvestSpot(id: id, kind: HarvestKind.relic, point: GeoPoint(ex.lat, ex.lng));
+    showHarvestSheet(context, c, spot);
+  }
 
   /// 남은 길 좌표. 발자국이 흘러가 보이게 [_frame] 에 따라 앞을 조금씩 건너뛴다
   List<NLatLng>? _routeCoords(Expedition ex, DateTime now) {
@@ -521,7 +537,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
   void _animate() {
     if (!mounted || _map == null) return;
     final c = widget.controller;
-    final actives = c.activeExpeditions;
+    final actives = [...c.activeExpeditions, ...c.fetchPaths];
     if (actives.isEmpty) {
       _anim?.cancel();
       _anim = null;
@@ -597,6 +613,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
     final m = _petMarkers[i];
     if (m == null) return;
     final ex = actives[i];
+    if (_isFetch(ex)) return; // 심부름은 말풍선 없이
     final c = widget.controller;
     final going = ex.goingAt(now);
     final end = going ? ex.arriveAt : ex.returnAt;

@@ -244,7 +244,7 @@ void main() {
             ], nextId: a.nextId + 3).toJson());
         c = (await b56.start(store: c0.store as InMemoryRecordStore)).$1;
       });
-      await _page(tester, SmithyScreen(key: UniqueKey(), controller: c));
+      await _page(tester, SmithyFnScreen(key: UniqueKey(), controller: c, fn: SmithyFn.craft));
       await _settle(tester, 4);
       await _shot(tester, '${n}_11_대장간_단계칩_자물쇠');
       await _tapIf(tester, find.byKey(const Key('tierChip_silver')));

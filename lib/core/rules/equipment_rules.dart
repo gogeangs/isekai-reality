@@ -82,11 +82,11 @@ enum EquipBase {
   darkironSword, darkironAxe, darkironSpear, darkironDagger, darkironStaff, darkironBow,
   mithrilHead, mithrilBody, mithrilHands, mithrilFeet, mithrilAcc,
   mithrilSword, mithrilAxe, mithrilSpear, mithrilDagger, mithrilStaff, mithrilBow,
-  // 묶음 115 단계 장신구 (반지 · 귀걸이 · 부적, 단계마다)
+  // 단계 장신구 (반지 · 귀걸이 · 부적, 단계마다)
   silverRing, silverEarring, silverCharm,
   darkironRing, darkironEarring, darkironCharm,
   mithrilRing, mithrilEarring, mithrilCharm,
-  // 묶음 115 사냥 장비 (새 몬스터의 전리품으로 대장간에서)
+  // 사냥 장비 (새 몬스터의 전리품으로 대장간에서)
   huntToadGloves, huntLanternRing, huntOwlHood, huntCrabArmor, huntCrystalGauntlets, huntStormBoots, huntYetiCloak,
 }
 

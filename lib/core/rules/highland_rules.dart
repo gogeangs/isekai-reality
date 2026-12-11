@@ -358,7 +358,7 @@ class HighlandRules {
     );
   }
 
-  // ───────────── 구름 속 몬스터 (섬마다 두 종, 묶음 115 #609)
+  // ───────────── 구름 속 몬스터 (섬마다 두 종, #609)
 
   /// 섬마다 두 종 (석상 병사와 섞여 나옴 · 둥지 섬은 이 두 종만)
   static List<MonsterId> cloudMonsters(Isle isle) => switch (isle) {

@@ -155,12 +155,13 @@ void main() {
       expect(s.where((x) => t5.contains(x.monster)).length / s.length, closeTo(0.57, 0.08));
       final bas = s.where((x) => x.monster == MonsterId.basilisk).length / s.length;
       expect(bas, inInclusiveRange(0.01, 0.06));
-      expect(FieldMonsterRules.tierMonsters.where((m) => m.index >= MonsterId.doppelganger.index), hasLength(13));
+      // 묶음 115: 새 지도 몬스터 14종 더함 (미궁 거미는 던전만)
+      expect(FieldMonsterRules.tierMonsters.where((m) => m.index >= MonsterId.doppelganger.index), hasLength(13 + 14));
       Monsters.knownAssets = {'assets/images/monster_ogre.webp'};
       addTearDown(() => Monsters.knownAssets = null);
       final noArt = at(55);
-      expect(noArt.any((x) => x.monster.index >= MonsterId.doppelganger.index), isFalse);
-      expect(noArt.where((x) => x.monster == MonsterId.ogre).length / noArt.length, greaterThan(0.5));
+      expect(noArt.any((x) => x.monster.index >= MonsterId.doppelganger.index && x.monster.index < MonsterId.frostWolf.index), isFalse);
+      expect(noArt.where((x) => x.monster == MonsterId.ogre).length / noArt.length, greaterThan(0.4)); // 4단계 몬스터가 늘어 몫이 조금 줄어듦
     });
 
     test('특정 몬스터 부탁: 높은 단계면 그 단계의 비슷한 몬스터로 · 「필드 몬스터 ○마리」는 그대로', () {

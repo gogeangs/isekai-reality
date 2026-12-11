@@ -144,7 +144,7 @@ enum MonsterId {
   werewolf,
   deathKnight,
   basilisk,
-  // 묶음 115 새 몬스터 15종 (지도 2~5단계 · 밤 · 던전 2층)
+  // 새 몬스터 15종 (지도 2~5단계 · 밤 · 던전 2층)
   frostWolf,
   thunderHarpy,
   marshToad,
@@ -160,7 +160,7 @@ enum MonsterId {
   nightOwl,
   shadowWolf,
   labSpider,
-  // 묶음 115 하이랜드 구름 미로 몬스터 10종 (섬마다 둘)
+  // 하이랜드 구름 미로 몬스터 10종 (섬마다 둘)
   cloudSheep,
   galeHawk,
   thunderRam,

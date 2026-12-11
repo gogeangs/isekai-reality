@@ -184,7 +184,7 @@ enum MaterialId {
   rareBookLuckyHand,
   rareBookWindRide,
   rareBookEarthBreath,
-  // 묶음 115 전리품 재료 (새 몬스터 일곱 종이 하나씩 · 사냥 장비 재료)
+  // 전리품 재료 (새 몬스터 일곱 종이 하나씩 · 사냥 장비 재료)
   toadHide,
   lanternWick,
   owlFeather,
@@ -485,7 +485,7 @@ class Materials {
         rare: true, price: 1200, image: 'skill_bookWindRide'),
     MaterialInfo(MaterialId.rareBookEarthBreath, '희귀 스킬북 · 대지의 숨결', '읽으면 「대지의 숨결」을 배워요. 이미 배웠으면 그 스킬이 한 단계 올라요 (5단계까지).',
         rare: true, price: 1200, image: 'skill_bookEarthBreath'),
-    // 묶음 115 전리품 재료 (귀한 재료 · 파는 값은 그 몬스터의 귀한 코어와 같음)
+    // 전리품 재료 (귀한 재료 · 파는 값은 그 몬스터의 귀한 코어와 같음)
     MaterialInfo(MaterialId.toadHide, '두꺼비 물갈퀴 가죽', '늪 두꺼비의 물갈퀴 가죽. 대장간에서 두꺼비 가죽 장갑을 만들어요.', rare: true),
     MaterialInfo(MaterialId.lanternWick, '꺼지지 않는 심지', '떠돌이 등불 속에서 타던 심지. 떠돌이 등불 고리의 재료예요.', rare: true),
     MaterialInfo(MaterialId.owlFeather, '밤 올빼미 깃', '소리 없이 나는 깃털. 올빼미 깃 두건의 재료예요.', rare: true),
@@ -695,7 +695,7 @@ class LootRules {
         MonsterId.werewolf => (common: [MaterialId.windJelly, MaterialId.ratHide], rare: MaterialId.windCore, chance: rareChance * 1.5),
         MonsterId.deathKnight => (common: [MaterialId.darkJelly, MaterialId.ironShard], rare: MaterialId.shadowCore, chance: rareChance * 1.5),
         MonsterId.basilisk => (common: [MaterialId.poisonJelly], rare: MaterialId.poisonCore, chance: 0.3),
-        // 묶음 115 새 몬스터 (도감 부록 표 · 5단계는 귀한 재료 1.5배)
+        // 새 몬스터 (도감 부록 표 · 5단계는 귀한 재료 1.5배)
         MonsterId.frostWolf => (common: [MaterialId.iceJelly, MaterialId.ratHide], rare: MaterialId.iceCore, chance: rareChance),
         MonsterId.thunderHarpy => (common: [MaterialId.thunderJelly], rare: MaterialId.thunderCore, chance: rareChance),
         MonsterId.marshToad => (common: [MaterialId.waterJelly], rare: MaterialId.waterCore, chance: rareChance),
@@ -845,7 +845,7 @@ class LootRules {
           (common: [MaterialId.slimeJelly], rare: MaterialId.slimeCore, chance: rareChance),
       };
 
-  /// 묶음 115 전리품 재료: 새 종 일곱이 하나씩 (귀한 재료와 따로 한 번 더 · 같은 확률)
+  /// 전리품 재료: 새 종 일곱이 하나씩 (귀한 재료와 따로 한 번 더 · 같은 확률)
   static MaterialId? trophyOf(MonsterId m) => switch (m) {
         MonsterId.marshToad => MaterialId.toadHide,
         MonsterId.wanderLantern => MaterialId.lanternWick,
@@ -1051,7 +1051,7 @@ class LootRules {
     }
     final rareChance = d.chance + rareBonus + tierRareAdd[t - 1] + (rareMod && t > 1 ? modRareAdd : 0);
     if (rng.nextDouble() < rareChance) out[d.rare] = (out[d.rare] ?? 0) + 1;
-    // 묶음 115 전리품 재료: 귀한 재료와 따로 한 번 더 (같은 확률)
+    // 전리품 재료: 귀한 재료와 따로 한 번 더 (같은 확률)
     if (trophyOf(m) case final trophy? when rng.nextDouble() < rareChance) {
       out[trophy] = (out[trophy] ?? 0) + 1;
     }

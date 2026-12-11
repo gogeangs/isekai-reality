@@ -295,7 +295,7 @@ class _ShopScreenState extends State<ShopScreen> {
               key: Key('shopGroup_${g.name}'),
               padding: const EdgeInsets.fromLTRB(4, 4, 0, 6),
               child: Text(g.label,
-                  style: AppText.title(15, color: AppColors.goldBright)),
+                  style: AppText.name(size: 15, color: AppColors.goldBright)),
             ),
           for (var k = 0; k < sorted.length; k += 2) ...[
             EqualHeightRow(gap: 10, children: [
@@ -448,7 +448,7 @@ Future<int?> showBuySheet(
                 const SizedBox(width: 4),
                 Text('합계 금화 ${comma(total)}',
                     key: const Key('buyTotal'),
-                    style: AppText.title(16, color: AppColors.goldBright)),
+                    style: AppText.name(size: 16, color: AppColors.goldBright)),
                 if (haggled) ...[
                   const SizedBox(width: 6),
                   const HaggleTag(),
@@ -565,7 +565,7 @@ class ShopItemCard extends StatelessWidget {
                   child: KText(c.itemName(info.item),
                       key: Key('shopName_${info.item.name}'),
                       maxLines: 2,
-                      style: AppText.title(14.5, color: AppColors.text).merge(nameStyle)),
+                      style: AppText.name(size: 14.5, color: AppColors.text).merge(nameStyle)),
                 ),
                 SizedBox(
                   height: lines(11.5, 2),

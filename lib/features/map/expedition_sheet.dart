@@ -294,7 +294,7 @@ class _SpawnSheetState extends State<SpawnSheet> {
                         ],
                         Expanded(
                           child: KText(noneFree ? '원정 보내기' : '$spiritName 원정 보내기',
-                              key: const Key('expHead'), style: AppText.title(16)),
+                              key: const Key('expHead'), style: AppText.name(size: 16)),
                         ),
                       ]),
                       if (c.farewellDone && c.pets.pets.length > 1) ...[
@@ -594,7 +594,7 @@ class RushChip extends StatelessWidget {
         child: const Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.bolt_rounded, size: 15, color: AppColors.goldInk),
           SizedBox(width: 1),
-          Text('바로', style: TextStyle(color: AppColors.goldInk, fontSize: 12.5, fontWeight: FontWeight.w900)),
+          Text('바로', style: TextStyle(color: AppColors.goldInk, fontSize: 12.5, fontWeight: FontWeight.w800)),
         ]),
       ),
     ]);

@@ -559,7 +559,7 @@ class _ForecastBand extends StatelessWidget {
     } else if (f.partial) {
       icon = Stack(alignment: Alignment.center, children: [
         const Opacity(opacity: 0.35, child: PotionIcon(size: 40, suspicious: true)),
-        Text('${f.more}', style: AppText.title(16, color: AppColors.goldBright)),
+        Text('${f.more}', style: AppText.name(size: 16, color: AppColors.goldBright)),
       ]);
       title = '${f.more}개 더';
       sub = f.next == null ? '레시피 중간이에요' : '다음에 넣을 것: ${Materials.needName(f.next!)}';

@@ -57,7 +57,7 @@ extension GatherOps on AppController {
             findsToday: g.findsToday + 1);
         notifyFind = true;
       }
-      // 묶음 115 떠돌이 상인: 새로 3,000보마다 30% · 하루 1번 · 30분 · 내 자리에서 150~400m
+      // 떠돌이 상인: 새로 3,000보마다 30% · 하루 1번 · 30분 · 내 자리에서 150~400m
       if (checked % MerchantRules.steps < GatherRules.findSteps &&
           g.merchantToday < MerchantRules.perDay &&
           _random.nextDouble() < MerchantRules.chance) {

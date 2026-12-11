@@ -217,7 +217,7 @@ class _ErbardScreenState extends State<ErbardScreen> {
         Image.asset(ErbardRules.ticketImage,
             width: 26, errorBuilder: (_, __, ___) => const Icon(Icons.confirmation_number_rounded, color: AppColors.goldBright)),
         const SizedBox(width: 3),
-        Text('${c.siegeTickets}', style: const TextStyle(color: AppColors.goldBright, fontSize: 16, fontWeight: FontWeight.w900)),
+        Text('${c.siegeTickets}', style: const TextStyle(color: AppColors.goldBright, fontSize: 16, fontWeight: FontWeight.w800)),
       ]);
 
   Widget _story(ErbardView v) {
@@ -237,7 +237,7 @@ class _ErbardScreenState extends State<ErbardScreen> {
         Row(children: [
           Expanded(
             child: Text(c.act5Done ? '5막 「흑등 연맹의 귀환」 · 끝' : '5막 ${c.act5Chapter}장 · ${ErbardRules.chapterTitle(c.act5Chapter)}',
-                style: AppText.title(14.5)),
+                style: AppText.name(size: 14.5)),
           ),
           if (pending != null)
             TextButton(
@@ -287,7 +287,7 @@ class _ErbardScreenState extends State<ErbardScreen> {
           Expanded(
             child: Text(
                 ch == null || part == null ? '에르바르드 연대기' : '연대기 ${part.n}편 ${ch.n}장 · ${ch.title}',
-                style: AppText.title(14.5)),
+                style: AppText.name(size: 14.5)),
           ),
           if (pending != null)
             TextButton(

@@ -66,7 +66,7 @@ extension SmithyOps on AppController {
     if (_isFreeCraft(base, rare)) return CraftCheck.ok;
     // 단계 장비는 그 막 이야기가 열린 뒤
     if (TierGearRules.tierOf(base) case final t? when !tierOpen(t)) return CraftCheck.materials;
-    // 묶음 115 사냥 장비는 그 전리품을 한 번이라도 얻은 뒤에
+    // 사냥 장비는 그 전리품을 한 번이라도 얻은 뒤에
     if (HuntGearRules.isHunt(base) && !huntGearShown(base)) return CraftCheck.materials;
     for (final e in info.recipe.entries) {
       if (p.materialCount(e.key) < e.value) return CraftCheck.materials;
@@ -81,7 +81,7 @@ extension SmithyOps on AppController {
     return CraftCheck.ok;
   }
 
-  /// 묶음 115 사냥 장비가 제작 목록에 보이는지: 그 전리품을 한 번이라도 얻었으면
+  /// 사냥 장비가 제작 목록에 보이는지: 그 전리품을 한 번이라도 얻었으면
   bool huntGearShown(EquipBase b) {
     final t = HuntGearRules.trophyOf(b);
     return player.materialCount(t) > 0 || _history.any((d) => (d.gains[t.name] ?? 0) > 0);
@@ -128,7 +128,7 @@ extension SmithyOps on AppController {
                     ? JobRules.masterTouchGrade *
                         skillPower(JobSkill.masterTouch)
                     : 0));
-    // 대장간 제작 · 단계 장비도 새 표 (그 단계의 막). 묶음 115 사냥 장비는 지금 막 · 그 몬스터가 잘 주는 능력 4배
+    // 대장간 제작 · 단계 장비도 새 표 (그 단계의 막). 사냥 장비는 지금 막 · 그 몬스터가 잘 주는 능력 4배
     final huntMon = HuntGearRules.monsterOf[base];
     final act = huntMon != null ? oreAct : TierGearRules.tierOf(base)?.act ?? 1;
     final extras = EquipmentRules.rollExtras(grade, _random, act: act, monster: huntMon);

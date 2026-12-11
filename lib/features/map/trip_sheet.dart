@@ -137,7 +137,7 @@ class _TripSheetState extends State<TripSheet> {
               if (pet != null) ...[PetArt.of(pet, size: 32), const SizedBox(width: 6)],
               Expanded(
                 child: KText(pet == null ? '원정 보내기' : '${pet.name} 원정 보내기',
-                    key: const Key('tripHead'), style: AppText.title(16)),
+                    key: const Key('tripHead'), style: AppText.name(size: 16)),
               ),
             ]),
             if (pets.length > 1) ...[

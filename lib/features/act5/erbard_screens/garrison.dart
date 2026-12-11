@@ -70,7 +70,7 @@ class _GarrisonScreenState extends State<GarrisonScreen> {
                 const SizedBox(height: 10),
                 OrnatePanel(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text('함께 서는 동료 (둘까지)', style: AppText.title(15)),
+                    Text('함께 서는 동료 (둘까지)', style: AppText.group(size: 15)),
                     const SizedBox(height: 6),
                     if (c.allies.isEmpty)
                       const Text('3막에서 만난 동료가 없어요', style: TextStyle(color: AppColors.textMuted))
@@ -124,7 +124,7 @@ class _GarrisonScreenState extends State<GarrisonScreen> {
           Image.asset(ErbardRules.repairIcon,
               width: 26, errorBuilder: (_, __, ___) => const Icon(Icons.construction_rounded, color: AppColors.goldBright)),
           const SizedBox(width: 6),
-          Expanded(child: Text('성벽 보수', style: AppText.title(15))),
+          Expanded(child: Text('성벽 보수', style: AppText.group(size: 15))),
           Text(
               done
                   ? '이번 공성전 보수함'
@@ -160,7 +160,7 @@ class _GarrisonScreenState extends State<GarrisonScreen> {
       key: const Key('garrisonBoost'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Text('수비대 강화 · 길드 금고', style: AppText.title(15)),
+          Text('수비대 강화 · 길드 금고', style: AppText.group(size: 15)),
           const Spacer(),
           for (var i = 1; i <= ErbardRules.boostCost.length; i++)
             Icon(i <= cur ? Icons.shield_rounded : Icons.shield_outlined, size: 18, color: AppColors.goldBright),
@@ -206,7 +206,7 @@ class _GarrisonScreenState extends State<GarrisonScreen> {
           border: Border.all(color: const Color(0x44E8C46A)),
         ),
         child: Row(children: [
-          Text('${k + 1}', style: AppText.title(15, color: AppColors.goldBright)),
+          Text('${k + 1}', style: AppText.name(size: 15, color: AppColors.goldBright)),
           const SizedBox(width: 6),
           if (g != null) ...[
             MonsterPicture(monster: ErbardRules.cloneOf((v.guards[_e.id] ?? const []).elementAtOrNull(k)), size: 36),
@@ -262,7 +262,7 @@ Future<void> showAllianceSheet(BuildContext context, AppController c) {
                   style: TextStyle(color: AppColors.textMuted, fontSize: 12.5, height: 1.4)),
               const SizedBox(height: 10),
               if (a != null) ...[
-                Text(a.name, style: AppText.title(17, color: AppColors.goldBright)),
+                Text(a.name, style: AppText.name(size: 16, color: AppColors.goldBright)),
                 Text(a.guilds.join(' · '), style: const TextStyle(color: AppColors.text)),
                 Row(children: [
                   Text('연맹 코드 ${a.code}', style: const TextStyle(color: AppColors.textMuted)),

@@ -77,7 +77,7 @@ class LegalScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 14, bottom: 4),
                       child: Text(line.substring(3),
-                          style: AppText.title(16, color: AppColors.goldBright)),
+                          style: AppText.name(size: 16, color: AppColors.goldBright)),
                     )
                   else if (line.trim().isEmpty)
                     const SizedBox(height: 6)

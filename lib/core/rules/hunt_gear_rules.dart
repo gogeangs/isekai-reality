@@ -4,7 +4,7 @@ import 'materials.dart';
 import 'mon_gear_rules.dart';
 import 'monsters.dart';
 
-/// 묶음 115 사냥 장비 7종 (규칙서 부록 — 새 장비 16종 2장).
+/// 사냥 장비 7종 (규칙서 부록 — 새 장비 16종 2장).
 /// 새 몬스터 일곱 종의 전리품 재료로 대장간 「제작」에서 만든다 (실패 없음).
 /// 그 전리품을 한 번이라도 얻은 장비만 제작 목록에 보인다.
 abstract final class HuntGearRules {

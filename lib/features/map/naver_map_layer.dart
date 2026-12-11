@@ -464,7 +464,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
     if (!mounted) return;
     final c = widget.controller;
     final id = ex.spawnId.substring('fetch:'.length);
-    // 묶음 115 떠돌이 상인에게 사러 간 펫 → 상인 창 (상인이 떠났으면 알림)
+    // 떠돌이 상인에게 사러 간 펫 → 상인 창 (상인이 떠났으면 알림)
     if (id.startsWith(FetchTrip.merchantPrefix)) {
       if (c.merchantHere) {
         showMerchantSheet(context, c);

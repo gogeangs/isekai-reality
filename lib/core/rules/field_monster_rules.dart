@@ -368,7 +368,7 @@ class FieldMonsterRules {
                   : 1;
 
   /// 단계마다 장소별 몬스터 (2~4단계는 3막 몬스터, 5단계는 새 몬스터 13종)
-  /// 묶음 115: 새 몬스터는 그 단계 · 장소의 지금 몬스터와 같은 몫 (도감 부록 1~5장 「나오는 곳」)
+  /// 새 몬스터는 그 단계 · 장소의 지금 몬스터와 같은 몫 (도감 부록 1~5장 「나오는 곳」)
   static List<MonsterId> tierLand(int tier, LandKind? land) {
     final l = land == LandKind.sea ? LandKind.water : land;
     return switch ((tier, l)) {
@@ -398,7 +398,7 @@ class FieldMonsterRules {
     };
   }
 
-  /// 단계마다 밤 몬스터 (그림자 나비 자리). 묶음 115: 밤 올빼미 (2) · 그림자 늑대 (3 · 4)
+  /// 단계마다 밤 몬스터 (그림자 나비 자리). 밤 올빼미 (2) · 그림자 늑대 (3 · 4)
   static List<MonsterId> tierNight(int tier) => switch (tier) {
         2 => const [MonsterId.vampireBat, MonsterId.nightOwl],
         3 => const [MonsterId.skeletonGuard, MonsterId.shadowWolf],

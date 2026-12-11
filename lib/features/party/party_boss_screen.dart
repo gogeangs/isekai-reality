@@ -138,7 +138,7 @@ class _PartyBossScreenState extends State<PartyBossScreen> {
               textAlign: TextAlign.center, style: const TextStyle(color: AppColors.text))
         else ...[
           Text(r.defeatedNow ? '다 함께 쓰러뜨렸어요!' : '파티에 피해를 보탰어요',
-              style: AppText.title(18, color: AppColors.goldBright)),
+              style: AppText.name(size: 16, color: AppColors.goldBright)),
           const SizedBox(height: 6),
           Text('이번 판 ${comma(r.damage)}',
               key: const Key('partyBossDealt'), style: AppText.title(26, color: AppColors.text)),

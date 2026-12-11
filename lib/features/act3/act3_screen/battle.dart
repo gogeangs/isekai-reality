@@ -223,7 +223,7 @@ class _Act3BattleScreenState extends State<Act3BattleScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('경험치 +${r.exp} · 금화 +${r.gold}', textAlign: TextAlign.center, style: AppText.title(17)),
+              Text('경험치 +${r.exp} · 금화 +${r.gold}', textAlign: TextAlign.center, style: AppText.name(size: 16)),
               if (r.tickets > 0)
                 Text('모집권 +${r.tickets}',
                     textAlign: TextAlign.center, style: const TextStyle(color: AppColors.goldBright, fontSize: 14)),

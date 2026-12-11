@@ -54,7 +54,7 @@ class _RepairBody extends StatelessWidget {
               trail: broken
                   ? Text('능력 절반',
                       key: Key('halfPower_${item.uid}'),
-                      style: const TextStyle(color: _short, fontSize: 13, fontWeight: FontWeight.w900))
+                      style: const TextStyle(color: _short, fontSize: 13, fontWeight: FontWeight.w800))
                   : null,
               sub: DurabilityBar(value: item.durability, halfLabel: false),
             ),
@@ -668,7 +668,7 @@ Future<void> showSalvageResult(BuildContext context, SalvageResult r, {bool stop
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(color: const Color(0xEE0B0D26), borderRadius: BorderRadius.circular(8)),
-                child: Text('$n', style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w900)),
+                child: Text('$n', style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w800)),
               ),
             ),
           ]),
@@ -698,7 +698,7 @@ Future<void> showSalvageResult(BuildContext context, SalvageResult r, {bool stop
             Text('덤으로 더 받았어요!',
                 key: const Key('salvageBonus'),
                 textAlign: TextAlign.center,
-                style: AppText.title(17, color: AppColors.goldBright)),
+                style: AppText.group(size: 15, color: AppColors.goldBright)),
             const SizedBox(height: 10),
             grid(center: true, [
               if (r.bonusManaStones > 0) tile(_ic('mana_stone', 46), '마석', r.bonusManaStones, glow: true),

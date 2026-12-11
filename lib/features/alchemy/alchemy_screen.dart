@@ -179,7 +179,7 @@ class _AlchemyScreenState extends State<AlchemyScreen> {
           const SizedBox(height: 8),
         ],
         Text('알아낸 레시피 ${known.length}',
-            key: const Key('recipeCount'), style: AppText.title(17)),
+            key: const Key('recipeCount'), style: AppText.name(size: 16)),
         const SizedBox(height: 6),
         // 탭은 한 줄 옆으로 밀기 + 개수 · 만들 수 있는 것 먼저 · 표시 뜻 한 줄
         if (groups.length > 1)
@@ -478,7 +478,7 @@ class _RecipeDetail extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.text, fontSize: 13, height: 1.4)),
             const SizedBox(height: 10),
-            Text(made ? '넣는 순서' : '재료', style: AppText.title(14, color: AppColors.goldBright)),
+            Text(made ? '넣는 순서' : '재료', style: AppText.name(size: 14, color: AppColors.goldBright)),
             const SizedBox(height: 4),
             Wrap(spacing: 6, runSpacing: 6, children: [
               for (final (i, m) in (made ? order : need.keys.toList()).indexed)
@@ -652,7 +652,7 @@ class _FirstPotionPanelState extends State<_FirstPotionPanel> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(c.recipeName(info.id), style: AppText.title(16)),
+                        Text(c.recipeName(info.id), style: AppText.name(size: 16)),
                         const SizedBox(height: 4),
                         Wrap(spacing: 4, children: [
                           for (final m in info.recipe) MaterialIcon(m, size: 24),
@@ -971,7 +971,7 @@ class _ProcessRushChip extends StatelessWidget {
         child: const Row(mainAxisSize: MainAxisSize.min, children: [
           Icon(Icons.bolt_rounded, size: 15, color: AppColors.goldInk),
           SizedBox(width: 1),
-          Text('바로', style: TextStyle(color: AppColors.goldInk, fontSize: 12.5, fontWeight: FontWeight.w900)),
+          Text('바로', style: TextStyle(color: AppColors.goldInk, fontSize: 12.5, fontWeight: FontWeight.w800)),
         ]),
       ),
     ]);
@@ -1083,7 +1083,7 @@ class _RecipeButton extends StatelessWidget {
                 height: 22,
                 errorBuilder: (_, __, ___) => const Icon(Icons.menu_book_rounded, color: AppColors.goldBright, size: 20)),
             const SizedBox(width: 4),
-            Text('레시피', style: AppText.title(14, color: AppColors.goldBright)),
+            Text('레시피', style: AppText.group(size: 14, color: AppColors.goldBright)),
           ]),
         ),
       );

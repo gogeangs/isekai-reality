@@ -335,7 +335,7 @@ class _GroupLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 4, 0, 6),
-        child: Text(text, style: AppText.title(15, color: AppColors.goldBright)),
+        child: Text(text, style: AppText.group(size: 15, color: AppColors.goldBright)),
       );
 }
 

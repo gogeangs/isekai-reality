@@ -160,7 +160,7 @@ class _CartSendState extends State<_CartSend> {
               Act3Rules.cartEscort),
         ]),
         const SizedBox(height: 12),
-        Text(_kind == 'explore' ? '보낼 동료 · 한 명' : '보낼 동료 · 한두 명', style: AppText.title(14)),
+        Text(_kind == 'explore' ? '보낼 동료 · 한 명' : '보낼 동료 · 한두 명', style: AppText.name(size: 14)),
         const SizedBox(height: 6),
         if (allies.isEmpty)
           const KText('함께 다니는 동료가 없어요. 주점에서 동료를 모아요.',

@@ -24,7 +24,7 @@ enum MerchantSpecial {
   final int weight;
 }
 
-/// 떠돌이 상인 (규칙서 부록 — 떠돌이 상인 · 묶음 115)
+/// 떠돌이 상인 (규칙서 부록 — 떠돌이 상인 · )
 abstract final class MerchantRules {
   /// 새로 3,000보마다 30%, 하루 1번, 30분 머묾
   static const int steps = 3000;
@@ -74,7 +74,7 @@ abstract final class MerchantRules {
     for (final m in DeliverRules.monstersUpTo(tier)) {
       final t = monsterTier(m);
       put(LootRules.dropsOf(m).rare, t);
-      // 묶음 115 전리품 재료 (그 몬스터가 내 단계 이하일 때)
+      // 전리품 재료 (그 몬스터가 내 단계 이하일 때)
       if (LootRules.trophyOf(m) case final tr?) out[tr] = math.max(out[tr] ?? 0, t);
     }
     for (final e in harvestRares.entries) {

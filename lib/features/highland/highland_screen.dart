@@ -438,7 +438,7 @@ class _HighlandScreenState extends State<HighlandScreen> {
     return OrnatePanel(
       key: const Key('skyClimbSum'),
       child: Column(children: [
-        Text('${s.floor}층까지 올랐어요', style: AppText.title(16, color: AppColors.goldBright)),
+        Text('${s.floor}층까지 올랐어요', style: AppText.name(size: 16, color: AppColors.goldBright)),
         const SizedBox(height: 8),
         Wrap(alignment: WrapAlignment.center, spacing: 14, runSpacing: 6, children: [
           item(MaterialIcon(i?.crystal ?? MaterialId.cloudCrystal, size: 28), '하늘 결정 ${s.crystals}'),
@@ -501,7 +501,7 @@ class _HighlandScreenState extends State<HighlandScreen> {
         ornament: true,
         child: Column(children: [
           Text('수호자가 나눠 준 것',
-              style: AppText.title(14, color: AppColors.goldBright)),
+              style: AppText.group(size: 14, color: AppColors.goldBright)),
           const SizedBox(height: 6),
           Wrap(
             alignment: WrapAlignment.center,
@@ -524,7 +524,7 @@ class _HighlandScreenState extends State<HighlandScreen> {
                   color: AppColors.goldBright),
               const SizedBox(width: 8),
               Text('칭호 「${TitleRules.info(t).name}」',
-                  style: AppText.title(15, color: AppColors.text)),
+                  style: AppText.name(size: 15, color: AppColors.text)),
             ]),
           ],
           if (r.inscription case final k?) ...[

@@ -63,7 +63,7 @@ class EggGotBanner extends StatelessWidget {
         child: EggArt(size: size, grade: grade, glowing: true),
       ),
       Text(nameOnly ? name : '${josa(name, '을/를')} 얻었어요!',
-          key: const Key('eggGotLine'), style: AppText.title(16, color: AppColors.goldBright)),
+          key: const Key('eggGotLine'), style: AppText.name(size: 16, color: AppColors.goldBright)),
     ]);
   }
 }

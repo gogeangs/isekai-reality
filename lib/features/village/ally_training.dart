@@ -75,7 +75,7 @@ class AllyTrainingTab extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(a.name, style: AppText.title(17, color: AppColors.text)),
+            Text(a.name, style: AppText.name(size: 16, color: AppColors.text)),
             AllyStars(star: c.allyStar(a), size: 12),
             const SizedBox(height: 2),
             Text(left != null ? '훈련 중 · ${_left(left)} 남음' : '훈련을 마쳤어요',
@@ -118,7 +118,7 @@ class AllyTrainingTab extends StatelessWidget {
             Row(children: [
               Flexible(
                 child: Text(a.name,
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.title(15, color: AppColors.text)),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.name(size: 15, color: AppColors.text)),
               ),
               const SizedBox(width: 4),
               AllyStars(star: c.allyStar(a), size: 11),

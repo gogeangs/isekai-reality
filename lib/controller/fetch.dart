@@ -154,7 +154,7 @@ extension FetchOps on AppController {
     _fetch = [for (final t in _fetch) if (!t.back(now)) t];
     await _saveFetch();
     for (final t in done) {
-      // 묶음 115 떠돌이 상인에게 사러 간 펫
+      // 떠돌이 상인에게 사러 간 펫
       if (t.toMerchant) {
         try {
           _fetchNotices.add(await _settleMerchantFetch(t));

@@ -98,7 +98,7 @@ abstract final class MarketRules {
     for (final r in RegionRules.all) ...r.gear,
     // 단계 장비 (은 · 흑철 · 미스릴)
     for (final i in TierGearRules.infos) i.id,
-    // 묶음 115 사냥 장비 (전리품으로 대장간에서)
+    // 사냥 장비 (전리품으로 대장간에서)
     for (final i in HuntGearRules.infos) i.id,
     // 보스 세트 (잿빛 왕의 유품은 빼고)
     for (final set in BossGearRules.allSets)

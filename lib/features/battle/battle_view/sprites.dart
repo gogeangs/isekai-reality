@@ -231,7 +231,7 @@ class MonsterPicture extends StatelessWidget {
         // Lv.50 지도 몬스터 (그림이 오기 전 아이콘)
         MonsterId.doppelganger || MonsterId.dullahan || MonsterId.deathKnight => Icons.nights_stay_rounded,
         MonsterId.arachne || MonsterId.basilisk => Icons.bug_report_rounded,
-        // 묶음 115 (그림이 없을 때만 쓰는 아이콘)
+        // (그림이 없을 때만 쓰는 아이콘)
         MonsterId.frostWolf || MonsterId.shadowWolf || MonsterId.icicleFox => Icons.pets_rounded,
         MonsterId.thunderHarpy || MonsterId.stormHawk || MonsterId.thunderbird || MonsterId.nightOwl ||
         MonsterId.galeHawk =>

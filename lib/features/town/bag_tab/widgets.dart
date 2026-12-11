@@ -101,7 +101,7 @@ class _ToolList extends StatelessWidget {
         border: Border.all(color: const Color(0xFF3A3468)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('채집 도구', style: AppText.title(13, color: AppColors.goldBright)),
+        Text('채집 도구', style: AppText.group(size: 13, color: AppColors.goldBright)),
         const SizedBox(height: 4),
         for (final t in HarvestTool.values)
           Padding(
@@ -335,7 +335,7 @@ class PreciousPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(children: [
-            Text('보물', style: AppText.title(13, color: AppColors.goldBright)),
+            Text('보물', style: AppText.group(size: 13, color: AppColors.goldBright)),
             const SizedBox(width: 6),
             const Text('가지고만 있으면 효과',
                 style: TextStyle(color: AppColors.textMuted, fontSize: 11)),

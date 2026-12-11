@@ -396,7 +396,7 @@ class _SkyWalkViewState extends State<SkyWalkView> with TickerProviderStateMixin
       Row(children: [
         Expanded(
           child: Text(s.info.place, maxLines: 1, overflow: TextOverflow.ellipsis,
-              style: AppText.title(17, color: AppColors.goldBright)),
+              style: AppText.name(size: 16, color: AppColors.goldBright)),
         ),
         Text(b.info.name, key: const Key('skyFloorName'), style: const TextStyle(color: AppColors.text, fontSize: 13)),
         const SizedBox(width: 6),

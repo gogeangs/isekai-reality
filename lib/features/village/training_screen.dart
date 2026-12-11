@@ -177,7 +177,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(TrainingRules.dummyName(k),
-                            style: AppText.title(16, color: AppColors.text)),
+                            style: AppText.name(size: 16, color: AppColors.text)),
                         const SizedBox(height: 2),
                         KText(TrainingRules.dummyText(k),
                             style: const TextStyle(
@@ -336,7 +336,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(now.name, style: AppText.title(17, color: AppColors.text)),
+                  Text(now.name, style: AppText.name(size: 16, color: AppColors.text)),
                   const SizedBox(height: 2),
                   Text('훈련 중 · ${_left(left)} 남음',
                       key: const Key('petTrainingLeft'),
@@ -382,7 +382,7 @@ class _TrainingScreenState extends State<TrainingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(p.name, style: AppText.title(15, color: AppColors.text)),
+              Text(p.name, style: AppText.name(size: 15, color: AppColors.text)),
               Text(
                   'Lv.${p.level}${c.companionPet?.uid == p.uid ? ' · 동행' : ''}'
                   '${block == null ? '' : ' · $block'}',
@@ -721,7 +721,7 @@ class _TrainingBattleScreenState extends State<TrainingBattleScreen> {
         key: const Key('trainingGot'),
         ornament: true,
         child: Column(children: [
-          Text('받은 것', style: AppText.title(15, color: AppColors.goldBright)),
+          Text('받은 것', style: AppText.group(size: 15, color: AppColors.goldBright)),
           const SizedBox(height: 6),
           for (final g in got)
             Text(g,
@@ -746,7 +746,7 @@ class _TrainingBattleScreenState extends State<TrainingBattleScreen> {
             ornament: true,
             child: Column(children: [
               Text('준 피해 합계',
-                  style: AppText.title(15, color: AppColors.goldBright)),
+                  style: AppText.group(size: 15, color: AppColors.goldBright)),
               const SizedBox(height: 4),
               Text(comma(_dealt),
                   key: const Key('practiceDealt'),
@@ -755,7 +755,7 @@ class _TrainingBattleScreenState extends State<TrainingBattleScreen> {
               if (_practiceResult case final r?) ...[
                 const SizedBox(height: 8),
                 if (r.newRecord)
-                  Text('새 기록!', key: const Key('practiceNewRecord'), style: AppText.title(18, color: AppColors.goldBright)),
+                  Text('새 기록!', key: const Key('practiceNewRecord'), style: AppText.group(size: 15, color: AppColors.goldBright)),
                 for (final (k, v) in [
                   ('1초당 피해', comma(r.dps)),
                   ('지난 최고 1초당', r.best > 0 ? comma(r.best) : '없음'),
@@ -846,7 +846,7 @@ class _TrainingBattleScreenState extends State<TrainingBattleScreen> {
                     color: AppColors.goldBright),
                 const SizedBox(width: 8),
                 Text('칭호 「${TitleRules.info(TitleId.trialEndurer).name}」',
-                    style: AppText.title(15, color: AppColors.text)),
+                    style: AppText.name(size: 15, color: AppColors.text)),
               ]),
             ),
           ],

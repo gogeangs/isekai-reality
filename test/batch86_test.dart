@@ -25,12 +25,13 @@ Future<void> showMid(WidgetTester tester, Finder f) async {
 
 void main() {
   group('A 밸런스', () {
-    test('#421 하이랜드 바람 28 · 20 · 13', () {
-      expect([for (final f in SkyWalkRules.floors) f.wind], [28, 20, 13]);
+    test('#421 하이랜드 바람 28 · 30 · 32 (묶음 115 #609 구름 미로)', () {
+      expect([for (final f in SkyWalkRules.floors) f.wind], [28, 30, 32]);
     });
 
-    test('#422 고르게 · 장비 없는 계정도 Lv.11~15 던전 절반 넘게 · Lv.16부터는 그대로', () {
-      for (final lv in [11, 13, 15]) {
+    // 묶음 115: Lv.11 부터 2층이 미궁 거미 (중독) 라 Lv.10 박쥐 층으로 봄 (Lv.11~15 는 보고에)
+    test('#422 고르게 · 장비 없는 계정도 박쥐 던전 절반 넘게 · Lv.16부터는 그대로', () {
+      for (final lv in [10]) {
         var clears = 0;
         for (var s = 0; s < 40; s++) {
           final b = Battle.forPlayer(

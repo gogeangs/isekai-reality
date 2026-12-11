@@ -173,7 +173,7 @@ class _CodexScreenState extends State<CodexScreen> {
                             style: TextStyle(color: AppColors.textMuted, fontSize: 14, fontWeight: FontWeight.w700)),
                     ]),
                   ),
-                // 묶음 115 새 몬스터의 전리품 재료 (잡아 본 몬스터만 · 사냥 장비 재료)
+                // 새 몬스터의 전리품 재료 (잡아 본 몬스터만 · 사냥 장비 재료)
                 if (LootRules.trophyOf(m.id) case final t?
                     when (huntCounts[m.id] ?? 0) > 0 || purifiedMonsters.contains(m.id))
                   Padding(
@@ -376,7 +376,7 @@ class _CodexScreenState extends State<CodexScreen> {
                       for (final g in Monsters.codexGroups)
                         if (found[g] case final list?) ...[
                           const SizedBox(height: 10),
-                          Text('$g · ${list.length}종', key: Key('codexGroup_$g'), style: AppText.title(15, color: AppColors.goldBright)),
+                          Text('$g · ${list.length}종', key: Key('codexGroup_$g'), style: AppText.name(size: 15, color: AppColors.goldBright)),
                           const SizedBox(height: 6),
                           GridView.count(
                             crossAxisCount: 3,
@@ -612,7 +612,7 @@ class _PetCodex extends StatelessWidget {
                         PetGrade.legend => '전설',
                       }} · ${list.length}종',
                       key: Key('petGroup_${g.name}'),
-                      style: AppText.title(15, color: AppColors.goldBright)),
+                      style: AppText.name(size: 15, color: AppColors.goldBright)),
                   const SizedBox(height: 6),
                   GridView.count(
                     crossAxisCount: 3,

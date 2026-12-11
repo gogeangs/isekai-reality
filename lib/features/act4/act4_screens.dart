@@ -158,7 +158,7 @@ class _GuildHallScreenState extends State<GuildHallScreen> {
   Widget _createPanel() => OrnatePanel(
         key: const Key('guildCreatePanel'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('길드 만들기', style: AppText.title(16)),
+          Text('길드 만들기', style: AppText.group(size: 15)),
           const SizedBox(height: 4),
           Row(children: [
             Image.asset(GuildRules.charterImage,

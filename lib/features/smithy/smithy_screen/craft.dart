@@ -88,7 +88,7 @@ List<_CraftEntry> _craftEntries(AppController c, {EquipSlot? slot}) {
       addNormal(info);
     }
   }
-  // 묶음 115 사냥 장비 (그 전리품을 한 번이라도 얻은 것만)
+  // 사냥 장비 (그 전리품을 한 번이라도 얻은 것만)
   for (final info in HuntGearRules.infos) {
     if (c.huntGearShown(info.id)) addNormal(info);
   }
@@ -336,7 +336,7 @@ class _CraftBodyState extends State<_CraftBody> {
                 _NeedWrap(info: info, controller: c, rare: rare),
                 if (rares.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  Text('귀한 재료 넣기', style: AppText.title(15)),
+                  Text('귀한 재료 넣기', style: AppText.group(size: 15)),
                   const SizedBox(height: 6),
                   Wrap(spacing: 6, runSpacing: 6, children: [
                     ChoiceChip(
@@ -461,11 +461,11 @@ class _RecipeCard extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Wrap(spacing: 6, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
               Text(e.info.name,
-                  style: AppText.title(16, color: e.ready ? AppColors.text : AppColors.textMuted)),
+                  style: AppText.name(size: 16, color: e.ready ? AppColors.text : AppColors.textMuted)),
               if (e.up)
                 const Text('▲',
                     key: Key('craftUp'),
-                    style: TextStyle(color: Color(0xFF7BE08A), fontSize: 15, fontWeight: FontWeight.w900)),
+                    style: TextStyle(color: Color(0xFF7BE08A), fontSize: 15, fontWeight: FontWeight.w800)),
               if (e.fresh) tag('새 부위', const Color(0xFF7FB8FF), Key('craftNew_${e.base.name}')),
               if (e.set) tag('세트', const Color(0xFFE0A0FF), Key('craftSet_${e.base.name}')),
             ]),
@@ -705,7 +705,7 @@ class _SetCard extends StatelessWidget {
           if (open && !relic) ...[ElementIcon(set.element, size: 22), const SizedBox(width: 6)],
           Expanded(
             child: Text(open ? set.name : '??? 세트',
-                style: AppText.title(18, color: open ? Color(set.aura) : AppColors.textMuted)),
+                style: AppText.name(size: 16, color: open ? Color(set.aura) : AppColors.textMuted)),
           ),
           Text('$made / 6',
               key: Key('bossSetCount_${set.id.name}'),

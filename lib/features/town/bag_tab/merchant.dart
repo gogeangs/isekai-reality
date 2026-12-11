@@ -16,7 +16,7 @@ String gatherLine(({Map<MaterialId, int> mats, int gold, bool note}) r) => [
       if (r.note) '레시피 쪽지 +1',
     ].join(' · ');
 
-/// 묶음 115 떠돌이 상인 창 (#599 시안): 물건마다 칸 · 큰 그림 · 게임의 금색 값 단추 (금화 그림 + 값) ·
+/// 떠돌이 상인 창 (#599 시안): 물건마다 칸 · 큰 그림 · 게임의 금색 값 단추 (금화 그림 + 값) ·
 /// 떠나는 시간 주황 띠 · 닫기는 오른쪽 위 ✕ · 내 금화는 목록 바로 위 · 산 물건은 흐리게 「팔렸어요」.
 /// 멀리 있으면 고르는 네모 + 「펫 보내서 사기」 · 물건 목록 아래 「상인의 부탁」 칸
 Future<void> showMerchantSheet(BuildContext context, AppController c) async {

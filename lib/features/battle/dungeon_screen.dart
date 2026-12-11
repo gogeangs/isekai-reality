@@ -538,7 +538,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
             const SizedBox(height: 8),
             Row(children: [
               Text('사냥 ${battle.purified.length} / ${battle.floors.length}',
-                  style: AppText.title(14, color: const Color(0xFFCDB8F5))),
+                  style: AppText.name(size: 14, color: const Color(0xFFCDB8F5))),
               const SizedBox(width: 10),
               // 얻은 것 한 줄 (넘치면 옆으로 넘김, 누르면 이름)
               Expanded(child: RewardStrip(reward: _c.lastReward)),
@@ -556,7 +556,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
           scrollDirection: Axis.horizontal,
           child: Row(children: [
             Text(purified.any((m) => !_knownBefore.contains(m.id)) ? '도감에 새로 등록' : '사냥한 몬스터',
-                style: AppText.title(13, color: AppColors.goldBright)),
+                style: AppText.name(size: 13, color: AppColors.goldBright)),
             const SizedBox(width: 8),
             for (final m in purified) ...[
               _MonsterChip(info: m, isNew: !_knownBefore.contains(m.id)),
@@ -587,7 +587,7 @@ class _DungeonScreenState extends State<DungeonScreen> {
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             const GameIcon('key', size: 22),
             const SizedBox(width: 6),
-            Text('남은 열쇠 $keys개', style: AppText.title(15, color: AppColors.text)),
+            Text('남은 열쇠 $keys개', style: AppText.name(size: 15, color: AppColors.text)),
           ]),
           const SizedBox(height: 8),
           Row(children: [
@@ -679,7 +679,7 @@ class _FloorTrack extends StatelessWidget {
                 height: 62,
                 errorBuilder: (_, __, ___) => const Icon(Icons.door_back_door_rounded, color: AppColors.goldBright)),
             const SizedBox(height: 2),
-            Text(label, style: AppText.title(14, color: AppColors.text)),
+            Text(label, style: AppText.group(size: 14, color: AppColors.text)),
           ],
         );
     Widget link() => Expanded(

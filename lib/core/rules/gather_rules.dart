@@ -102,7 +102,7 @@ class GatherRules {
     MaterialId.riverPearl,
   ];
 
-  // 떠돌이 상인은 [MerchantRules] (묶음 115)
+  // 떠돌이 상인은 [MerchantRules] 
 
   /// 밤 10시 ~ 아침 7시에는 휴대폰 알림을 보내지 않는다
   static bool quietHour(DateTime t) => t.hour >= 22 || t.hour < 7;

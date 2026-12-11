@@ -92,7 +92,7 @@ class SkyClimb {
     if (o is! Map) return null;
     final slot = o['slot'], seed = o['seed'];
     if (slot is! String || seed is! num) return null;
-    // 구름 미로 전(묶음 114까지)의 판은 버림 (출시 전 · 옮기지 않음)
+    // 구름 미로 전(1.0.6까지)의 판은 버림 (출시 전 · 옮기지 않음)
     if (o['v'] != 2) return null;
     int i(String k) => ((o[k] as num?) ?? 0).toInt();
     return SkyClimb(

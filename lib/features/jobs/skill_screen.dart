@@ -134,7 +134,7 @@ class _SkillScreenState extends State<SkillScreen> with TickerProviderStateMixin
               borderRadius: BorderRadius.circular(14),
             ),
             child: Text('포인트 ${c.skillPointsLeft}',
-                style: const TextStyle(color: Color(0xFF2A1D08), fontSize: 14, fontWeight: FontWeight.w900)),
+                style: const TextStyle(color: Color(0xFF2A1D08), fontSize: 14, fontWeight: FontWeight.w800)),
           ),
           IconButton(
             key: const Key('skillReset'),
@@ -164,7 +164,7 @@ class _SkillScreenState extends State<SkillScreen> with TickerProviderStateMixin
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          const Text('전투 칸', style: TextStyle(color: AppColors.goldBright, fontSize: 13.5, fontWeight: FontWeight.w900)),
+          const Text('전투 칸', style: TextStyle(color: AppColors.goldBright, fontSize: 13.5, fontWeight: FontWeight.w800)),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
@@ -490,7 +490,7 @@ class _SkillScreenState extends State<SkillScreen> with TickerProviderStateMixin
                       Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
                         Text(lv >= max ? 'MAX' : lv > 0 ? 'Lv.$lv / $max' : '아직 안 배움',
                             key: Key('skillDetailLv_${s.name}'),
-                            style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w900)),
+                            style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w800)),
                         KindTag(key: Key('skillKind_${s.name}'), active: info.mode != SkillMode.passive),
                         _Chip(info.isBattle ? '전투' : '생활',
                             color: info.isBattle ? const Color(0xFFF2C3BD) : const Color(0xFFBFF0C6)),

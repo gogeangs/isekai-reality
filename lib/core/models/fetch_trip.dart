@@ -20,7 +20,7 @@ class FetchTrip {
     this.buys = const {},
   });
 
-  /// 묶음 115 떠돌이 상인에게 사러 간 것 (상인 키 → 먼저 낸 금화). 비어 있으면 줍기 · 상자 심부름
+  /// 떠돌이 상인에게 사러 간 것 (상인 키 → 먼저 낸 금화). 비어 있으면 줍기 · 상자 심부름
   final Map<String, int> buys;
 
   /// 상인 심부름 자리 id 앞머리 ('merchant:<만남>')

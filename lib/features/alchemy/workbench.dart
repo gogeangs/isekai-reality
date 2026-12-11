@@ -391,7 +391,7 @@ class _PageHead extends StatelessWidget {
                     key: const Key('benchLabel'),
                     maxLines: 1,
                     textAlign: TextAlign.center,
-                    style: AppText.title(16, color: AppColors.goldBright)),
+                    style: AppText.name(size: 16, color: AppColors.goldBright)),
               ),
               const SizedBox(height: 5),
               SizedBox(height: 8, child: dots),

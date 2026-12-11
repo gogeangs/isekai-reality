@@ -217,7 +217,7 @@ void main() {
       final c = await onIsland();
       await c.climbIsland();
       final b = c.skyBoard!;
-      final soldiers = [for (var i = 0; i < b.cells.length; i++) if (b.at(i) == SkyCell.soldier) i]
+      final soldiers = [for (var i = 0; i < b.cells.length; i++) if (b.monsterAt(i) == MonsterId.stoneSoldier) i]
         ..sort((p, q) => b.dist[p] - b.dist[q]);
       final s = soldiers.first;
       final before = b.neighbors4(s).reduce((p, q) => b.dist[p] < b.dist[q] ? p : q);

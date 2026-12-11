@@ -125,7 +125,7 @@ class _EstateManageScreenState extends State<EstateManageScreen> {
       key: const Key('estateFacilities'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Text('시설', style: AppText.title(18)),
+          Text('시설', style: AppText.group(size: 15)),
           const Spacer(),
           Text('길드 금고 · 금화 ${comma(v.treasury)}', style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w700)),
         ]),
@@ -192,7 +192,7 @@ class _EstateManageScreenState extends State<EstateManageScreen> {
   Widget _policy(EstateDevView v, EstateDev d) => OrnatePanel(
         key: const Key('estatePolicy'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('영주의 정책', style: AppText.title(18)),
+          Text('영주의 정책', style: AppText.group(size: 15)),
           KText(
               d.canPolicy && v.staff
                   ? '공성전이 끝났어요. 이 영지의 정책을 하나 골라요. 다음 공성전이 끝날 때까지 바꿀 수 없어요.'
@@ -231,7 +231,7 @@ class _EstateManageScreenState extends State<EstateManageScreen> {
   Widget _request(EstateDevView v, EstateDev d) => OrnatePanel(
         key: const Key('estateRequest'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('주민 의뢰', style: AppText.title(18)),
+          Text('주민 의뢰', style: AppText.group(size: 15)),
           // 걸음은 「지금 돕는 영지」 한 곳에만
           Padding(
             padding: const EdgeInsets.only(top: 2, bottom: 2),
@@ -275,7 +275,7 @@ class _EstateManageScreenState extends State<EstateManageScreen> {
         key: const Key('estateStore'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Text('길드 창고 · 특산물', style: AppText.title(18)),
+            Text('길드 창고 · 특산물', style: AppText.group(size: 15)),
             const Spacer(),
             Text('오늘 ${v.takeLeft}개 더', style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w700)),
           ]),
@@ -318,7 +318,7 @@ class _EstateManageScreenState extends State<EstateManageScreen> {
       key: const Key('estateDonate'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Text('재료 기부', style: AppText.title(18)),
+          Text('재료 기부', style: AppText.group(size: 15)),
           const Spacer(),
           Text('오늘 ${v.donateLeft}개 더', style: const TextStyle(color: AppColors.goldBright, fontSize: 12.5, fontWeight: FontWeight.w700)),
         ]),

@@ -60,7 +60,7 @@ class _BookList extends StatelessWidget {
       ),
       // 희귀 책 (조합에서 팔지 않음 · 조각 10장)
       const SizedBox(height: 14),
-      Text('희귀 책', key: const Key('guildRareBooks'), style: AppText.title(16, color: AppColors.goldBright)),
+      Text('희귀 책', key: const Key('guildRareBooks'), style: AppText.group(size: 15, color: AppColors.goldBright)),
       const SizedBox(height: 2),
       const KText('책마다 조각 10장을 모으면 책으로 만들 수 있어요.',
           style: TextStyle(color: AppColors.textMuted, fontSize: 12)),

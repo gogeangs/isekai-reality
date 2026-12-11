@@ -119,7 +119,7 @@ class QuestCard extends StatelessWidget {
                 boxShadow: buttonGold ? const [BoxShadow(color: Color(0x66000000), blurRadius: 3, offset: Offset(0, 2))] : null,
               ),
               child: Text(button!,
-                  style: const TextStyle(color: Color(0xFF3A2614), fontSize: 13, fontWeight: FontWeight.w900)),
+                  style: const TextStyle(color: Color(0xFF3A2614), fontSize: 13, fontWeight: FontWeight.w800)),
             ),
           ),
         ],

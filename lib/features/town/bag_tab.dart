@@ -369,7 +369,7 @@ class _BagTabState extends State<BagTab> {
                               child: Row(mainAxisSize: MainAxisSize.min, children: [
                                 const GameIcon('bag', size: 26),
                                 const SizedBox(width: 5),
-                                Text('가방', style: AppText.title(17)),
+                                Text('가방', style: AppText.group(size: 15)),
                                 const SizedBox(width: 6),
                                 Text('$used / $cap칸',
                                     key: const Key('bagCap'),

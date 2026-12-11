@@ -332,7 +332,7 @@ class KingGateLine extends StatelessWidget {
             Expanded(
               child: Text('문 앞 · 잿빛 군주',
                   maxLines: 1,
-                  style: AppText.title(14, color: AppColors.goldBright)),
+                  style: AppText.group(size: 14, color: AppColors.goldBright)),
             ),
             const Icon(Icons.chevron_right_rounded, color: AppColors.goldBright, size: 20),
           ]),
@@ -487,7 +487,7 @@ class _ExpeditionList extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             KText('${c.farewellDone ? '펫' : '정령'} 원정 · 기력 ${c.mpShown} / ${c.mpMax}',
-                style: AppText.title(16)),
+                style: AppText.name(size: 16)),
             const SizedBox(height: 4),
             Text(
               reachable.isEmpty

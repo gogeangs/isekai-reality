@@ -64,7 +64,7 @@ class BrewResult {
 enum ExpeditionCheck {
   ok, needsLocation, notEnoughMp, busy, tired, training, noHp,
 
-  /// 묶음 115 상인에게 닿기 전에 상인이 떠나요 (「늦어요」)
+  /// 상인에게 닿기 전에 상인이 떠나요 (「늦어요」)
   late,
 }
 

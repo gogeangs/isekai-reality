@@ -81,7 +81,7 @@ class NoticeScreen extends StatelessWidget {
                 OrnatePanel(
                   key: Key('notice_${n.id}'),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Text(n.title, style: AppText.title(16)),
+                    Text(n.title, style: AppText.name(size: 16)),
                     Text('${n.from.year}.${n.from.month}.${n.from.day}',
                         style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
                     const SizedBox(height: 6),

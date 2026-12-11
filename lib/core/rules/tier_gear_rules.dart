@@ -33,7 +33,7 @@ extension TierPartKind on TierPart {
   /// 무기 (검 · 도끼 · 창 · 단검 · 지팡이 · 활)
   bool get weapon => index >= TierPart.sword.index && index <= TierPart.bow.index;
 
-  /// 장신구 칸 (목걸이 + 묶음 115 반지 · 귀걸이 · 부적)
+  /// 장신구 칸 (목걸이 + 반지 · 귀걸이 · 부적)
   bool get accessory => this == TierPart.acc || index > TierPart.bow.index;
 }
 
@@ -97,7 +97,7 @@ abstract final class TierGearRules {
   static const _hand = [0.0, 0.03, 0.035, 0.05];
   static const _acc = [0.0, 0.085, 0.11, 0.14];
 
-  /// 묶음 115 장신구: 반지 치명타 · 귀걸이 피하기 · 부적 받는 피해 줄이기 (은 · 흑철 · 미스릴)
+  /// 장신구: 반지 치명타 · 귀걸이 피하기 · 부적 받는 피해 줄이기 (은 · 흑철 · 미스릴)
   static const _ring = [0.0, 0.04, 0.05, 0.06];
   static const _earring = [0.0, 0.03, 0.035, 0.04];
   static const _charm = [0.0, 0.025, 0.03, 0.035];
@@ -109,7 +109,7 @@ abstract final class TierGearRules {
   };
 
   /// 재료: 그 단계 주괴 + 그 막 재료 + 금화
-  /// 묶음 115 반지 · 귀걸이 · 부적은 그 단계 목걸이와 똑같은 재료 · 금화
+  /// 반지 · 귀걸이 · 부적은 그 단계 목걸이와 똑같은 재료 · 금화
   static int ingots(TierPart p) => p.accessory
       ? 2
       : switch (p) {
@@ -182,7 +182,7 @@ abstract final class TierGearRules {
     );
   }
 
-  /// EquipmentRules 에 넣는 42부위 (묶음 115 장신구 9 포함)
+  /// EquipmentRules 에 넣는 42부위 (장신구 9 포함)
   static final List<EquipBaseInfo> infos = [
     for (final t in [GearTier.silver, GearTier.darkIron, GearTier.mithril])
       for (final p in TierPart.values) _info(t, p),

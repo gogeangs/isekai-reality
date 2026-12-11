@@ -119,7 +119,7 @@ class _StatScreenState extends State<StatScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(children: [
-                        Text('남은 포인트', style: AppText.title(16)),
+                        Text('남은 포인트', style: AppText.group(size: 15)),
                         const Spacer(),
                         Text('$left',
                             style: AppText.title(22,

@@ -171,7 +171,7 @@ class _ShopSellTabState extends State<ShopSellTab> {
                 const SizedBox(height: 6),
                 Text('금화 ${comma(n * sellPrice(r.entry))}',
                     textAlign: TextAlign.center,
-                    style: AppText.title(15, color: AppColors.goldBright)),
+                    style: AppText.name(size: 15, color: AppColors.goldBright)),
                 const SizedBox(height: 12),
                 GoldButton(
                   key: const Key('sellCountOk'),
@@ -311,8 +311,7 @@ class _ShopSellTabState extends State<ShopSellTab> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text('마석 팔기 · 가진 것 ${comma(stones)}',
-                                    style: AppText.title(15.5,
-                                        color: AppColors.text)),
+                                    style: AppText.name(size: 15.5, color: AppColors.text)),
                                 const KText(
                                     '1개에 금화 ${RuleConstants.goldPerManaStone} · 대장간에서도 써요',
                                     style: TextStyle(

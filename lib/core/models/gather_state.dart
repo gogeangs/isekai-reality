@@ -49,7 +49,7 @@ class GatherState {
   /// 상인이 파는 것 → 금화 (재료 이름 · 특별한 물건은 'sp:종류[:재료]' — [MerchantRules.specialKey])
   final Map<String, int> offers;
 
-  /// 묶음 115 상인을 만난 횟수 (상인이 올 때마다 +1)
+  /// 상인을 만난 횟수 (상인이 올 때마다 +1)
   final int meets;
 
   /// 상인의 부탁 (한 번에 하나 · 다음 만남까지 이어짐). 재료 이름 · 수 · 생길 때 레벨

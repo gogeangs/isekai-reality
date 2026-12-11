@@ -387,7 +387,7 @@ class _JobPickerState extends State<JobPicker> {
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 2, children: [
-                Text(selInfo.name, style: AppText.title(15, color: AppColors.goldBright)),
+                Text(selInfo.name, style: AppText.name(size: 15, color: AppColors.goldBright)),
                 _chip(skillPlaceLabel(selInfo.place),
                     color: selInfo.isBattle ? const Color(0xFFE0645A) : const Color(0xFF6CC27A)),
                 Text(sel == first ? '처음부터 열려요' : '스킬 포인트로 열어요',

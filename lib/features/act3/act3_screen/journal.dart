@@ -61,7 +61,7 @@ class _Journal extends StatelessWidget {
         );
     const sideReward = '모집권 ${BaldrinRules.sideTickets} · 금화 ${BaldrinRules.sideGold}';
     return ListView(children: [
-      Text('메인', style: AppText.title(15, color: AppColors.goldBright)),
+      Text('메인', style: AppText.group(size: 15, color: AppColors.goldBright)),
       const SizedBox(height: 6),
       for (final q in open) ...[
         card(key: Key('quest_${q.title}'), title: q.title, text: q.text, done: false, place: q.place),
@@ -71,7 +71,7 @@ class _Journal extends StatelessWidget {
         const KText('관문의 등불이 켜졌어요. 다음 이야기는 셀레니아 대장터에서 이어져요.',
             style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
       const SizedBox(height: 14),
-      Text('서브', style: AppText.title(15, color: AppColors.goldBright)),
+      Text('서브', style: AppText.group(size: 15, color: AppColors.goldBright)),
       const SizedBox(height: 6),
       for (final s in sides.where((x) => !x.done)) ...[
         card(
@@ -93,7 +93,7 @@ class _Journal extends StatelessWidget {
         const KText('피난민 야영지 사람들이 부탁할 일이 있을지도 몰라요.', style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
       if (done.isNotEmpty || sides.any((x) => x.done) || c.act3.choice != null) ...[
         const SizedBox(height: 14),
-        Text('끝낸 것', style: AppText.title(15, color: AppColors.goldBright)),
+        Text('끝낸 것', style: AppText.group(size: 15, color: AppColors.goldBright)),
         const SizedBox(height: 6),
         if (c.act3.choice case final ch?) ...[
           card(
@@ -176,7 +176,7 @@ class _RegionJournal extends StatelessWidget {
     String who(RQuest q) =>
         q.ally != null ? '의뢰판에서 ${Act3Rules.story(q.ally!).name}에게' : '${r.resident(q.giver!).name}에게';
     return ListView(children: [
-      Text('메인', style: AppText.title(15, color: AppColors.goldBright)),
+      Text('메인', style: AppText.group(size: 15, color: AppColors.goldBright)),
       const SizedBox(height: 6),
       for (final q in open) ...[
         card(Key('quest_${q.title}'), q.title, q.text, false, place: q.place),
@@ -189,7 +189,7 @@ class _RegionJournal extends StatelessWidget {
                 : '${Act3Rules.region(r.region).name}의 등불이 켜졌어요. 다음 지역 길을 걸어요.',
             style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
       const SizedBox(height: 14),
-      Text('서브', style: AppText.title(15, color: AppColors.goldBright)),
+      Text('서브', style: AppText.group(size: 15, color: AppColors.goldBright)),
       const SizedBox(height: 6),
       for (final q in sides.where((x) => c.questState(x) == 1)) ...[
         card(Key('side_${q.id}'), q.title, q.task, false,
@@ -203,7 +203,7 @@ class _RegionJournal extends StatelessWidget {
             style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
       if (done.isNotEmpty || sides.any((x) => c.questState(x) == 2) || choice != null) ...[
         const SizedBox(height: 14),
-        Text('끝낸 것', style: AppText.title(15, color: AppColors.goldBright)),
+        Text('끝낸 것', style: AppText.group(size: 15, color: AppColors.goldBright)),
         const SizedBox(height: 6),
         if (choice != null) ...[
           card(const Key('doneChoice'), r.choice.title, choice == r.choice.a.key ? r.choice.a.title : r.choice.b.title,

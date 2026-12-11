@@ -159,7 +159,7 @@ class _PartyTabState extends State<PartyTab> {
         const SizedBox(height: 10),
         OrnatePanel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('파티 만들기', style: AppText.title(16)),
+            Text('파티 만들기', style: AppText.group(size: 15)),
             const SizedBox(height: 6),
             TextField(
               key: const Key('partyNameField'),
@@ -188,7 +188,7 @@ class _PartyTabState extends State<PartyTab> {
         const SizedBox(height: 10),
         OrnatePanel(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('초대 코드로 들어가기', style: AppText.title(16)),
+            Text('초대 코드로 들어가기', style: AppText.group(size: 15)),
             const SizedBox(height: 6),
             TextField(
               key: const Key('partyCodeField'),
@@ -254,7 +254,7 @@ class _PartyTabState extends State<PartyTab> {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(v.name, key: const Key('partyCardName'), style: AppText.title(18)),
+              Text(v.name, key: const Key('partyCardName'), style: AppText.name(size: 16)),
               Text('파티원 ${v.members.length} / ${PartyRules.maxMembers}',
                   style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
             ]),
@@ -352,7 +352,7 @@ class _PartyTabState extends State<PartyTab> {
   Widget _header(PartyView v) => OrnatePanel(
         key: const Key('partyHeader'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('파티원', key: const Key('partyName'), style: AppText.title(16)),
+          Text('파티원', key: const Key('partyName'), style: AppText.group(size: 15)),
           const SizedBox(height: 10),
           for (final m in v.members) _member(v, m),
           if (v.members.length < PartyRules.maxMembers)
@@ -459,7 +459,7 @@ class _PartyTabState extends State<PartyTab> {
         Row(children: [
           const Icon(Icons.directions_walk_rounded, color: AppColors.goldBright, size: 20),
           const SizedBox(width: 6),
-          Text('함께 걷기', style: AppText.title(16)),
+          Text('함께 걷기', style: AppText.group(size: 15)),
           const Spacer(),
           Text('이번 주 ${comma(v.walkTotal)}보',
               key: const Key('partyWalkTotal'),
@@ -536,7 +536,7 @@ class _PartyTabState extends State<PartyTab> {
       ornament: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          Text('이번 주 파티 보스', style: AppText.title(16)),
+          Text('이번 주 파티 보스', style: AppText.group(size: 15)),
           const Spacer(),
           if (b.encounter > 1)
             Text('${b.encounter}번째 만남',
@@ -549,7 +549,7 @@ class _PartyTabState extends State<PartyTab> {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(info.name, style: AppText.title(18)),
+              Text(info.name, style: AppText.name(size: 16)),
               const SizedBox(height: 4),
               ClipRRect(
                 borderRadius: BorderRadius.circular(5),
@@ -631,7 +631,7 @@ class _PartyTabState extends State<PartyTab> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(near ? '함께 있어요' : '함께 사냥',
                 key: Key(near ? 'partyNearOn' : 'partyNearOff'),
-                style: AppText.title(15, color: near ? AppColors.goldBright : AppColors.text)),
+                style: AppText.name(size: 15, color: near ? AppColors.goldBright : AppColors.text)),
             KText(
                 near
                     ? '파티원이 가까이 있어요. 지금 잡는 몬스터는 경험치와 재료가 조금 더!'
@@ -642,7 +642,7 @@ class _PartyTabState extends State<PartyTab> {
         Column(children: [
           Text('${c.partyLocal.together}',
               key: const Key('partyTogetherCount'),
-              style: AppText.title(18, color: AppColors.goldBright)),
+              style: AppText.name(size: 16, color: AppColors.goldBright)),
           const Text('함께 잡은\n몬스터',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.textMuted, fontSize: 10, height: 1.1)),
@@ -788,7 +788,7 @@ class _PartyStyleSheetState extends State<PartyStyleSheet> {
                 decoration: const InputDecoration(labelText: '파티 이름', counterText: ''),
               ),
               const SizedBox(height: 10),
-              Text('깃발 문양', style: AppText.title(14, color: AppColors.goldBright)),
+              Text('깃발 문양', style: AppText.group(size: 14, color: AppColors.goldBright)),
               const SizedBox(height: 6),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (var i = 0; i < PartyRules.emblems.length; i++)
@@ -804,7 +804,7 @@ class _PartyStyleSheetState extends State<PartyStyleSheet> {
                   ),
               ]),
               const SizedBox(height: 10),
-              Text('깃발 색', style: AppText.title(14, color: AppColors.goldBright)),
+              Text('깃발 색', style: AppText.group(size: 14, color: AppColors.goldBright)),
               const SizedBox(height: 6),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (var i = 0; i < PartyRules.colors.length; i++)
@@ -895,7 +895,7 @@ class _Tickets extends StatelessWidget {
             errorBuilder: (_, __, ___) =>
                 const Icon(Icons.confirmation_num_rounded, color: AppColors.gold, size: 20)),
         const SizedBox(width: 3),
-        Text('$n', style: AppText.title(16, color: AppColors.goldBright)),
+        Text('$n', style: AppText.name(size: 16, color: AppColors.goldBright)),
       ]);
 }
 

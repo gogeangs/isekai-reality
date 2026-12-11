@@ -92,7 +92,7 @@ class _AllButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(18),
             ),
             child: Text('전체 $count',
-                style: AppText.title(14, color: AppColors.night)),
+                style: AppText.name(size: 14, color: AppColors.night)),
           ),
           if (news) const Positioned(right: 0, top: 0, child: _RedDot()),
         ]),
@@ -168,7 +168,7 @@ class GoldButtonLiteBox extends StatelessWidget {
                 colors: [Color(0xFFE8C46A), Color(0xFFB8862E)]),
             borderRadius: BorderRadius.circular(18),
           ),
-          child: Text(label, style: AppText.title(15, color: AppColors.night)),
+          child: Text(label, style: AppText.group(size: 15, color: AppColors.night)),
         ),
       );
 }

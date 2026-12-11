@@ -1,6 +1,6 @@
 part of '../app_controller.dart';
 
-/// 묶음 115 떠돌이 상인 (부록 — 떠돌이 상인): 걸어가서 사거나 펫을 보내 사기 · 특별한 물건 · 상인의 부탁
+/// 떠돌이 상인 (부록 — 떠돌이 상인): 걸어가서 사거나 펫을 보내 사기 · 특별한 물건 · 상인의 부탁
 extension MerchantOps on AppController {
   /// 지금 내 단계에서 열린 채집 자리 (납품 의뢰와 같은 기준)
   Set<HarvestKind> get _openHarvestKinds {
@@ -107,7 +107,7 @@ extension MerchantOps on AppController {
           mat: null
         ),
       MerchantSpecial.whetstone =>
-        (name: '도르군의 숫돌', line: '강화 한 번을 꼭 성공시켜요.', image: 'assets/images/item_whetstone.webp', mat: null),
+        (name: '도르군의 숫돌', line: '강화 한 번을 꼭 성공시켜요.', image: 'assets/images/item_dorgunWhetstone.webp', mat: null),
       MerchantSpecial.egg =>
         (name: EggGrade.common.label, line: '품으면 펫이 태어나요.', image: 'assets/images/${EggGrade.common.image}.webp', mat: null),
       MerchantSpecial.rareEgg =>

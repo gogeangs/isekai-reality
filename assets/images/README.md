@@ -723,3 +723,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-11 | monster_marshToad · monster_wanderLantern · monster_nightOwl · monster_bigClawCrab | 묶음 115 새 몬스터 1차 4종 — 늪 두꺼비 · 떠돌이 등불 · 밤 올빼미 · 큰집게 강게 (512×512 투명 png, 지금 몬스터처럼 긴 쪽 470px 가운데, 둘레 색 번짐 정리) |
 | 2026-12-11 | monster_crystalGolem · monster_stormHawk · monster_snowYeti | 묶음 115 새 몬스터 2차 3종 — 수정 골렘 · 폭풍 매 · 설원 예티 (512×512 투명 png, 긴 쪽 470px 가운데, 둘레 색 번짐 정리). 새 종 7장 모두 끝 |
 | 2026-12-11 | monster_frostWolf · monster_thunderHarpy · monster_iceGargoyle · monster_sparkLizard | 묶음 115 속성 바꾼 모습 1차 4종 — 서리 울프 · 번개 하피 · 얼음 가고일 · 번개 도마뱀 (512×512 투명 png, 긴 쪽 470px 가운데, 원래 우드 울프 · 하피 · 가고일 · 샐러맨더와 같은 자세) |
+| 2026-12-11 | monster_shadowWolf · monster_frostOgre · monster_thunderbird · monster_labSpider | 묶음 115 속성 바꾼 모습 2차 4종 — 그림자 늑대 · 서리 오우거 · 천둥새 · 미궁 거미 (512×512 투명 png, 긴 쪽 470px 가운데, 원래 우드 울프 · 오우거 · 록 · 거대 거미와 같은 자세). 묶음 115 그림 15장 모두 끝 |

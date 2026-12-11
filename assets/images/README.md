@@ -736,3 +736,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-12 | npc_dorgun_anvil | 다시 맞춤 (#600 「도르군이 작아」): 위 여백 148px → 16px, 리안 · 세라처럼 키를 꽉 채움 (768×768 투명, 아래에 딱 붙임) |
 | 2026-12-12 | food_hunterStew · food_mushroomGrill · food_petalTea · potion_meatSnack · potion_hornGum | 묶음 115 리안의 요리 3 (사냥꾼 스튜 · 버섯 구이 · 꽃잎 차) + 펫 간식 2 (고기 간식 · 뿔 껌) (512×512 투명 png, food_stew 처럼 긴 쪽 470px 가운데) |
 | 2026-12-12 | icon_hourglass.webp | 의뢰 게시판 「다음 의뢰 · N시간 N분」 쪽지의 모래시계 (#608) (192×192 투명 webp, 다른 icon_ 처럼 긴 쪽 165px 가운데. 40px로 줄여도 모래시계로 읽힘) |
+| 2026-12-12 | monster_cloudSheep · monster_galeHawk · monster_thunderRam · monster_sparkWisp | 묶음 115 구름 미로 몬스터 1차 4종 — 구름 양 · 돌풍 매 (바람) · 뇌운 숫양 · 번개 정령 (번개) (512×512 투명 png, 긴 쪽 470px 가운데, 바람 줄기 · 번개 남기고 둘레 번짐 지움) |

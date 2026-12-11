@@ -738,3 +738,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-12 | icon_hourglass.webp | 의뢰 게시판 「다음 의뢰 · N시간 N분」 쪽지의 모래시계 (#608) (192×192 투명 webp, 다른 icon_ 처럼 긴 쪽 165px 가운데. 40px로 줄여도 모래시계로 읽힘) |
 | 2026-12-12 | monster_cloudSheep · monster_galeHawk · monster_thunderRam · monster_sparkWisp | 묶음 115 구름 미로 몬스터 1차 4종 — 구름 양 · 돌풍 매 (바람) · 뇌운 숫양 · 번개 정령 (번개) (512×512 투명 png, 긴 쪽 470px 가운데, 바람 줄기 · 번개 남기고 둘레 번짐 지움) |
 | 2026-12-12 | monster_goldScarab · monster_sunPixie · monster_icicleFox · monster_snowSprite | 묶음 115 구름 미로 몬스터 2차 4종 — 황금 풍뎅이 · 햇살 요정 (빛) · 고드름 여우 · 눈꽃 정령 (얼음) (512×512 투명 png, 긴 쪽 470px 가운데, 빨강 · 노랑 · 파랑 둘레 번짐과 흐린 빛 얼룩 지움) |
+| 2026-12-12 | monster_rainbowKoi · monster_mistJelly | 묶음 115 구름 미로 몬스터 3차 2종 — 무지개 잉어 · 안개 해파리 (물) (512×512 투명 png, 긴 쪽 470px 가운데, 물방울 · 안개 남기고 둘레 번짐 지움). 구름 미로 몬스터 10종 모두 끝 |

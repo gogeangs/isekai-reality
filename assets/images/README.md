@@ -721,3 +721,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-08 | portrait_male (png · webp) | #564 남자 주인공 프로필 얼굴 다시 — 머리 위 여백 59px(약 8%), 768×768 투명. 얼굴이 예전보다 약 105px 아래 → faceOf 남 (400,255) → 약 (400,360) 확인 필요 |
 | 2026-12-08 | icon_journey.webp | #558 지도 「여정」 버튼 아이콘 — 놋쇠 나침반 · 양피지 지도 · 등불 (192×192 투명 webp, 대화 · 우편 · 설정 아이콘과 같은 크기) |
 | 2026-12-11 | monster_marshToad · monster_wanderLantern · monster_nightOwl · monster_bigClawCrab | 묶음 115 새 몬스터 1차 4종 — 늪 두꺼비 · 떠돌이 등불 · 밤 올빼미 · 큰집게 강게 (512×512 투명 png, 지금 몬스터처럼 긴 쪽 470px 가운데, 둘레 색 번짐 정리) |
+| 2026-12-11 | monster_crystalGolem · monster_stormHawk · monster_snowYeti | 묶음 115 새 몬스터 2차 3종 — 수정 골렘 · 폭풍 매 · 설원 예티 (512×512 투명 png, 긴 쪽 470px 가운데, 둘레 색 번짐 정리). 새 종 7장 모두 끝 |

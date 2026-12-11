@@ -197,8 +197,8 @@ void main() {
       await _page(tester, SmithyFnScreen(key: ObjectKey('sm$n'), controller: c, fn: SmithyFn.repair));
       await _settle(tester, 3);
       await _shot(tester, '${n}_07_대장간_수리');
-      await tester.scrollUntilVisible(find.byKey(const Key('toolRepairPanel')), 300,
-          scrollable: find.descendant(of: find.byType(SmithyScreen), matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)).first);
+      await tester.scrollUntilVisible(find.byKey(const Key('group_tools')), 300,
+          scrollable: find.descendant(of: find.byType(SmithyFnScreen), matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)).first);
       await _settle(tester, 2);
       await _shot(tester, '${n}_08_대장간_수리_도구');
       await tester.pumpWidget(const SizedBox());

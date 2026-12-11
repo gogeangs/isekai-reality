@@ -182,17 +182,8 @@ void main() {
       await _shot(tester, '${n}_09_비문');
       await tester.tap(find.byKey(const Key('skyStoneClose')));
       await _settle(tester);
-      await _page(
-          tester,
-          Scaffold(
-              key: ObjectKey('g$n'),
-              backgroundColor: AppColors.deepNight,
-              body: SafeArea(
-                child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(14),
-                    child: BossSetScreen(controller: c)),
-              )));
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -6000));
+      await _page(tester, BossSetScreen(key: ObjectKey('g$n'), controller: c));
+      await tester.drag(find.byKey(const Key('bossSetList')), const Offset(0, -6000));
       await _settle(tester);
       await _shot(tester, '${n}_10_대장간_하이랜드세트');
       await _page(

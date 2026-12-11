@@ -377,11 +377,13 @@ void main() {
       await tester.runAsync(() async => s = await allyGear());
       await _page(tester, SmithyFnScreen(key: UniqueKey(), controller: s, fn: SmithyFn.repair));
       await _settle(tester, 4);
-      await tester.scrollUntilVisible(find.byKey(const Key('group_ally')), 300, scrollable: find.byType(Scrollable).last);
-      await tester.runAsync(() => Scrollable.ensureVisible(tester.element(find.byKey(const Key('group_ally'))), alignment: 0.1));
+      await tester.scrollUntilVisible(_allyGroup(), 300, scrollable: find.byType(Scrollable).last);
+      await tester.runAsync(() => Scrollable.ensureVisible(tester.element(_allyGroup()), alignment: 0.1));
       await _settle(tester, 3);
       await _shot(tester, '${n}_16_대장간_동료장비수리');
       await _done(tester);
     });
   }
 }
+
+Finder _allyGroup() => find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('group_ally_')).first;

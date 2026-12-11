@@ -193,7 +193,7 @@ void main() {
       await _page(tester, BossSetScreen(controller: c));
       await _settle(tester, 4);
       final sky = find.byKey(const Key('bossSet_sky'));
-      await tester.dragUntilVisible(sky, find.byKey(const Key('smithyList')), const Offset(0, -300));
+      await tester.dragUntilVisible(sky, find.byKey(const Key('bossSetList')), const Offset(0, -300));
       await _settle(tester, 3);
       await _shot(tester, '${n}_03_대장간_하이랜드세트_비용');
       await _done(tester);

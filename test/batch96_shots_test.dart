@@ -151,8 +151,8 @@ void main() {
       await _page(tester, SmithyFnScreen(key: UniqueKey(), controller: c, fn: SmithyFn.repair));
       await _settle(tester, 4);
       await _shot(tester, '${n}_01_대장간수리_내장비');
-      await tester.scrollUntilVisible(find.byKey(const Key('group_ally')), 300, scrollable: find.byType(Scrollable).last);
-      await tester.runAsync(() => Scrollable.ensureVisible(tester.element(find.byKey(const Key('group_ally'))), alignment: 0.1));
+      await tester.scrollUntilVisible(_allyGroup(), 300, scrollable: find.byType(Scrollable).last);
+      await tester.runAsync(() => Scrollable.ensureVisible(tester.element(_allyGroup()), alignment: 0.1));
       await _settle(tester, 3);
       await _shot(tester, '${n}_02_대장간수리_동료장비');
       await _done(tester);
@@ -164,3 +164,5 @@ void main() {
     });
   }
 }
+
+Finder _allyGroup() => find.byWidgetPredicate((w) => w.key is ValueKey<String> && (w.key as ValueKey<String>).value.startsWith('group_ally_')).first;

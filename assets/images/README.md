@@ -731,3 +731,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-11 | mat_crystalShard · mat_stormFeather · mat_yetiFur | 묶음 115 전리품 재료 2차 3종 — 수정 조각 · 폭풍 깃털 · 예티 털가죽 (512×512 투명 png, 긴 쪽 470px 가운데). 묶음 115 새 장비 16 + 재료 7 그림 모두 끝 |
 | 2026-12-11 | npc_dorgun_anvil | 대장간 첫 화면 무대 — 모루 앞의 도르군 (768×768 투명 png, npc_lian_counter · npc_sera_desk 처럼 아래에 딱 붙임. 얼굴 크기를 리안 · 세라와 맞추느라 키 620px, 위 여백 148px — 난쟁이라 조금 작게) |
 | 2026-12-11 | icon_smithy_{craft,enhance,repair,element,process,refine}.webp | 대장간 첫 화면 여섯 칸 아이콘 — 제작 · 강화 · 수리 · 속성 · 가공 · 세공 (3×2 시트에서 잘라 냄, 192×192 투명 webp, icon_journey 처럼 긴 쪽 165px 가운데, 반짝이 남기고 빨간 번짐 지움) |
+| 2026-12-11 | bg_smithy_anvil.webp | 대장간 첫 화면 무대 배경 — 긴 작업대 · 왼쪽 모루 · 오른쪽 화덕 (1536×768 webp, bg_tavern_counter · bg_guild_desk 와 같은 크기). 대장간 화면 그림 8장 모두 끝 |

@@ -722,3 +722,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-08 | icon_journey.webp | #558 지도 「여정」 버튼 아이콘 — 놋쇠 나침반 · 양피지 지도 · 등불 (192×192 투명 webp, 대화 · 우편 · 설정 아이콘과 같은 크기) |
 | 2026-12-11 | monster_marshToad · monster_wanderLantern · monster_nightOwl · monster_bigClawCrab | 묶음 115 새 몬스터 1차 4종 — 늪 두꺼비 · 떠돌이 등불 · 밤 올빼미 · 큰집게 강게 (512×512 투명 png, 지금 몬스터처럼 긴 쪽 470px 가운데, 둘레 색 번짐 정리) |
 | 2026-12-11 | monster_crystalGolem · monster_stormHawk · monster_snowYeti | 묶음 115 새 몬스터 2차 3종 — 수정 골렘 · 폭풍 매 · 설원 예티 (512×512 투명 png, 긴 쪽 470px 가운데, 둘레 색 번짐 정리). 새 종 7장 모두 끝 |
+| 2026-12-11 | monster_frostWolf · monster_thunderHarpy · monster_iceGargoyle · monster_sparkLizard | 묶음 115 속성 바꾼 모습 1차 4종 — 서리 울프 · 번개 하피 · 얼음 가고일 · 번개 도마뱀 (512×512 투명 png, 긴 쪽 470px 가운데, 원래 우드 울프 · 하피 · 가고일 · 샐러맨더와 같은 자세) |

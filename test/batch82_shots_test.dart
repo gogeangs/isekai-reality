@@ -475,8 +475,7 @@ void main() {
             ], nextId: 9)
                 .toJson(),
           }));
-      await _page(tester, SmithyScreen(controller: c));
-      await tester.tap(find.byKey(const Key('smithyTab_1')));
+      await _page(tester, SmithyFnScreen(controller: c, fn: SmithyFn.enhance));
       await _settle(tester, 4);
       await _shot(tester, '${n}_60_강화탭_흰무기_파랑방어구');
       await tester.drag(find.byKey(const Key('smithyList')), const Offset(0, -500));

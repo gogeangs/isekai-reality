@@ -144,7 +144,7 @@ class _SmithyScreenState extends State<SmithyScreen> {
               SceneHeader(
                 key: const Key('smithyStage'),
                 background: 'assets/images/bg_smithy_anvil.webp',
-                npcArt: 'assets/images/npc_dorgun_anvil.png',
+                npcArt: 'assets/images/npc_dorgun_anvil.webp',
                 npcName: '도르군 · 대장장이',
                 npcKey: const Key('smithyDorgun'),
                 bubbleKey: const Key('smithyBubble'),

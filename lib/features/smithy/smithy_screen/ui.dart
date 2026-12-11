@@ -304,9 +304,12 @@ class _NeedChip extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         SizedBox(width: 18, height: 18, child: icon),
         const SizedBox(width: 3),
-        Text(short ? '$name ${comma(have)}/${comma(need)}' : '$name ${comma(need)}',
-            style: TextStyle(
-                color: short ? const Color(0xFFFFB4B4) : AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        // 좁으면 줄을 바꿈 (글자를 줄이지 않음)
+        Flexible(
+          child: Text(short ? '$name ${comma(have)}/${comma(need)}' : '$name ${comma(need)}',
+              style: TextStyle(
+                  color: short ? const Color(0xFFFFB4B4) : AppColors.text, fontSize: 12.5, fontWeight: FontWeight.w700)),
+        ),
       ]),
     );
     if (!short || onTap == null) return chip;

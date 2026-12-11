@@ -12,7 +12,7 @@ import 'package:isekai_reality/core/rules/rules.dart';
 import 'package:isekai_reality/data/storage/record_store.dart';
 import 'package:isekai_reality/features/alchemy/alchemy_screen.dart';
 import 'package:isekai_reality/features/alchemy/convert_panel.dart';
-import 'package:isekai_reality/features/smithy/boss_gear_tab.dart';
+import 'package:isekai_reality/features/smithy/smithy_screen.dart';
 import 'package:isekai_reality/theme/top_notice.dart';
 
 import 'batch52_test.dart' as b52;
@@ -217,7 +217,7 @@ void main() {
       _phone(t);
       late AppController c;
       await t.runAsync(() async => c = await startVillage(20));
-      await t.pumpWidget(_app(BossGearTab(controller: c)));
+      await t.pumpWidget(MaterialApp(home: BossSetScreen(controller: c)));
       await t.pump();
       expect(find.byKey(const Key('bossSmithLine')), findsOneWidget);
       expect(find.byKey(const Key('bossSet_warden')), findsNothing);

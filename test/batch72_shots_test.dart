@@ -182,8 +182,7 @@ void main() {
               'tools': {'sickle': 4, 'pickaxe': 12, 'axe': 30, 'rod': 0, 'brush': 25},
             },
           }));
-      await _page(tester, SmithyScreen(key: ObjectKey('sm$n'), controller: c));
-      await tester.tap(find.byKey(const Key('smithyTab_2')));
+      await _page(tester, SmithyFnScreen(key: ObjectKey('sm$n'), controller: c, fn: SmithyFn.repair));
       await _settle(tester, 3);
       await tester.scrollUntilVisible(find.byKey(const Key('toolRepairPanel')), 300,
           scrollable: find.descendant(of: find.byType(SmithyScreen), matching: find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down)).first);

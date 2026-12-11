@@ -21,7 +21,6 @@ import 'package:isekai_reality/features/status/status_screen.dart';
 import 'package:isekai_reality/features/town/sell_sheet.dart';
 import 'package:isekai_reality/features/town/shop_screen.dart';
 import 'package:isekai_reality/features/alchemy/convert_panel.dart';
-import 'package:isekai_reality/features/smithy/boss_gear_tab.dart';
 import 'package:isekai_reality/theme/ornaments.dart';
 import 'package:isekai_reality/theme/top_notice.dart';
 
@@ -160,7 +159,6 @@ void main() {
   setUp(() {
     b56.now = b52.t0;
     ConvertPanel.lastTab = 0;
-    BossGearTab.lastTab = 'region';
   });
 
   for (final d in _devices) {
@@ -312,8 +310,7 @@ void main() {
             'wood': 6,
             'gold': 3000,
           }));
-      await _page(tester, SmithyScreen(key: UniqueKey(), controller: c));
-      await tester.tap(find.byKey(const Key('smithyTab_4')));
+      await _page(tester, SmithyFnScreen(key: UniqueKey(), controller: c, fn: SmithyFn.process));
       await _settle(tester, 4);
       await _shot(tester, '${n}_14_대장간_가공격자');
       await _done(tester);
@@ -330,15 +327,13 @@ void main() {
       await _shot(tester, '${n}_16_작업대_가공격자');
       await _done(tester);
       // 보스 장비: 대장장이 아님 · 대장장이
-      await _page(tester, SmithyScreen(key: UniqueKey(), controller: c));
-      await tester.tap(find.byKey(const Key('smithyTab_5')));
+      await _page(tester, BossSetScreen(key: UniqueKey(), controller: c));
       await _settle(tester, 4);
       await _shot(tester, '${n}_17_보스장비_대장장이아님');
       await _done(tester);
       late AppController s;
       await tester.runAsync(() async => s = await _awakened(main: 'blacksmith', bag: {'gold': 5000}));
-      await _page(tester, SmithyScreen(key: UniqueKey(), controller: s));
-      await tester.tap(find.byKey(const Key('smithyTab_5')));
+      await _page(tester, BossSetScreen(key: UniqueKey(), controller: s));
       await _settle(tester, 4);
       await _shot(tester, '${n}_18_보스장비_대장장이_지역무기');
       final bossTab = find.byKey(const Key('bossGearTab_boss'));

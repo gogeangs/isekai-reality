@@ -211,8 +211,7 @@ void main() {
       await _done(tester);
 
       // 대장간 가공 (무대 그림이 없어 진행 카드로)
-      await _page(tester, SmithyScreen(key: UniqueKey(), controller: c));
-      await tester.tap(find.byKey(const Key('smithyTab_4')));
+      await _page(tester, SmithyFnScreen(key: UniqueKey(), controller: c, fn: SmithyFn.process));
       await _settle(tester, 4);
       await _startShots(
           tester,
@@ -237,8 +236,7 @@ void main() {
         }
         await c.process(mi);
       });
-      await _page(tester, SmithyScreen(key: UniqueKey(), controller: c));
-      await tester.tap(find.byKey(const Key('smithyTab_4')));
+      await _page(tester, SmithyFnScreen(key: UniqueKey(), controller: c, fn: SmithyFn.process));
       await _settle(tester, 4);
       await _tapIf(tester, find.byKey(const Key('processRush_smithy')), 3);
       await _shot(tester, '${n}_12_서두를까_광고1번남음');
@@ -253,8 +251,7 @@ void main() {
       await _shot(tester, '${n}_14_서두를까_오늘광고다봄_마석없음');
       await _done(tester);
       // 룬석 30분 (바로 붙음)
-      await _page(tester, SmithyScreen(key: UniqueKey(), controller: c));
-      await tester.tap(find.byKey(const Key('smithyTab_4')));
+      await _page(tester, SmithyFnScreen(key: UniqueKey(), controller: c, fn: SmithyFn.process));
       await _settle(tester, 4);
       await _mid(tester, find.byKey(const Key('processRow_runeStone')), 0.5);
       await _shot(tester, '${n}_15_대장간_룬석30분');

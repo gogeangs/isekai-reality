@@ -163,6 +163,9 @@ void main() {
         await settle();
         await tester.tap(find.byKey(const Key('facility_smithy')));
         await settle();
+        // #593 대장간 첫 화면 → 「제작」 칸
+        await tester.tap(find.byKey(const Key('smithyCell_craft')));
+        await settle();
         Scrollable.ensureVisible(
             tester.element(find.byKey(const Key('firstWeapon_ironSpear'))),
             alignment: 0.5);

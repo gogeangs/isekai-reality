@@ -877,7 +877,9 @@
     "mana3": 40,
     "mana4": 40,
     "mana5": 40,
-    "dawnLight": 40
+    "dawnLight": 40,
+    "meatSnack": 40,
+    "hornGum": 40
   },
   "alcNames": {
     "spiritPotion": "정령 물약",
@@ -921,6 +923,8 @@
     "mana3": "맑은 기력 물약",
     "mana4": "깊은 기력 물약",
     "mana5": "여명의 기력 물약",
-    "dawnLight": "여명의 빛 물약"
+    "dawnLight": "여명의 빛 물약",
+    "meatSnack": "고기 간식",
+    "hornGum": "뿔 껌"
   }
 }

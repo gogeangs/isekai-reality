@@ -18,7 +18,7 @@ import 'batch57_regions_test.dart' as r57;
 import 'batch85_test.dart' show awakened;
 import 'package:isekai_reality/data/storage/record_store.dart';
 import 'package:isekai_reality/features/act3/act3_town.dart';
-import 'package:isekai_reality/features/smithy/boss_gear_tab.dart';
+import 'package:isekai_reality/features/smithy/smithy_screen.dart';
 import 'package:isekai_reality/features/town/bag_tab.dart';
 import 'package:isekai_reality/core/models/daily_record.dart';
 import 'batch56_test.dart' as b56;
@@ -161,7 +161,7 @@ void main() {
       });
       await _page(tester, Scaffold(body: BagTab(key: UniqueKey(), controller: c)));
       await _shot(tester, '${n}_03_가방_보스재료');
-      await _page(tester, Scaffold(body: SafeArea(child: ListView(padding: const EdgeInsets.all(12), children: [BossGearTab(key: UniqueKey(), controller: c)]))));
+      await _page(tester, BossSetScreen(key: UniqueKey(), controller: c));
       final f = find.byKey(const Key('regionWeapon'));
       if (f.evaluate().isEmpty) {
         await tester.scrollUntilVisible(f, 300, scrollable: find.byType(Scrollable).first);

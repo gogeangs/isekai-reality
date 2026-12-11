@@ -190,8 +190,7 @@ void main() {
       await tester.runAsync(() async {
         c = await b50.start(b50.account(18, smith: true, mats: {'skyStone': 20, 'stormCore': 2}, highland: const HighlandState(beaten: [0, 1]).toJson()));
       });
-      await _page(tester, SmithyScreen(controller: c));
-      await tester.tap(find.byKey(const Key('smithyTab_5')));
+      await _page(tester, BossSetScreen(controller: c));
       await _settle(tester, 4);
       final sky = find.byKey(const Key('bossSet_sky'));
       await tester.dragUntilVisible(sky, find.byKey(const Key('smithyList')), const Offset(0, -300));

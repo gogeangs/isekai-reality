@@ -15,7 +15,7 @@ import 'package:isekai_reality/core/models/highland_state.dart';
 import 'package:isekai_reality/core/rules/rules.dart';
 import 'package:isekai_reality/features/highland/highland_screen.dart';
 import 'package:isekai_reality/features/records/records_screen.dart';
-import 'package:isekai_reality/features/smithy/boss_gear_tab.dart';
+import 'package:isekai_reality/features/smithy/smithy_screen.dart';
 import 'package:isekai_reality/theme/app_colors.dart';
 import 'package:isekai_reality/theme/top_notice.dart';
 
@@ -190,7 +190,7 @@ void main() {
               body: SafeArea(
                 child: SingleChildScrollView(
                     padding: const EdgeInsets.all(14),
-                    child: BossGearTab(controller: c)),
+                    child: BossSetScreen(controller: c)),
               )));
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -6000));
       await _settle(tester);

@@ -375,8 +375,7 @@ void main() {
       // 대장간 수리
       late AppController s;
       await tester.runAsync(() async => s = await allyGear());
-      await _page(tester, SmithyScreen(key: UniqueKey(), controller: s));
-      await tester.tap(find.byKey(const Key('smithyTab_2')));
+      await _page(tester, SmithyFnScreen(key: UniqueKey(), controller: s, fn: SmithyFn.repair));
       await _settle(tester, 4);
       await tester.scrollUntilVisible(find.byKey(const Key('group_ally')), 300, scrollable: find.byType(Scrollable).last);
       await tester.runAsync(() => Scrollable.ensureVisible(tester.element(find.byKey(const Key('group_ally'))), alignment: 0.1));

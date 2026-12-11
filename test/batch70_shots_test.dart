@@ -457,8 +457,8 @@ void main() {
       await _shot(tester, '${n}_29_잡화상_여행도구');
       await _page(tester, DungeonScreen(key: ObjectKey('dg$n'), controller: c));
       await _shot(tester, '${n}_30_던전_열쇠');
-      await _page(tester, SmithyScreen(key: ObjectKey('sm$n'), controller: c));
-      await _tapShot(tester, const Key('smithyTab_2'), '${n}_31_대장간_수리_도구');
+      await _page(tester, SmithyFnScreen(key: ObjectKey('sm$n'), controller: c, fn: SmithyFn.repair));
+      await _shot(tester, '${n}_31_대장간_수리_도구');
       await tester.pumpWidget(const SizedBox());
     });
   }

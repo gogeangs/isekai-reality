@@ -232,6 +232,10 @@ void main() {
       await settle(tester);
       await tester.tap(find.byKey(const Key('facility_smithy')));
       await settle(tester);
+      // #593 대장간 첫 화면 → 「제작」 칸 → 제작 화면
+      expect(line(tester), contains('제작을 눌러 봐'));
+      await tester.tap(find.byKey(const Key('smithyCell_craft')));
+      await settle(tester);
       expect(find.byKey(const Key('firstWeaponPicker')), findsOneWidget);
       expect(line(tester), contains('하나 골라 봐'));
 

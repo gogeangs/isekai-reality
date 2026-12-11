@@ -191,8 +191,8 @@ void main() {
         expect(BoardRules.forLevel(t, 50).target, 5);
         expect(BoardRules.forLevel(t, 64).target, 6);
       }
-      expect(smithy.title, '대장간에서 재료 가공 3번');
-      expect(BoardRules.forLevel(shop, 64).title, '공방에서 재료 가공 6번');
+      expect(smithy.title, '대장간에서 가공 3번');
+      expect(BoardRules.forLevel(shop, 64).title, '공방에서 가공 6번');
       // 일일 · 주간에는 없음
       expect(QuestRules.forDay(DailyRecord(date: DateTime(2026, 12, 10))).map((q) => q.title).join(), isNot(contains('가공')));
       expect(BoardRules.weekly(const []).map((q) => q.title).join(), isNot(contains('가공')));
@@ -235,14 +235,14 @@ void main() {
       final t = c2.errandAt(0)!;
       expect(t.id, 'npc_dorgun_2');
       expect(t.target, 4);
-      expect(t.title, '대장간에서 재료 가공 4번');
+      expect(t.title, '대장간에서 가공 4번');
       await c2.acceptErrand(0);
       expect(c2.board.slots[0].level, 30);
       expect(c2.errandProgress(0), 0);
     });
   });
 
-  test('버전 1.0.5', () {
-    expect(File('pubspec.yaml').readAsStringSync(), contains('version: 1.0.5+'));
+  test('버전 1.0.5 이후', () {
+    expect(File('pubspec.yaml').readAsStringSync(), contains(RegExp(r'version: 1\.0\.([5-9]|\d\d)\+')));
   });
 }

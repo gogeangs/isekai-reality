@@ -736,3 +736,10 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-11 | icon_smithy_{craft,enhance,repair,element,process,refine}.webp | 대장간 첫 화면 여섯 칸 아이콘 — 제작 · 강화 · 수리 · 속성 · 가공 · 세공 (3×2 시트에서 잘라 냄, 192×192 투명 webp, icon_journey 처럼 긴 쪽 165px 가운데, 반짝이 남기고 빨간 번짐 지움) |
 | 2026-12-11 | bg_smithy_anvil.webp | 대장간 첫 화면 무대 배경 — 긴 작업대 · 왼쪽 모루 · 오른쪽 화덕 (1536×768 webp, bg_tavern_counter · bg_guild_desk 와 같은 크기). 대장간 화면 그림 8장 모두 끝 |
 | 2026-12-11 | icon_smithy_salvage.webp | 대장간 첫 화면 아래 긴 칸 「분해」 아이콘 — 두 동강 난 칼 · 망치 · 쇳조각 · 보라 보석 (192×192 투명 webp, 다른 대장간 아이콘처럼 긴 쪽 165px 가운데) |
+| 2026-12-12 | npc_dorgun_anvil | 다시 맞춤 (#600 「도르군이 작아」): 위 여백 148px → 16px, 리안 · 세라처럼 키를 꽉 채움 (768×768 투명, 아래에 딱 붙임) |
+| 2026-12-12 | food_hunterStew · food_mushroomGrill · food_petalTea · potion_meatSnack · potion_hornGum | 묶음 115 리안의 요리 3 (사냥꾼 스튜 · 버섯 구이 · 꽃잎 차) + 펫 간식 2 (고기 간식 · 뿔 껌) (512×512 투명 png, food_stew 처럼 긴 쪽 470px 가운데) |
+| 2026-12-12 | icon_hourglass.webp | 의뢰 게시판 「다음 의뢰 · N시간 N분」 쪽지의 모래시계 (#608) (192×192 투명 webp, 다른 icon_ 처럼 긴 쪽 165px 가운데. 40px로 줄여도 모래시계로 읽힘) |
+| 2026-12-12 | monster_cloudSheep · monster_galeHawk · monster_thunderRam · monster_sparkWisp | 묶음 115 구름 미로 몬스터 1차 4종 — 구름 양 · 돌풍 매 (바람) · 뇌운 숫양 · 번개 정령 (번개) (512×512 투명 png, 긴 쪽 470px 가운데, 바람 줄기 · 번개 남기고 둘레 번짐 지움) |
+| 2026-12-12 | monster_goldScarab · monster_sunPixie · monster_icicleFox · monster_snowSprite | 묶음 115 구름 미로 몬스터 2차 4종 — 황금 풍뎅이 · 햇살 요정 (빛) · 고드름 여우 · 눈꽃 정령 (얼음) (512×512 투명 png, 긴 쪽 470px 가운데, 빨강 · 노랑 · 파랑 둘레 번짐과 흐린 빛 얼룩 지움) |
+| 2026-12-12 | monster_rainbowKoi · monster_mistJelly | 묶음 115 구름 미로 몬스터 3차 2종 — 무지개 잉어 · 안개 해파리 (물) (512×512 투명 png, 긴 쪽 470px 가운데, 물방울 · 안개 남기고 둘레 번짐 지움). 구름 미로 몬스터 10종 모두 끝 |
+| 2026-12-12 | sky_door | 묶음 115 구름 미로 숨은 문 — 바람샘 · 하늘 제단과 같은 대리석 · 금테 · 하늘색 보석 · 민트 바람 (512×512 투명 png, sky_windSpring 처럼 긴 쪽 470px 가운데). 구름 미로 그림 11장 모두 끝 |

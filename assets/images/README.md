@@ -726,3 +726,4 @@ ChatGPT로 만든 묶음 그림을 잘라 넣었습니다. 목록과 프롬프�
 | 2026-12-11 | monster_shadowWolf · monster_frostOgre · monster_thunderbird · monster_labSpider | 묶음 115 속성 바꾼 모습 2차 4종 — 그림자 늑대 · 서리 오우거 · 천둥새 · 미궁 거미 (512×512 투명 png, 긴 쪽 470px 가운데, 원래 우드 울프 · 오우거 · 록 · 거대 거미와 같은 자세). 묶음 115 그림 15장 모두 끝 |
 | 2026-12-11 | equip_huntToadGloves · equip_huntLanternRing · equip_huntOwlHood · equip_huntCrabArmor | 묶음 115 사냥 장비 1차 4종 — 두꺼비 가죽 장갑 · 떠돌이 등불 고리 · 올빼미 깃 두건 · 강게 등딱지 갑옷 (512×512 투명 png, equip_mon○○ 처럼 긴 쪽 470px 가운데) |
 | 2026-12-11 | equip_huntCrystalGauntlets · equip_huntStormBoots · equip_huntYetiCloak | 묶음 115 사냥 장비 2차 3종 — 수정 건틀릿 · 폭풍 깃 장화 · 예티 털 망토 (512×512 투명 png, 긴 쪽 470px 가운데). 사냥 장비 7종 모두 끝 |
+| 2026-12-11 | equip_{silver,darkiron,mithril}{Ring,Earring,Charm} | 묶음 115 단계 장신구 9종 — 은 · 흑철 · 미스릴 × 반지 · 귀걸이 · 부적 (3×3 시트에서 잘라 냄, 512×512 투명 png, 긴 쪽 470px 가운데, 미스릴 반지 아래 흐린 얼룩 지움) |

@@ -113,6 +113,7 @@ part 'controller/act3_fights.dart';
 part 'controller/startup.dart';
 part 'controller/results.dart';
 part 'controller/fetch.dart';
+part 'controller/merchant.dart';
 
 /// 저장소 · 건강 앱 · 화면을 잇는 앱의 중심.
 ///

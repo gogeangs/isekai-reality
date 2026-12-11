@@ -33,6 +33,7 @@ String expeditionReason(ExpeditionCheck c) => switch (c) {
       ExpeditionCheck.tired => '지쳐서 쉬는 중이에요',
       ExpeditionCheck.training => '훈련장에서 훈련 중이에요',
       ExpeditionCheck.noHp => 'HP가 없어 따라갈 수 없어요 · 걷거나 여관에서 쉬어요',
+      ExpeditionCheck.late => '상인이 떠나기 전에 닿지 못해요',
     };
 
 /// 상대 어려움 · HP 낮음 (주인공 HP · MP 줄은 뺌)

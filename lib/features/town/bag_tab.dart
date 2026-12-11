@@ -23,6 +23,8 @@ import '../village/market_screen.dart' show MarketScreen;
 import 'material_view.dart';
 import '../awakening/scene_reader.dart';
 import '../../theme/top_notice.dart';
+import '../village/face_pick.dart';
+import '../bulssi/spirit_art.dart';
 
 part 'bag_tab/widgets.dart';
 part 'bag_tab/slot.dart';

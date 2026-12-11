@@ -8,6 +8,7 @@ import 'package:flutter_naver_map/flutter_naver_map.dart';
 
 import '../../core/format.dart';
 import '../../app_controller.dart';
+import '../../core/models/fetch_trip.dart';
 import '../../core/geo/geo.dart';
 import '../../core/rules/rules.dart';
 import '../../theme/app_colors.dart';

@@ -17,7 +17,15 @@ class FetchTrip {
     this.route = const [],
     this.sky = false,
     this.distanceM = 0,
+    this.buys = const {},
   });
+
+  /// 묶음 115 떠돌이 상인에게 사러 간 것 (상인 키 → 먼저 낸 금화). 비어 있으면 줍기 · 상자 심부름
+  final Map<String, int> buys;
+
+  /// 상인 심부름 자리 id 앞머리 ('merchant:<만남>')
+  static const String merchantPrefix = 'merchant:';
+  bool get toMerchant => spotId.startsWith(merchantPrefix);
 
   /// #598 떠난 자리 (보낼 때 내 위치 · 옛 기록은 없음 → 지금 내 자리에서 떠난 것으로)
   final double? fromLat;
@@ -58,6 +66,7 @@ class FetchTrip {
         route: route,
         sky: sky,
         distanceM: distanceM,
+        buys: buys,
       );
 
   /// 물건에 닿는 때 (다녀오는 시간의 절반)
@@ -78,8 +87,9 @@ class FetchTrip {
         arriveAt: arriveAt,
         returnAt: returnAt,
         route: route,
-        petUid: petUid,
-        petName: petName,
+        // 정령(이별 전)은 펫 uid 없이 ('')
+        petUid: petUid.isEmpty ? null : petUid,
+        petName: petUid.isEmpty ? null : petName,
         sky: sky,
       );
 
@@ -98,6 +108,7 @@ class FetchTrip {
         if (route.isNotEmpty) 'route': [for (final p in route) [p.$1, p.$2]],
         if (sky) 'sky': true,
         if (distanceM > 0) 'dist': distanceM,
+        if (buys.isNotEmpty) 'buys': buys,
       };
 
   static FetchTrip? fromJson(Map<String, dynamic> j) {
@@ -123,6 +134,10 @@ class FetchTrip {
       ],
       sky: j['sky'] == true,
       distanceM: (j['dist'] as num?)?.toDouble() ?? 0,
+      buys: {
+        for (final e in ((j['buys'] as Map?) ?? const {}).entries)
+          if (e.value is num) '${e.key}': (e.value as num).toInt(),
+      },
     );
   }
 

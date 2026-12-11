@@ -102,23 +102,7 @@ class GatherRules {
     MaterialId.riverPearl,
   ];
 
-  // ───────────── 떠돌이 상인
-
-  /// 새로 3,000보마다 15%, 하루 1번, 20분 동안
-  static const int merchantSteps = 3000;
-  static const double merchantChance = 0.15;
-  static const int merchantPerDay = 1;
-  static const Duration merchantStay = Duration(minutes: 20);
-
-  /// 귀한 재료 3가지를 1개씩 금화 60, 20%로 레시피 쪽지 금화 150
-  static const int offerPrice = 60;
-  static const int notePrice = 150;
-  static const double noteOfferChance = 0.10; // (0.20 → 0.10, 값 150 그대로) (#326)
-
-  static Map<MaterialId, int> offers(math.Random rng) {
-    final pool = [...rares]..shuffle(rng);
-    return {for (final m in pool.take(3)) m: offerPrice};
-  }
+  // 떠돌이 상인은 [MerchantRules] (묶음 115)
 
   /// 밤 10시 ~ 아침 7시에는 휴대폰 알림을 보내지 않는다
   static bool quietHour(DateTime t) => t.hour >= 22 || t.hour < 7;

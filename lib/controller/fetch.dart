@@ -154,6 +154,16 @@ extension FetchOps on AppController {
     _fetch = [for (final t in _fetch) if (!t.back(now)) t];
     await _saveFetch();
     for (final t in done) {
+      // 묶음 115 떠돌이 상인에게 사러 간 펫
+      if (t.toMerchant) {
+        try {
+          _fetchNotices.add(await _settleMerchantFetch(t));
+        } catch (e) {
+          debugPrint('상인 심부름 받기 실패: $e');
+          _fetchNotices.add('${josa(t.petName, '이/가')} 돌아왔지만 산 것을 넣지 못했어요. 잠시 뒤 다시 열어 주세요');
+        }
+        continue;
+      }
       final spot = HarvestSpot(id: t.spotId, kind: HarvestKind.relic, point: GeoPoint(t.lat, t.lng));
       Map<MaterialId, int>? mats;
       try {

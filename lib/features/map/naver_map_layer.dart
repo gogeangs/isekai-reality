@@ -201,7 +201,7 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
       // 직접 사냥은 못 하고, 누르면 「이슬이 가는 중이에요 · 9분」
       // #598 심부름: 물건 자리에 금빛 고리 (펫이 물건에 닿으면 사라짐 · 물건 그림은 채집 자리 그대로)
       for (var i = 0; i < actives.length; i++)
-        if (_isFetch(actives[i]) && actives[i].goingAt(c.now))
+        if (_isFetch(actives[i]) && actives[i].goingAt(c.now) && !actives[i].spawnId.startsWith('fetch:${FetchTrip.merchantPrefix}'))
           NMarker(
             id: 'fetch_ring_$i',
             position: NLatLng(actives[i].lat, actives[i].lng),
@@ -464,6 +464,15 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
     if (!mounted) return;
     final c = widget.controller;
     final id = ex.spawnId.substring('fetch:'.length);
+    // 묶음 115 떠돌이 상인에게 사러 간 펫 → 상인 창 (상인이 떠났으면 알림)
+    if (id.startsWith(FetchTrip.merchantPrefix)) {
+      if (c.merchantHere) {
+        showMerchantSheet(context, c);
+      } else {
+        showTopNotice(context, '${ex.petName ?? c.firstSpiritName}가 상인에게서 산 것을 가지고 돌아오는 중이에요');
+      }
+      return;
+    }
     final spot = c.harvestSpots.where((h) => h.id == id).firstOrNull ??
         HarvestSpot(id: id, kind: HarvestKind.relic, point: GeoPoint(ex.lat, ex.lng));
     showHarvestSheet(context, c, spot);

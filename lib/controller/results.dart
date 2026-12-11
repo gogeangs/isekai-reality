@@ -7,6 +7,26 @@ enum SmithResult { ok, failed, cannot }
 /// [notSmith] 보스 장비는 대장장이(주 · 보조 직업)만 만듦
 enum CraftCheck { ok, materials, manaStones, gold, maxed, bagFull, notSmith }
 
+/// #590 세공할 수 있는지
+enum RefineCheck { ok, notAllowed, gems, gold, materials }
+
+/// #594 분해 결과 (덤은 따로 — 결과 창에만 보임)
+class SalvageResult {
+  const SalvageResult({
+    this.count = 0,
+    this.manaStones = 0,
+    this.materials = const {},
+    this.bonusManaStones = 0,
+    this.bonus = const {},
+  });
+  final int count;
+  final int manaStones;
+  final Map<MaterialId, int> materials;
+  final int bonusManaStones;
+  final Map<MaterialId, int> bonus;
+  bool get hasBonus => bonusManaStones > 0 || bonus.isNotEmpty;
+}
+
 /// 보스 장비 만들기 결과 (실패면 item 이 null 이고 line 이 대장장이의 말)
 class BossCraftResult {
   const BossCraftResult({this.item, this.line});

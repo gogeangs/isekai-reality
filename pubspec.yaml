@@ -1,7 +1,7 @@
 name: isekai_reality
 description: "이세계가 현실이라면? : 여명의 탑 아르카 — 페이즈 1 (상태창 + 동네 탐험)"
 publish_to: "none"
-version: 1.0.5+1
+version: 1.0.6+1
 
 environment:
   sdk: ">=3.3.0 <4.0.0"

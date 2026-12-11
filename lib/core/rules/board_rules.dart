@@ -1,5 +1,6 @@
 import '../models/board_state.dart';
 import '../models/daily_record.dart';
+import 'deliver_rules.dart';
 import 'field_monster_rules.dart';
 import 'materials.dart';
 import 'monsters.dart';
@@ -295,6 +296,17 @@ class BoardRules {
       gold: 30);
 
   static ErrandTemplate? template(String? id, {int level = 1}) {
+    // #588 납품 의뢰 「○○ N개 건네기」
+    if (DeliverRules.materialOf(id) case final m?) {
+      final n = DeliverRules.target(m, level);
+      return ErrandTemplate(
+          id: id!,
+          title: '${Materials.info(m).name} $n개 건네기',
+          counter: id,
+          target: n,
+          unit: '개',
+          gold: DeliverRules.baseGold);
+    }
     for (final t in [...errands, ...urgents, guideErrand, escortErrand, ...NpcSmallRules.boardNotes, ...regionErrands]) {
       if (t.id == id) return forLevel(t, level);
     }
@@ -380,7 +392,11 @@ class BoardRules {
   /// 날짜가 바뀌었으면 새로 시작하고, 기다리던 빈 칸에 새 의뢰를 올린다
   /// [npcs]: 건물이 열린 마을 사람 (가끔 그 사람 쪽지가 붙는다)
   static BoardState refresh(BoardState s, DateTime now,
-      {List<String> npcs = const [], List<String> regions = const [], int extra = 0, bool escort = false}) {
+      {List<String> npcs = const [],
+      List<String> regions = const [],
+      int extra = 0,
+      bool escort = false,
+      ({List<MaterialId> common, List<MaterialId> rare})? deliver}) {
     // 게시판 ★2 · 상인 → 칸 하나씩 더 (하루 한도 없음 #560)
     final nSlots = errandSlots + extra;
     final key = DailyRecord.dayKeyOf(now);
@@ -406,7 +422,7 @@ class BoardRules {
               : null) ??
           _pickNpcNote(key, seq, taken, npcs) ??
           (regions.isNotEmpty ? _pickRegion(key, seq, taken, regions) : null) ??
-          _pickErrand(key, seq, taken);
+          _pickErrand(key, seq, taken, deliver);
       seq++;
       slots[i] = ErrandSlot(templateId: pick.id);
     }
@@ -445,13 +461,23 @@ class BoardRules {
     return free.isEmpty ? null : free[(h ~/ 10007) % free.length];
   }
 
-  static ErrandTemplate _pickErrand(String day, int seq, Set<String?> taken) {
-    final start = _hash('$day|errand|$seq') % errands.length;
-    for (var k = 0; k < errands.length; k++) {
-      final t = errands[(start + k) % errands.length];
+  /// 조합 의뢰 한 종류를 고른다 (#588 납품 의뢰도 다른 종류와 같은 몫 · 한 번에 하나)
+  static ErrandTemplate _pickErrand(String day, int seq, Set<String?> taken,
+      [({List<MaterialId> common, List<MaterialId> rare})? deliver]) {
+    final kinds = errands.length + (deliver == null ? 0 : 1);
+    final start = _hash('$day|errand|$seq') % kinds;
+    for (var k = 0; k < kinds; k++) {
+      final i = (start + k) % kinds;
+      if (i == errands.length) {
+        if (taken.any(DeliverRules.isDeliver)) continue;
+        final m = DeliverRules.pick(_hash('$day|deliver|$seq'), deliver!);
+        if (m == null) continue;
+        return template('${DeliverRules.prefix}${m.name}')!;
+      }
+      final t = errands[i];
       if (!taken.contains(t.id)) return t;
     }
-    return errands[start];
+    return errands[start % errands.length];
   }
 
   /// 실행할 때마다 같은 값을 내는 문자열 해시 (FNV-1a 32비트)

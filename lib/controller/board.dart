@@ -6,7 +6,37 @@ extension BoardOps on AppController {
   /// 지금 시각의 게시판 (날짜가 바뀌었거나 기다리던 의뢰가 올라왔으면 반영)
   BoardState get board =>
       BoardRules.refresh(_board, _clock(),
-          npcs: _openNpcNames, regions: _boardRegions, extra: boardExtraSlots, escort: act3Open && _act3.allies.isNotEmpty);
+          npcs: _openNpcNames,
+          regions: _boardRegions,
+          extra: boardExtraSlots,
+          escort: act3Open && _act3.allies.isNotEmpty,
+          deliver: _deliverPool);
+
+  /// #588 납품 의뢰 재료 후보 (내 레벨 단계 · 열린 채집 자리 · 그 막 광석)
+  ({List<MaterialId> common, List<MaterialId> rare}) get _deliverPool {
+    final lv = player.level.level;
+    return DeliverRules.pool(
+      level: lv,
+      openKinds: {
+        if (lv >= 5)
+          for (final k in HarvestKind.values)
+            if (_legacyGates || _harvestAll || lv >= HarvestRules.openLevel(k)) k,
+      },
+      oreAct: oreAct,
+    );
+  }
+
+  /// #588 납품 의뢰: 가방에 가진 수
+  int deliverHave(ErrandTemplate t) => switch (DeliverRules.materialOf(t.id)) {
+        final m? => player.materialExact(m),
+        null => 0,
+      };
+
+  /// #588 납품 의뢰 금화 (기본 보상 + 건넨 재료 값의 1.5배) — 화면 보상 띠에 씀
+  int deliverGold(ErrandTemplate t, int level) => switch (DeliverRules.materialOf(t.id)) {
+        final m? => QuestRules.goldAt(t.gold, level) + DeliverRules.bonusGold(m, t.target),
+        null => QuestRules.goldAt(t.gold, level),
+      };
 
   // ───────────── #575 호위 의뢰 (조합 의뢰 한 종류 · 동료를 보냄)
 
@@ -151,6 +181,8 @@ extension BoardOps on AppController {
     if (t?.id == BoardRules.escortErrand.id) {
       return s.accepted && s.until != null && !_clock().isBefore(s.until!) ? 1 : 0;
     }
+    // #588 납품: 가방에 가진 수 (받기 전부터 가진 것도)
+    if (t != null && DeliverRules.isDeliver(t.id)) return s.accepted ? deliverHave(t).clamp(0, t.target) : 0;
     final today = player.today;
     if (t == null || !s.accepted || today == null) return 0;
     return BoardRules.progress(t, today, s.baseline);
@@ -226,11 +258,20 @@ extension BoardOps on AppController {
       await _boardNoteDone(t);
       return true;
     }
+    // #588 납품: 재료를 건넴 (모자라면 못 받음) → 건넨 재료 값의 1.5배 금화를 더
+    var deliverBonus = 0;
+    if (DeliverRules.materialOf(t.id) case final m?) {
+      if (player.materialExact(m) < t.target) return false;
+      final today = await _todayRecord();
+      await _save(today.copyWith(spends: DailyRecord.addCounts(today.spends, {m.name: t.target})));
+      deliverBonus = DeliverRules.bonusGold(m, t.target);
+    }
     // 의뢰 보상에 가끔 낡은 책장 · #572 그 레벨 단계 재료 1~2
     final reward = {...t.materials};
     LootRules.questTier(player.level.level, _random).forEach((m, v) => reward[m] = (reward[m] ?? 0) + v);
     _addDrop(reward, MaterialId.oldPage, BookDropRules.questPage);
-    await _grant(await _knackGold(errandGold(t.gold)), t.manaStones, reward, title: '의뢰 보상: ${t.title}');
+    await _grant(await _knackGold(errandGold(t.gold)) + deliverBonus, t.manaStones, reward,
+        title: '의뢰 보상: ${t.title}');
     // 3막 지역 의뢰 → 모집권
     if (t.tickets > 0) {
       _act3 = _act3.copyWith(tickets: _act3.tickets + t.tickets);

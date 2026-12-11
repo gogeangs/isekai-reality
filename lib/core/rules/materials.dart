@@ -454,7 +454,7 @@ class Materials {
         price: 32, processed: true),
     MaterialInfo(MaterialId.darkIronOre, '흑철 광석', '3막 땅의 광석 바위에서 나는 검고 무거운 광석. 대장간에서 흑철 주괴로 녹여요.',
         price: 12),
-    MaterialInfo(MaterialId.darkIronIngot, '흑철 주괴', '흑철 광석 3개를 녹여 만든 주괴. 3막 장비 만들기와 강화에 써요.',
+    MaterialInfo(MaterialId.darkIronIngot, '흑철 주괴', '흑철 광석 3개를 녹여 만든 주괴. 3막 장비 제작과 강화에 써요.',
         price: 45, processed: true),
     MaterialInfo(MaterialId.mithrilOre, '미스릴 광석', '깊은 땅의 광석 바위에서 드물게 나는 푸른 광석. 대장간에서 미스릴 주괴로 녹여요.',
         rare: true, price: 30),

@@ -18,7 +18,13 @@ class EquipItem {
     this.elementLevel = 0,
     this.gift = false,
     this.wearCarry = 0,
+    this.extraAct = 0,
+    this.extraMon,
   });
+
+  /// #590 추가 능력을 굴린 막 (1~5, 0 = 모름 — 옛 장비) · 그 몬스터 (세공 때 같은 표로 다시 굴림)
+  final int extraAct;
+  final String? extraMon;
 
   /// 동료 장비는 절반만 닳음 — 1이 안 되게 남은 몫 (0 ~ 1 미만, 1이 되면 1 닳음)
   final double wearCarry;
@@ -75,6 +81,7 @@ class EquipItem {
     Map<String, int>? extras,
     bool? gift,
     double? wearCarry,
+    int? extraAct,
   }) =>
       EquipItem(
         uid: uid,
@@ -91,6 +98,8 @@ class EquipItem {
         elementLevel: clearElement ? 0 : (elementLevel ?? this.elementLevel),
         gift: gift ?? this.gift,
         wearCarry: wearCarry ?? this.wearCarry,
+        extraAct: extraAct ?? this.extraAct,
+        extraMon: extraMon,
       );
 
   Map<String, dynamic> toJson() => {
@@ -108,6 +117,8 @@ class EquipItem {
         if (elementLevel > 0) 'elementLevel': elementLevel,
         if (gift) 'gift': true,
         if (wearCarry > 0) 'wc': wearCarry,
+        if (extraAct > 0) 'xa': extraAct,
+        if (extraMon != null) 'xm': extraMon,
       };
 
   static EquipItem? fromJson(Map<String, dynamic> j) {
@@ -137,6 +148,8 @@ class EquipItem {
       elementLevel: (j['elementLevel'] as num?)?.toInt() ?? 0,
       gift: j['gift'] == true,
       wearCarry: ((j['wc'] as num?) ?? 0).toDouble().clamp(0.0, 0.999),
+      extraAct: ((j['xa'] as num?) ?? 0).toInt().clamp(0, 5),
+      extraMon: j['xm'] as String?,
     );
   }
 }

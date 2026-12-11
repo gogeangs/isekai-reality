@@ -43,11 +43,15 @@ extension AlchemyOps on AppController {
         for (final p in AlchemyRules.all)
           if ((p.public ||
                   _alc.discovered.contains(p.id.name) ||
-                  _alc.noted.contains(p.id.name)) &&
+                  _alc.noted.contains(p.id.name) ||
+                  _treatKnown(p.id)) &&
               (jobsOpen || !AlchemyRules.needsJobs(p.id)) &&
               canBrewKind(p.id))
             p.id,
       ];
+
+  /// #591 펫 간식 두 가지는 정령과 헤어진 뒤(펫 간식이 보이는 때)부터 앎 — 쪽지 없이
+  bool _treatKnown(PotionId id) => AlchemyRules.isPetTreat(id) && farewellDone;
 
   /// #563 알아냈지만 연금술사가 아니라 지금은 못 만드는 레시피 (흐리게 「연금술사만」 · 연금술사가 되면 다시 씀)
   List<PotionId> get lockedRecipes => [
@@ -80,6 +84,8 @@ extension AlchemyOps on AppController {
     // 약초 7종은 모두 「약초」 칸에 맞음
     final m = AlchemyRules.match(AlchemyRules.asRecipe(base.isEmpty ? put : base));
     if (m != null && !jobsOpen && AlchemyRules.needsJobs(m.id)) return null;
+    // #591 펫 간식은 정령과 헤어진 뒤에만
+    if (m != null && AlchemyRules.isPetTreat(m.id) && !farewellDone) return null;
     // 연금술사가 아니면 연금술사 물약은 수상한 물약
     if (m != null && !canBrewKind(m.id)) return null;
     // 부탁 보상 레시피는 배우기 전엔 끓여도 되지 않는다
@@ -128,7 +134,7 @@ extension AlchemyOps on AppController {
 
   /// 재료·개수를 아는지 (쪽지로만 알면 아직 만들어 보지 않은 것)
   bool recipeDiscovered(PotionId id) =>
-      AlchemyRules.info(id).public || _alc.discovered.contains(id.name);
+      AlchemyRules.info(id).public || _alc.discovered.contains(id.name) || _treatKnown(id);
 
   /// 쪽지를 읽는다: 아직 모르는 물약 하나의 재료·개수 (순서는 빼고)
   Future<PotionId?> readNote() async {
@@ -136,6 +142,7 @@ extension AlchemyOps on AppController {
     final unknown = [
       for (final p in AlchemyRules.all)
         if (!p.public &&
+            !AlchemyRules.isPetTreat(p.id) &&
             !AlchemyRules.rewardOnly(p.id) &&
             !_alc.discovered.contains(p.id.name) &&
             !_alc.noted.contains(p.id.name) &&
@@ -551,6 +558,7 @@ extension AlchemyOps on AppController {
     if (info == null) return '알 수 없는 물약이에요';
     // #565 정령과 헤어진 뒤 정령 물약은 펫 간식 — 마시지 않고 펫에게 준다
     if (info.id == PotionId.spiritPotion && farewellDone) return '펫에게 주는 간식이에요';
+    if (AlchemyRules.isPetTreat(info.id)) return '펫에게 주는 간식이에요';
     final m = _qualityMult(key);
     Duration dur(Duration d) => Duration(seconds: (d.inSeconds * m).round());
     final battles = (info.battles * m).round();

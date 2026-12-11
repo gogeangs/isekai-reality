@@ -94,9 +94,12 @@ class EquipName extends StatelessWidget {
 
 /// 내구도 막대
 class DurabilityBar extends StatelessWidget {
-  const DurabilityBar({super.key, required this.value});
+  const DurabilityBar({super.key, required this.value, this.halfLabel = true});
 
   final int value;
+
+  /// 0 일 때 「능력 절반」을 막대 옆에 (대장간 수리는 이름 옆에 따로)
+  final bool halfLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +122,7 @@ class DurabilityBar extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 6),
-      Text(value <= 0 ? '내구도 0 · 능력 절반' : '내구도 $value',
+      Text(value <= 0 ? (halfLabel ? '내구도 0 · 능력 절반' : '내구도 0') : '내구도 $value',
           style: TextStyle(color: color, fontSize: 12)),
     ]);
   }

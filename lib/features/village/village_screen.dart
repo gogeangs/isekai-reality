@@ -125,7 +125,7 @@ class VillageScreen extends StatefulWidget {
 
   static const groupNames = {
     FacilityGroup.rest: '쉬기 · 사고팔기',
-    FacilityGroup.craft: '만들기',
+    FacilityGroup.craft: '제작',
     FacilityGroup.work: '의뢰 · 직업',
     FacilityGroup.pet: '펫 · 마을',
   };

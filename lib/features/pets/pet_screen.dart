@@ -521,6 +521,24 @@ Future<void> _showFeed(BuildContext context, AppController c, Pet pet) =>
                     title: '펫 간식 × $snacks',
                     onFeed: snacks > 0 ? () => c.feedSnack(pet.uid) : null,
                   ),
+                  // #591 고기 간식 · 뿔 껌 (가방에 있을 때만)
+                  for (final id in const [PotionId.meatSnack, PotionId.hornGum])
+                    if (c.treatCount(id) > 0)
+                      _FeedRow(
+                        key: Key('feedTreat_${id.name}'),
+                        icon: Image.asset(AlchemyRules.info(id).asset,
+                            width: 40,
+                            height: 40,
+                            errorBuilder: (_, __, ___) =>
+                                const Icon(Icons.cookie_rounded, color: AppColors.goldBright, size: 30)),
+                        title: '${AlchemyRules.info(id).name} × ${c.treatCount(id)}',
+                        sub: id == PotionId.hornGum
+                            ? (c.petTired(pet.uid) ? '지친 펫이 바로 기운을 차려요' : '지친 펫에게만 줄 수 있어요')
+                            : '경험치와 친밀도가 올라요',
+                        onFeed: id == PotionId.hornGum && !c.petTired(pet.uid)
+                            ? null
+                            : () => c.feedCraftedSnack(pet.uid, c.treatKeys(id).first),
+                      ),
                   for (final e in mats)
                     _FeedRow(
                       key: Key('feed_${e.key.name}'),

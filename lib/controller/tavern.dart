@@ -121,6 +121,64 @@ extension TavernOps on AppController {
         return true;
       });
 
+  // ───────────── #589 요리 (재료를 내면 리안이 요리 · 금화 없음 · 하루 한 끼와 합쳐 하나)
+
+  /// 꽃잎 차에 넣을 꽃잎 (많이 가진 것부터, [n] 개)
+  Map<MaterialId, int> petalPick(int n) {
+    final out = <MaterialId, int>{};
+    final order = [...TavernRules.petals]..sort((a, b) => player.materialExact(b).compareTo(player.materialExact(a)));
+    var left = n;
+    for (final m in order) {
+      if (left <= 0) break;
+      final take = math.min(left, player.materialExact(m));
+      if (take > 0) out[m] = take;
+      left -= take;
+    }
+    return left > 0 ? const {} : out;
+  }
+
+  /// 요리에 드는 재료 (모자라면 빈 것)
+  Map<MaterialId, int> dishCost(Meal m) {
+    final d = TavernRules.meal(m);
+    if (d.anyPetal > 0) return petalPick(d.anyPetal);
+    for (final e in d.recipe.entries) {
+      if (player.materialExact(e.key) < e.value) return const {};
+    }
+    return d.recipe;
+  }
+
+  bool canCook(Meal m) => tavernOpen && !ateToday && TavernRules.meal(m).cooked && dishCost(m).isNotEmpty;
+
+  /// 리안이 요리해 준다 (하루 한 끼 — 사 먹은 날은 못 함). 못 하면 false
+  Future<bool> cookMeal(Meal m) => _serial(() async {
+        if (!canCook(m)) return false;
+        final cost = dishCost(m);
+        final today = await _todayRecord();
+        await _save(today.copyWith(
+            spends: DailyRecord.addCounts(today.spends, {for (final e in cost.entries) e.key.name: e.value})));
+        final day = _tavernDay;
+        final p = player.today;
+        _tavern = _tavern.copyWith(
+          mealDay: day,
+          meal: m.name,
+          meals: _tavern.meals + 1,
+          walkDay: day,
+          walkSteps: _tavern.walkDay == day ? math.max(_tavern.walkSteps, p?.steps ?? 0) : (p?.steps ?? 0),
+        );
+        await _saveTavern();
+        await _npcUse(Npc.lian);
+        await _npcTally(NpcTally.meal);
+        await _smallTrigger(Npc.lian);
+        _notify();
+        return true;
+      });
+
+  /// 사냥꾼 스튜: 최대 HP 배율 (숨김)
+  double get _stewHp => mealOn(Meal.hunterStew) ? TavernRules.hunterStewHp : 1;
+
+  /// 꽃잎 차: 걸을 때 직업 MP 회복 배율 (숨김)
+  double get _teaJobMp => mealOn(Meal.petalTea) ? TavernRules.teaJobMp : 1;
+
   // ───────────── 소문판 (하루 한 번)
 
   bool get rumorHeardToday => _tavern.rumorDay == _tavernDay;
@@ -229,7 +287,12 @@ extension TavernOps on AppController {
   }
 
   /// 매운 꼬치: 필드 사냥 경험치 배율 (숨김)
-  double get _skewerExp => mealOn(Meal.skewer) ? TavernRules.skewerExp : 1;
+  double get _skewerExp => mealOn(Meal.skewer)
+      ? TavernRules.skewerExp
+      // #589 버섯 구이: 밤(오후 7시 ~ 새벽 6시)에만
+      : mealOn(Meal.mushroomGrill) && HarvestRules.isNight(_clock())
+          ? TavernRules.grillNightExp
+          : 1;
 
   // ───────────── 바르칸의 상단 인장 (효과는 거래소가 열릴 때)
 

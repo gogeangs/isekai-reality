@@ -1,10 +1,21 @@
+import 'materials.dart';
+
 /// 결말 뒤 다른 각성자와의 만남 · 주점 · 리안 + 거래소 · 바르칸 (서버 전).
 /// 숫자는 개발이 정한 숨은 값, 화면에는 문장만.
 /// 버섯 수프는 주점 ★2 부터
-enum Meal { stew, honeyBread, skewer, mushroomSoup }
+/// #589 요리 세 가지 (재료를 내면 리안이 요리 · 금화 없음): 사냥꾼 스튜 · 버섯 구이 · 꽃잎 차
+enum Meal { stew, honeyBread, skewer, mushroomSoup, hunterStew, mushroomGrill, petalTea }
 
 class MealInfo {
-  const MealInfo(this.id, this.name, this.text, this.price);
+  const MealInfo(this.id, this.name, this.text, this.price, {this.recipe = const {}, this.anyPetal = 0});
+
+  /// #589 요리 재료 (금화 대신)
+  final Map<MaterialId, int> recipe;
+
+  /// 꽃잎 차: 계절 꽃잎 네 가지 어느 것이든 (섞어도 됨) 이만큼
+  final int anyPetal;
+
+  bool get cooked => recipe.isNotEmpty || anyPetal > 0;
 
   final Meal id;
   final String name;
@@ -54,7 +65,32 @@ class TavernRules {
     MealInfo(Meal.mushroomSoup, '버섯 수프', '오늘 채집할 때 가끔 하나 더 얻어요', 70),
   ];
 
-  static MealInfo meal(Meal m) => meals[m.index];
+  /// #589 요리 — 하루 한 끼 규칙은 사 먹는 끼니와 함께 (합쳐 하루 하나)
+  static const List<MealInfo> dishes = [
+    MealInfo(Meal.hunterStew, '사냥꾼 스튜', '오늘 몸이 조금 더 튼튼해요', 0,
+        recipe: {MaterialId.boarMeat: 2, MaterialId.rabbitMeat: 2}),
+    MealInfo(Meal.mushroomGrill, '버섯 구이', '오늘 밤 사냥 경험치가 조금 더', 0,
+        recipe: {MaterialId.shadeMushroom: 2, MaterialId.moonMushroom: 1}),
+    MealInfo(Meal.petalTea, '꽃잎 차', '오늘 걸으면 마력이 조금 더 차요', 0, anyPetal: 3),
+  ];
+
+  static const List<MaterialId> petals = [
+    MaterialId.springPetal,
+    MaterialId.summerPetal,
+    MaterialId.autumnPetal,
+    MaterialId.winterPetal,
+  ];
+
+  static MealInfo meal(Meal m) => [...meals, ...dishes].firstWhere((x) => x.id == m);
+
+  /// 사냥꾼 스튜: 최대 HP 배율 (숨김)
+  static const double hunterStewHp = 1.05;
+
+  /// 버섯 구이: 밤(오후 7시 ~ 새벽 6시) 지도 사냥 경험치 배율 (숨김)
+  static const double grillNightExp = 1.15;
+
+  /// 꽃잎 차: 걸을 때 직업 MP 회복 배율 (1,000보마다 10% → 15%, 숨김)
+  static const double teaJobMp = 1.5;
 
   /// 고기 스튜: 1,000보마다 기력 (숨김)
   static const int stewMp = 3;

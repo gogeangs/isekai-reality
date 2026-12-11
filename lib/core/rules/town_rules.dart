@@ -298,7 +298,7 @@ class TownRules {
     ShopItemInfo(
       item: ShopItem.herb,
       name: '약초',
-      description: '회복 물약 재료예요. 물약 만들기는 곧 열려요.',
+      description: '회복 물약 재료예요. 물약 제작은 곧 열려요.',
       price: 15,
       limit: ShopLimit.perDay,
       perLimit: 5,

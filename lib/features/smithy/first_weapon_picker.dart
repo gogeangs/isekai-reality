@@ -155,7 +155,7 @@ class _FirstWeaponPickerState extends State<FirstWeaponPicker>
               key: _craftKey,
               child: GoldButton(
                 key: const Key('firstWeaponCraft'),
-                label: '만들기 (무료)',
+                label: '제작 (무료)',
                 height: 46,
                 fontSize: 16,
                 onPressed: () => widget.onCraft(pick),

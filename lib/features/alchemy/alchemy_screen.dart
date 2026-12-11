@@ -629,7 +629,7 @@ class _FirstPotionPanelState extends State<_FirstPotionPanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('첫 물약 만들기', style: AppText.title(17)),
+            Text('첫 물약 제작', style: AppText.title(17)),
             const SizedBox(height: 8),
             GestureDetector(
               key: const Key('firstPotionPick'),
@@ -666,7 +666,7 @@ class _FirstPotionPanelState extends State<_FirstPotionPanel> {
             const SizedBox(height: 10),
             GoldButton(
               key: const Key('firstPotionMake'),
-              label: '만들기',
+              label: '제작',
               height: 44,
               onPressed: !picked || _busy
                   ? null

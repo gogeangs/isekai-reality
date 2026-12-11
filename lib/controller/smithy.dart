@@ -141,6 +141,7 @@ extension SmithyOps on AppController {
       base: base,
       grade: grade,
       extras: extras,
+      extraAct: TierGearRules.tierOf(base)?.act ?? 1,
       materialsUsed: used,
       element: rune,
       // 공짜 첫 무기는 받은 선물 (거래소에 못 올림)
@@ -428,6 +429,83 @@ extension SmithyOps on AppController {
     await _npcUse(Npc.dorgun);
     return true;
   });
+
+  /// #594 여러 개를 한꺼번에 분해 — 하나씩 차례로, 실패하면 거기서 멈춤.
+  /// 확정으로 돌려받는 것과 덤(장비마다 한 번, 화면에 미리 보이지 않음)을 따로 돌려준다
+  Future<SalvageResult> salvageMany(List<String> uids) => _serial(() async {
+        var done = 0;
+        var mana = 0, bonusMana = 0;
+        final mats = <MaterialId, int>{};
+        final bonus = <MaterialId, int>{};
+        for (final uid in uids) {
+          final item = _armory.byUid(uid);
+          // 입고 있는 장비 · 없는 장비는 분해하지 않음 (거기서 멈춤)
+          if (item == null || _armory.isWorn(item)) break;
+          try {
+            final back = EquipmentRules.salvage(item);
+            final extra = SalvageRules.roll(item, _random);
+            final give = {...back.materials};
+            if (extra?.material case final m?) give[m] = (give[m] ?? 0) + 1;
+            await _grant(0, back.manaStones + (extra?.manaStones ?? 0), give, title: '분해한 재료');
+            final a = _armory;
+            await _saveArmory(a.copyWith(items: [for (final i in a.items) if (i.uid != uid) i]));
+            await _npcUse(Npc.dorgun);
+            mana += back.manaStones;
+            back.materials.forEach((m, v) => mats[m] = (mats[m] ?? 0) + v);
+            if (extra != null) {
+              bonusMana += extra.manaStones;
+              if (extra.material case final m?) bonus[m] = (bonus[m] ?? 0) + 1;
+            }
+            done++;
+          } catch (e) {
+            debugPrint('분해 실패 ($uid): $e');
+            break;
+          }
+        }
+        return SalvageResult(
+            count: done, manaStones: mana, materials: mats, bonusManaStones: bonusMana, bonus: bonus);
+      });
+
+  /// #590 세공 — 추가 능력 줄을 다시 뽑는다. [gems]: 고른 보석 (모두 2개) · [lock]: 그대로 둘 줄
+  RefineCheck canRefine(EquipItem it, {Map<MaterialId, int> gems = const {}, String? lock}) {
+    if (!RefineRules.canRefine(it)) return RefineCheck.notAllowed;
+    if (lock != null && (!RefineRules.canLock(it) || !it.extras.containsKey(lock))) return RefineCheck.notAllowed;
+    final p = player;
+    final n = gems.values.fold(0, (a, b) => a + b);
+    if (n != RefineRules.gems) return RefineCheck.gems;
+    for (final e in gems.entries) {
+      if (!RefineRules.gemList.contains(e.key) || p.materialExact(e.key) < e.value) return RefineCheck.gems;
+    }
+    if (p.gold < RefineRules.gold(it.grade)) return RefineCheck.gold;
+    if (p.materialExact(MaterialId.starIron) < RefineRules.starIron(it.grade)) return RefineCheck.materials;
+    if (lock != null && p.materialExact(MaterialId.goldOre) < RefineRules.lockGoldOre) return RefineCheck.materials;
+    return RefineCheck.ok;
+  }
+
+  /// 가진 보석 수 (열 가지 합)
+  int get gemsOwned => RefineRules.gemList.fold(0, (a, m) => a + player.materialExact(m));
+
+  Future<EquipItem?> refine(String uid, {required Map<MaterialId, int> gems, String? lock}) => _serial(() async {
+        final item = _armory.byUid(uid);
+        if (item == null || canRefine(item, gems: gems, lock: lock) != RefineCheck.ok) return null;
+        final today = await _todayRecord();
+        await _save(today.copyWith(
+          spends: DailyRecord.addCounts(today.spends, {
+            for (final e in gems.entries)
+              if (e.value > 0) e.key.name: e.value,
+            Wallet.gold: RefineRules.gold(item.grade),
+            if (RefineRules.starIron(item.grade) > 0) MaterialId.starIron.name: RefineRules.starIron(item.grade),
+            if (lock != null) MaterialId.goldOre.name: RefineRules.lockGoldOre,
+          }),
+        ));
+        final extras = RefineRules.reroll(item, _random, lock: lock, fallbackAct: oreAct);
+        final next = item.copyWith(extras: extras, extraAct: RefineRules.actOf(item, oreAct));
+        await _saveArmory(_armory.replace(next));
+        await gainMastery(Mastery.smith, MasteryRules.enhance,
+            details: [MasteryRules.smithKey(MasteryRules.smithKind(item.base))]);
+        await _npcUse(Npc.dorgun);
+        return next;
+      });
 
   /// 입는다 (같은 부위의 장비는 벗는다)
   Future<void> equip(String uid) =>

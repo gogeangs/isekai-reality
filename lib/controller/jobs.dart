@@ -362,6 +362,8 @@ extension JobOps on AppController {
     final gain = (jobMpMax *
             JobRules.mpPerUnit *
             (1 + JobPairRules.mageMpFill * jobTrait(JobId.mage)) *
+            // #589 꽃잎 차 (숨김)
+            _teaJobMp *
             units)
         .round();
     await _saveJobs(_jobs.copyWith(

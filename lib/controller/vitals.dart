@@ -8,8 +8,10 @@ extension VitalsOps on AppController {
     final p = player;
     final base = Battle.playerMaxHpWith(
         level: p.level.level, stats: combatStats, gear: gear);
+    // #589 사냥꾼 스튜 — 효과가 이어지는 동안 최대 HP 조금 더 (숨김)
+    final b = _stewHp == 1 ? base : (base * _stewHp).round();
     // 여관 ★3 — 가득 찬 뒤 일어나면 잠시 최대가 조금 늘어요 (숨김)
-    return innBoostOn ? (base * InnRules.star3Max).round() : base;
+    return innBoostOn ? (b * InnRules.star3Max).round() : b;
   }
 
   /// 지금 HP (전투 사이에 이어진다. 0이면 싸울 수 없다)

@@ -202,7 +202,7 @@ class _EntrySheet extends StatelessWidget {
       case PouchEntry():
         // 걸음 주머니는 우편에서 열어요 (#567, 가방에는 더 들어오지 않음)
         action = null;
-      case PotionEntry(:final key) when c.farewellDone && AlchemyRules.isSpiritKey(key):
+      case PotionEntry(:final key) when c.farewellDone && AlchemyRules.isPetFoodKey(key):
         // #565 가마솥 펫 간식 → 펫을 골라 준다
         action = GoldButton(
           key: const Key('giveSnackToPet'),
@@ -212,13 +212,22 @@ class _EntrySheet extends StatelessWidget {
             final uid = await _pickPet(context, c);
             if (uid == null || !context.mounted) return;
             final name = c.pets.byUid(uid)?.name ?? '펫';
+            final gum = AlchemyRules.parseKey(key)?.id == PotionId.hornGum;
+            if (gum && !c.petTired(uid)) {
+              showTopNotice(context, '뿔 껌은 지친 펫에게만 줄 수 있어요');
+              return;
+            }
             final ok = await c.feedCraftedSnack(uid, key);
             if (!context.mounted) return;
             if (!ok) {
               showTopNotice(context, '지금은 줄 수 없어요');
             } else {
               Navigator.of(context).pop();
-              showTopNotice(context, '${josa(name, '이/가')} 펫 간식을 맛있게 먹었어요!');
+              showTopNotice(
+                  context,
+                  gum
+                      ? '${josa(name, '이/가')} 뿔 껌을 씹더니 기운을 차렸어요!'
+                      : '${josa(name, '이/가')} ${c.potionName(key).split(' (').first}을 맛있게 먹었어요!');
             }
           },
         );

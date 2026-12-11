@@ -94,6 +94,8 @@ extension InquiryOps on AppController {
             appearance: it.appearance,
             element: it.element,
             elementLevel: it.elementLevel,
+            extraAct: it.extraAct,
+            extraMon: it.extraMon,
           ));
         }
         final fresh = await _sendMail(MailItem(

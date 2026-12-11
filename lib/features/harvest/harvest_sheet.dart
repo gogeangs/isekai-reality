@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import '../../theme/game_sheet.dart';
 
@@ -14,6 +15,8 @@ import '../bulssi/bulssi_bubble.dart';
 import '../../theme/top_notice.dart';
 import '../../core/format.dart';
 import '../jobs/job_skill_bar.dart';
+import '../pets/pet_art.dart';
+import '../village/face_pick.dart';
 
 String harvestReason(HarvestCheck c) => switch (c) {
       HarvestCheck.ok => '',
@@ -465,9 +468,8 @@ Future<void> _showTreasure(
               // 등불을 켠 3막 지역 재료
               final reg = c.regionOfSpot(spot);
               final title = reg == null ? '숨은 보물 상자' : '${Act3Rules.region(reg.region).name}의 재료';
-              final sub = reg == null
-                  ? '길 찾기로 찾은 상자예요. 금화와 재료가 들어 있어요'
-                  : '등불이 켜진 저쪽 세계에서 흘러온 재료예요. ${josa(Materials.info(reg.mapMat).name, '이/가')} 반짝여요';
+              // #598 설명은 한 문장으로
+              final sub = reg == null ? '길 찾기로 찾은, 금화와 재료가 든 상자예요.' : '등불이 켜진 저쪽 세계에서 흘러온 재료예요.';
               // #577 지역 재료면 지도와 같은 재료 그림 (상자는 금화)
               final art = reg == null ? 'assets/images/icon_gold.webp' : 'assets/images/mat_${reg.mapMat.name}.webp';
               return Column(
@@ -498,8 +500,7 @@ Future<void> _showTreasure(
                   const SizedBox(height: 16),
                   // #576 멀리 있으면 펫을 보내 가져오기 (가지러 간 중이면 남은 시간 · 바로 돌아오기)
                   if (c.fetchFor(spot) case final f?) ...[
-                    _FetchProgress(controller: c, trip: f),
-                    const SizedBox(height: 10),
+                    _Tick(builder: (_) => _FetchProgress(controller: c, trip: c.fetchFor(spot) ?? f, art: art)),
                   ] else if (!near && c.farewellDone && c.pets.pets.isNotEmpty) ...[
                     FrameButton(
                       key: const Key('fetchSend'),
@@ -536,56 +537,80 @@ Future<void> _showTreasure(
     );
 
 
-/// #576 펫 고르기 → 보내기 (거리로 시간 · 기력 원정의 절반쯤 · 싸움 없음)
+/// #576 펫 고르기 → 보내기 (거리로 시간 · 기력 원정의 절반쯤 · 싸움 없음).
+/// #598 호위 동료 고르기와 같은 얼굴 칸 · 칸을 눌러 한 마리 고르고 「○○ 보내기」
 Future<void> _sendFetch(BuildContext context, AppController c, HarvestSpot spot) async {
+  // 걷는 펫의 길을 찾는 동안에는 곧은 거리 값을 먼저 보이고, 길이 나오면 바꿈
+  unawaited(c.prepareFetchRoute(spot));
+  String? picked;
   final uid = await showGameSheet<String>(
     context: context,
-    builder: (pick) => SafeArea(
-      child: Padding(
-        key: const Key('fetchPicker'),
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('누구를 보낼까요?', style: AppText.title(19)),
-            const SizedBox(height: 4),
-            const KText('싸움 없이 다녀와요. 원정처럼 기력을 조금 써요.',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-            const SizedBox(height: 10),
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(pick).height * 0.5),
-              child: ListView(shrinkWrap: true, children: [
-                for (final p in c.pets.pets)
-                  Builder(builder: (_) {
-                    final plan = c.planFetch(spot, p.uid);
-                    final why = switch (plan.check) {
-                      ExpeditionCheck.ok => '${((plan.time.inSeconds + 59) ~/ 60).clamp(1, 9999)}분 · 기력 ${plan.mpCost}',
-                      ExpeditionCheck.busy => '원정 중',
-                      ExpeditionCheck.tired => '지쳐 쉬는 중',
-                      ExpeditionCheck.training => '훈련 중',
-                      ExpeditionCheck.notEnoughMp => '기력이 모자라요',
-                      ExpeditionCheck.needsLocation => '위치를 찾는 중',
-                      _ => '지금은 못 가요',
-                    };
-                    return ListTile(
-                      key: Key('fetchPet_${p.uid}'),
-                      enabled: plan.ok,
-                      onTap: plan.ok ? () => Navigator.of(pick).pop(p.uid) : null,
-                      title: Text(p.name,
-                          style: TextStyle(
-                              color: plan.ok ? AppColors.text : AppColors.textMuted,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w800)),
-                      trailing: Text(why,
-                          style: TextStyle(color: plan.ok ? AppColors.goldBright : AppColors.textMuted, fontSize: 12.5)),
-                    );
-                  }),
-              ]),
+    builder: (pick) => ListenableBuilder(
+      listenable: c,
+      builder: (pick, _) => StatefulBuilder(builder: (pick, setPick) {
+        final plans = {for (final p in c.pets.pets) p.uid: c.planFetch(spot, p.uid)};
+        final pets = [...c.pets.pets]..sort((a, b) {
+            final pa = plans[a.uid]!, pb = plans[b.uid]!;
+            if (pa.ok != pb.ok) return pa.ok ? -1 : 1;
+            return pa.time.compareTo(pb.time);
+          });
+        if (picked != null && !(plans[picked]?.ok ?? false)) picked = null;
+        String nameOf(String id) => c.pets.byUid(id)?.name ?? '펫';
+        return SafeArea(
+          child: Padding(
+            key: const Key('fetchPicker'),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('누구를 보낼까요?', style: AppText.title(19)),
+                const SizedBox(height: 6),
+                const Wrap(spacing: 6, runSpacing: 6, children: [
+                  InfoChip('싸움 없이 다녀와요'),
+                  InfoChip('기력을 조금 써요'),
+                ]),
+                const SizedBox(height: 12),
+                FacePickGrid(
+                  maxHeight: MediaQuery.sizeOf(pick).height * 0.55,
+                  children: [
+                    for (final p in pets)
+                      () {
+                        final plan = plans[p.uid]!;
+                        final why = switch (plan.check) {
+                          ExpeditionCheck.ok =>
+                            '${((plan.time.inSeconds + 59) ~/ 60).clamp(1, 9999)}분 · 기력 ${plan.mpCost}',
+                          ExpeditionCheck.busy => '원정 중',
+                          ExpeditionCheck.tired => '지쳐 쉬는 중',
+                          ExpeditionCheck.training => '훈련 중',
+                          ExpeditionCheck.notEnoughMp => '기력이 모자라요',
+                          ExpeditionCheck.needsLocation => '위치를 찾는 중',
+                          _ => '지금은 못 가요',
+                        };
+                        return FacePickCell(
+                          key: Key('fetchPet_${p.uid}'),
+                          face: PetArt.of(p, size: 80),
+                          name: p.name,
+                          sub: why,
+                          subColor: plan.ok ? null : const Color(0xFFFF8A80),
+                          selected: picked == p.uid,
+                          enabled: plan.ok,
+                          onTap: () => setPick(() => picked = picked == p.uid ? null : p.uid),
+                        );
+                      }(),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                SendButton(
+                  key: const Key('fetchGo'),
+                  label: picked == null ? '펫을 골라요' : '${nameOf(picked!)} 보내기',
+                  onPressed: picked == null ? null : () => Navigator.of(pick).pop(picked),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      }),
     ),
   );
   if (uid == null || !context.mounted) return;
@@ -595,33 +620,116 @@ Future<void> _sendFetch(BuildContext context, AppController c, HarvestSpot spot)
   showTopNotice(context, r == ExpeditionCheck.ok ? '${josa(name, '이/가')} 가지러 갔어요' : '지금은 보낼 수 없어요');
 }
 
-/// 가지러 간 펫: 남은 시간 · 바로 돌아오기 (원정과 같게 마석 · 광고)
+/// 가지러 간 펫 (#598): 「○○가 가지러 가는 중」 · 남은 시간 (금색 큰 글자) · 진행 막대 위를 움직이는 펫 ·
+/// 같은 크기 단추 둘 (광고 보고 바로 · 마석 N로 바로 — 모양과 글은 그대로)
 class _FetchProgress extends StatelessWidget {
-  const _FetchProgress({required this.controller, required this.trip});
+  const _FetchProgress({required this.controller, required this.trip, required this.art});
 
   final AppController controller;
   final FetchTrip trip;
 
+  /// 오른쪽 끝 물건 그림
+  final String art;
+
   @override
   Widget build(BuildContext context) {
     final c = controller;
-    final left = trip.returnAt.difference(c.now);
+    final now = c.now;
+    final left = trip.returnAt.difference(now);
     final mins = left.isNegative ? 0 : ((left.inSeconds + 59) ~/ 60).clamp(1, 9999);
     final cost = c.fetchRushCost(trip);
+    final going = now.isBefore(trip.arriveAt);
+    final total = trip.returnAt.difference(trip.startedAt).inMilliseconds;
+    final f = total <= 0 ? 1.0 : (now.difference(trip.startedAt).inMilliseconds / total).clamp(0.0, 1.0);
+    // 앞 절반은 물건 쪽으로, 뒤 절반은 왼쪽으로 돌아옴
+    final x = f < 0.5 ? f * 2 : 2 - f * 2;
+    final pet = c.pets.byUid(trip.petUid);
+    const h = 52.0;
     return Column(
       key: const Key('fetchProgress'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        KText('${josa(trip.petName, '이/가')} 가지러 가는 중 · $mins분',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+          decoration: BoxDecoration(
+            color: const Color(0xF0161A44),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.gold.withValues(alpha: 0.5)),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [
+              Expanded(
+                child: KText(
+                    going ? '${josa(trip.petName, '이/가')} 가지러 가는 중' : '${josa(trip.petName, '이/가')} 가지고 돌아오는 중',
+                    key: const Key('fetchState'),
+                    style: const TextStyle(color: AppColors.text, fontSize: 15, fontWeight: FontWeight.w800)),
+              ),
+              Text('$mins분',
+                  key: const Key('fetchLeft'),
+                  style: AppText.title(24, color: AppColors.goldBright)),
+            ]),
+            const SizedBox(height: 10),
+            LayoutBuilder(builder: (context, box) {
+              final w = box.maxWidth;
+              const petW = 44.0, itemW = 40.0;
+              final track = w - itemW - petW / 2;
+              return SizedBox(
+                height: h,
+                child: Stack(clipBehavior: Clip.none, children: [
+                  Positioned(
+                    left: petW / 2,
+                    right: itemW / 2,
+                    top: h - 12,
+                    height: 6,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: const Color(0x33FFFFFF),
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: petW / 2,
+                    width: (track * x).clamp(0.0, track),
+                    top: h - 12,
+                    height: 6,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(gradient: kGoldGradient, borderRadius: BorderRadius.circular(3)),
+                    ),
+                  ),
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    width: itemW,
+                    height: itemW,
+                    child: Image.asset(art,
+                        errorBuilder: (_, __, ___) => Image.asset('assets/images/icon_gold.webp')),
+                  ),
+                  Positioned(
+                    left: (track * x).clamp(0.0, track),
+                    bottom: 2,
+                    width: petW,
+                    height: petW,
+                    child: Transform.flip(
+                      flipX: !going,
+                      child: pet == null
+                          ? const Icon(Icons.pets_rounded, color: AppColors.goldBright)
+                          : PetArt.of(pet, size: petW),
+                    ),
+                  ),
+                ]),
+              );
+            }),
+          ]),
+        ),
+        const SizedBox(height: 12),
         Row(children: [
           if (c.canRushFetchByAd(trip)) ...[
             Expanded(
               child: FrameButton(
                 key: const Key('fetchRushAd'),
                 label: '광고 보고 바로',
+                height: 54,
                 onPressed: () async {
                   final ok = await c.rushFetch(trip, byAd: true);
                   if (!context.mounted) return;
@@ -629,12 +737,14 @@ class _FetchProgress extends StatelessWidget {
                 },
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
           ],
           Expanded(
             child: GoldButton(
               key: const Key('fetchRush'),
               label: '마석 $cost로 바로',
+              height: 54,
+              fontSize: 17,
               onPressed: c.player.manaStones < cost
                   ? null
                   : () async {
@@ -648,4 +758,35 @@ class _FetchProgress extends StatelessWidget {
       ],
     );
   }
+}
+
+/// 1초마다 다시 그림 (남은 시간 · 막대 위 펫)
+class _Tick extends StatefulWidget {
+  const _Tick({required this.builder});
+
+  final WidgetBuilder builder;
+
+  @override
+  State<_Tick> createState() => _TickState();
+}
+
+class _TickState extends State<_Tick> {
+  Timer? _t;
+
+  @override
+  void initState() {
+    super.initState();
+    _t = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context);
 }

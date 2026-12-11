@@ -8,14 +8,14 @@ class PetEgg {
       this.source = '',
       this.incubatedAt,
       this.element,
-      this.adHalved = false,
+      this.adUses = 0,
       this.grade = EggGrade.common});
 
   /// 알 등급 (얻는 순간 정함). 깨어날 때는 이 등급 안에서 종류만
   final EggGrade grade;
 
-  /// 광고로 남은 시간을 절반으로 줄였는지 (알 하나에 한 번)
-  final bool adHalved;
+  /// #607 광고로 1시간씩 줄인 횟수 (알마다 3번까지)
+  final int adUses;
 
   /// 알을 얻을 때의 주 속성: 그 속성 펫이 잘 태어난다
   final String? element;
@@ -26,12 +26,12 @@ class PetEgg {
   final String source;
   final DateTime? incubatedAt;
 
-  PetEgg incubate(DateTime at, {bool? adHalved}) => PetEgg(
+  PetEgg incubate(DateTime at, {int? adUses}) => PetEgg(
       id: id,
       source: source,
       incubatedAt: at,
       element: element,
-      adHalved: adHalved ?? this.adHalved,
+      adUses: adUses ?? this.adUses,
       grade: grade);
 
   Map<String, dynamic> toJson() => {
@@ -39,7 +39,7 @@ class PetEgg {
         'source': source,
         if (incubatedAt != null) 'incubatedAt': incubatedAt!.toIso8601String(),
         if (element != null) 'element': element,
-        if (adHalved) 'adHalved': true,
+        if (adUses > 0) 'adUses': adUses,
         if (grade != EggGrade.common) 'grade': grade.name,
       };
 
@@ -50,7 +50,7 @@ class PetEgg {
             ? null
             : DateTime.tryParse(j['incubatedAt'] as String),
         element: j['element'] as String?,
-        adHalved: j['adHalved'] == true,
+        adUses: (j['adUses'] as num?)?.toInt() ?? 0,
         grade: EggGrade.values.asNameMap()[j['grade']] ?? EggGrade.common,
       );
 }

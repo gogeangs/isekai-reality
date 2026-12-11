@@ -145,7 +145,9 @@ class IsekaiRealityApp extends StatelessWidget {
                 top: MediaQuery.paddingOf(context).top + 52,
                 left: 0,
                 right: 0,
-                child: const Center(child: PassengerBadge()),
+                child: Center(
+                    child: PassengerBadge(
+                        onTap: () => askEndPassenger(tourBridge.navKey.currentContext, controller))),
               ),
             if (controller.driveBlocked)
               Positioned.fill(child: DriveOverlay(controller: controller)),
@@ -272,6 +274,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     _tick = Timer.periodic(const Duration(seconds: 30), (_) {
       final c = widget.controller;
       if (c.ready && !c.needsAwakening) c.refreshVitals();
+      // #601 위치가 안 들어와도 차량 이동이 끝났는지 잰다
+      if (c.ready) c.checkDriveEnd();
     });
     // 10분마다 조용히 백업 (로그인했을 때만, 바뀐 게 없으면 안 올림)
     _backupTick = Timer.periodic(const Duration(minutes: 10), (_) {
@@ -335,6 +339,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && widget.controller.ready) {
       widget.controller.sync();
+      widget.controller.checkDriveEnd();
       widget.controller.refreshServerTime();
       _serverNews();
     }

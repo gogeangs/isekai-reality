@@ -52,12 +52,11 @@ void main() {
       expect(owl / 7000, closeTo(0.9 * 2 / 7, 0.03));
     });
 
-    test('바로 부화: 남은 1시간마다 마석 2 · 금화 20', () {
+    test('바로 부화: 남은 1시간마다 마석 2 (#607 금화 없음)', () {
       final start = DateTime(2026, 11, 11, 9);
       expect(PetRules.hatchManaCost(start, start), 24);
-      expect(PetRules.hatchGoldCost(start, start), 240);
       expect(PetRules.hatchManaCost(start, start.add(const Duration(hours: 11, minutes: 30))), 2);
-      expect(PetRules.hatchGoldCost(start, start.add(const Duration(hours: 12))), 0);
+      expect(PetRules.hatchManaCost(start, start.add(const Duration(hours: 12))), 0);
     });
 
     test('공용 MP: 펫 수와 상관없이 더하지 않음 (묶음 81)', () {
@@ -157,7 +156,7 @@ void main() {
       expect(c.eggReady(egg), isFalse);
       expect(c.hatchManaCost(egg), 24);
       final mana = c.player.manaStones;
-      expect(await c.hatchNow('e2', useMana: true), isTrue);
+      expect(await c.hatchNow('e2'), isTrue);
       expect(c.player.manaStones, mana - 24);
       expect(c.readyEgg?.id, 'e2');
       final pet = await c.hatch('e2', '꼬물');

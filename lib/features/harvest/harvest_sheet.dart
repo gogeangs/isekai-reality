@@ -212,150 +212,42 @@ class HarvestSheet extends StatelessWidget {
       );
 }
 
-/// 채집 도구 목록·수리·등급·속성 — 다섯 가지 모두 대장간 「수리」 탭
-class ToolRepairPanel extends StatelessWidget {
-  const ToolRepairPanel({super.key, required this.controller});
-
-  final AppController controller;
-
-  /// 빛나는 속성 코어가 있는 속성만 고를 수 있다 (금화 100)
-  Future<void> _imbue(BuildContext context, HarvestTool t) async {
-    final c = controller;
-    final options = [
-      for (final e in Element.values)
-        if (c.player.materialCount(EquipmentRules.imbueCore(e)) > 0) e,
-    ];
-    final picked = await showDialog<Element>(
-      context: context,
-      builder: (d) => GameAlert(
-        title: Text('${HarvestRules.toolName(t)}에 속성 입히기',
-            style: AppText.title(19)),
-        content: options.isEmpty
-            ? const KText('빛나는 속성 코어가 있어야 해요. 공방 「가공」에서 만들 수 있어요.',
-                style: TextStyle(color: AppColors.text))
-            : Column(mainAxisSize: MainAxisSize.min, children: [
-                const KText(
-                    '빛나는 속성 코어 1개 + 금화 ${EquipmentRules.imbueGold}. 그 속성의 귀한 재료가 더 잘 나와요.',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
-                const SizedBox(height: 8),
-                Wrap(spacing: 6, runSpacing: 6, children: [
-                  for (final e in options)
-                    ActionChip(
-                      label: Text(e.label),
-                      onPressed: () => Navigator.of(d).pop(e),
-                    ),
-                ]),
+/// 채집 도구 속성 고르기 (대장간 수리 화면의 도구 창에서). 빛나는 속성 코어가 있는 속성만 (금화 100)
+Future<void> pickToolElement(BuildContext context, AppController c, HarvestTool t) async {
+  final options = [
+    for (final e in Element.values)
+      if (c.player.materialCount(EquipmentRules.imbueCore(e)) > 0) e,
+  ];
+  final picked = await showDialog<Element>(
+    context: context,
+    builder: (d) => GameAlert(
+      title: Text('${HarvestRules.toolName(t)}에 속성 입히기', style: AppText.dialogTitle(19)),
+      content: options.isEmpty
+          ? KText('빛나는 속성 코어가 있어야 해요. 공방 「가공」에서 만들 수 있어요.', style: AppText.body())
+          : Column(mainAxisSize: MainAxisSize.min, children: [
+              KText('빛나는 속성 코어 1개 + 금화 ${EquipmentRules.imbueGold}. 그 속성의 귀한 재료가 더 잘 나와요.',
+                  style: AppText.desc(size: 12)),
+              const SizedBox(height: 8),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                for (final e in options)
+                  ActionChip(
+                    key: Key('toolElement_${e.name}'),
+                    label: Text(e.label),
+                    onPressed: () => Navigator.of(d).pop(e),
+                  ),
               ]),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.of(d).pop(), child: const Text('닫기')),
-        ],
-      ),
-    );
-    if (picked == null) return;
-    final ok = await c.imbueTool(t, picked);
-    if (context.mounted) {
-      showTopNotice(context,
-          ok ? '${HarvestRules.toolName(t)}에 ${picked.label} 속성을 입혔어요!' : '금화나 코어가 모자라요.');
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // 채집이 열리기 전(새로 시작한 사람은 첫 도구를 만들기 전)에는 숨김
-    if (!controller.featureOpen(Feature.harvest) ||
-        !controller.harvestToolsReady) {
-      return const SizedBox.shrink();
-    }
-    final c = controller;
-    const tools = HarvestTool.values;
-    return OrnatePanel(
-      key: const Key('toolRepairPanel'),
-      // 어두운 판 위에서도 또렷하게 (금빛 글자 · 못 누르면 흐린 글자)
-      child: TextButtonTheme(
-        data: TextButtonThemeData(
-          style: ButtonStyle(
-            foregroundColor: WidgetStateProperty.resolveWith(
-                (s) => s.contains(WidgetState.disabled) ? AppColors.textMuted.withValues(alpha: 0.75) : AppColors.goldBright),
-            textStyle: const WidgetStatePropertyAll(TextStyle(fontFamily: 'Title', fontSize: 13.5, fontWeight: FontWeight.w700)),
-            visualDensity: VisualDensity.compact,
-          ),
-        ),
-        child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text('채집 도구', style: AppText.title(16)),
-          const SizedBox(height: 2),
-          KText(
-              c.harvest.granted
-                  ? '수리: 금화 ${HarvestRules.repairGold} + 재료 1개 · 더 좋은 도구로 만들면 오래 가고 채집이 쉬워져요.'
-                  : '처음 채집할 때 기본 도구를 받아요.',
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-          for (final t in tools) ...[
-            const SizedBox(height: 6),
-            Row(children: [
-              // 도구 등급별 그림 (없으면 재료 아이콘)
-              Image.asset('assets/images/tool_${t.name}_${c.toolTier(t).name}.webp',
-                  width: 28,
-                  height: 28,
-                  errorBuilder: (_, __, ___) =>
-                      MaterialIcon(HarvestRules.ofTool(t).base, size: 28)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                    '${c.toolTier(t).label} ${HarvestRules.toolName(t)}'
-                    '${c.toolElement(t) == null ? '' : ' (${c.toolElement(t)!.label})'}'
-                    ' ${c.toolDurability(t)} / ${c.toolMaxOf(t)}',
-                    style: const TextStyle(color: AppColors.text)),
-              ),
             ]),
-            Wrap(spacing: 6, children: [
-              TextButton(
-                onPressed: c.harvest.granted &&
-                        c.toolDurability(t) < c.toolMaxOf(t) &&
-                        c.player.gold >= HarvestRules.repairGold &&
-                        c.player.materialCount(HarvestRules.repairMaterial(t)) > 0
-                    ? () async {
-                        if (await c.repairTool(t) && context.mounted) {
-                          showTopNotice(context, '${HarvestRules.toolName(t)}를 고쳤어요!');
-                        }
-                      }
-                    : null,
-                key: Key('toolRepair_${t.name}'),
-                child: Text('수리 (${Materials.needName(HarvestRules.repairMaterial(t))} 1 + 금화 ${HarvestRules.repairGold})'),
-              ),
-              if (HarvestRules.upgradeCostFor(t, c.toolTier(t)) case final cost?)
-                TextButton(
-                  key: Key('toolUpgrade_${t.name}'),
-                  onPressed: c.canUpgradeTool(t) == CraftCheck.ok
-                      ? () async {
-                          if (await c.upgradeTool(t) && context.mounted) {
-                            showTopNotice(context,
-                                '${c.toolTier(t).label} ${HarvestRules.toolName(t)}를 만들었어요!');
-                          }
-                        }
-                      : null,
-                  child: Text(
-                      '${ToolTier.values[c.toolTier(t).index + 1].label} 도구로 (${[
-                    for (final e in cost.mats.entries)
-                      '${Materials.info(e.key).name} ${e.value}',
-                    '금화 ${cost.gold}',
-                  ].join(', ')})'),
-                ),
-              TextButton(
-                key: Key('toolImbue_${t.name}'),
-                onPressed: () => _imbue(context, t),
-                child: const Text('속성 입히기'),
-              ),
-            ]),
-          ],
-        ],
-      ),
-      ),
-    );
+      actions: [
+        TextButton(onPressed: () => Navigator.of(d).pop(), child: const Text('닫기')),
+      ],
+    ),
+  );
+  if (picked == null) return;
+  final ok = await c.imbueTool(t, picked);
+  if (context.mounted) {
+    showTopNotice(context, ok ? '${HarvestRules.toolName(t)}에 ${picked.label} 속성을 입혔어요!' : '금화나 코어가 모자라요.');
   }
 }
-
 
 /// 예언 조각: 양피지가 펼쳐지고 → 글귀 → 정령 한마디
 Future<void> showProphecy(BuildContext context, int index) =>

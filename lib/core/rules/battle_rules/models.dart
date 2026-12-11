@@ -242,15 +242,11 @@ class BattleRules {
     // 던전은 층이 길어 레벨 배수가 HP · 공격 둘 다에 붙으면 두 번 세진다 → 공격 쪽은 한 번만
     final floorAttack = math.max(
         1, (hp / RuleConstants.dungeonHpBudgetTicks / levelMult(level)).round());
-    // 11-10: 던전의 일반 층은 미궁 박쥐 (돌정령은 정령계라 뺐다)
-    const commons = [MonsterId.labyrinthBat];
-
     return [
       for (var i = 0; i < 3; i++)
         Foe(
-          monster: atGate
-              ? MonsterId.labyrinthBat
-              : commons[rng.nextInt(commons.length)],
+          // 묶음 115: 층마다 다른 몬스터 (세기는 층 식 그대로 · 모습 · 속성 · 특징만). 미궁 입구는 박쥐만
+          monster: (rng.nextInt(1), atGate ? MonsterId.labyrinthBat : dungeonFloorMonster(level, i)).$2,
           maxHp: atk * RuleConstants.floorHitsToClear,
           attack: floorAttack,
         ),
@@ -261,6 +257,14 @@ class BattleRules {
       ),
     ];
   }
+
+  /// 묶음 115 던전 보통 층 (내 레벨): Lv.10 까지 박쥐 셋 · Lv.11~20 박쥐 · 미궁 거미 · 박쥐 ·
+  /// Lv.21 부터 박쥐 · 미궁 거미 · 해골 문지기
+  static MonsterId dungeonFloorMonster(int level, int floor) => switch (floor) {
+        1 when level >= 11 => MonsterId.labSpider,
+        2 when level >= 21 => MonsterId.skeletonGuard,
+        _ => MonsterId.labyrinthBat,
+      };
 
   /// 요일 보스 . 강도는 모두 미궁 문지기와 같고 속성만 다르다.
   /// 월 문지기 · 화 불꽃 슬라임 왕 · 수 서리 늑대왕 · 목 숲의 고목 정령 ·

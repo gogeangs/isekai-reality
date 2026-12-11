@@ -241,13 +241,15 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
       // #598 정령·펫이 따라가는 길: 남은 길에 펫 종류 색 둥근 점선 (원정 · 심부름 같은 모양, 나는 펫도 같음).
       // 지나간 길은 사라지고, 돌아올 때는 내 쪽을 가리킨다. 바탕 선은 없음
       // (지도는 완전히 투명한 선 위에는 무늬를 그리지 않아서 거의 보이지 않는 선을 깜)
+      // #606 무늬 그림은 선 두께에 맞춰 줄어든다 → 두께를 점 크기로 (화면 기준 dp 라 지도를 키우거나
+      // 줄여도 · 기울여도 점 크기와 점 사이가 같다)
       for (var i = 0; i < actives.length; i++)
         if (_routeCoords(actives[i], c.now) case final coords?)
           _routes[i] = NPathOverlay(
             id: 'route_$i',
             coords: coords,
-            width: 1,
-            color: const Color(0x05FFFFFF),
+            width: _dotWidth,
+            color: const Color(0x02FFFFFF),
             outlineWidth: 0,
             outlineColor: const Color(0x00000000),
             patternImage: NOverlayImage.fromAssetImage(PetRules.trailDot(_speciesOf(c, actives[i]))),
@@ -435,6 +437,9 @@ class _NaverMapLayerState extends State<_NaverMapLayer> {
 
   /// 발자국 사이 (화면 dp)
   static const double _stepGap = 26;
+
+  /// #606 점선 한 점의 크기 (선 두께 = 무늬 그림 크기 · 테 포함 지름 약 10dp, 안쪽 색 점 약 7dp)
+  static const double _dotWidth = 14;
 
   /// 기기 「동작 줄이기」
   bool _still = false;

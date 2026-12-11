@@ -71,7 +71,7 @@ void main() {
       expect(PetRules.dungeonEggChance, 0.04);
     });
 
-    test('광고 보고 남은 시간 절반, 알 하나에 한 번', () async {
+    test('#607 광고 한 번에 1시간 · 알마다 3번 · 1시간 아래면 바로', () async {
       final born = DateTime(2026, 11, 1);
       final c = await start(account(12,
           pets: PetState(
@@ -79,21 +79,24 @@ void main() {
             pets: [Pet(uid: 'pet1', species: PetSpecies.owl, name: '부엉', bornAt: born)],
             companion: 'pet1',
             firstPet: 'pet1',
-            eggs: [PetEgg(id: 'e1', incubatedAt: t0.subtract(const Duration(hours: 2)))],
+            eggs: [PetEgg(id: 'e1', incubatedAt: t0.subtract(const Duration(hours: 9, minutes: 30)))],
             nextId: 2,
           )));
       c.watchAd = (_) async => true;
-      final egg = c.pets.eggs.single;
-      expect(c.canAdHalveEgg(egg), isTrue);
-      expect(await c.adHalveEgg('e1'), isTrue);
-      final after = c.pets.eggs.single;
-      // 남은 10시간 → 5시간
-      expect(after.incubatedAt!.add(PetRules.hatchTime).difference(t0),
-          const Duration(hours: 5));
-      expect(after.adHalved, isTrue);
-      expect(c.canAdHalveEgg(after), isFalse);
-      expect(await c.adHalveEgg('e1'), isFalse);
-      expect(PetEgg.fromJson(after.toJson()).adHalved, isTrue);
+      Duration left() => c.pets.eggs.single.incubatedAt!.add(PetRules.hatchTime).difference(t0);
+      expect(left(), const Duration(hours: 2, minutes: 30));
+      expect(c.eggAdLeft(c.pets.eggs.single), 3);
+      expect(await c.adCutEgg('e1'), isTrue);
+      expect(left(), const Duration(hours: 1, minutes: 30));
+      expect(await c.adCutEgg('e1'), isTrue);
+      expect(left(), const Duration(minutes: 30));
+      expect(await c.adCutEgg('e1'), isTrue); // 1시간 아래 → 바로
+      expect(left(), Duration.zero);
+      expect(c.eggReady(c.pets.eggs.single), isTrue);
+      expect(c.eggAdLeft(c.pets.eggs.single), 0);
+      expect(c.canAdCutEgg(c.pets.eggs.single), isFalse);
+      expect(await c.adCutEgg('e1'), isFalse);
+      expect(PetEgg.fromJson(c.pets.eggs.single.toJson()).adUses, 3);
     });
   });
 

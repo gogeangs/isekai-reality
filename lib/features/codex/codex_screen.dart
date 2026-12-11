@@ -173,6 +173,19 @@ class _CodexScreenState extends State<CodexScreen> {
                             style: TextStyle(color: AppColors.textMuted, fontSize: 14, fontWeight: FontWeight.w700)),
                     ]),
                   ),
+                // 묶음 115 새 몬스터의 전리품 재료 (잡아 본 몬스터만 · 사냥 장비 재료)
+                if (LootRules.trophyOf(m.id) case final t?
+                    when (huntCounts[m.id] ?? 0) > 0 || purifiedMonsters.contains(m.id))
+                  Padding(
+                    key: const Key('codexTrophy'),
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(children: [
+                      SizedBox(width: 72, child: Text('전리품', maxLines: 1, style: AppText.group(size: 14))),
+                      MaterialIcon(t, size: 26),
+                      const SizedBox(width: 4),
+                      Expanded(child: Text(Materials.info(t).name, style: AppText.body(size: 13.5))),
+                    ]),
+                  ),
                 // #561 지도 몬스터는 단계가 오를수록 광석 · 빛나는 코어도 가끔 (잡아 본 몬스터만)
                 if (LootRules.codexTierMats(m.id, widget.fieldTier) case final tm
                     when tm.isNotEmpty && ((huntCounts[m.id] ?? 0) > 0 || purifiedMonsters.contains(m.id)))

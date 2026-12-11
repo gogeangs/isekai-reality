@@ -88,6 +88,10 @@ List<_CraftEntry> _craftEntries(AppController c, {EquipSlot? slot}) {
       addNormal(info);
     }
   }
+  // 묶음 115 사냥 장비 (그 전리품을 한 번이라도 얻은 것만)
+  for (final info in HuntGearRules.infos) {
+    if (c.huntGearShown(info.id)) addNormal(info);
+  }
   // 지역 무기 (등불을 켠 지역)
   for (final r in <RegionContent?>[if (c.baldrinLit) null, ...c.litRegionWeapons]) {
     final base = r?.weapon ?? EquipBase.baldrinSpear;

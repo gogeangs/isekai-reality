@@ -957,7 +957,6 @@ class AppController extends ChangeNotifier {
   DriveState _drive = const DriveState();
 
   DateTime? _fastSince;
-  DateTime? _slowSince;
 
   /// 마지막으로 움직인 때 (채집 미니게임은 멈춰 있어야 한다)
   DateTime? _lastMovingAt;

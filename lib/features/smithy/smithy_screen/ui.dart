@@ -51,6 +51,9 @@ class _HubCell extends StatelessWidget {
   final VoidCallback onTap;
   final String? badge;
 
+  /// 숫자 없는 빨간 점 알림
+  static const dot = '•';
+
   @override
   Widget build(BuildContext context) {
     final icon = math.max(72.0, height * 0.64);
@@ -76,20 +79,32 @@ class _HubCell extends StatelessWidget {
                     errorBuilder: (_, __, ___) =>
                         Icon(Icons.construction_rounded, size: icon * 0.6, color: AppColors.goldBright)),
                 const SizedBox(width: 2),
-                Expanded(
-                  child: Text(fn.label,
-                      maxLines: 1,
-                      style: AppText.title(22, color: AppColors.goldBright)),
-                ),
+                // #600 칸 이름은 본문 글꼴 굵게 · 흰 글자 16 (조합 직업 칸과 같게)
+                Expanded(child: Text(fn.label, maxLines: 1, style: AppText.name(size: 16))),
               ]),
             ),
             Text(fn.line,
                 key: Key('smithyCellLine_${fn.name}'),
                 maxLines: 1,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w600)),
+                style: AppText.desc(size: 12)),
           ]),
-          if (badge != null)
+          if (badge == dot)
+            Positioned(
+              right: 0,
+              top: 4,
+              child: Container(
+                key: Key('smithyBadge_${fn.name}'),
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE0453A),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 1.4),
+                ),
+              ),
+            )
+          else if (badge != null)
             Positioned(
               right: -2,
               top: 2,
@@ -104,8 +119,7 @@ class _HubCell extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.white, width: 1.4),
                 ),
-                child: Text(badge!,
-                    style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w900)),
+                child: Text(badge!, style: AppText.badge(size: 13)),
               ),
             ),
         ]),
@@ -141,13 +155,9 @@ class _SalvageCell extends StatelessWidget {
                 errorBuilder: (_, __, ___) =>
                     const Icon(Icons.recycling_rounded, size: 32, color: AppColors.goldBright)),
             const SizedBox(width: 8),
-            Text('분해', style: AppText.title(18, color: AppColors.goldBright)),
+            Text('분해', style: AppText.name(size: 16)),
             const SizedBox(width: 10),
-            const Expanded(
-              child: Text('안 쓰는 장비를 재료로',
-                  maxLines: 1,
-                  style: TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w600)),
-            ),
+            Expanded(child: Text('안 쓰는 장비를 재료로', maxLines: 1, style: AppText.desc(size: 12))),
             const Icon(Icons.chevron_right_rounded, color: AppColors.goldBright),
           ]),
         ),

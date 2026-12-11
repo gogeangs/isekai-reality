@@ -184,6 +184,14 @@ enum MaterialId {
   rareBookLuckyHand,
   rareBookWindRide,
   rareBookEarthBreath,
+  // 묶음 115 전리품 재료 (새 몬스터 일곱 종이 하나씩 · 사냥 장비 재료)
+  toadHide,
+  lanternWick,
+  owlFeather,
+  crabShell,
+  crystalShard,
+  stormFeather,
+  yetiFur,
 }
 
 class MaterialInfo {
@@ -477,6 +485,14 @@ class Materials {
         rare: true, price: 1200, image: 'skill_bookWindRide'),
     MaterialInfo(MaterialId.rareBookEarthBreath, '희귀 스킬북 · 대지의 숨결', '읽으면 「대지의 숨결」을 배워요. 이미 배웠으면 그 스킬이 한 단계 올라요 (5단계까지).',
         rare: true, price: 1200, image: 'skill_bookEarthBreath'),
+    // 묶음 115 전리품 재료 (귀한 재료 · 파는 값은 그 몬스터의 귀한 코어와 같음)
+    MaterialInfo(MaterialId.toadHide, '두꺼비 물갈퀴 가죽', '늪 두꺼비의 물갈퀴 가죽. 대장간에서 두꺼비 가죽 장갑을 만들어요.', rare: true),
+    MaterialInfo(MaterialId.lanternWick, '꺼지지 않는 심지', '떠돌이 등불 속에서 타던 심지. 떠돌이 등불 고리의 재료예요.', rare: true),
+    MaterialInfo(MaterialId.owlFeather, '밤 올빼미 깃', '소리 없이 나는 깃털. 올빼미 깃 두건의 재료예요.', rare: true),
+    MaterialInfo(MaterialId.crabShell, '강게 등딱지', '큰집게 강게의 단단한 등딱지. 강게 등딱지 갑옷의 재료예요.', rare: true),
+    MaterialInfo(MaterialId.crystalShard, '수정 조각', '수정 골렘에게서 떨어진 수정. 수정 건틀릿의 재료예요.', rare: true),
+    MaterialInfo(MaterialId.stormFeather, '폭풍 깃털', '폭풍 매의 깃털. 폭풍 깃 장화의 재료예요.', rare: true),
+    MaterialInfo(MaterialId.yetiFur, '예티 털가죽', '두껍고 따뜻한 예티의 털. 예티 털 망토의 재료예요.', rare: true),
     // 영지 특산물
     MaterialInfo(MaterialId.lightRelic, '성스러운 백합', '빛의 성당이 있는 영지에서 나는 특산물이에요. 거래소에 내놓을 수 있어요.', rare: true, price: 120),
     MaterialInfo(MaterialId.metalOre, '청동 광석', '드워프 광산이 있는 영지에서 나는 특산물이에요. 거래소에 내놓을 수 있어요.', rare: true, price: 120),
@@ -679,6 +695,23 @@ class LootRules {
         MonsterId.werewolf => (common: [MaterialId.windJelly, MaterialId.ratHide], rare: MaterialId.windCore, chance: rareChance * 1.5),
         MonsterId.deathKnight => (common: [MaterialId.darkJelly, MaterialId.ironShard], rare: MaterialId.shadowCore, chance: rareChance * 1.5),
         MonsterId.basilisk => (common: [MaterialId.poisonJelly], rare: MaterialId.poisonCore, chance: 0.3),
+        // 묶음 115 새 몬스터 (도감 부록 표 · 5단계는 귀한 재료 1.5배)
+        MonsterId.frostWolf => (common: [MaterialId.iceJelly, MaterialId.ratHide], rare: MaterialId.iceCore, chance: rareChance),
+        MonsterId.thunderHarpy => (common: [MaterialId.thunderJelly], rare: MaterialId.thunderCore, chance: rareChance),
+        MonsterId.marshToad => (common: [MaterialId.waterJelly], rare: MaterialId.waterCore, chance: rareChance),
+        MonsterId.wanderLantern => (common: [MaterialId.lightJelly], rare: MaterialId.lightCore, chance: rareChance),
+        MonsterId.iceGargoyle => (common: [MaterialId.iceJelly, MaterialId.ironShard], rare: MaterialId.iceCore, chance: rareChance),
+        MonsterId.bigClawCrab => (common: [MaterialId.waterJelly, MaterialId.toughHide], rare: MaterialId.waterCore, chance: rareChance),
+        MonsterId.sparkLizard => (common: [MaterialId.thunderJelly], rare: MaterialId.thunderCore, chance: rareChance),
+        MonsterId.frostOgre => (common: [MaterialId.iceJelly, MaterialId.toughHide], rare: MaterialId.iceCore, chance: rareChance),
+        MonsterId.crystalGolem => (common: [MaterialId.lightJelly, MaterialId.roughGem], rare: MaterialId.gemLight, chance: rareChance),
+        MonsterId.stormHawk => (common: [MaterialId.windJelly], rare: MaterialId.windCore, chance: rareChance),
+        MonsterId.snowYeti => (common: [MaterialId.iceJelly, MaterialId.toughHide], rare: MaterialId.iceCore, chance: rareChance * 1.5),
+        MonsterId.thunderbird => (common: [MaterialId.thunderJelly, MaterialId.windJelly], rare: MaterialId.thunderCore, chance: rareChance * 1.5),
+        MonsterId.nightOwl => (common: [MaterialId.windJelly, MaterialId.butterflyDust], rare: MaterialId.windCore, chance: rareChance),
+        MonsterId.shadowWolf => (common: [MaterialId.darkJelly, MaterialId.ratHide], rare: MaterialId.shadowCore, chance: rareChance),
+        // 던전 2층 미궁 거미: 던전 보상은 그대로라 박쥐와 같은 표 (지도에는 나오지 않음)
+        MonsterId.labSpider => (common: [MaterialId.batWing], rare: MaterialId.batFang, chance: rareChance),
         // 에르바르드 야생 수비대 (그 지방 재료)
         MonsterId.wildGriffin || MonsterId.wildKnightCaptain =>
           (common: [MaterialId.lightJelly], rare: MaterialId.stardust, chance: rareChance * 2),
@@ -761,6 +794,17 @@ class LootRules {
         MonsterId.guardIce ||
         MonsterId.guardWater ||
         MonsterId.stoneSoldier ||
+        // 구름 미로 몬스터: 하늘 돌 조각 · 섬 젤리는 섬 보상에서 따로
+        MonsterId.cloudSheep ||
+        MonsterId.galeHawk ||
+        MonsterId.thunderRam ||
+        MonsterId.sparkWisp ||
+        MonsterId.goldScarab ||
+        MonsterId.sunPixie ||
+        MonsterId.icicleFox ||
+        MonsterId.snowSprite ||
+        MonsterId.rainbowKoi ||
+        MonsterId.mistJelly ||
         // 3막: 저쪽 몬스터는 장비·금화를 따로 준다
         MonsterId.ashHounds ||
         MonsterId.ashArmor ||
@@ -800,6 +844,26 @@ class LootRules {
         MonsterId.roughWaterSpirit || MonsterId.lostStoneSpirit =>
           (common: [MaterialId.slimeJelly], rare: MaterialId.slimeCore, chance: rareChance),
       };
+
+  /// 묶음 115 전리품 재료: 새 종 일곱이 하나씩 (귀한 재료와 따로 한 번 더 · 같은 확률)
+  static MaterialId? trophyOf(MonsterId m) => switch (m) {
+        MonsterId.marshToad => MaterialId.toadHide,
+        MonsterId.wanderLantern => MaterialId.lanternWick,
+        MonsterId.nightOwl => MaterialId.owlFeather,
+        MonsterId.bigClawCrab => MaterialId.crabShell,
+        MonsterId.crystalGolem => MaterialId.crystalShard,
+        MonsterId.stormHawk => MaterialId.stormFeather,
+        MonsterId.snowYeti => MaterialId.yetiFur,
+        _ => null,
+      };
+
+  /// 전리품 재료 → 그 몬스터
+  static MonsterId? trophyMonster(MaterialId m) {
+    for (final id in MonsterId.values) {
+      if (trophyOf(id) == m) return id;
+    }
+    return null;
+  }
 
   /// 초반에 아직 쓸 곳이 없는 재료 → 초반 제작에 쓰는 재료
   static const earlyCommon = {
@@ -987,6 +1051,10 @@ class LootRules {
     }
     final rareChance = d.chance + rareBonus + tierRareAdd[t - 1] + (rareMod && t > 1 ? modRareAdd : 0);
     if (rng.nextDouble() < rareChance) out[d.rare] = (out[d.rare] ?? 0) + 1;
+    // 묶음 115 전리품 재료: 귀한 재료와 따로 한 번 더 (같은 확률)
+    if (trophyOf(m) case final trophy? when rng.nextDouble() < rareChance) {
+      out[trophy] = (out[trophy] ?? 0) + 1;
+    }
     if (tierOre(t, rng) case final ore? when rng.nextDouble() < tierOreChance + (rareMod ? modOreAdd : 0)) {
       out[ore] = (out[ore] ?? 0) + 1;
     }

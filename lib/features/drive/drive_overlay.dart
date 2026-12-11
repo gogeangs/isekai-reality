@@ -99,33 +99,62 @@ class _DriveOverlayState extends State<DriveOverlay> {
   }
 }
 
-/// 승객 모드 표시 (화면 위쪽 가운데)
+/// 승객 모드 표시 (화면 위쪽 가운데). #601 누르면 「승객 모드를 끌까요?」
 class PassengerBadge extends StatelessWidget {
-  const PassengerBadge({super.key});
+  const PassengerBadge({super.key, this.onTap});
+
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-        child: Material(
-          type: MaterialType.transparency,
+  Widget build(BuildContext context) => Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: const Key('passengerBadge'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
           child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(
-            color: const Color(0xE61E2250),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.goldBright),
+            constraints: const BoxConstraints(minHeight: 32),
+            padding: const EdgeInsets.fromLTRB(12, 4, 8, 4),
+            decoration: BoxDecoration(
+              color: const Color(0xE61E2250),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.goldBright),
+            ),
+            child: const Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(Icons.airline_seat_recline_normal_rounded, size: 16, color: AppColors.goldBright),
+              SizedBox(width: 4),
+              Text('승객 모드 · 보상 줄어듦',
+                  style: TextStyle(
+                      color: AppColors.text,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      decoration: TextDecoration.none)),
+              SizedBox(width: 4),
+              Icon(Icons.close_rounded, size: 16, color: AppColors.textMuted),
+            ]),
           ),
-          child: const Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.airline_seat_recline_normal_rounded,
-                size: 16, color: AppColors.goldBright),
-            SizedBox(width: 4),
-            Text('승객 모드 · 보상 줄어듦',
-                style: TextStyle(
-                    color: AppColors.text,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    decoration: TextDecoration.none)),
-          ]),
-        ),
         ),
       );
+}
+
+/// #601 승객 모드를 직접 끄기
+Future<void> askEndPassenger(BuildContext? context, AppController c) async {
+  if (context == null || !context.mounted) return;
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (d) => GameAlert(
+      key: const Key('endPassengerDialog'),
+      title: Text('승객 모드를 끌까요?', style: AppText.title(19)),
+      content: const Text('차에서 내렸다면 꺼 주세요. 다시 빨라지면 또 물어요.',
+          style: TextStyle(color: AppColors.text, height: 1.4)),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('그대로')),
+        TextButton(
+            key: const Key('endPassengerOk'),
+            onPressed: () => Navigator.pop(d, true),
+            child: const Text('끄기')),
+      ],
+    ),
+  );
+  if (ok == true) await c.endPassengerMode();
 }

@@ -181,11 +181,15 @@ class BagSlot extends StatelessWidget {
               ),
             ),
           if (e case EggEntry(:final egg) when egg.incubatedAt != null)
-            const Positioned(
+            Positioned(
               right: 3,
               bottom: 2,
-              child: Icon(Icons.hourglass_bottom_rounded,
-                  size: 14, color: AppColors.goldBright),
+              // #608 기다리는 시간 = 모래시계 그림
+              child: Image.asset('assets/images/icon_hourglass.webp',
+                  width: 16,
+                  height: 16,
+                  errorBuilder: (_, __, ___) =>
+                      const Icon(Icons.hourglass_bottom_rounded, size: 14, color: AppColors.goldBright)),
             ),
           if (e case EquipEntry(:final item) when item.enhance > 0)
             Positioned(

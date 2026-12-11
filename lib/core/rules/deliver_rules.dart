@@ -14,8 +14,8 @@ abstract final class DeliverRules {
   /// 의뢰 id 앞머리 (뒤는 재료 이름 — 'deliver:shadeMushroom')
   static const String prefix = 'deliver:';
 
-  /// 조합 의뢰의 기본 금화 (다른 조합 의뢰와 같은 틀 · 레벨 보상 배수는 받을 때)
-  static const int baseGold = 40;
+  /// 기본 금화 (규칙서 7장 · 대표 결정 12-12: 60. 레벨 보상 배수는 받을 때)
+  static const int baseGold = 60;
 
   /// 귀한 재료가 나올 확률
   static const double rareChance = 0.20;

@@ -41,8 +41,8 @@ class FacePickCell extends StatelessWidget {
                   width: selected ? 2.4 : 1.2),
             ),
             child: Stack(clipBehavior: Clip.none, children: [
-              Column(mainAxisSize: MainAxisSize.min, children: [
-                AspectRatio(aspectRatio: 1.15, child: face),
+              Column(children: [
+                Expanded(child: Center(child: face)),
                 const SizedBox(height: 4),
                 Text(name,
                     maxLines: 1,

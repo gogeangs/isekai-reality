@@ -247,6 +247,7 @@ void main() {
             ]).toJson(),
           }));
       await _page(tester, BoardScreen(key: UniqueKey(), controller: c));
+      await _tapIf(tester, find.byKey(const Key('boardTab_errand')));
       await _mid(tester, find.byKey(const Key('errandNote_0')));
       await _shot(tester, '${n}_20_납품_쪽지');
       await _tapIf(tester, find.byKey(const Key('errandNote_1')));
